@@ -6,7 +6,18 @@ export const SITE = 'https://nomadicai.vercel.app';
 export const ogImageFor = (id: PageId) => `${SITE}/og/${id === 'notfound' ? 'home' : id}.png`;
 export const OG_IMAGE = ogImageFor('home');
 
-export type PageId = 'home' | 'download' | 'terms' | 'privacy' | 'refunds' | 'shipping' | 'contact' | 'services' | 'about' | 'notfound';
+export type PageId =
+  | 'home'
+  | 'download'
+  | 'terms'
+  | 'privacy'
+  | 'refunds'
+  | 'shipping'
+  | 'contact'
+  | 'services'
+  | 'about'
+  | 'beta'
+  | 'notfound';
 
 export interface PageMeta {
   path: string;
@@ -24,13 +35,13 @@ export interface PageMeta {
 export const PAGES: Record<PageId, PageMeta> = {
   home: {
     path: '/',
-    title: 'Nomadic: fast lane to your first tech job',
+    title: 'Nomadic: sit the interview before the interview',
     description:
-      'Nomadic is an AI career copilot for Indian engineering and CS freshers: a learning roadmap for software roles, projects and practice, reviewed applications and one board to track every result.',
+      'Nomadic is an open beta for Indian engineering and CS freshers: timed mock interviews, a roadmap for software roles, reviewed applications and one board to track every result. 300 seats.',
     index: true,
     updated: '2026-12-25',
     priority: '1.0',
-    og: { heading: 'Fast lane to your first tech job.', sub: pricingSentence() },
+    og: { heading: 'Sit the interview before the interview.', sub: pricingSentence() },
   },
   download: {
     path: '/download',
@@ -110,6 +121,16 @@ export const PAGES: Record<PageId, PageMeta> = {
     updated: '2026-12-25',
     priority: '0.5',
     og: { heading: 'About Nomadic', sub: 'An AI career copilot for Indian engineering freshers.' },
+  },
+  beta: {
+    path: '/beta',
+    title: 'Open beta: request a seat | Nomadic',
+    description:
+      'Request one of 300 open beta seats for Nomadic: timed mock interviews, AI-scored written answers on Pro and Max, and a roadmap built for Indian engineering freshers.',
+    index: true,
+    updated: '2026-12-25',
+    priority: '0.9',
+    og: { heading: 'Request a beta seat.', sub: 'Open beta · 300 seats for Indian engineering freshers.' },
   },
   notfound: {
     path: '/404',

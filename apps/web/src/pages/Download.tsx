@@ -52,11 +52,11 @@ function PrimaryDownload({ href, label, detail }: { href: string; label: string;
   return (
     <a
       href={href}
-      className="flex min-h-14 w-full items-center justify-between gap-3 border-2 border-ink bg-ink px-4 py-2 font-bold text-white hover:border-ultra hover:bg-ultra"
+      className="flex min-h-14 w-full items-center justify-between gap-3 rounded border border-ultra bg-ultra px-4 py-2 font-bold text-night transition-colors hover:bg-ultra-light"
     >
       <span className="flex flex-col">
         <span>{label}</span>
-        <span className="text-sm font-normal text-white/75">{detail}</span>
+        <span className="text-sm font-normal text-night/75">{detail}</span>
       </span>
       <DownloadIcon aria-hidden className="h-5 w-5 shrink-0" />
     </a>
@@ -75,14 +75,14 @@ function PlatformCard({ platform, mine, onSteps, index }: { platform: Platform; 
   return (
     <article
       aria-labelledby={`card-${platform}`}
-      className={`anim-window relative flex min-w-0 flex-col bg-white p-5 text-ink sm:p-6 ${mine ? 'outline outline-4 outline-marigold' : ''}`}
+      className={`anim-window relative flex min-w-0 flex-col rounded border border-line bg-panel p-5 text-ink sm:p-6 ${mine ? 'outline outline-2 outline-offset-2 outline-ultra' : ''}`}
       style={delay(380 + index * 110)}
     >
       <div className="flex items-start justify-between gap-3">
-        <span className="flex h-12 w-12 items-center justify-center bg-fog">
+        <span className="flex h-12 w-12 items-center justify-center rounded-sm bg-night text-ultra">
           <Icon aria-hidden className="h-6 w-6" strokeWidth={2.25} />
         </span>
-        {mine && <span className="bg-marigold px-2 py-1 text-xs font-bold uppercase tracking-wider">Your device</span>}
+        {mine && <span className="rounded-sm bg-ultra px-2 py-1 text-xs font-bold uppercase tracking-wider text-night">Your device</span>}
       </div>
       <h2 id={`card-${platform}`} className="wide mt-5 text-3xl">
         {name}
@@ -94,7 +94,7 @@ function PlatformCard({ platform, mine, onSteps, index }: { platform: Platform; 
 
       <div className="mt-6 flex-1">{action}</div>
 
-      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t-2 border-fog pt-4 text-sm">
+      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-rule pt-4 text-sm">
         <a
           href={`#${platform}`}
           onClick={(event) => {
@@ -123,8 +123,8 @@ function Steps({ children, start = 1 }: { children: ReactNode[]; start?: number 
   return (
     <ol className="space-y-3">
       {children.map((child, i) => (
-        <li key={i} className="flex gap-4 border-2 border-fog bg-white p-4 sm:p-5">
-          <span aria-hidden className="nums flex h-9 w-9 shrink-0 items-center justify-center bg-marigold font-bold">
+        <li key={i} className="flex gap-4 rounded border border-line bg-night p-4 sm:p-5">
+          <span aria-hidden className="nums flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-ultra font-bold text-night">
             {start + i}
           </span>
           <span className="min-w-0 self-center text-lg leading-snug">{child}</span>
@@ -155,13 +155,13 @@ function CopyCommand({ command, shell = 'Terminal', prompt = '$ ' }: { command: 
       .catch(() => undefined);
   };
   return (
-    <div className="on-dark bg-ink text-white">
-      <div className="flex items-center justify-between border-b border-white/15 px-4 py-2 text-sm text-ink-pale">
+    <div className="on-dark overflow-hidden rounded border border-rule bg-night text-ink">
+      <div className="flex items-center justify-between border-b border-rule px-4 py-2 text-sm text-ink-pale">
         <span>{shell}</span>
         <button
           type="button"
           onClick={copy}
-          className="inline-flex min-h-9 items-center gap-1.5 px-2 font-bold text-white hover:text-marigold"
+          className="inline-flex min-h-9 items-center gap-1.5 px-2 font-bold text-ink hover:text-ultra"
           aria-label={copied ? 'Command copied' : 'Copy command'}
         >
           {copied ? <Check aria-hidden className="h-4 w-4" /> : <Copy aria-hidden className="h-4 w-4" />}
@@ -169,7 +169,7 @@ function CopyCommand({ command, shell = 'Terminal', prompt = '$ ' }: { command: 
         </button>
       </div>
       <code className="block overflow-x-auto whitespace-nowrap px-4 py-4 font-mono text-sm">
-        <span aria-hidden className="select-none text-marigold">{prompt}</span>
+        <span aria-hidden className="select-none text-ultra">{prompt}</span>
         {command}
       </code>
     </div>
@@ -181,7 +181,7 @@ function WindowsGuide() {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
       <div className="min-w-0">
         <h3 className="text-xl font-bold">
-          Easiest: one command <span className="ml-1 bg-marigold px-2 py-0.5 align-middle text-xs uppercase tracking-wider">Recommended</span>
+          Easiest: one command <span className="ml-1 rounded-sm bg-ultra px-2 py-0.5 align-middle text-xs uppercase tracking-wider text-night">Recommended</span>
         </h3>
         <p className="mt-2 text-ink-soft">
           Open <b className="text-ink">PowerShell</b> (Start menu: type PowerShell), paste this line and press Enter. It downloads
@@ -232,7 +232,7 @@ function MacGuide() {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
       <div className="min-w-0">
         <h3 className="text-xl font-bold">
-          Easiest: one command <span className="ml-1 bg-marigold px-2 py-0.5 align-middle text-xs uppercase tracking-wider">Recommended</span>
+          Easiest: one command <span className="ml-1 rounded-sm bg-ultra px-2 py-0.5 align-middle text-xs uppercase tracking-wider text-night">Recommended</span>
         </h3>
         <p className="mt-2 text-ink-soft">
           Open <b className="text-ink">Terminal</b> (Spotlight: Cmd + Space, type Terminal), paste this line and press Return. It picks the
@@ -324,7 +324,7 @@ function InstallGuide({ tab, onTab }: { tab: Platform; onTab: (p: Platform, focu
   };
 
   return (
-    <section id="install" aria-labelledby="install-title" className="bg-white">
+    <section id="install" aria-labelledby="install-title" className="bg-panel">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
         <h2 id="install-title" className="wide text-[clamp(1.75rem,4.2vw,3.25rem)]">
           How to install
@@ -334,7 +334,7 @@ function InstallGuide({ tab, onTab }: { tab: Platform; onTab: (p: Platform, focu
           and Mac, one command skips that; the steps below show exactly what to do.
         </p>
 
-        <div role="tablist" aria-label="Platform" onKeyDown={onKey} className="mt-10 inline-flex max-w-full border-2 border-ink">
+        <div role="tablist" aria-label="Platform" onKeyDown={onKey} className="mt-10 inline-flex max-w-full overflow-hidden rounded border border-line">
           {PLATFORMS.map((p) => {
             const { name, icon: Icon } = INFO[p];
             const active = p === tab;
@@ -349,7 +349,7 @@ function InstallGuide({ tab, onTab }: { tab: Platform; onTab: (p: Platform, focu
                 tabIndex={active ? 0 : -1}
                 onClick={() => onTab(p)}
                 className={`inline-flex min-h-12 items-center gap-2 px-3 font-bold transition-colors duration-150 sm:px-5 ${
-                  active ? 'bg-ink text-white' : 'text-ink hover:bg-fog'
+                  active ? 'bg-ultra text-night' : 'text-ink hover:bg-panel-soft'
                 }`}
               >
                 <Icon aria-hidden className="h-4 w-4" />
@@ -418,7 +418,7 @@ export default function Download() {
       <Nav variant="page" />
 
       <main>
-        <section className="on-dark overflow-hidden bg-ultra text-white">
+        <section className="on-dark overflow-hidden bg-ultra text-night">
           <div className="mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 md:pb-24 md:pt-20">
             <h1 className="wide text-[clamp(2.25rem,6.5vw,5rem)]">
               <span className="line-mask block">
@@ -427,7 +427,7 @@ export default function Download() {
                 </span>
               </span>
             </h1>
-            <p className="anim-fade mt-6 max-w-xl text-xl text-white/90" style={delay(250)}>
+            <p className="anim-fade mt-6 max-w-xl text-xl text-night/85" style={delay(250)}>
               {platformLine()} The download starts as soon as you click.
             </p>
 
@@ -437,7 +437,7 @@ export default function Download() {
               ))}
             </div>
 
-            <p className="anim-fade mt-8 flex items-start gap-2 text-white/85" style={delay(800)}>
+            <p className="anim-fade mt-8 flex items-start gap-2 text-night/80" style={delay(800)}>
               <ShieldCheck aria-hidden className="mt-1 h-5 w-5 shrink-0" />
               <span>
                 Free to download. Every file comes with a SHA-256 checksum so you can check it was not changed on the way.
@@ -448,20 +448,20 @@ export default function Download() {
 
         <InstallGuide tab={tab} onTab={selectTab} />
 
-        <section className="on-dark bg-ink text-white">
+        <section className="on-dark border-t border-rule bg-panel text-ink">
           <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-14 sm:px-6 md:flex-row md:items-center md:justify-between">
             <div>
-              <h2 className="wide text-[clamp(1.5rem,3vw,2.25rem)]">Stuck on a step?</h2>
+              <h2 className="wide text-[clamp(1.5rem,3vw,2.25rem)] text-white">Stuck on a step?</h2>
               <p className="mt-3 max-w-xl text-ink-pale">Write to us and say which computer or phone you use.</p>
             </div>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="inline-flex min-h-12 items-center border-2 border-white bg-white px-5 font-bold text-ink hover:border-marigold hover:bg-marigold"
+                className="inline-flex min-h-12 items-center rounded border border-line bg-night px-5 font-bold text-ink transition-colors hover:border-ultra hover:text-ultra"
               >
                 {CONTACT_EMAIL}
               </a>
-              <a href="/" className="inline-flex min-h-11 items-center font-bold underline decoration-2 underline-offset-4 hover:text-marigold">
+              <a href="/" className="inline-flex min-h-11 items-center font-bold underline decoration-1 underline-offset-4 hover:text-ultra">
                 Back to the site
               </a>
             </div>

@@ -37,7 +37,7 @@ export default function Board() {
       const arrived = id === moved.current;
       el.animate(
         [
-          { transform: `translate(${dx}px, ${dy}px)`, backgroundColor: arrived ? '#FFC21A' : 'transparent' },
+          { transform: `translate(${dx}px, ${dy}px)`, backgroundColor: arrived ? 'rgba(139,255,90,0.25)' : 'transparent' },
           { transform: 'none', backgroundColor: 'transparent' },
         ],
         { duration: arrived ? 640 : 480, easing: EASE },
@@ -76,22 +76,22 @@ export default function Board() {
       </div>
 
       <div className="overflow-x-auto">
-        <div className="grid min-w-[52rem] grid-cols-4 border-2 border-ink bg-white lg:min-w-0">
+        <div className="grid min-w-[52rem] grid-cols-4 overflow-hidden rounded border border-line bg-panel lg:min-w-0">
           {BOARD_STAGES.map((name, stage) => {
             const column = cards.filter((card) => card.stage === stage);
             return (
               <section
                 key={name}
                 aria-label={`${name}, ${column.length} applications`}
-                className="min-h-[19rem] border-l-2 border-ink first:border-l-0"
+                className="min-h-[19rem] border-l border-line first:border-l-0"
               >
-                <header className="flex items-baseline justify-between border-b-2 border-ink bg-fog px-3 py-3">
+                <header className="flex items-baseline justify-between border-b border-rule bg-night px-3 py-3">
                   <h3 className="font-bold">{name}</h3>
                   <span className="nums text-sm font-bold">{column.length}</span>
                 </header>
                 <ul className="space-y-3 p-3">
                   {column.map((card) => (
-                    <li key={card.id} data-card={card.id} className="border border-ink p-3">
+                    <li key={card.id} data-card={card.id} className="border border-line p-3">
                       <p className="font-bold leading-tight">{card.company}</p>
                       <p className="text-sm">{card.role}</p>
                       <p className="mt-1 text-sm text-ink-soft">{card.note}</p>
@@ -99,7 +99,7 @@ export default function Board() {
                         <button
                           type="button"
                           onClick={() => advance(card)}
-                          className="mt-1 inline-flex min-h-11 items-center text-sm font-bold text-ultra underline decoration-2 underline-offset-4 hover:text-ink"
+                          className="mt-1 inline-flex min-h-11 items-center text-sm font-bold text-ultra underline decoration-1 underline-offset-4 hover:text-ultra-light"
                         >
                           Move to {BOARD_STAGES[stage + 1]}
                         </button>

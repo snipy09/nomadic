@@ -123,17 +123,33 @@ jobs:
             if ! node apps/mac/scripts/smoke-cdp.mjs 9333; then
               cat "$RUNNER_TEMP/app-$flavour.log"
               echo "--- diagnostics"
-              curl -sS -m 5 http://127.0.0.1:9333/json/version || true
-              ps -axo pid,stat,%cpu,command | grep -i "[N]omadic" | cut -c1-200 || true
-              screencapture -x "$RUNNER_TEMP/screen-$flavour.png" || true
+              if ! curl -sS -m 5 http://127.0.0.1:9333/json/version; then
+                echo "devtools endpoint did not answer"
+              fi
+              if ! ps -axo pid,stat,%cpu,command | grep -i "[N]omadic" | cut -c1-200; then
+                echo "no Nomadic process found"
+              fi
+              if ! screencapture -x "$RUNNER_TEMP/screen-$flavour.png"; then
+                echo "screenshot failed"
+              fi
               echo "--- main thread of the app"
-              sample "$pid" 2 -file "$RUNNER_TEMP/sample.txt" >/dev/null 2>&1 || true
-              grep -A45 "com.apple.main-thread" "$RUNNER_TEMP/sample.txt" | cut -c1-160 || true
-              kill "$pid" 2>/dev/null || true
+              if sample "$pid" 2 -file "$RUNNER_TEMP/sample.txt" >/dev/null 2>&1; then
+                if ! grep -A45 "com.apple.main-thread" "$RUNNER_TEMP/sample.txt" | cut -c1-160; then
+                  echo "no main thread in sample"
+                fi
+              else
+                echo "sample failed"
+              fi
+              if kill -0 "$pid" 2>/dev/null; then
+                kill "$pid"
+                if ! wait "$pid" 2>/dev/null; then echo "app stopped"; fi
+              fi
               exit 1
             fi
-            kill "$pid" 2>/dev/null || true
-            wait "$pid" 2>/dev/null || true
+            if kill -0 "$pid" 2>/dev/null; then
+              kill "$pid"
+              if ! wait "$pid" 2>/dev/null; then echo "app stopped"; fi
+            fi
             spctl --assess --type execute --verbose=4 "$app" 2>&1 || echo "Gatekeeper: rejected (expected without notarization)"
             echo "::endgroup::"
           done

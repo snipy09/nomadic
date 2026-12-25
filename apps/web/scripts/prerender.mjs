@@ -29,21 +29,16 @@ const FILES = {
   contact: 'contact.html',
   services: 'services.html',
   about: 'about.html',
+  beta: 'beta.html',
   notfound: '404.html',
 };
 
 const safeJson = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 
-// Preload the Latin width-axis font file so headings render in Archivo on first paint.
-const assets = await readdir(resolve(dist, 'assets'));
-const latinFont = assets.find((f) => /^archivo-latin-wdth-normal-.*\.woff2$/.test(f));
-if (!latinFont) throw new Error('Self-hosted Archivo font missing from dist/assets.');
-const fontPreload = `<link rel="preload" href="/assets/${latinFont}" as="font" type="font/woff2" crossorigin />`;
-
 for (const [id, file] of Object.entries(FILES)) {
   const page = server.PAGES[id];
   const ld = server.jsonLd(id);
-  const head = [fontPreload, server.headTags(id)];
+  const head = [server.headTags(id)];
   if (ld) head.push(`<script type="application/ld+json" id="ld-json">${safeJson(ld)}</script>`);
 
   const body = server.render(page.path);

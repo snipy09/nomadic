@@ -242,6 +242,39 @@ export const SIGNUP = {
   note: 'A few emails a year at most. No spam, and we never share your address.',
 };
 
+export const BETA = {
+  eyebrow: 'Open beta · 300 seats',
+  headline: 'Sit the interview before the interview.',
+  headlineLines: ['Sit the', 'interview before', 'the interview.'],
+  body: 'Nomadic runs timed mock interviews from a question bank tagged by company and role, scores your written answers with AI on Pro and Max, and hands you the fix list. The open beta opens the roadmap and seat requests to the first 300 freshers.',
+  cta: 'Request a beta seat',
+  items: [
+    'Timed mock interviews from a company-tagged question bank',
+    'AI-scored written answers on Pro and Max, with a fix list for each answer',
+    'A roadmap built for fresher software and tech roles',
+  ],
+  form: {
+    label: 'Your email',
+    placeholder: 'you@example.com',
+    button: 'Request a beta seat',
+    sending: 'Requesting your seat…',
+    done: 'Your seat request is in. Watch your inbox for your seat status and install link.',
+    invalid: 'Enter a full email address, like you@example.com.',
+    failed: 'That did not go through. Check your connection and try again.',
+    note: 'One email about your seat. No spam, and we never share your address.',
+  },
+  steps: [
+    { title: 'Request a seat', body: 'Leave your email. Seats open in batches of 50, in the order they are requested.' },
+    { title: 'Get your install link', body: 'When your seat opens you get an email with the Windows and macOS downloads.' },
+    { title: 'Start your roadmap', body: 'Type the role you want, sit a timed mock interview, and work through the fix list.' },
+  ],
+  seats: [
+    { label: 'Cohort', value: '01' },
+    { label: 'Seats', value: '300' },
+    { label: 'Price to start', value: 'Free' },
+  ],
+};
+
 export const FAQS: { q: string; a: string }[] = [
   {
     q: 'What is Nomadic?',

@@ -13,11 +13,11 @@ export default function Legal({ type }: { type: LegalType }) {
       <Nav variant="page" />
 
       <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
-        <h1 className="wide max-w-4xl text-[clamp(2rem,5.5vw,4rem)]">{doc.title}</h1>
+        <h1 className="wide max-w-4xl text-[clamp(2rem,5.5vw,4rem)] text-white">{doc.title}</h1>
         <p className="mt-5 max-w-xl text-lg text-ink-soft">{doc.summary}</p>
         <p className="mt-2 text-sm text-ink-soft">Last updated {LEGAL_UPDATED}.</p>
 
-        <ol className="mt-12 max-w-3xl border-t-2 border-ink">
+        <ol className="mt-12 max-w-3xl border-t border-line">
           {doc.sections.map((section, i) => (
             <li key={section.title} className="grid grid-cols-[2.5rem_1fr] gap-x-2 border-b border-rule py-6">
               <span className="nums font-bold text-ultra">{i + 1}.</span>

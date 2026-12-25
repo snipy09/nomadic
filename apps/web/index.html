@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#2338E0" />
-    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#0A0C10" />
+    <meta name="color-scheme" content="dark" />
     <meta name="author" content="Nomadic Technologies" />
     <meta name="application-name" content="Nomadic" />
 
@@ -73,7 +73,7 @@
         z-index: 100;
         display: none;
         place-items: center;
-        background: #0a0f2c;
+        background: #0a0c10;
       }
       html.has-preloader #preloader {
         display: grid;
@@ -81,15 +81,15 @@
       html.preloading {
         overflow: hidden;
       }
-      /* The marigold line is the progress bar, and becomes the leading edge as the curtain lifts. */
+      /* The ultra line is the progress bar, and becomes the leading edge as the curtain lifts. */
       #preloader::after {
         content: '';
         position: absolute;
         right: 0;
         bottom: 0;
         left: 0;
-        height: 6px;
-        background: #ffc21a;
+        height: 4px;
+        background: #8bff5a;
         transform-origin: left;
         animation: pl-line 1150ms cubic-bezier(0.6, 0, 0.2, 1) both;
       }
@@ -156,10 +156,10 @@
     <!-- Brand intro. Outside the app root so it never takes part in hydration; the script above removes it. -->
     <div id="preloader" aria-hidden="true">
       <svg class="pl-logo" xmlns="http://www.w3.org/2000/svg" viewBox="18 23 456 82" focusable="false">
-        <path class="pl-bar" d="M24 29H50V99H24Z" fill="#fff" />
-        <path class="pl-bar pl-bar-r" d="M78 29H104V99H78Z" fill="#fff" />
-        <path class="pl-slash" d="M24 29H50L104 99H78Z" fill="#FFC21A" />
-        <g transform="translate(128 99)" fill="none" stroke="#fff" stroke-width="14">
+        <path class="pl-bar" d="M24 29H50V99H24Z" fill="#EDF1F5" />
+        <path class="pl-bar pl-bar-r" d="M78 29H104V99H78Z" fill="#EDF1F5" />
+        <path class="pl-slash" d="M24 29H50L104 99H78Z" fill="#8BFF5A" />
+        <g transform="translate(128 99)" fill="none" stroke="#EDF1F5" stroke-width="14">
           <path class="pl-stroke" style="--i: 0" pathLength="1" d="M7 0V-44M37 0V-22A15 15 0 0 0 7 -22" />
           <circle class="pl-stroke" style="--i: 1" pathLength="1" cx="72" cy="-22" r="15" />
           <path
@@ -174,7 +174,7 @@
           <path class="pl-stroke" style="--i: 4" pathLength="1" d="M267 0V-70" />
           <path class="pl-stroke" style="--i: 5" pathLength="1" d="M288 0V-44" />
           <path class="pl-stroke" style="--i: 6" pathLength="1" d="M335.15 -32.04A15 15 0 1 0 335.15 -11.96" />
-          <circle class="pl-dot" cx="288" cy="-59" r="8" fill="#FFC21A" stroke="none" />
+          <circle class="pl-dot" cx="288" cy="-59" r="8" fill="#8BFF5A" stroke="none" />
         </g>
       </svg>
     </div>

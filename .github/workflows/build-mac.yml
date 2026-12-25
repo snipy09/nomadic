@@ -74,11 +74,11 @@ jobs:
           pid=$!
           if ! node apps/mac/scripts/smoke-cdp.mjs 9333; then
             echo "::group::App log"; cat "$RUNNER_TEMP/app.log"; echo "::endgroup::"
-            kill "$pid" 2>/dev/null || true
+            if kill -0 "$pid" 2>/dev/null; then kill "$pid"; fi
             exit 1
           fi
           kill -0 "$pid"
-          kill "$pid" 2>/dev/null || true
+          if kill -0 "$pid" 2>/dev/null; then kill "$pid"; fi
           echo "::group::App log"; cat "$RUNNER_TEMP/app.log"; echo "::endgroup::"
 
       - name: Version and checksums

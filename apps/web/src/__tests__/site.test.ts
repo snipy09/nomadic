@@ -43,7 +43,7 @@ describe('pricing is defined once (packages/config)', () => {
 
 describe('share cards and head tags', () => {
   it('points every indexable page at its own generated image', () => {
-    for (const id of ['home', 'download', 'terms', 'privacy', 'refunds', 'shipping', 'contact', 'services', 'about'] as const) {
+    for (const id of ['home', 'download', 'terms', 'privacy', 'refunds', 'shipping', 'contact', 'services', 'about', 'beta'] as const) {
       expect(headTags(id)).toContain(`content="${ogImageFor(id)}"`);
     }
     expect(ogImageFor('notfound')).toBe(ogImageFor('home'));
