@@ -14,6 +14,10 @@ export function currentAppVersion(): string {
 let controller: UpdaterController | null = null;
 const CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
 const MAC_UPDATES_REASON = 'On Mac, install a new version from its DMG.';
+const LINUX_UPDATES_REASON = 'On Linux, install a new version from its AppImage.';
+// No update feed is published for the Mac (needs signing) or the Linux AppImage.
+const UPDATES_UNSUPPORTED_REASON =
+  process.platform === 'darwin' ? MAC_UPDATES_REASON : process.platform === 'linux' ? LINUX_UPDATES_REASON : undefined;
 
 /** Creates the updater after the window exists and runs one check (never a download). */
 export async function initUpdates(): Promise<void> {
@@ -21,14 +25,14 @@ export async function initUpdates(): Promise<void> {
   controller = createUpdaterController({
     updater: autoUpdater,
     isPackaged: app.isPackaged,
-    unsupportedReason: process.platform === 'darwin' ? MAC_UPDATES_REASON : undefined,
+    unsupportedReason: UPDATES_UNSUPPORTED_REASON,
     currentVersion: currentAppVersion(),
     emit: (status) => sendToRenderer('updater-status', status),
     onDownloaded: (version, notes) => updateAppSettings({ pendingReleaseNotes: { version, notes } }),
   });
   controller.setChannel(getAppSettings().updateChannel);
-  if (process.platform === 'darwin') {
-    log('[Updates] Skipped: the Mac app is updated by installing a new DMG.');
+  if (UPDATES_UNSUPPORTED_REASON) {
+    log(`[Updates] Skipped: ${UPDATES_UNSUPPORTED_REASON}`);
   } else if (app.isPackaged) {
     void controller.check();
     setInterval(() => void controller?.check(), CHECK_EVERY_MS).unref?.();

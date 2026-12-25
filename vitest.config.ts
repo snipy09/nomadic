@@ -6,6 +6,7 @@ import { defineConfig } from 'vitest/config';
 //  - app-ui:     the shared React UI, with a DOM (jsdom)
 //  - desktop:    Windows-only startup code (apps/desktop)
 //  - mac:        macOS-only startup code (apps/mac)
+//  - linux:      Linux-only startup code (apps/linux)
 //  - android:    the Android host layer (Electron/Node stand-ins, phone device id)
 //  - web:        landing page data (pricing from config, SEO, share cards, privacy content)
 const sharedExclude = ['**/node_modules/**', '**/dist/**', '**/out/**', '**/dist-electron/**'];
@@ -73,6 +74,15 @@ export default defineConfig({
         test: {
           name: 'mac',
           root: './apps/mac',
+          environment: 'node',
+          include: ['src/**/*.test.ts'],
+          exclude: sharedExclude,
+        },
+      },
+      {
+        test: {
+          name: 'linux',
+          root: './apps/linux',
           environment: 'node',
           include: ['src/**/*.test.ts'],
           exclude: sharedExclude,

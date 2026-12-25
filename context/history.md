@@ -263,3 +263,13 @@ Last updated: 31 October 2026. What was built when, with the files involved. New
 
 - Built on the laptop (Actions blocked): win-v1.7.0 and ndroid-v1.7.0 in nomadic-releases with checksum files; downloads.ts Windows/Android and windows.ps1 set to 1.7.0. The 1.6.0 APK turned out debug-signed (CN=Android Debug); 1.7.0 uses the release key (same as 1.5.1). Mac stays 1.6.0 until a Mac build exists.
 - ai-proxy v6: every AI call failed with "not available right now" because Gemini answered 404 (`model_not_found`) for `gemini-2.5-flash` (Google now serves 2.5 only to keys that used it before). Default model is now `gemini-3.8-flash` with `thinkingLevel: 'low'`; deployed via the Supabase connector. If it fails too, set the `AI_MODEL` function secret (e.g. `gemini-3.5-flash-lite`) without a code change.
+
+## 25 December 2026: Linux AppImage (test build)
+
+- New `apps/linux` (Electron, `id: 'linux'`, `VITE_PLATFORM=linux` → the desktop UI): File/Edit/View/Help menu,
+  sandbox kept where user namespaces are allowed and dropped where the kernel restricts them (Ubuntu 24.04
+  AppArmor, Debian `unprivileged_userns_clone=0`) or `NOMADIC_DISABLE_SANDBOX=true`; `NOMADIC_DISABLE_GPU=true`.
+  `npm run package:linux` → `Nomadic-<ver>-linux-x86_64.AppImage` (unsigned, no publish feed: updates off like Mac).
+  Shared changes: `DesktopPlatformId` gains `'linux'` (`packages/app-core/src/main/app.ts`), updates-runtime skips
+  Linux (`packages/app-core/src/main/services/updates-runtime.ts`), renderer-config JSDoc + `platform.ts` comment,
+  `vitest.config.ts` project `linux`, `ci.yml` matrix `[desktop, mac, linux, android]`.
