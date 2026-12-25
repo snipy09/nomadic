@@ -22,8 +22,8 @@ export function platformLine(): string {
 export type StageId = 'learn' | 'find' | 'apply' | 'track';
 
 export const STAGES: { id: StageId; label: string }[] = [
-  { id: 'learn', label: 'Learn' },
-  { id: 'find', label: 'Find' },
+  { id: 'learn', label: 'Direction' },
+  { id: 'find', label: 'Access' },
   { id: 'apply', label: 'Apply' },
   { id: 'track', label: 'Track' },
 ];
@@ -42,47 +42,47 @@ export interface RoadmapNode {
   skills: string[];
 }
 
-/** A sample "Quant trader" roadmap, shaped like the app's: subjects of modules and topics, then five projects. */
+/** A sample "Frontend developer" roadmap, shaped like the app's: subjects of modules and topics, then five projects. */
 export const ROADMAP: RoadmapNode[] = [
   {
-    id: 'maths',
+    id: 'web',
     level: 'Subject 1',
-    title: 'Mathematics',
+    title: 'Web foundations',
     status: 'done',
     progress: 100,
     description:
-      'Probability, statistics, calculus and linear algebra, split into topics small enough for one YouTube search or one ChatGPT conversation each.',
-    skills: ['Basic probability', 'Conditional probability', 'Expectation and variance', 'Linear regression'],
+      'HTML, CSS and modern JavaScript, split into topics small enough for one YouTube search or one ChatGPT conversation each.',
+    skills: ['Semantic HTML', 'Flexbox and Grid', 'JavaScript essentials', 'Fetch and promises'],
   },
   {
-    id: 'programming',
+    id: 'react',
     level: 'Subject 2',
-    title: 'Programming',
+    title: 'React and TypeScript',
     status: 'active',
     progress: 60,
     description:
-      'Python and NumPy, data structures for coding rounds, and backtesting a strategy honestly with costs and without look-ahead bias.',
-    skills: ['NumPy', 'pandas', 'Arrays and hashing', 'A vectorised backtest'],
+      'Components, state and hooks in React with TypeScript, plus routing, forms and testing on real pages.',
+    skills: ['Components and props', 'State and effects', 'TypeScript basics', 'Testing with Vitest'],
   },
   {
-    id: 'markets',
+    id: 'backend',
     level: 'Subject 3',
-    title: 'Finance and markets',
+    title: 'APIs and databases',
     status: 'next',
     progress: 0,
     description:
-      'How exchanges and order books work, futures and options, the main strategy families and how to manage risk.',
-    skills: ['Order books', 'Options basics', 'The Greeks', 'Pairs trading'],
+      'How a browser talks to a server: REST endpoints, authentication, SQL and deploying an app so others can use it.',
+    skills: ['REST APIs', 'Auth and sessions', 'SQL basics', 'Deploying a web app'],
   },
   {
-    id: 'interviews',
+    id: 'dsa',
     level: 'Subject 4',
-    title: 'Interview prep',
+    title: 'DSA and interview prep',
     status: 'later',
     progress: 0,
     description:
-      'Mental maths, probability puzzles and market-making games, the way quant interviews test them.',
-    skills: ['Mental maths', 'Probability puzzles', 'Market-making games', 'Behavioural questions'],
+      'Arrays, strings, hashing, trees and graphs, plus the behavioural questions freshers meet in interviews.',
+    skills: ['Arrays and hashing', 'Two pointers and sliding window', 'Trees and graphs', 'Behavioural questions'],
   },
   {
     id: 'projects',
@@ -92,7 +92,7 @@ export const ROADMAP: RoadmapNode[] = [
     progress: 0,
     description:
       'Five projects picked for the role. Make one your capstone and Nomadic breaks it into milestones and steps, each with YouTube, ChatGPT and AI help.',
-    skills: ['Backtest a strategy on NIFTY 50', 'Option pricer with the Greeks', 'Monte Carlo value at risk', 'Market-making simulator'],
+    skills: ['Accessible portfolio site', 'Full-stack job tracker', 'Team chat app with auth', 'Dashboard with live API data'],
   },
 ];
 
@@ -245,11 +245,15 @@ export const SIGNUP = {
 export const FAQS: { q: string; a: string }[] = [
   {
     q: 'What is Nomadic?',
-    a: 'Nomadic is a desktop app for job seekers in India (engineers, managers, product and project managers and more) that covers the whole job search. It lays out what to learn for the role you want, finds openings, fills in application forms for you to review and keeps track of every application, all in one place.',
+    a: 'Nomadic is an AI career copilot for Indian engineering and CS freshers. It takes you from “where do I stand?” to your first tech interviews: a roadmap for the software role you want, proof through projects and practice, applications filled for you to review, and one board to track every result.',
+  },
+  {
+    q: 'Who is it for?',
+    a: 'It is built first for final-year and recent engineering and CS graduates in India, especially from tier-2 and tier-3 colleges, aiming for software and tech roles. You do not need an existing network or a long list of projects to start.',
   },
   {
     q: 'How does it work?',
-    a: 'Type the role you want, any role, and Nomadic splits it into subjects, modules and topics, each topic with its own YouTube search and ChatGPT prompt, ending in five projects for the role. It matches openings from company hiring pages to your skills, fills each application form from your saved details for you to review, and logs every application on your board.',
+    a: 'Type the software or tech role you want and Nomadic splits it into subjects, modules and topics, each topic with its own YouTube search and ChatGPT prompt, ending in five projects for the role. It matches openings from company hiring pages to your skills, fills each application form from your saved details for you to review, and logs every application on your board.',
   },
   {
     q: 'Can I download it yet?',
@@ -273,7 +277,7 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'What can I learn with it?',
-    a: 'A roadmap for any role you type, from software engineer to quant trader, digital marketer or chartered accountant. Nomadic tells you exactly what to study, topic by topic, and every topic has one-click buttons to learn it from a YouTube search or a ready-made ChatGPT prompt. The roadmap ends with five projects for the role; one becomes a guided capstone with help on every step. Practice has around 1,800 company-tagged coding problems and interview questions.',
+    a: 'A roadmap for the software or tech role you type, such as frontend developer, backend engineer or data analyst. Nomadic tells you exactly what to study, topic by topic, and every topic has one-click buttons to learn it from a YouTube search or a ready-made ChatGPT prompt. The roadmap ends with five projects for the role; one becomes a guided capstone with help on every step. Practice has around 1,800 company-tagged coding problems and interview questions.',
   },
   {
     q: 'Where is my data stored?',
