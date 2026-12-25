@@ -5,8 +5,8 @@ import Logo from './Logo';
 import { scrollToId, useScrollProgress, useScrollSpy } from '../hooks';
 
 const LINKS: { label: string; id: string }[] = [
-  { label: 'Learn', id: 'learn' },
-  { label: 'Find', id: 'find' },
+  { label: 'Direction', id: 'learn' },
+  { label: 'Access', id: 'find' },
   { label: 'Apply', id: 'apply' },
   { label: 'Track', id: 'track' },
   { label: 'Privacy', id: 'privacy' },

@@ -50,7 +50,7 @@ describe('share cards and head tags', () => {
   });
 
   it('wraps text without exceeding the line budget', () => {
-    const lines: string[] = wrap('Your whole job search, in one window.', 88, 0.74, 1040);
+    const lines: string[] = wrap('Fast lane to your first tech job.', 88, 0.74, 1040);
     expect(lines.length).toBeGreaterThan(1);
     for (const l of lines) expect(l.length).toBeLessThanOrEqual(Math.floor(1040 / (88 * 0.74)));
   });

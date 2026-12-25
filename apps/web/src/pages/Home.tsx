@@ -15,7 +15,7 @@ import Reveal from '../components/Reveal';
 import { scrollToId } from '../hooks';
 import { DATA_HANDLING, platformLine } from '../content';
 
-const HEADLINE = ['Your whole', 'job search,', 'in one window.'];
+const HEADLINE = ['Fast lane to', 'your first', 'tech job.'];
 
 const delay = (ms: number) => ({ '--d': `${ms}ms` } as CSSProperties);
 
@@ -36,9 +36,9 @@ function Hero() {
         <div className="mt-10 grid grid-cols-[minmax(0,1fr)] items-start gap-12 lg:mt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
           <div className="anim-fade min-w-0" style={delay(560)}>
             <p className="max-w-lg text-lg leading-relaxed text-white/90 sm:text-xl">
-              Nomadic is a desktop app for job seekers in India, from freshers to experienced hires. It plans what to learn for the
-              role you want, day by day, finds openings on company hiring pages, fills in the application forms for you
-              to review and keeps every application on one board.
+              Nomadic is an AI career copilot for Indian engineering and CS freshers. It builds your roadmap for the software role
+              you want, helps you prove it with projects and practice, prepares applications for you to review and tracks every
+              result in one place.
             </p>
             <DownloadCta tone="dark" size="lg" className="mt-8" />
             <p className="mt-4 max-w-md text-white/85">
@@ -76,7 +76,7 @@ function DataBand() {
         </Reveal>
         <Reveal kind="up" delay={120}>
           <p className="mt-5 max-w-2xl text-lg text-ink-pale">
-            An auto-apply tool needs your details. Here is exactly where each piece goes.
+            A career copilot needs your details. Here is exactly where each piece goes.
           </p>
         </Reveal>
 
@@ -149,8 +149,8 @@ export default function Home() {
           id="learn"
           step={1}
           first
-          title="Learn what the role actually asks for."
-          intro="Type any role and Nomadic splits it into subjects, modules and topics, each topic with its own YouTube search and ChatGPT prompt, then five projects for the role with one guided capstone. Select a subject to see its topics."
+          title="Direction: know what to learn for your first tech role."
+          intro="Tell Nomadic the software role you are aiming for and it splits it into subjects, modules and topics, each topic with its own YouTube search and ChatGPT prompt, then five projects for the role with one guided capstone. Select a subject to see its topics."
         >
           <Roadmap />
         </RouteSection>
@@ -158,8 +158,8 @@ export default function Home() {
         <RouteSection
           id="find"
           step={2}
-          title="See openings from the source."
-          intro="Nomadic reads Greenhouse, Lever, Ashby, Internshala and company career pages directly and keeps the roles open to candidates in India. Each one is scored against your skills, including what you finished in Learn, with the skills you are missing listed."
+          title="Access: see openings from the source."
+          intro="Nomadic reads Greenhouse, Lever, Ashby, Internshala and company career pages directly and keeps the roles open to candidates in India. Each one is scored against your skills, including what you finished in Direction, with the skills you are missing listed."
         >
           <JobFinder />
         </RouteSection>
@@ -176,8 +176,8 @@ export default function Home() {
         <RouteSection
           id="track"
           step={4}
-          title="Every application on one board."
-          intro="Every application lands on one board, from the ones that need your action to interviews and offers, with notes, status history and follow-up reminders, so nothing slips."
+          title="Track every application and learn from every result."
+          intro="Every application lands on one board, from the ones that need your action to interviews and offers, with notes, status history and follow-up reminders. Log what happens next so you can see what is working and what to change."
         >
           <Board />
         </RouteSection>

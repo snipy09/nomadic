@@ -24,13 +24,13 @@ export interface PageMeta {
 export const PAGES: Record<PageId, PageMeta> = {
   home: {
     path: '/',
-    title: 'Nomadic: the whole job search, on your desktop',
+    title: 'Nomadic: fast lane to your first tech job',
     description:
-      'Nomadic is a desktop app for job seekers in India: a learning roadmap for any role, a guided capstone project, jobs from company hiring pages matched to your skills, application forms filled for you to review, and one board to track it all.',
+      'Nomadic is an AI career copilot for Indian engineering and CS freshers: a learning roadmap for software roles, projects and practice, reviewed applications and one board to track every result.',
     index: true,
-    updated: '2026-10-31',
+    updated: '2026-12-25',
     priority: '1.0',
-    og: { heading: 'Your whole job search, in one window.', sub: pricingSentence() },
+    og: { heading: 'Fast lane to your first tech job.', sub: pricingSentence() },
   },
   download: {
     path: '/download',
@@ -50,7 +50,7 @@ export const PAGES: Record<PageId, PageMeta> = {
     path: '/terms',
     title: 'Terms and Conditions | Nomadic',
     description:
-      'The terms for using Nomadic, the desktop app for learning, finding jobs, applying and tracking applications.',
+      'The terms for using Nomadic, the AI career copilot for learning, finding tech jobs, applying and tracking applications.',
     index: true,
     updated: '2026-10-03',
     priority: '0.4',
@@ -96,20 +96,20 @@ export const PAGES: Record<PageId, PageMeta> = {
   services: {
     path: '/services',
     title: 'Services and Pricing | Nomadic',
-    description: 'What Nomadic includes, the Free, Pro and Max plans with prices in INR, and how online payment works.',
+    description: 'What Nomadic includes for Indian engineering freshers, the Free, Pro and Max plans with prices in INR, and how online payment works.',
     index: true,
-    updated: '2026-10-28',
+    updated: '2026-12-25',
     priority: '0.8',
     og: { heading: 'Services and pricing', sub: 'Free, Pro and Max plans in INR.' },
   },
   about: {
     path: '/about',
-    title: 'About Us | Nomadic',
-    description: 'Nomadic is a career app for job seekers in India: learning roadmap, practice, jobs, reviewed applications and a tracker.',
+    title: 'About Nomadic | An AI career copilot for Indian engineering freshers',
+    description: 'Who Nomadic is for, what the app does, how applications are reviewed, and how the company is run.',
     index: true,
-    updated: '2026-10-28',
+    updated: '2026-12-25',
     priority: '0.5',
-    og: { heading: 'About Nomadic', sub: 'A career app for job seekers in India.' },
+    og: { heading: 'About Nomadic', sub: 'An AI career copilot for Indian engineering freshers.' },
   },
   notfound: {
     path: '/404',
