@@ -2,17 +2,17 @@
 
 Nomadic helps job seekers in India (engineers, managers, product and project managers, analysts, designers; freshers and experienced) go from learning to getting hired: a learning roadmap for any role,
 practice, a job board matched to their skills, applications filled in for them to review, and a tracker for every
-application. Three apps share one codebase: **Windows**, **macOS** (test builds) and **Android**.
+application. Four apps share one codebase: **Windows**, **macOS** (test builds), **Linux** (AppImage test builds) and **Android**.
 
-| | Windows | macOS | Android |
-|---|---|---|---|
-| Learn: a roadmap for any role (subjects → modules → topics), YouTube / ChatGPT / Done on every topic, 5 projects and a guided capstone | ✓ | ✓ | ✓ |
-| Job board with match %, Saved, Hidden; News | ✓ | ✓ | ✓ (News is Home) |
-| Apply with review (fills the real form, you approve every field) | ✓ | ✓ | "Auto apply from desktop" |
-| Tracker, Application answers, Settings, Help, Admin | ✓ | ✓ | ✓ (Tracker opens from Jobs) |
-| Practice (~1,800 company problems, mock mode, AI feedback) | ✓ | ✓ | – |
-| Projects page (curated projects coming; links to the Learn capstone) | ✓ | ✓ | – |
-| Outreach (behind a feature flag, shown as "Soon") | ✓ | ✓ | – |
+| | Windows | macOS | Linux | Android |
+|---|---|---|---|---|
+| Learn: a roadmap for any role (subjects → modules → topics), YouTube / ChatGPT / Done on every topic, 5 projects and a guided capstone | ✓ | ✓ | ✓ | ✓ |
+| Job board with match %, Saved, Hidden; News | ✓ | ✓ | ✓ | ✓ (News is Home) |
+| Apply with review (fills the real form, you approve every field) | ✓ | ✓ | ✓ | "Auto apply from desktop" |
+| Tracker, Application answers, Settings, Help, Admin | ✓ | ✓ | ✓ | ✓ (Tracker opens from Jobs) |
+| Practice (~1,800 company problems, mock mode, AI feedback) | ✓ | ✓ | ✓ | – |
+| Projects page (curated projects coming; links to the Learn capstone) | ✓ | ✓ | ✓ | – |
+| Outreach (behind a feature flag, shown as "Soon") | ✓ | ✓ | ✓ | – |
 
 Nothing is ever submitted without the user's review. Plans: Free, Pro ₹249/month, Max ₹599/month; limits are enforced
 on the server.
@@ -26,6 +26,7 @@ on the server.
 apps/
   desktop/      Windows app (Electron): Windows startup + NSIS/portable packaging        → apps/desktop/CONTEXT.md
   mac/          macOS app (Electron): Mac startup, menu, DMG packaging                   → apps/mac/CONTEXT.md
+  linux/        Linux app (Electron): Linux startup, menu, AppImage packaging            → apps/linux/CONTEXT.md
   android/      Android app (Capacitor 8): WebView host + native project                 → apps/android/CONTEXT.md
   web/          Marketing site (Vite + React, prerendered), https://nomadicai.vercel.app
 packages/
@@ -48,18 +49,19 @@ brand/          Profile icon and GitHub profile assets
 ```
 
 A change inside one `apps/` folder only affects that app. A change in `packages/app-ui` or `packages/app-core` affects
-every app, and CI builds all three on every push.
+every app, and CI builds all four on every push.
 
 ## Getting started
 
-Requirements: Node.js 22 (`.nvmrc`), npm 10. Packaging needs Windows (Windows app) or a Mac (Mac app); the Android APK
-is built by CI.
+Requirements: Node.js 22 (`.nvmrc`), npm 10. Packaging needs Windows (Windows app), a Mac (Mac app) or Linux (Linux
+AppImage, x64); the Android APK is built by CI.
 
 ```bash
 npm ci
 cp .env.example .env     # optional: builds default to the live Supabase project's public key
 npm run dev:desktop      # Windows app (Electron) with hot reload
 npm run dev:mac          # Mac app (on a Mac)
+npm run dev:linux        # Linux app (on Linux)
 npm run dev:android      # Android app in a browser (open it at phone size, e.g. 390×844)
 npm run dev:web          # marketing site
 ```
@@ -67,10 +69,10 @@ npm run dev:web          # marketing site
 ## Checks
 
 ```bash
-npm run typecheck        # root, desktop, mac, web and android
+npm run typecheck        # root, desktop, mac, linux, web and android
 npm run lint
 npm test                 # all vitest projects (slow machine: --maxWorkers=2 --testTimeout=30000)
-npm run build:desktop && npm run build:mac && npm run build:android && npm run build:web
+npm run build:desktop && npm run build:mac && npm run build:linux && npm run build:android && npm run build:web
 npm run bench:forms      # form-filling benchmark
 ```
 
@@ -101,14 +103,17 @@ Indian publishers, and Outreach contacts. Details: [`context/scrapers.md`](conte
 ## Releasing
 
 - Windows: [`docs/guides/RELEASE.md`](docs/guides/RELEASE.md). `npm run package:desktop` on Windows, or
-  `scripts/windows/Build Nomadic.bat` (copies the .exe files to Downloads). Current version 1.6.0 (1.5.0 on the website).
-- macOS: [`docs/guides/MAC_APP.md`](docs/guides/MAC_APP.md). Unsigned test DMGs from `build-mac.yml` (code 1.6.0; site 1.4.0).
+  `scripts/windows/Build Nomadic.bat` (copies the .exe files to Downloads). Current version 1.7.0 (1.7.0 live on the website).
+- macOS: [`docs/guides/MAC_APP.md`](docs/guides/MAC_APP.md). Unsigned test DMGs from `build-mac.yml` (code 1.7.0; published test build and site 1.6.0).
+- Linux: `npm run package:linux` on Linux x64 writes `apps/linux/dist-electron/Nomadic-1.7.0-linux-x86_64.AppImage`
+  (unsigned test build; updates are manual, the app says so; not published to the releases repo yet).
 - Android: [`docs/guides/MOBILE_APP.md`](docs/guides/MOBILE_APP.md). Signed release APK built on the owner's laptop
-  (code 1.6.0; 1.5.1 live on the website); debug APK from `android-app.yml`. Not on the Play Store.
-- Public downloads are release assets in `snipy09/nomadic-releases` (tags `win-v<ver>`, `mac-v<ver>`, `android-v<ver>`).
+  (code 1.7.0; 1.7.0 live on the website); debug APK from `android-app.yml`. Not on the Play Store.
+- Public downloads are release assets in `snipy09/nomadic-releases` (tags `win-v<ver>`, `mac-v<ver>`, `linux-v<ver>`,
+  `android-v<ver>`).
 
-All work lands on `main`; there are no other branches (old ones were removed 18 Oct 2026, unmerged ones kept as
-`archive/*` tags).
+All work lands on `main`; there are no other branches in the repository (old ones were removed 18 Oct 2026, merged
+feature branches on 25 Dec 2026, unmerged ones kept as `archive/*` tags).
 
 ## Legal
 

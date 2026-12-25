@@ -279,3 +279,16 @@ Last updated: 31 October 2026. What was built when, with the files involved. New
   Shared changes: `DesktopPlatformId` gains `'linux'` (`packages/app-core/src/main/app.ts`), updates-runtime skips
   Linux (`packages/app-core/src/main/services/updates-runtime.ts`), renderer-config JSDoc + `platform.ts` comment,
   `vitest.config.ts` project `linux`, `ci.yml` matrix `[desktop, mac, linux, android]`.
+
+## 25 December 2026: branches merged to main, Linux app in the docs
+
+- Merged `mini-code/open-beta-revamp` (Beta Signal dark mono + `/beta`), `mini-code/linux-app` and
+  `claude/optimistic-thompson-0vucgt` (ai-proxy fallback models and primary-timeout retry) into `main`; the
+  `context/history.md` conflict was resolved by keeping both entries in date order. All four branches were then deleted
+  from the remote (`main` is the only branch).
+- Web dev server stays on `host: true` only (no `allowedHosts: true`). The vitest 4 run gets a local `basic` reporter
+  (`vitest-basic-reporter.mjs`, aliased in `vitest.config.ts`) and the app-ui jsdom project loads
+  `packages/app-ui/src/__tests__/setup.ts` (localStorage/sessionStorage from jsdom under Node 26).
+- README now lists the Linux app (`apps/linux`, `npm run dev:linux`, `build:linux`, `package:linux`) and the 1.7.0
+  release state. Auto-apply engine tests need a writable `APPDATA` (they create `~/AppData/Roaming/Nomadic`); in a
+  read-only home set `APPDATA=$(mktemp -d)`.
