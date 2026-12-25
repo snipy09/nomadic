@@ -21,7 +21,7 @@ Last updated: 7 October 2026.
 
 ## CI workflows (`.github/workflows`)
 
-- `ci.yml` (every push/PR): typecheck, lint, tests, and a build of each app (desktop, mac, android).
+- `ci.yml` (every push/PR): typecheck, lint, tests, and a build of each app (desktop, mac, linux, android).
 - `build-windows.yml` (manual): unsigned NSIS installer + portable exe artifact. `release.yml` (tags `v*.*.*`): signed
   release with `update-policy.json` (needs the code-signing certificate).
 - `build-mac.yml` (manual, or pushes touching `apps/mac/`): arm64 + x64 DMGs, launched once and smoke-tested over CDP.

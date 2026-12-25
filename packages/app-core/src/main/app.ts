@@ -24,13 +24,13 @@ import { currentAppVersion, initUpdates } from './services/updates-runtime.js';
 import { initWhatsNew } from './services/whats-new.js';
 
 /**
- * The Electron app shared by the Windows (apps/desktop) and Mac (apps/mac) builds: user data folder, single
- * instance, deep links, IPC, security policies, local database, secrets, updates and the main window.
+ * The Electron app shared by the Windows (apps/desktop), Mac (apps/mac) and Linux (apps/linux) builds: user data
+ * folder, single instance, deep links, IPC, security policies, local database, secrets, updates and the main window.
  * Everything that differs per operating system comes in through `DesktopPlatform`, so a change for one OS lives in
  * that app's folder and cannot change the other.
  */
 
-export type DesktopPlatformId = 'windows' | 'mac';
+export type DesktopPlatformId = 'windows' | 'mac' | 'linux';
 
 export interface DesktopPlatform {
   id: DesktopPlatformId;

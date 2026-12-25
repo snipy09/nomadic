@@ -1,4 +1,4 @@
-// Vite config for an Electron app's renderer (apps/desktop, apps/mac): the shared UI (packages/app-ui) built with the
+// Vite config for an Electron app's renderer (apps/desktop, apps/mac, apps/linux): the shared UI (packages/app-ui) built with the
 // app's platform id, its own index.html/public assets (<app>/renderer) and its Tailwind config.
 import path from 'path';
 import react from '@vitejs/plugin-react';
@@ -7,7 +7,7 @@ import tailwindcss from 'tailwindcss';
 import { loadEnv } from 'vite';
 
 /**
- * @param {{ appDir: string, platform: 'windows' | 'mac', port: number, contentSecurityPolicy: string }} options
+ * @param {{ appDir: string, platform: 'windows' | 'mac' | 'linux', port: number, contentSecurityPolicy: string }} options
  */
 export function electronRendererConfig({ appDir, platform, port, contentSecurityPolicy }) {
   // <app>/.env (gitignored) plus the real environment, which wins. Same names build-main reads, so the Google

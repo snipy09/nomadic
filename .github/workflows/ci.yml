@@ -54,7 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [desktop, mac, android]
+        app: [desktop, mac, linux, android]
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
