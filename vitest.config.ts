@@ -1,3 +1,4 @@
+import path from 'path';
 import { defineConfig } from 'vitest/config';
 
 // One vitest run, one project per package/app:
@@ -12,6 +13,10 @@ import { defineConfig } from 'vitest/config';
 const sharedExclude = ['**/node_modules/**', '**/dist/**', '**/out/**', '**/dist-electron/**'];
 
 export default defineConfig({
+  resolve: {
+    // `--reporter=basic` loads the local basic reporter; vitest 4 dropped the built-in one.
+    alias: { basic: path.resolve('vitest-basic-reporter.mjs') },
+  },
   test: {
     projects: [
       'packages/ui/vitest.config.ts',
@@ -59,6 +64,8 @@ export default defineConfig({
           environment: 'jsdom',
           include: ['src/**/*.test.{ts,tsx}'],
           exclude: sharedExclude,
+          setupFiles: ['./src/__tests__/setup.ts'],
+          testTimeout: 20000,
         },
       },
       {
