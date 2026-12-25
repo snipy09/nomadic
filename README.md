@@ -112,8 +112,8 @@ Indian publishers, and Outreach contacts. Details: [`context/scrapers.md`](conte
 - Public downloads are release assets in `snipy09/nomadic-releases` (tags `win-v<ver>`, `mac-v<ver>`, `linux-v<ver>`,
   `android-v<ver>`).
 
-All work lands on `main`; there are no other branches in the repository (old ones were removed 18 Oct 2026, merged
-feature branches on 25 Dec 2026, unmerged ones kept as `archive/*` tags).
+All work lands on `main` (old branches were removed 18 Oct 2026, unmerged ones kept as `archive/*` tags; the feature
+branches merged on 25 Dec 2026 are merged into `main` and can be deleted).
 
 ## Legal
 

@@ -284,8 +284,8 @@ Last updated: 31 October 2026. What was built when, with the files involved. New
 
 - Merged `mini-code/open-beta-revamp` (Beta Signal dark mono + `/beta`), `mini-code/linux-app` and
   `claude/optimistic-thompson-0vucgt` (ai-proxy fallback models and primary-timeout retry) into `main`; the
-  `context/history.md` conflict was resolved by keeping both entries in date order. All four branches were then deleted
-  from the remote (`main` is the only branch).
+  `context/history.md` conflict was resolved by keeping both entries in date order. All four are merged into `main`;
+  their remote branches still exist until deleted on GitHub (the workspace blocks deleting remote branches).
 - Web dev server stays on `host: true` only (no `allowedHosts: true`). The vitest 4 run gets a local `basic` reporter
   (`vitest-basic-reporter.mjs`, aliased in `vitest.config.ts`) and the app-ui jsdom project loads
   `packages/app-ui/src/__tests__/setup.ts` (localStorage/sessionStorage from jsdom under Node 26).
