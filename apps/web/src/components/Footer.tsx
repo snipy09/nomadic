@@ -12,7 +12,7 @@ export default function Footer() {
             <Logo tone="dark" className="h-8" />
           </a>
           <p className="mt-3 max-w-sm text-ink-pale">
-            A desktop app for the whole job search.
+            An AI career copilot for Indian engineering freshers.
           </p>
           <a
             href="https://www.producthunt.com/products/nomadic?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-nomadic"

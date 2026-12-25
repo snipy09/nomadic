@@ -1,7 +1,7 @@
 {
   "name": "Nomadic",
   "short_name": "Nomadic",
-  "description": "A desktop app for the whole job search: learn the skills, find the jobs, apply, and track every application.",
+  "description": "An AI career copilot for Indian engineering freshers: plan the skills, build proof, apply with review, and track every application.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
