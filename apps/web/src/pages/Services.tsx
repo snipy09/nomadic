@@ -46,7 +46,11 @@ export default function Services() {
       <Nav variant="page" />
 
       <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
-        <h1 className="wide max-w-4xl text-[clamp(2rem,5.5vw,4rem)]">Services and pricing</h1>
+        <p className="eyebrow">
+          <span aria-hidden className="signal-dot" />
+          Open beta · 300 seats
+        </p>
+        <h1 className="wide mt-5 max-w-4xl text-[clamp(2rem,5.5vw,4rem)] text-white">Services and pricing</h1>
         <p className="mt-5 max-w-2xl text-lg text-ink-soft">
           Nomadic is an AI career copilot for Indian engineering and CS freshers. It is software you download, with a free plan and
           two paid monthly plans. Prices are in Indian rupees (INR).
@@ -54,7 +58,7 @@ export default function Services() {
 
         <section aria-labelledby="what" className="mt-14">
           <h2 id="what" className="text-2xl font-bold">What the service includes</h2>
-          <dl className="mt-6 border-t-2 border-ink">
+          <dl className="mt-6 border-t border-line">
             {SERVICES.map((s) => (
               <div key={s.title} className="grid gap-x-6 gap-y-1 border-b border-rule py-5 sm:grid-cols-[14rem_1fr]">
                 <dt className="font-bold">{s.title}</dt>
@@ -69,9 +73,9 @@ export default function Services() {
           <p className="mt-2 max-w-2xl text-ink-soft">
             Each paid plan is one payment for 30 days of access. Prices are in INR and include applicable taxes.
           </p>
-          <div className="mt-6 grid border-2 border-ink md:grid-cols-3">
+          <div className="mt-6 grid overflow-hidden rounded border border-line md:grid-cols-3">
             {PLANS.map((plan) => (
-              <div key={plan.id} className="border-ink p-5 sm:p-8 md:border-l-2 md:first:border-l-0 [&:not(:first-child)]:border-t-2 md:[&:not(:first-child)]:border-t-0">
+              <div key={plan.id} className="border-line p-5 sm:p-8 md:border-l md:first:border-l-0 [&:not(:first-child)]:border-t md:[&:not(:first-child)]:border-t-0">
                 <h3 className="wide text-2xl">{plan.name}</h3>
                 <p className="mt-4 flex flex-wrap items-baseline gap-x-2">
                   <span className="wide nums text-4xl">{plan.price}</span>
@@ -94,7 +98,7 @@ export default function Services() {
             The payment gateway is used for one purpose only: to collect the monthly fee for a Pro or Max plan from
             a user who chooses to upgrade. Nothing else is sold on this website, and the Free plan needs no payment.
           </p>
-          <ol className="mt-5 border-t-2 border-ink">
+          <ol className="mt-5 border-t border-line">
             {STEPS.map((step, i) => (
               <li key={step} className="grid grid-cols-[2.5rem_1fr] gap-x-2 border-b border-rule py-4">
                 <span className="nums font-bold text-ultra">{i + 1}.</span>

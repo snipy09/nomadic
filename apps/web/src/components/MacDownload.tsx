@@ -32,13 +32,13 @@ export default function MacDownload({ version }: { version: string }) {
     <a
       key={arch}
       href={macDownloadPath(version, arch)}
-      className={`group flex min-h-14 w-full items-center justify-between gap-3 border-2 px-4 py-2 font-bold ${
-        primary ? 'border-ink bg-ink text-white hover:border-ultra hover:bg-ultra' : 'border-ink text-ink hover:bg-fog'
+      className={`group flex min-h-14 w-full items-center justify-between gap-3 rounded border px-4 py-2 font-bold ${
+        primary ? 'border-ultra bg-ultra text-night hover:bg-ultra-light' : 'border-line text-ink hover:bg-panel-soft'
       }`}
     >
       <span className="flex flex-col">
         <span>{MAC_CHIPS[arch].chip}</span>
-        <span className={`text-sm font-normal ${primary ? 'text-white/75' : 'text-ink-soft'}`}>{MAC_CHIPS[arch].detail}</span>
+        <span className={`text-sm font-normal ${primary ? 'text-night/75' : 'text-ink-soft'}`}>{MAC_CHIPS[arch].detail}</span>
       </span>
       <Download aria-hidden className="h-5 w-5 shrink-0" />
     </a>

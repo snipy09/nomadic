@@ -29,12 +29,12 @@ export default function DownloadCta({
   if (!downloadsOpen()) return <ComingSoon tone={tone} size={size} label={label} block={block} className={className} />;
   const palette =
     tone === 'dark'
-      ? 'border-white bg-white text-ink hover:border-marigold hover:bg-marigold'
-      : 'border-ink bg-ink text-white hover:border-ultra hover:bg-ultra';
+      ? 'rounded border border-night bg-night text-ultra hover:bg-panel'
+      : 'rounded border border-ultra bg-ultra text-night hover:bg-ultra-light';
   return (
     <a
       href="/download"
-      className={`max-w-full items-center border-2 font-bold ${palette} ${SIZES[size]} ${
+      className={`max-w-full items-center border font-bold ${palette} ${SIZES[size]} ${
         block ? 'flex w-full justify-center' : 'inline-flex'
       } ${className}`}
     >

@@ -35,13 +35,13 @@ export default function RouteSection({ id, step, title, intro, first, children }
           ref={stop}
           aria-hidden
           data-reached="false"
-          className="route-stop nums absolute left-4 top-16 z-10 grid h-8 w-8 place-items-center border-2 border-ink text-sm font-bold sm:left-6 sm:top-20 md:top-28"
+          className="route-stop nums absolute left-4 top-16 z-10 grid h-8 w-8 place-items-center rounded-sm border border-line bg-panel text-sm font-bold text-ink sm:left-6 sm:top-20 md:top-28"
         >
           {step}
         </span>
 
         <div className="min-w-0 pl-12 md:pl-20">
-          <Reveal kind="line" as="h2" id={`${id}-title`} className="wide max-w-3xl text-[clamp(1.75rem,4.6vw,3.5rem)]">
+          <Reveal kind="line" as="h2" id={`${id}-title`} className="wide max-w-3xl text-[clamp(1.75rem,4.6vw,3.5rem)] text-white">
             {title}
           </Reveal>
           <Reveal kind="up" delay={140}>

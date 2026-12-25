@@ -1,11 +1,11 @@
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF, LEGAL_NAME, REGISTERED_ADDRESS } from '@nomadic/config';
 import Logo from './Logo';
 
-const LINK ='inline-flex min-h-11 items-center underline decoration-2 underline-offset-4 hover:text-marigold';
+const LINK ='inline-flex min-h-11 items-center underline decoration-1 underline-offset-4 hover:text-ultra';
 
 export default function Footer() {
   return (
-    <footer className="on-dark bg-ink text-white">
+    <footer className="on-dark border-t border-rule bg-panel-deep text-ink">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6 md:flex-row md:items-end md:justify-between">
         <div>
           <a href="/" aria-label="Nomadic home" className="inline-flex min-h-11 items-center">
@@ -57,7 +57,7 @@ export default function Footer() {
           </a>
         </nav>
       </div>
-      <div className="border-t border-white/15">
+      <div className="border-t border-rule">
         <p className="mx-auto max-w-6xl px-4 py-5 text-sm text-ink-pale sm:px-6">
           © 2026 {LEGAL_NAME} (Nomadic).{REGISTERED_ADDRESS ? ` ${REGISTERED_ADDRESS}.` : ''} Phone: <a href={CONTACT_PHONE_HREF} className="underline">{CONTACT_PHONE}</a>. All sample companies, people and listings on this site are fictional.
         </p>

@@ -1,17 +1,18 @@
-/* Self-hosted variable Archivo (weight 100-900, width 62-125%): no request to a font provider. */
-@import '@fontsource-variable/archivo/wdth.css';
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --ultra: #2338e0;
-  --ink: #0a0f2c;
-  --fog: #eef0f6;
-  --rule: #cbd0e2;
-  --marigold: #ffc21a;
+  --ultra: #8bff5a;
+  --ink: #edf1f5;
+  --fog: #0a0c10;
+  --rule: #1e2530;
+  --line: #2b3543;
+  --panel: #11151c;
+  --marigold: #8bff5a;
   --focus: var(--ultra);
+  --mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  color-scheme: dark;
 }
 
 @layer base {
@@ -39,16 +40,16 @@
     overflow-x: hidden;
     background: var(--fog);
     color: var(--ink);
-    font-family: 'Archivo Variable', system-ui, 'Segoe UI', Helvetica, Arial, sans-serif;
-    font-size: 1.0625rem;
-    line-height: 1.6;
+    font-family: var(--mono);
+    font-size: 1rem;
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   ::selection {
-    background: var(--marigold);
-    color: var(--ink);
+    background: var(--ultra);
+    color: var(--fog);
   }
 
   :focus-visible {
@@ -68,16 +69,73 @@
 }
 
 @layer components {
-  /* Expanded, heavy Archivo. The width axis is what gives the page its voice. */
+  /* Heavy tightly-tracked monospace display type. */
   .wide {
-    font-stretch: 125%;
     font-weight: 800;
-    letter-spacing: -0.025em;
-    line-height: 0.95;
+    letter-spacing: -0.055em;
+    line-height: 0.98;
   }
 
   .nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--marigold);
+  }
+
+  .signal-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--ultra);
+    box-shadow: 0 0 0 4px rgba(139, 255, 90, 0.16);
+  }
+
+  .btn-primary,
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border-radius: 10px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+
+  .btn-primary {
+    background: var(--ultra);
+    color: var(--fog);
+  }
+  .btn-primary:hover {
+    background: #b6ff98;
+  }
+
+  .btn-ghost {
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .btn-ghost:hover {
+    border-color: var(--ultra);
+    background: var(--panel);
+  }
+
+  .stage-grid {
+    background-image:
+      linear-gradient(to right, rgba(43, 53, 67, 0.35) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(43, 53, 67, 0.35) 1px, transparent 1px);
+    background-size: 64px 64px;
+    background-position: center top;
   }
 
   /* Clips a headline line so it can rise into place. Padding keeps descenders from being cut. */
