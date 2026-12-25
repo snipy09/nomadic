@@ -7,8 +7,8 @@ const LINK = 'font-bold text-ink underline decoration-2 underline-offset-4 hover
 
 const SERVICES: { title: string; text: string }[] = [
   {
-    title: 'A learning roadmap for any role',
-    text: 'You type the role you want and your level. Nomadic splits the role into subjects, modules and topics to study, each topic with its own YouTube search and ChatGPT prompt, and tracks what you have done.',
+    title: 'A roadmap for your first tech role',
+    text: 'You type the software or tech role you want and your level. Nomadic splits the role into subjects, modules and topics to study, each topic with its own YouTube search and ChatGPT prompt, and tracks what you have done.',
   },
   {
     title: 'A guided capstone project',
@@ -48,8 +48,8 @@ export default function Services() {
       <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
         <h1 className="wide max-w-4xl text-[clamp(2rem,5.5vw,4rem)]">Services and pricing</h1>
         <p className="mt-5 max-w-2xl text-lg text-ink-soft">
-          Nomadic is a career app for job seekers in India, from freshers to experienced hires. It is software you download, with a
-          free plan and two paid monthly plans. Prices are in Indian rupees (INR).
+          Nomadic is an AI career copilot for Indian engineering and CS freshers. It is software you download, with a free plan and
+          two paid monthly plans. Prices are in Indian rupees (INR).
         </p>
 
         <section aria-labelledby="what" className="mt-14">
