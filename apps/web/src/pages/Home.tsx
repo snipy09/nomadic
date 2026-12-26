@@ -42,101 +42,92 @@ function Hero() {
         className="pointer-events-none absolute inset-x-0 bottom-0 h-[30rem] bg-[radial-gradient(60%_70%_at_50%_100%,rgba(35,56,224,0.11),transparent_72%)]"
       />
       <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12 md:pb-20 md:pt-14">
-        <div className="grid gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:items-center lg:gap-x-12">
-          <div className="min-w-0">
-            <h1 className="font-display text-[clamp(2.75rem,5.5vw,4.75rem)] leading-[0.95] tracking-[-0.015em]">
-              <span className="line-mask block">
-                <span className="anim-rise block" style={delay(120)}>
-                  {HERO_LINES[0]}
-                </span>
+        <div className="max-w-3xl">
+          <h1 className="font-display text-[clamp(2.75rem,5.5vw,4.75rem)] leading-[0.95] tracking-[-0.015em]">
+            <span className="line-mask block">
+              <span className="anim-rise block" style={delay(120)}>
+                {HERO_LINES[0]}
               </span>
-              <span className="line-mask block">
-                <span className="anim-rise block text-ink-soft" style={delay(250)}>
-                  {HERO_LINES[1]}
-                </span>
+            </span>
+            <span className="line-mask block">
+              <span className="anim-rise block text-ink-soft" style={delay(250)}>
+                {HERO_LINES[1]}
               </span>
-            </h1>
+            </span>
+          </h1>
 
-            <p
-              className="anim-fade mt-6 max-w-lg text-base leading-relaxed text-ink-soft sm:text-lg"
-              style={delay(360)}
-            >
-              Learn, practise and track every application, then reach out to real teams. One app for Windows, Mac, Linux
-              and Android.
-            </p>
+          <p className="anim-fade mt-6 max-w-xl text-base leading-relaxed text-ink-soft sm:text-lg" style={delay(360)}>
+            Learn, practise and track every application, then reach out to real teams. One app for Windows, Mac, Linux
+            and Android.
+          </p>
 
-            <ul className="anim-fade mt-5 space-y-2" style={delay(440)}>
-              {HERO_POINTS.map((point) => (
-                <li key={point} className="flex items-start gap-2.5 text-[0.9375rem] font-semibold leading-snug">
-                  <Check aria-hidden="true" strokeWidth={3} className="mt-0.5 h-4 w-4 shrink-0 text-ultra" />
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ul>
+          <ul className="anim-fade mt-5 flex flex-wrap gap-x-6 gap-y-2" style={delay(440)}>
+            {HERO_POINTS.map((point) => (
+              <li key={point} className="flex items-start gap-2.5 text-[0.9375rem] font-semibold leading-snug">
+                <Check aria-hidden="true" strokeWidth={3} className="mt-0.5 h-4 w-4 shrink-0 text-ultra" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
 
-            <div className="anim-fade mt-7 flex flex-wrap items-center gap-x-6 gap-y-4 md:mt-8" style={delay(520)}>
-              <DownloadCta pill size="lg" label="Download (Beta)" />
-              {platforms.length > 0 && (
-                <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-                  <span className="text-sm font-semibold text-ink-soft">Runs on</span>
-                  <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm font-bold">
-                    {platforms.map((name) => {
-                      const Icon = PLATFORM_ICONS[name];
-                      return (
-                        <li key={name} className="flex items-center gap-1.5">
-                          {Icon && <Icon aria-hidden="true" strokeWidth={2.25} className="h-4 w-4 text-ultra" />}
-                          {name}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="min-w-0">
-            <div className="relative z-0 mx-auto w-full min-w-0 max-w-2xl lg:max-w-none">
-              <HeroDemo />
-            </div>
-
-            <div
-              aria-hidden="true"
-              className="pointer-events-none mt-4 hidden select-none gap-3 xl:grid xl:grid-cols-2"
-            >
-              <aside className="anim-fade" style={delay(860)}>
-                <div className="h-full rounded-card border border-rule bg-white p-3.5 shadow-card">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft">Matched openings</p>
-                  <ul className="mt-2.5 divide-y divide-rule/70">
-                    {matches.map((job) => (
-                      <li key={job.id} className="py-2 first:pt-0 last:pb-0">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span className="truncate text-xs font-bold">{job.company}</span>
-                          <span className="nums shrink-0 text-xs font-bold text-ultra">{job.match}%</span>
-                        </div>
-                        <p className="truncate text-[11px] text-ink-soft">{job.role}</p>
+          <div className="anim-fade mt-7 flex flex-wrap items-center gap-x-6 gap-y-4 md:mt-8" style={delay(520)}>
+            <DownloadCta pill size="lg" label="Download (Beta)" />
+            {platforms.length > 0 && (
+              <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+                <span className="text-sm font-semibold text-ink-soft">Runs on</span>
+                <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm font-bold">
+                  {platforms.map((name) => {
+                    const Icon = PLATFORM_ICONS[name];
+                    return (
+                      <li key={name} className="flex items-center gap-1.5">
+                        {Icon && <Icon aria-hidden="true" strokeWidth={2.25} className="h-4 w-4 text-ultra" />}
+                        {name}
                       </li>
-                    ))}
-                  </ul>
-                </div>
-              </aside>
-
-              <aside className="anim-fade" style={delay(940)}>
-                <div className="h-full rounded-card border border-rule bg-white p-3.5 shadow-card">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft">
-                    Ready for your review
-                  </p>
-                  <p className="mt-1.5 text-xs font-bold leading-snug">{APPLY_FORM_TITLE}</p>
-                  <p className="mt-2 border-t border-rule pt-2 text-[11px] leading-relaxed text-ink-soft">
-                    <span className="nums font-bold text-ink">
-                      {APPLY_FIELDS.length} of {APPLY_FIELDS.length}
-                    </span>{' '}
-                    fields filled from your profile. You check every field before it goes out.
-                  </p>
-                </div>
-              </aside>
-            </div>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
           </div>
+        </div>
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none relative z-20 mt-12 hidden select-none justify-between gap-6 md:mt-16 md:flex"
+        >
+          <aside className="anim-fade -mb-8 w-full max-w-[19rem]" style={delay(860)}>
+            <div className="h-full rounded-card border border-rule bg-white p-3.5 shadow-card">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft">Matched openings</p>
+              <ul className="mt-2.5 divide-y divide-rule/70">
+                {matches.map((job) => (
+                  <li key={job.id} className="py-2 first:pt-0 last:pb-0">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="truncate text-xs font-bold">{job.company}</span>
+                      <span className="nums shrink-0 text-xs font-bold text-ultra">{job.match}%</span>
+                    </div>
+                    <p className="truncate text-[11px] text-ink-soft">{job.role}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </aside>
+
+          <aside className="anim-fade -mb-8 w-full max-w-[19rem]" style={delay(940)}>
+            <div className="h-full rounded-card border border-rule bg-white p-3.5 shadow-card">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft">Ready for your review</p>
+              <p className="mt-1.5 text-xs font-bold leading-snug">{APPLY_FORM_TITLE}</p>
+              <p className="mt-2 border-t border-rule pt-2 text-[11px] leading-relaxed text-ink-soft">
+                <span className="nums font-bold text-ink">
+                  {APPLY_FIELDS.length} of {APPLY_FIELDS.length}
+                </span>{' '}
+                fields filled from your profile. You check every field before it goes out.
+              </p>
+            </div>
+          </aside>
+        </div>
+
+        <div className="relative z-10 mt-10 w-full min-w-0 md:mt-0">
+          <HeroDemo />
         </div>
       </div>
     </section>
