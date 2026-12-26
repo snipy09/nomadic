@@ -124,8 +124,16 @@ export function startDesktopApp(platform: DesktopPlatform): void {
     try {
       await initLocalDatabase(app.getPath('userData'));
       const h = getLocalDbHealth();
-      if (h && (h.startup === 'recovered_from_backup' || h.startup === 'reset_after_corruption' || h.migration === 'failed' || h.migration === 'newer_than_app')) {
-        log(`[Database] Needs attention: startup=${h.startup}, migration=${h.migration}${h.migrationError ? ` (${h.migrationError})` : ''}. See Settings → Data & privacy.`);
+      if (
+        h &&
+        (h.startup === 'recovered_from_backup' ||
+          h.startup === 'reset_after_corruption' ||
+          h.migration === 'failed' ||
+          h.migration === 'newer_than_app')
+      ) {
+        log(
+          `[Database] Needs attention: startup=${h.startup}, migration=${h.migration}${h.migrationError ? ` (${h.migrationError})` : ''}. See Settings → Data & privacy.`
+        );
       } else {
         log(`[Database] Local SQLite ready (schema v${h?.schemaVersion ?? '?'}, integrity ok) ✓`);
       }
@@ -148,13 +156,19 @@ export function startDesktopApp(platform: DesktopPlatform): void {
 
     createWindow();
     initWhatsNew(currentAppVersion());
-    void initUpdates().catch((err: unknown) => log(`[Updates] Init note: ${err instanceof Error ? err.message : String(err)}`));
+    void initUpdates().catch((err: unknown) =>
+      log(`[Updates] Init note: ${err instanceof Error ? err.message : String(err)}`)
+    );
 
     // Applications open in the user's own installed browser (Chrome, Edge or Brave)
     setTimeout(() => {
       try {
         const browser = findUserBrowser();
-        log(browser ? `[Browser] Applications open in ${browser.name} ✓` : '[Browser] No Chrome or Edge found; install one to apply.');
+        log(
+          browser
+            ? `[Browser] Applications open in ${browser.name} ✓`
+            : '[Browser] No Chrome or Edge found; install one to apply.'
+        );
       } catch {}
     }, 1500);
 

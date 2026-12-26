@@ -5,10 +5,22 @@ import path from 'path';
 import initSqlJs, { type SqlJsStatic } from 'sql.js';
 import { getUserVersion, runLocalMigrations, type LocalMigration } from '../local-db/migrations';
 import {
-  BACKUPS_KEPT, checkIntegrity, createBackup, listBackups, openOrRecover, writeFileAtomic,
+  BACKUPS_KEPT,
+  checkIntegrity,
+  createBackup,
+  listBackups,
+  openOrRecover,
+  writeFileAtomic,
 } from '../local-db/safety';
 import {
-  LOCAL_MIGRATIONS, getCachedFormAnswerDb, getDb, getLocalDbHealth, initLocalDatabase, persistDb, saveCachedFormAnswerDb, wipeLocalData,
+  LOCAL_MIGRATIONS,
+  getCachedFormAnswerDb,
+  getDb,
+  getLocalDbHealth,
+  initLocalDatabase,
+  persistDb,
+  saveCachedFormAnswerDb,
+  wipeLocalData,
 } from '../db';
 
 let SQL: SqlJsStatic;
@@ -54,7 +66,14 @@ describe('runLocalMigrations', () => {
     const db = new SQL.Database();
     const broken: LocalMigration[] = [
       m[0],
-      { version: 2, name: 'broken', up: (d) => { d.run('CREATE TABLE half (z INTEGER)'); d.run('THIS IS NOT SQL'); } },
+      {
+        version: 2,
+        name: 'broken',
+        up: (d) => {
+          d.run('CREATE TABLE half (z INTEGER)');
+          d.run('THIS IS NOT SQL');
+        },
+      },
     ];
     const out = runLocalMigrations(db, broken);
     expect(out.status).toBe('failed');
@@ -142,7 +161,9 @@ describe('initLocalDatabase', () => {
     expect(h.startup).toBe('new');
     expect(h.migration).toBe('migrated');
     expect(h.schemaVersion).toBe(LOCAL_MIGRATIONS.length);
-    expect(tableNames(getDb())).toEqual(expect.arrayContaining(['master_profile', 'local_applications', 'application_status_history']));
+    expect(tableNames(getDb())).toEqual(
+      expect.arrayContaining(['master_profile', 'local_applications', 'application_status_history'])
+    );
     expect(listBackups(path.join(dir, 'job_automator_local.db'))).toEqual([]);
   });
 
@@ -152,7 +173,9 @@ describe('initLocalDatabase', () => {
     saveCachedFormAnswerDb('Current company*', 'Acme Labs');
     expect(getCachedFormAnswerDb('q_0123456789abcdef')).toBe('Acme Labs');
     expect(getCachedFormAnswerDb('current company')).toBe('Acme Labs');
-    const keys = getDb().exec('SELECT question_key FROM cached_form_answers ORDER BY question_key')[0].values.map((r) => r[0]);
+    const keys = getDb()
+      .exec('SELECT question_key FROM cached_form_answers ORDER BY question_key')[0]
+      .values.map((r) => r[0]);
     expect(keys).toEqual(['current company', 'q_0123456789abcdef']);
   });
 

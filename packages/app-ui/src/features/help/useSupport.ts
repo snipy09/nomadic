@@ -33,7 +33,10 @@ export function useFeedback(): {
       setSending(false);
     }
   }, []);
-  const reset = useCallback(() => { setResult(null); setError(null); }, []);
+  const reset = useCallback(() => {
+    setResult(null);
+    setError(null);
+  }, []);
   return { sending, result, error, send, reset };
 }
 
@@ -51,8 +54,17 @@ export function useTelemetry(): {
     const api = getApi();
     if (!api.getTelemetry) return;
     let alive = true;
-    api.getTelemetry().then((s) => { if (alive) setState(s); }).catch((e) => { if (alive) setError(errMsg(e, 'Could not read this setting.')); });
-    return () => { alive = false; };
+    api
+      .getTelemetry()
+      .then((s) => {
+        if (alive) setState(s);
+      })
+      .catch((e) => {
+        if (alive) setError(errMsg(e, 'Could not read this setting.'));
+      });
+    return () => {
+      alive = false;
+    };
   }, []);
   const setEnabled = useCallback(async (v: boolean) => {
     const api = getApi();

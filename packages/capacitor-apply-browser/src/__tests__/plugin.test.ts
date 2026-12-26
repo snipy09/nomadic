@@ -10,18 +10,31 @@ function fakePlugin(opts: { supported?: boolean; failOpen?: boolean } = {}) {
   const calls: string[] = [];
   const posted: Array<{ frameId: string; data: string }> = [];
   const plugin = {
-    isSupported: vi.fn(async () => ({ supported: opts.supported ?? true, reason: opts.supported === false ? 'Update WebView' : undefined })),
+    isSupported: vi.fn(async () => ({
+      supported: opts.supported ?? true,
+      reason: opts.supported === false ? 'Update WebView' : undefined,
+    })),
     open: vi.fn(async (o: { url: string; agentScript: string }) => {
       calls.push(`open:${listeners.size}`);
       if (opts.failOpen) throw new Error('boom');
       expect(o.agentScript.length).toBeGreaterThan(1000);
     }),
-    postMessage: vi.fn(async (o: { frameId: string; data: string }) => { posted.push(o); }),
-    close: vi.fn(async () => { calls.push('close'); }),
-    show: vi.fn(), hide: vi.fn(), removeAllListeners: vi.fn(),
+    postMessage: vi.fn(async (o: { frameId: string; data: string }) => {
+      posted.push(o);
+    }),
+    close: vi.fn(async () => {
+      calls.push('close');
+    }),
+    show: vi.fn(),
+    hide: vi.fn(),
+    removeAllListeners: vi.fn(),
     addListener: vi.fn(async (_event: string, l: Listener) => {
       listeners.add(l);
-      return { remove: async () => { listeners.delete(l); } };
+      return {
+        remove: async () => {
+          listeners.delete(l);
+        },
+      };
     }),
   } as unknown as ApplyBrowserPlugin;
   const emit = (m: object) => listeners.forEach((l) => l({ data: JSON.stringify(m) }));
@@ -33,7 +46,14 @@ describe('ApplyBrowser wrapper', () => {
     const f = fakePlugin();
     const session = await openApplyBrowser(f.plugin, 'https://jobs.lever.co/acme/123/apply');
     expect(f.calls).toEqual(['open:1']); // a listener existed when open() ran
-    f.emit({ t: 'hello', frameId: 'top1', url: 'https://jobs.lever.co/acme/123/apply', top: true, readyState: 'complete', version: 1 });
+    f.emit({
+      t: 'hello',
+      frameId: 'top1',
+      url: 'https://jobs.lever.co/acme/123/apply',
+      top: true,
+      readyState: 'complete',
+      version: 1,
+    });
     const pending = session.channel.call('top1', 'walls', {});
     await Promise.resolve();
     expect(f.posted[0].frameId).toBe('top1');
@@ -46,7 +66,9 @@ describe('ApplyBrowser wrapper', () => {
 
   it('refuses non-web links and phones whose WebView is too old', async () => {
     await expect(openApplyBrowser(fakePlugin().plugin, 'javascript:alert(1)')).rejects.toThrow(/http/);
-    await expect(openApplyBrowser(fakePlugin({ supported: false }).plugin, 'https://x.test/')).rejects.toThrow(/Update WebView/);
+    await expect(openApplyBrowser(fakePlugin({ supported: false }).plugin, 'https://x.test/')).rejects.toThrow(
+      /Update WebView/
+    );
   });
 
   it('a failed open leaves no listener behind', async () => {

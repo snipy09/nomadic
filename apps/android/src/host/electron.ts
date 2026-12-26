@@ -138,4 +138,16 @@ export const safeStorage = {
 export const nativeTheme = { shouldUseDarkColors: false, on: () => undefined };
 export const session = { defaultSession: {} };
 
-export default { ipcMain, ipcRenderer, contextBridge, app, shell, dialog, clipboard, safeStorage, nativeTheme, BrowserWindow, session };
+export default {
+  ipcMain,
+  ipcRenderer,
+  contextBridge,
+  app,
+  shell,
+  dialog,
+  clipboard,
+  safeStorage,
+  nativeTheme,
+  BrowserWindow,
+  session,
+};

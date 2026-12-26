@@ -18,7 +18,9 @@ export function mapPaymentRow(row: Record<string, unknown>): PaymentRecord | nul
     paymentId,
     plan: PLANS.includes(row['plan'] as PaymentRecord['plan']) ? (row['plan'] as PaymentRecord['plan']) : 'pro',
     amountInr: row['amount_inr'] == null || !Number.isFinite(amount) ? null : amount,
-    status: STATUSES.includes(row['status'] as PaymentRecord['status']) ? (row['status'] as PaymentRecord['status']) : 'captured',
+    status: STATUSES.includes(row['status'] as PaymentRecord['status'])
+      ? (row['status'] as PaymentRecord['status'])
+      : 'captured',
     paidAt: paidAt && !Number.isNaN(paidAt.getTime()) ? paidAt.toISOString() : null,
   };
 }
@@ -37,11 +39,19 @@ export async function getPaymentHistory(): Promise<PaymentHistoryResult> {
     if (error) throw new Error(error.message);
     const rows = (Array.isArray(data) ? data : []) as Record<string, unknown>[];
     if (rows[0] && rows[0]['ok'] === false) {
-      return { success: false, code: 'unauthorized', error: 'Your session has ended. Sign in again to see your payments.' };
+      return {
+        success: false,
+        code: 'unauthorized',
+        error: 'Your session has ended. Sign in again to see your payments.',
+      };
     }
     return { success: true, payments: rows.map(mapPaymentRow).filter((p): p is PaymentRecord => p !== null) };
   } catch (err: unknown) {
     log(`[Billing] billing_list_payments failed: ${err instanceof Error ? err.message : String(err)}`);
-    return { success: false, code: 'offline', error: 'Could not load your payments. Check your connection and try again.' };
+    return {
+      success: false,
+      code: 'offline',
+      error: 'Could not load your payments. Check your connection and try again.',
+    };
   }
 }

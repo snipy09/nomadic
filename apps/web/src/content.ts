@@ -1,4 +1,4 @@
-import { ANDROID_DOWNLOAD, MAC_DOWNLOAD, WINDOWS_DOWNLOAD } from '@nomadic/config';
+import { ANDROID_DOWNLOAD, LINUX_DOWNLOAD, MAC_DOWNLOAD, WINDOWS_DOWNLOAD } from '@nomadic/config';
 
 /** Platforms with a public release, in order: e.g. ['Windows', 'macOS']. Driven by packages/config downloads.ts. */
 export function releasedPlatforms(): string[] {
@@ -6,6 +6,7 @@ export function releasedPlatforms(): string[] {
     WINDOWS_DOWNLOAD.version && 'Windows',
     MAC_DOWNLOAD.version && 'macOS',
     ANDROID_DOWNLOAD.version && 'Android',
+    LINUX_DOWNLOAD.version && 'Linux',
   ].filter((p): p is string => Boolean(p));
 }
 
@@ -60,8 +61,7 @@ export const ROADMAP: RoadmapNode[] = [
     title: 'React and TypeScript',
     status: 'active',
     progress: 60,
-    description:
-      'Components, state and hooks in React with TypeScript, plus routing, forms and testing on real pages.',
+    description: 'Components, state and hooks in React with TypeScript, plus routing, forms and testing on real pages.',
     skills: ['Components and props', 'State and effects', 'TypeScript basics', 'Testing with Vitest'],
   },
   {
@@ -92,7 +92,12 @@ export const ROADMAP: RoadmapNode[] = [
     progress: 0,
     description:
       'Five projects picked for the role. Make one your capstone and Nomadic breaks it into milestones and steps, each with YouTube, ChatGPT and AI help.',
-    skills: ['Accessible portfolio site', 'Full-stack job tracker', 'Team chat app with auth', 'Dashboard with live API data'],
+    skills: [
+      'Accessible portfolio site',
+      'Full-stack job tracker',
+      'Team chat app with auth',
+      'Dashboard with live API data',
+    ],
   },
 ];
 
@@ -115,14 +120,86 @@ export interface Job {
 }
 
 export const JOBS: Job[] = [
-  { id: 'arcline', company: 'Arcline', role: 'Frontend Developer Intern', where: 'Bengaluru', source: 'Ashby', posted: '2 days ago', match: 92, skills: 'React, JavaScript, CSS' },
-  { id: 'meridian', company: 'Meridian Labs', role: 'Software Engineer I', where: 'Hyderabad', source: 'Greenhouse', posted: '1 day ago', match: 88, skills: 'TypeScript, Node.js, SQL' },
-  { id: 'tidewater', company: 'Tidewater', role: 'React Developer', where: 'Remote, India', source: 'Lever', posted: '3 days ago', match: 85, skills: 'React, TypeScript, testing' },
-  { id: 'kestrel', company: 'Kestrel Data', role: 'Data Analyst Intern', where: 'Pune', source: 'Careers page', posted: 'Today', match: 71, skills: 'SQL, Excel, Python' },
-  { id: 'fernwood', company: 'Fernwood', role: 'Software Engineering Intern', where: 'Bengaluru', source: 'Internshala', posted: '4 days ago', match: 80, skills: 'JavaScript, React' },
-  { id: 'lumen', company: 'Lumen Works', role: 'Backend Engineer, Graduate', where: 'Gurugram', source: 'Greenhouse', posted: '5 days ago', match: 64, skills: 'Java, Spring, SQL' },
-  { id: 'halcyon', company: 'Halcyon', role: 'Full-Stack Developer', where: 'Chennai', source: 'Lever', posted: '6 days ago', match: 77, skills: 'React, Node.js, MongoDB' },
-  { id: 'northgate', company: 'Northgate', role: 'SDE Intern, Summer 2027', where: 'Remote, India', source: 'Ashby', posted: '1 week ago', match: 82, skills: 'DSA, Java or C++' },
+  {
+    id: 'arcline',
+    company: 'Arcline',
+    role: 'Frontend Developer Intern',
+    where: 'Bengaluru',
+    source: 'Ashby',
+    posted: '2 days ago',
+    match: 92,
+    skills: 'React, JavaScript, CSS',
+  },
+  {
+    id: 'meridian',
+    company: 'Meridian Labs',
+    role: 'Software Engineer I',
+    where: 'Hyderabad',
+    source: 'Greenhouse',
+    posted: '1 day ago',
+    match: 88,
+    skills: 'TypeScript, Node.js, SQL',
+  },
+  {
+    id: 'tidewater',
+    company: 'Tidewater',
+    role: 'React Developer',
+    where: 'Remote, India',
+    source: 'Lever',
+    posted: '3 days ago',
+    match: 85,
+    skills: 'React, TypeScript, testing',
+  },
+  {
+    id: 'kestrel',
+    company: 'Kestrel Data',
+    role: 'Data Analyst Intern',
+    where: 'Pune',
+    source: 'Careers page',
+    posted: 'Today',
+    match: 71,
+    skills: 'SQL, Excel, Python',
+  },
+  {
+    id: 'fernwood',
+    company: 'Fernwood',
+    role: 'Software Engineering Intern',
+    where: 'Bengaluru',
+    source: 'Internshala',
+    posted: '4 days ago',
+    match: 80,
+    skills: 'JavaScript, React',
+  },
+  {
+    id: 'lumen',
+    company: 'Lumen Works',
+    role: 'Backend Engineer, Graduate',
+    where: 'Gurugram',
+    source: 'Greenhouse',
+    posted: '5 days ago',
+    match: 64,
+    skills: 'Java, Spring, SQL',
+  },
+  {
+    id: 'halcyon',
+    company: 'Halcyon',
+    role: 'Full-Stack Developer',
+    where: 'Chennai',
+    source: 'Lever',
+    posted: '6 days ago',
+    match: 77,
+    skills: 'React, Node.js, MongoDB',
+  },
+  {
+    id: 'northgate',
+    company: 'Northgate',
+    role: 'SDE Intern, Summer 2027',
+    where: 'Remote, India',
+    source: 'Ashby',
+    posted: '1 week ago',
+    match: 82,
+    skills: 'DSA, Java or C++',
+  },
 ];
 
 export const JOB_SOURCES = ['All', 'Ashby', 'Greenhouse', 'Lever', 'Internshala', 'Careers page'];
@@ -160,11 +237,23 @@ export interface BoardCard {
 }
 
 export const BOARD_START: BoardCard[] = [
-  { id: 'fernwood', company: 'Fernwood', role: 'Software Engineering Intern', stage: 0, note: 'Form paused at a CAPTCHA' },
+  {
+    id: 'fernwood',
+    company: 'Fernwood',
+    role: 'Software Engineering Intern',
+    stage: 0,
+    note: 'Form paused at a CAPTCHA',
+  },
   { id: 'arcline', company: 'Arcline', role: 'Frontend Developer Intern', stage: 1, note: 'Reviewed and submitted' },
   { id: 'kestrel', company: 'Kestrel Data', role: 'Data Analyst Intern', stage: 1, note: 'Follow up on Friday' },
   { id: 'northgate', company: 'Northgate', role: 'SDE Intern', stage: 1, note: 'Online assessment due in 3 days' },
-  { id: 'meridian', company: 'Meridian Labs', role: 'Software Engineer I', stage: 2, note: 'Interview tomorrow, 2:00 PM' },
+  {
+    id: 'meridian',
+    company: 'Meridian Labs',
+    role: 'Software Engineer I',
+    stage: 2,
+    note: 'Interview tomorrow, 2:00 PM',
+  },
   { id: 'halcyon', company: 'Halcyon', role: 'Full-Stack Developer', stage: 3, note: 'Offer letter to review' },
 ];
 
@@ -178,7 +267,7 @@ export const DATA_HANDLING: DataHandlingRow[] = [
   {
     title: 'Stored on your computer',
     items: [
-      'Your profile, resumes, saved jobs and application history, in the app\'s local database',
+      "Your profile, resumes, saved jobs and application history, in the app's local database",
       'Works from your own browser: Nomadic never asks for your job-portal passwords',
     ],
   },
@@ -236,13 +325,15 @@ export const FAQS: { q: string; a: string }[] = [
     q: 'Can I download it yet?',
     a: `Yes, as a beta. Open the download page: Windows is a zip you extract and run, macOS has a one-line Terminal installer or a DMG${
       ANDROID_DOWNLOAD.version ? ', Android is an APK you install from the site' : ''
-    }, and each comes with a short install guide.`,
+    }${LINUX_DOWNLOAD.version ? ', Linux is an AppImage you mark executable once' : ''}, and each comes with a short install guide.`,
   },
   {
     q: 'Which operating systems does it run on?',
     a: `Windows 10 and 11 (64-bit) and macOS 11 Big Sur or later, on both Apple Silicon and Intel Macs. ${
-      ANDROID_DOWNLOAD.version ? `Android ${ANDROID_DOWNLOAD.minimumAndroid} or later on phones.` : 'An Android app is on the way.'
-    }`,
+      ANDROID_DOWNLOAD.version
+        ? `Android ${ANDROID_DOWNLOAD.minimumAndroid} or later on phones.`
+        : 'An Android app is on the way.'
+    } ${LINUX_DOWNLOAD.version ? `${LINUX_DOWNLOAD.minimumLinux}.` : ''}`,
   },
   {
     q: 'Can Nomadic apply to jobs for me?',

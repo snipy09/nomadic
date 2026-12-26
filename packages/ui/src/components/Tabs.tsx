@@ -14,7 +14,10 @@ export interface TabsProps extends React.ComponentPropsWithoutRef<typeof TabsPri
  * Tabs (Radix). Arrow keys move between tabs (automatic activation by default;
  * pass `activationMode="manual"` to require Enter/Space), Home/End jump.
  */
-export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs({ variant = 'underline', className, ...rest }, ref) {
+export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs(
+  { variant = 'underline', className, ...rest },
+  ref
+) {
   return (
     <VariantContext.Provider value={variant}>
       <TabsPrimitive.Root ref={ref} className={cn('flex flex-col', className)} {...rest} />
@@ -32,12 +35,12 @@ export const TabsList = React.forwardRef<HTMLDivElement, React.ComponentPropsWit
           'flex shrink-0 items-center',
           variant === 'underline' && 'gap-1',
           variant === 'segmented' && 'inline-flex w-fit gap-0.5 rounded-[9px] bg-fg/[0.06] p-0.5',
-          className,
+          className
         )}
         {...rest}
       />
     );
-  },
+  }
 );
 
 export interface TabsTriggerProps extends React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger> {
@@ -48,7 +51,7 @@ export interface TabsTriggerProps extends React.ComponentPropsWithoutRef<typeof 
 
 export const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(function TabsTrigger(
   { className, icon, count, children, ...rest },
-  ref,
+  ref
 ) {
   const variant = React.useContext(VariantContext);
   return (
@@ -63,7 +66,7 @@ export const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>
           'h-7 rounded-full px-3 font-regular hover:bg-fg/[0.05] data-[state=active]:bg-fg/[0.08] data-[state=active]:font-strong data-[state=active]:text-fg',
         variant === 'segmented' &&
           'h-7 rounded-[7px] px-3 data-[state=active]:bg-surface-raised data-[state=active]:text-fg data-[state=active]:shadow-[0_1px_3px_rgb(0_0_0/0.12),0_0_0_0.5px_rgb(0_0_0/0.05)]',
-        className,
+        className
       )}
       {...rest}
     >
@@ -78,8 +81,15 @@ export const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>
   );
 });
 
-export const TabsContent = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>>(
-  function TabsContent({ className, ...rest }, ref) {
-    return <TabsPrimitive.Content ref={ref} className={cn('pt-4', focusRing, 'focus-visible:outline-offset-4 rounded-sm', className)} {...rest} />;
-  },
-);
+export const TabsContent = React.forwardRef<
+  HTMLDivElement,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
+>(function TabsContent({ className, ...rest }, ref) {
+  return (
+    <TabsPrimitive.Content
+      ref={ref}
+      className={cn('pt-4', focusRing, 'focus-visible:outline-offset-4 rounded-sm', className)}
+      {...rest}
+    />
+  );
+});

@@ -39,7 +39,7 @@ export function writeSandboxFallback(userDataDir: string, appVersion: string, no
 export function shouldRunWithoutSandbox(
   env: NodeJS.ProcessEnv,
   marker: SandboxFallbackMarker | null,
-  appVersion: string,
+  appVersion: string
 ): boolean {
   if (env.NOMADIC_DISABLE_SANDBOX === 'true') return true;
   return marker?.appVersion === appVersion;

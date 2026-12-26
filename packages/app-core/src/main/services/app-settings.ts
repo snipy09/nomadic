@@ -45,7 +45,11 @@ export function parseSettings(raw: unknown): AppSettings {
         : null,
     lastUpdatePolicy:
       policy && str(policy.minimumVersion, 50) && str(policy.fetchedAt, 50)
-        ? { minimumVersion: String(policy.minimumVersion), message: str(policy.message, 500), fetchedAt: String(policy.fetchedAt) }
+        ? {
+            minimumVersion: String(policy.minimumVersion),
+            message: str(policy.message, 500),
+            fetchedAt: String(policy.fetchedAt),
+          }
         : null,
   };
 }

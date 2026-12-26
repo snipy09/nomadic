@@ -14,7 +14,17 @@ import type { RoleFamilyId } from '../../primitives';
 import { APP_IDEAS } from './ideas';
 import { DATA_IDEAS } from './dataIdeas';
 import { clip, makeCtx } from './names';
-import type { AppIdea, Ctx, DataCtx, DataIdea, KindPlan, StackDef, StackKind, StageDraft, StageTemplate } from './types';
+import type {
+  AppIdea,
+  Ctx,
+  DataCtx,
+  DataIdea,
+  KindPlan,
+  StackDef,
+  StackKind,
+  StageDraft,
+  StageTemplate,
+} from './types';
 import { BACKEND } from './kinds/backend';
 import { CLI } from './kinds/cli';
 import { DATA } from './kinds/data';
@@ -74,12 +84,14 @@ export interface ProjectSummary {
 
 const LEVEL_BLURB: Record<ProjectLevel, string> = {
   beginner: 'A first build: you start from an empty folder and finish with something that works and is online.',
-  intermediate: 'A fuller build with real features, validation and tests, the kind interviewers ask you to walk through.',
+  intermediate:
+    'A fuller build with real features, validation and tests, the kind interviewers ask you to walk through.',
   advanced: 'A production-style build with tests, automation and deployment, ready to lead your resume.',
 };
 
 const titleOf = (ideaTitle: string, stack: StackDef) => clip(`${ideaTitle} (${stack.short})`, 80);
-const pitchOf = (pitch: string, stack: StackDef, level: ProjectLevel) => clip(`${pitch} Built with ${stack.label}. ${LEVEL_BLURB[level]}`, 500);
+const pitchOf = (pitch: string, stack: StackDef, level: ProjectLevel) =>
+  clip(`${pitch} Built with ${stack.label}. ${LEVEL_BLURB[level]}`, 500);
 
 function templateMinutes<C>(tpls: StageTemplate<C>[]): number {
   return tpls.reduce((n, t) => n + t.minutes.reduce((a, b) => a + b, 0), 0);
@@ -99,7 +111,9 @@ export function generatedSummaries(): ProjectSummary[] {
   const push = (s: Omit<ProjectSummary, 'search'>) => {
     const full: ProjectSummary = {
       ...s,
-      search: [s.title, s.pitch, s.stack_label, ...s.tech, ...s.tags, ...s.skill_ids, s.kind, s.level].join(' ').toLowerCase(),
+      search: [s.title, s.pitch, s.stack_label, ...s.tech, ...s.tags, ...s.skill_ids, s.kind, s.level]
+        .join(' ')
+        .toLowerCase(),
     };
     out.push(full);
     summaryById.set(full.id, full);
@@ -191,8 +205,14 @@ function toStage<C>(tpl: StageTemplate<C>, d: StageDraft, order: number, strict:
       ...(s.code ? { code: fit(s.code, 2500, strict, `${where} step code`) } : {}),
     })),
     hints: d.hints.slice(0, 3).map((h) => fit(h, 300, strict, `${where} hint`)),
-    acceptance: d.acceptance.slice(0, 6).map((text, k) => ({ id: `a${k + 1}`, text: fit(text, 200, strict, `${where} check`) })),
-    repo_rules: { paths: d.repo.paths.slice(0, 10), readme_sections: (d.repo.readme ?? []).slice(0, 8), min_commits: 1 },
+    acceptance: d.acceptance
+      .slice(0, 6)
+      .map((text, k) => ({ id: `a${k + 1}`, text: fit(text, 200, strict, `${where} check`) })),
+    repo_rules: {
+      paths: d.repo.paths.slice(0, 10),
+      readme_sections: (d.repo.readme ?? []).slice(0, 8),
+      min_commits: 1,
+    },
     self_check: d.self_check.slice(0, 3).map((q) => fit(q, 240, strict, `${where} self-check`)),
     commit_suggestion: fit(d.commit, 80, strict, `${where} commit`),
     resource_ids: [],
@@ -219,7 +239,10 @@ function assemble<C>(
     stages,
     finish: {
       readme_sections: plan.readme(ctx).slice(0, 10),
-      deploy_steps: plan.deploy(ctx).slice(0, 8).map((s) => fit(s, 240, strict, 'deploy step')),
+      deploy_steps: plan
+        .deploy(ctx)
+        .slice(0, 8)
+        .map((s) => fit(s, 240, strict, 'deploy step')),
       resume_verbs: plan.verbs.slice(0, 8),
     },
     status: 'draft' as const,
@@ -271,7 +294,13 @@ export function generatedProject(id: string, opts: { strict?: boolean } = {}): P
     project = assemble(
       app.kind.plan,
       makeCtx(app.idea, app.stack, level),
-      { id, title: titleOf(app.idea.title, app.stack), pitch: pitchOf(app.idea.pitch, app.stack, level), stack: app.stack, level },
+      {
+        id,
+        title: titleOf(app.idea.title, app.stack),
+        pitch: pitchOf(app.idea.pitch, app.stack, level),
+        stack: app.stack,
+        level,
+      },
       strict
     );
   } else {
@@ -280,7 +309,13 @@ export function generatedProject(id: string, opts: { strict?: boolean } = {}): P
       project = assemble(
         data.kind.plan,
         { idea: data.idea, stack: data.stack, level },
-        { id, title: titleOf(data.idea.title, data.stack), pitch: pitchOf(data.idea.pitch, data.stack, level), stack: data.stack, level },
+        {
+          id,
+          title: titleOf(data.idea.title, data.stack),
+          pitch: pitchOf(data.idea.pitch, data.stack, level),
+          stack: data.stack,
+          level,
+        },
         strict
       );
     }

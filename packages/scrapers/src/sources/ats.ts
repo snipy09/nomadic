@@ -190,17 +190,20 @@ export function normalizeAshbyJob(item: any, board: BoardConfig, now = new Date(
  */
 export async function ashbyHostedPageEnabled(fetchImpl: FetchLike, boardId: string): Promise<boolean> {
   try {
-    const res = await fetchImpl('https://jobs.ashbyhq.com/api/non-user-graphql?op=ApiOrganizationFromHostedJobsPageName', {
-      method: 'POST',
-      headers: { ...JSON_HEADERS, 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(10000),
-      body: JSON.stringify({
-        operationName: 'ApiOrganizationFromHostedJobsPageName',
-        variables: { organizationHostedJobsPageName: boardId, searchContext: 'JobPosting' },
-        query:
-          'query ApiOrganizationFromHostedJobsPageName($organizationHostedJobsPageName: String!, $searchContext: OrganizationSearchContext) { organization: organizationFromHostedJobsPageName(organizationHostedJobsPageName: $organizationHostedJobsPageName, searchContext: $searchContext) { name } }',
-      }),
-    });
+    const res = await fetchImpl(
+      'https://jobs.ashbyhq.com/api/non-user-graphql?op=ApiOrganizationFromHostedJobsPageName',
+      {
+        method: 'POST',
+        headers: { ...JSON_HEADERS, 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(10000),
+        body: JSON.stringify({
+          operationName: 'ApiOrganizationFromHostedJobsPageName',
+          variables: { organizationHostedJobsPageName: boardId, searchContext: 'JobPosting' },
+          query:
+            'query ApiOrganizationFromHostedJobsPageName($organizationHostedJobsPageName: String!, $searchContext: OrganizationSearchContext) { organization: organizationFromHostedJobsPageName(organizationHostedJobsPageName: $organizationHostedJobsPageName, searchContext: $searchContext) { name } }',
+        }),
+      }
+    );
     if (!res.ok) return true;
     const body: any = await res.json();
     return !(body && body.data && 'organization' in body.data && body.data.organization === null);
@@ -276,7 +279,9 @@ export async function fetchAshbyBoard(fetchImpl: FetchLike, board: BoardConfig):
   const listed = jobs.filter((item: any) => item?.id && item?.isListed !== false);
   // No jobs rather than a failed board: the board's old rows then expire as unseen.
   if (listed.length && !(await ashbyHostedPageEnabled(fetchImpl, board.boardId))) {
-    console.warn(`[ashby] ${board.name}: hosted job pages are off (links show "Page not found"); skipping ${listed.length} jobs`);
+    console.warn(
+      `[ashby] ${board.name}: hosted job pages are off (links show "Page not found"); skipping ${listed.length} jobs`
+    );
     return [];
   }
   return listed.map((item: any) => normalizeAshbyJob(item, board));

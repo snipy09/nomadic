@@ -8,10 +8,27 @@
 import { EventEmitter } from 'events';
 import type { Page } from 'playwright';
 import type {
-  AnswerContext, Answerer, FieldClassifier, FieldKind, FieldWriter,
-  FillReport, FormEngineEvent, FormEngineListener, FormReader, Verifier,
+  AnswerContext,
+  Answerer,
+  FieldClassifier,
+  FieldKind,
+  FieldWriter,
+  FillReport,
+  FormEngineEvent,
+  FormEngineListener,
+  FormReader,
+  Verifier,
 } from './contracts.js';
-import { NEXT_RX, SUBMIT_RX, fillForm, fillFormSteps, submitForm, type CoreDeps, type FormDriver, type SubmitOutcome } from './core.js';
+import {
+  NEXT_RX,
+  SUBMIT_RX,
+  fillForm,
+  fillFormSteps,
+  submitForm,
+  type CoreDeps,
+  type FormDriver,
+  type SubmitOutcome,
+} from './core.js';
 import type { MasterProfile } from './profile.js';
 import { DomFormReader } from './reader.js';
 import { RuleClassifier } from './classifier.js';
@@ -56,7 +73,14 @@ export class FormEngine extends EventEmitter {
     super();
     this.reader = opts.reader || new DomFormReader();
     this.classifier = opts.classifier || new RuleClassifier();
-    this.answerer = opts.answerer || new ProfileAnswerer({ policy: opts.policy || DEFAULT_POLICY, llm: opts.llm, cache: opts.cache, resolveResume: (p, generate) => ensureResumeFile(p, generate, opts.resumeDir) });
+    this.answerer =
+      opts.answerer ||
+      new ProfileAnswerer({
+        policy: opts.policy || DEFAULT_POLICY,
+        llm: opts.llm,
+        cache: opts.cache,
+        resolveResume: (p, generate) => ensureResumeFile(p, generate, opts.resumeDir),
+      });
     this.writers = opts.writers || defaultWriters();
     this.verifier = opts.verifier || new DomVerifier();
     this.maxRetries = opts.maxRetries ?? 2;
@@ -70,7 +94,12 @@ export class FormEngine extends EventEmitter {
   }
 
   private deps(): CoreDeps {
-    return { classifier: this.classifier, answerer: this.answerer, maxRetries: this.maxRetries, send: (ev) => this.send(ev) };
+    return {
+      classifier: this.classifier,
+      answerer: this.answerer,
+      maxRetries: this.maxRetries,
+      send: (ev) => this.send(ev),
+    };
   }
 
   /** The Playwright page as a FormDriver for the shared core. */
@@ -102,7 +131,11 @@ export class FormEngine extends EventEmitter {
    * Fill a multi-step flow: fill the current step, click "Next / Continue", repeat.
    * Stops at walls, at the final step (no next button), or after `maxSteps`.
    */
-  fillSteps(page: Page, profile: MasterProfile, opts: { ctx?: AnswerContext; maxSteps?: number } = {}): Promise<FillReport> {
+  fillSteps(
+    page: Page,
+    profile: MasterProfile,
+    opts: { ctx?: AnswerContext; maxSteps?: number } = {}
+  ): Promise<FillReport> {
     return fillFormSteps(this.driver(page), this.deps(), profile, opts);
   }
 
@@ -112,11 +145,12 @@ export class FormEngine extends EventEmitter {
   }
 }
 
-
 async function clickButtonMatching(page: Page, rx: RegExp, preferSubmitType: boolean): Promise<boolean> {
   for (const frame of page.frames()) {
     await prepareFrame(frame);
-    const handle = await frame.evaluateHandle(findButtonInPage, { src: rx.source, preferSubmit: preferSubmitType }).catch(() => null);
+    const handle = await frame
+      .evaluateHandle(findButtonInPage, { src: rx.source, preferSubmit: preferSubmitType })
+      .catch(() => null);
     const el = handle?.asElement();
     if (el) {
       await el.click({ timeout: 2000 }).catch(() => el.evaluate((n: Element) => (n as HTMLElement).click()));

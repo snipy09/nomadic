@@ -15,19 +15,58 @@ beforeAll(() => {
   proto.scrollIntoView ??= () => {};
 });
 
-afterEach(() => { cleanup(); delete (window as any).api; });
+afterEach(() => {
+  cleanup();
+  delete (window as any).api;
+});
 
 const rows = () => [
-  { id: 1, company: 'Acme', title: 'Frontend Developer', apply_url: 'https://acme.co/1', status: 'applied', mode: 'manual', applied_at: '2026-10-01T10:00:00.000Z', notes: '', history: [{ status: 'applied', changed_at: '2026-10-01T10:00:00.000Z' }] },
-  { id: 2, company: 'Beta', title: 'Data Analyst', apply_url: 'https://beta.co/2', status: 'interviewing', mode: 'autonomous', applied_at: '2026-09-20 08:00:00', notes: 'Round 2 on Friday', history: [{ status: 'applied', changed_at: '2026-09-20 08:00:00' }, { status: 'interviewing', changed_at: '2026-09-28T09:00:00.000Z' }] },
-  { id: 3, company: 'Gamma', title: 'SDE Intern', apply_url: 'https://gamma.co/3', status: 'captcha_blocked', mode: 'autonomous', applied_at: '2026-09-25T10:00:00.000Z', notes: '', history: [] },
+  {
+    id: 1,
+    company: 'Acme',
+    title: 'Frontend Developer',
+    apply_url: 'https://acme.co/1',
+    status: 'applied',
+    mode: 'manual',
+    applied_at: '2026-10-01T10:00:00.000Z',
+    notes: '',
+    history: [{ status: 'applied', changed_at: '2026-10-01T10:00:00.000Z' }],
+  },
+  {
+    id: 2,
+    company: 'Beta',
+    title: 'Data Analyst',
+    apply_url: 'https://beta.co/2',
+    status: 'interviewing',
+    mode: 'autonomous',
+    applied_at: '2026-09-20 08:00:00',
+    notes: 'Round 2 on Friday',
+    history: [
+      { status: 'applied', changed_at: '2026-09-20 08:00:00' },
+      { status: 'interviewing', changed_at: '2026-09-28T09:00:00.000Z' },
+    ],
+  },
+  {
+    id: 3,
+    company: 'Gamma',
+    title: 'SDE Intern',
+    apply_url: 'https://gamma.co/3',
+    status: 'captcha_blocked',
+    mode: 'autonomous',
+    applied_at: '2026-09-25T10:00:00.000Z',
+    notes: '',
+    history: [],
+  },
 ];
 
 function mockApi(over: Record<string, unknown> = {}) {
   const api = {
     getApplications: vi.fn().mockResolvedValue(rows()),
     updateApplicationStatus: vi.fn().mockResolvedValue({ success: true }),
-    updateApplicationNotes: vi.fn().mockImplementation(async (id: number, notes: string) => ({ success: true, application: { ...rows().find((r) => r.id === id), notes } })),
+    updateApplicationNotes: vi.fn().mockImplementation(async (id: number, notes: string) => ({
+      success: true,
+      application: { ...rows().find((r) => r.id === id), notes },
+    })),
     deleteApplication: vi.fn().mockResolvedValue({ success: true }),
     saveApplication: vi.fn().mockResolvedValue({ success: true, id: 9 }),
     openExternalUrl: vi.fn(),
@@ -38,7 +77,11 @@ function mockApi(over: Record<string, unknown> = {}) {
 }
 
 const renderView = (onBrowseJobs = vi.fn()) => {
-  render(<UIProvider><ApplicationsView onBrowseJobs={onBrowseJobs} /></UIProvider>);
+  render(
+    <UIProvider>
+      <ApplicationsView onBrowseJobs={onBrowseJobs} />
+    </UIProvider>
+  );
   return onBrowseJobs;
 };
 
@@ -124,15 +167,18 @@ describe('ApplicationsView', () => {
     await userEvent.click(await screen.findByRole('button', { name: /data analyst/i }));
     const dialog = await screen.findByRole('dialog');
     const history = within(dialog).getByRole('list', { name: 'Status history' });
-    expect(within(history).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-      expect.stringMatching(/^Interviewing/),
-      expect.stringMatching(/^Applied/),
-    ]);
+    expect(
+      within(history)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent)
+    ).toEqual([expect.stringMatching(/^Interviewing/), expect.stringMatching(/^Applied/)]);
     expect(within(dialog).getByText('https://beta.co/2')).toBeTruthy();
     const notes = within(dialog).getByLabelText(/notes/i);
     await userEvent.type(notes, ', bring portfolio');
     await userEvent.click(within(dialog).getByRole('button', { name: /save notes/i }));
-    await waitFor(() => expect(api.updateApplicationNotes).toHaveBeenCalledWith(2, 'Round 2 on Friday, bring portfolio'));
+    await waitFor(() =>
+      expect(api.updateApplicationNotes).toHaveBeenCalledWith(2, 'Round 2 on Friday, bring portfolio')
+    );
   });
 
   it('deletes only after confirming', async () => {
@@ -167,8 +213,17 @@ describe('ApplicationsView', () => {
   it('lists due follow-ups at the top and clears one with Done', async () => {
     const { localDay, addDays } = await import('../features/applications/applicationsLogic');
     const today = localDay();
-    const data = rows().map((r) => (r.id === 1 ? { ...r, follow_up_at: addDays(today, -2) } : r.id === 2 ? { ...r, follow_up_at: addDays(today, 5) } : r));
-    const updateApplicationFollowUp = vi.fn().mockImplementation(async (id: number) => ({ success: true, application: { ...data.find((r) => r.id === id), follow_up_at: null } }));
+    const data = rows().map((r) =>
+      r.id === 1
+        ? { ...r, follow_up_at: addDays(today, -2) }
+        : r.id === 2
+          ? { ...r, follow_up_at: addDays(today, 5) }
+          : r
+    );
+    const updateApplicationFollowUp = vi.fn().mockImplementation(async (id: number) => ({
+      success: true,
+      application: { ...data.find((r) => r.id === id), follow_up_at: null },
+    }));
     mockApi({ getApplications: vi.fn().mockResolvedValue(data), updateApplicationFollowUp });
     renderView();
     const region = await screen.findByRole('region', { name: /follow-ups due/i });
@@ -186,7 +241,9 @@ describe('ApplicationsView', () => {
     renderView();
     await userEvent.click(await screen.findByRole('button', { name: /frontend developer/i }));
     await userEvent.click(await screen.findByRole('button', { name: /in a week/i }));
-    await waitFor(() => expect(updateApplicationFollowUp).toHaveBeenCalledWith(1, expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/)));
+    await waitFor(() =>
+      expect(updateApplicationFollowUp).toHaveBeenCalledWith(1, expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/))
+    );
     expect(await screen.findByText(/follow-up date was not saved/i)).toBeTruthy();
     expect(screen.queryByText(/Follow up on/)).toBeNull();
   });

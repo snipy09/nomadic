@@ -18,12 +18,29 @@ import { AutoApplyEngine } from '../../automation/src/auto-apply-engine.ts';
 import { runFormEngineApply } from '../../automation/src/apply-flow.ts';
 import type { MasterProfile } from '../../form-engine/src/profile.ts';
 
-const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')).map(([k, v]) => [k, v ?? 'true']));
-const PORTAL: Record<string, 'ashby' | 'greenhouse' | 'lever' | 'internshala' | 'workday' | 'generic'> = { ashby: 'ashby', greenhouse: 'greenhouse', lever: 'lever', internshala: 'internshala', workday: 'workday', other: 'generic' };
+const args = Object.fromEntries(
+  process.argv
+    .slice(2)
+    .map((a) => a.replace(/^--/, '').split('='))
+    .map(([k, v]) => [k, v ?? 'true'])
+);
+const PORTAL: Record<string, 'ashby' | 'greenhouse' | 'lever' | 'internshala' | 'workday' | 'generic'> = {
+  ashby: 'ashby',
+  greenhouse: 'greenhouse',
+  lever: 'lever',
+  internshala: 'internshala',
+  workday: 'workday',
+  other: 'generic',
+};
 
 async function main() {
-  globalThis.fetch = (async () => { throw new Error('network disabled'); }) as typeof fetch;
-  const ids = fs.readdirSync(FIXTURES_DIR).filter((d) => !d.startsWith('_') && (!args.only || d.includes(args.only))).sort();
+  globalThis.fetch = (async () => {
+    throw new Error('network disabled');
+  }) as typeof fetch;
+  const ids = fs
+    .readdirSync(FIXTURES_DIR)
+    .filter((d) => !d.startsWith('_') && (!args.only || d.includes(args.only)))
+    .sort();
   const servers = await startFixtureServers(FIXTURES_DIR);
   const executablePath = [process.env.BENCH_CHROMIUM, '/opt/pw-browsers/chromium'].find((p) => p && fs.existsSync(p));
   const browser = await chromium.launch({ executablePath });
@@ -36,8 +53,22 @@ async function main() {
     await ctx.addInitScript({ content: 'window.__name = window.__name || ((f) => f);' });
     const events: string[] = [];
     const t0 = Date.now();
-    const res = await runFormEngineApply(AutoApplyEngine, ctx, `${servers.originA}/${id}/index.html`, profile, (e) => { if (typeof e !== 'string' && e.formEvent) events.push(e.formEvent.type); }, { portal: PORTAL[key.ats] });
-    const submitted = await Promise.all(ctx.pages().flatMap((p) => p.frames()).map((f) => f.evaluate(() => Boolean((window as any).__submitted)).catch(() => false)));
+    const res = await runFormEngineApply(
+      AutoApplyEngine,
+      ctx,
+      `${servers.originA}/${id}/index.html`,
+      profile,
+      (e) => {
+        if (typeof e !== 'string' && e.formEvent) events.push(e.formEvent.type);
+      },
+      { portal: PORTAL[key.ats] }
+    );
+    const submitted = await Promise.all(
+      ctx
+        .pages()
+        .flatMap((p) => p.frames())
+        .map((f) => f.evaluate(() => Boolean((window as any).__submitted)).catch(() => false))
+    );
     const pending = res.needsUser?.filter((n) => n.required).map((n) => n.label) || [];
     const row = `${id.padEnd(28)} filled ${String(res.fieldsFilledCount ?? 0).padStart(2)}  submitted ${res.submitted ? 'yes' : 'no '} (page saw submit: ${submitted.some(Boolean) ? 'yes' : 'no'})  login ${res.requiresLogin ? 'yes' : 'no'}  needs_user(required) ${pending.length}${pending.length ? ' [' + pending.join('; ').slice(0, 80) + ']' : ''}  events ${events.length}  ${((Date.now() - t0) / 1000).toFixed(1)}s`;
     console.log(row);
@@ -49,4 +80,7 @@ async function main() {
   await servers.close();
   if (args.write) fs.writeFileSync(path.join(BENCH_ROOT, 'results', 'apply-flow-check.txt'), rows.join('\n') + '\n');
 }
-main().catch((e) => { console.error(e); process.exit(1); });
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

@@ -123,7 +123,18 @@ export const brand = {
 } as const;
 
 export const fontFamily = {
-  sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', '"Inter Variable"', 'Inter', '"Segoe UI Variable Text"', '"Segoe UI"', 'system-ui', 'sans-serif'],
+  sans: [
+    '-apple-system',
+    'BlinkMacSystemFont',
+    '"SF Pro Text"',
+    '"SF Pro Display"',
+    '"Inter Variable"',
+    'Inter',
+    '"Segoe UI Variable Text"',
+    '"Segoe UI"',
+    'system-ui',
+    'sans-serif',
+  ],
   mono: ['ui-monospace', '"SF Mono"', 'SFMono-Regular', '"Cascadia Code"', 'Menlo', 'Consolas', 'monospace'],
 } as const;
 
@@ -143,7 +154,7 @@ export const fontSize = {
   title: ['22px', '28px', '-0.02em'],
   headline: ['26px', '32px', '-0.022em'],
   display: ['34px', '41px', '-0.026em'],
-} as const
+} as const;
 
 /** 4 / 8 pt grid in px. Matches Tailwind's default spacing (1 unit = 4px). */
 export const space = {
@@ -218,4 +229,16 @@ export function hexToChannels(hex: string): string {
   return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`;
 }
 
-export const tokens = { colors, brand, fontFamily, fontWeight, fontSize, space, radius, shadow, motion, zIndex, controlHeight };
+export const tokens = {
+  colors,
+  brand,
+  fontFamily,
+  fontWeight,
+  fontSize,
+  space,
+  radius,
+  shadow,
+  motion,
+  zIndex,
+  controlHeight,
+};

@@ -16,9 +16,16 @@ describe('nav sections', () => {
     expect(getNavSections().map((s) => s.title)).toEqual(['Learn', 'Jobs']);
     expect(ids).toEqual(expect.arrayContaining(['learner-roadmaps', 'feed', 'applications', 'news']));
     // News is a secondary Jobs page on the desktop, after the job tools; Home stays the dashboard.
-    const jobs = getNavSections().find((s) => s.title === 'Jobs')!.items.filter((i) => !i.soon).map((i) => i.id);
+    const jobs = getNavSections()
+      .find((s) => s.title === 'Jobs')!
+      .items.filter((i) => !i.soon)
+      .map((i) => i.id);
     expect(jobs.at(-1)).toBe('news');
-    expect(getNavSections().flatMap((s) => s.items).find((i) => i.id === 'outreach')?.soon).toBe(true);
+    expect(
+      getNavSections()
+        .flatMap((s) => s.items)
+        .find((i) => i.id === 'outreach')?.soon
+    ).toBe(true);
     expect(ids).not.toContain('opportunities');
     expect(ids).not.toContain('learner-resources');
     expect(ids).not.toContain('logs');
@@ -37,8 +44,10 @@ describe('Sidebar', () => {
     const onSelect = vi.fn();
     render(
       <UIProvider>
-        <AppShell sidebar={<Sidebar activeTab="feed" onSelectTab={onSelect} onToggleCollapsed={() => {}} />}>x</AppShell>
-      </UIProvider>,
+        <AppShell sidebar={<Sidebar activeTab="feed" onSelectTab={onSelect} onToggleCollapsed={() => {}} />}>
+          x
+        </AppShell>
+      </UIProvider>
     );
     expect(screen.getByRole('button', { name: /job board/i }).getAttribute('aria-current')).toBe('page');
     await userEvent.click(screen.getByRole('button', { name: /applications/i }));
@@ -53,7 +62,7 @@ describe('CommandPalette', () => {
     render(
       <UIProvider>
         <CommandPalette isOpen onClose={onClose} onSelectTab={onSelectTab} />
-      </UIProvider>,
+      </UIProvider>
     );
     const input = screen.getByRole('combobox', { name: /search commands/i });
     await userEvent.type(input, 'applications');
@@ -71,8 +80,16 @@ describe('CommandPalette actions', () => {
     const onLogout = vi.fn();
     render(
       <UIProvider>
-        <CommandPalette isOpen onClose={() => {}} onSelectTab={() => {}} theme="light" onThemeChange={onThemeChange} onToggleSidebar={onToggleSidebar} onLogout={onLogout} />
-      </UIProvider>,
+        <CommandPalette
+          isOpen
+          onClose={() => {}}
+          onSelectTab={() => {}}
+          theme="light"
+          onThemeChange={onThemeChange}
+          onToggleSidebar={onToggleSidebar}
+          onLogout={onLogout}
+        />
+      </UIProvider>
     );
     const jobBoard = screen.getByRole('option', { name: /go to job board/i });
     expect(jobBoard.textContent).toMatch(/GJ$/);
@@ -92,8 +109,20 @@ describe('Sidebar account menu', () => {
     const onLogout = vi.fn();
     render(
       <UIProvider>
-        <AppShell sidebar={<Sidebar activeTab="home" onSelectTab={onSelect} onToggleCollapsed={() => {}} onLogout={onLogout} currentUser={{ fullName: 'Asha Rao', email: 'a@b.co', tier: 'free' } as any} />}>x</AppShell>
-      </UIProvider>,
+        <AppShell
+          sidebar={
+            <Sidebar
+              activeTab="home"
+              onSelectTab={onSelect}
+              onToggleCollapsed={() => {}}
+              onLogout={onLogout}
+              currentUser={{ fullName: 'Asha Rao', email: 'a@b.co', tier: 'free' } as any}
+            />
+          }
+        >
+          x
+        </AppShell>
+      </UIProvider>
     );
     expect(screen.getByRole('button', { name: /^home$/i }).getAttribute('aria-current')).toBe('page');
     await userEvent.click(screen.getByRole('button', { name: /asha rao/i }));
@@ -109,8 +138,15 @@ describe('UserMenu', () => {
   it('compact (collapsed sidebar) renders the menu outside the clipping sidebar', async () => {
     const { container } = render(
       <div style={{ overflow: 'hidden', width: 56 }}>
-        <UserMenu variant="compact" user={{ fullName: 'Asha Rao', email: 'a@b.co', role: 'user', tier: 'free' } as any} onNavigate={() => {}} onLogout={() => {}} theme="light" onThemeChange={() => {}} />
-      </div>,
+        <UserMenu
+          variant="compact"
+          user={{ fullName: 'Asha Rao', email: 'a@b.co', role: 'user', tier: 'free' } as any}
+          onNavigate={() => {}}
+          onLogout={() => {}}
+          theme="light"
+          onThemeChange={() => {}}
+        />
+      </div>
     );
     await userEvent.click(screen.getByRole('button', { name: /account: asha rao/i }));
     const menu = screen.getByRole('menu', { name: /account/i });
@@ -123,8 +159,14 @@ describe('UserMenu', () => {
   it('opens as a menu, closes on Escape and returns focus', async () => {
     render(
       <UIProvider>
-        <UserMenu user={{ fullName: 'Asha Rao', email: 'a@b.co', role: 'user', tier: 'free' } as any} onNavigate={() => {}} onLogout={() => {}} theme="light" onThemeChange={() => {}} />
-      </UIProvider>,
+        <UserMenu
+          user={{ fullName: 'Asha Rao', email: 'a@b.co', role: 'user', tier: 'free' } as any}
+          onNavigate={() => {}}
+          onLogout={() => {}}
+          theme="light"
+          onThemeChange={() => {}}
+        />
+      </UIProvider>
     );
     const trigger = screen.getByRole('button', { name: /asha/i });
     await userEvent.click(trigger);

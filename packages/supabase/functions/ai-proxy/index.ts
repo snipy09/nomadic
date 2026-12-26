@@ -38,17 +38,28 @@ async function getApiKey(): Promise<string | null> {
 const fetchImpl: FetchLike = (url, init) => fetch(url, init);
 
 const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+  });
 
 Deno.serve(async (req: Request) => {
   const length = Number(req.headers.get('content-length') ?? '0');
-  if (length > 64 * 1024) return json(413, { ok: false, error: 'payload_too_large', message: 'The request is too large.' });
+  if (length > 64 * 1024)
+    return json(413, { ok: false, error: 'payload_too_large', message: 'The request is too large.' });
   const bodyText = req.method === 'POST' ? await req.text() : '';
   try {
     const res = await handleAiProxy(req.method, bodyText, {
       timeoutMs: AI_TIMEOUT_MS,
       getApiKey,
-      createProvider: (apiKey) => createProvider({ provider: AI_PROVIDER, model: AI_MODEL, fallbackModels: AI_FALLBACK_MODELS, apiKey, fetchImpl }),
+      createProvider: (apiKey) =>
+        createProvider({
+          provider: AI_PROVIDER,
+          model: AI_MODEL,
+          fallbackModels: AI_FALLBACK_MODELS,
+          apiKey,
+          fetchImpl,
+        }),
       consumeQuota: async ({ userId, sessionToken, deviceFingerprint, kind }) => {
         const { data, error } = await db.rpc('consume_ai_quota', {
           p_user_id: userId,

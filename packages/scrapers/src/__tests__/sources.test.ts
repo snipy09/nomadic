@@ -134,25 +134,23 @@ describe('official API adapters', () => {
   });
 
   it('Remotive: parses salary text and job_type', async () => {
-    const fetch = vi
-      .fn()
-      .mockResolvedValue(
-        json({
-          jobs: [
-            {
-              id: 7,
-              url: 'https://remotive.com/remote-jobs/software-dev/x-7',
-              title: 'DevOps Engineer',
-              company_name: 'Ops Co',
-              job_type: 'contract',
-              publication_date: '2026-09-29T08:00:00',
-              candidate_required_location: 'Worldwide',
-              salary: '$80k - $100k',
-              description: '<b>K8s</b>',
-            },
-          ],
-        })
-      );
+    const fetch = vi.fn().mockResolvedValue(
+      json({
+        jobs: [
+          {
+            id: 7,
+            url: 'https://remotive.com/remote-jobs/software-dev/x-7',
+            title: 'DevOps Engineer',
+            company_name: 'Ops Co',
+            job_type: 'contract',
+            publication_date: '2026-09-29T08:00:00',
+            candidate_required_location: 'Worldwide',
+            salary: '$80k - $100k',
+            description: '<b>K8s</b>',
+          },
+        ],
+      })
+    );
     const [job] = await fetchRemotive(fetch);
     expect(job).toMatchObject({
       source: 'remotive',
@@ -256,9 +254,22 @@ describe('legacy adapters', () => {
 describe('selectSources (tiers)', () => {
   it('defaults to tier 1 + 2; tier 3 is opt-in', () => {
     const ids = selectSources({ env: {} }).map((s) => s.id);
-    expect(ids).toEqual(['greenhouse', 'lever', 'ashby', 'remotive', 'internshala', 'careers', 'unstop', 'rss', 'arbeitnow', 'jobicy']);
+    expect(ids).toEqual([
+      'greenhouse',
+      'lever',
+      'ashby',
+      'remotive',
+      'internshala',
+      'careers',
+      'unstop',
+      'rss',
+      'arbeitnow',
+      'jobicy',
+    ]);
     // Adzuna needs its app id and key; with them it joins the default set.
-    expect(selectSources({ env: { ADZUNA_APP_ID: 'id', ADZUNA_APP_KEY: 'key' } }).some((s) => s.id === 'adzuna')).toBe(true);
+    expect(selectSources({ env: { ADZUNA_APP_ID: 'id', ADZUNA_APP_KEY: 'key' } }).some((s) => s.id === 'adzuna')).toBe(
+      true
+    );
     expect(selectSources({ sources: ['adzuna'], env: {} }).map((s) => s.id)).toEqual(['adzuna']);
     expect(selectSources({ includeTier3: true, env: {} }).some((s) => s.tier === 3)).toBe(true);
     expect(selectSources({ env: { SCRAPER_ENABLE_TIER3: '1' } }).some((s) => s.id === 'naukri')).toBe(true);

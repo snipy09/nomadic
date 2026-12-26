@@ -11,7 +11,9 @@ const activeSession = {
 
 vi.mock('electron', () => ({ app: { getPath: () => '/tmp/nomadic-test' } }));
 vi.mock('../db.js', () => ({ getDb: () => ({ run: dbRun, exec: () => [] }), persistDb: vi.fn() }));
-vi.mock('../device.js', () => ({ getDeviceIdentifier: () => ({ deviceFingerprint: 'fp-1', deviceName: 'Test Laptop' }) }));
+vi.mock('../device.js', () => ({
+  getDeviceIdentifier: () => ({ deviceFingerprint: 'fp-1', deviceName: 'Test Laptop' }),
+}));
 vi.mock('../services/app-context.js', () => ({ log: (msg: string) => logMock(msg) }));
 vi.mock('../services/session.js', () => ({
   session: { userId: null, sessionToken: null, deviceFingerprint: null, deviceName: null },
@@ -99,19 +101,30 @@ describe('requestPasswordReset', () => {
 describe('confirmPasswordReset', () => {
   it('applies the same password rule as sign-up before calling the server', async () => {
     const res = await confirmPasswordReset({ email: 'a@b.co', code: '123456', newPassword: '  12345  ' });
-    expect(res).toMatchObject({ success: false, code: 'invalid_password', error: 'Password must be at least 6 characters.' });
+    expect(res).toMatchObject({
+      success: false,
+      code: 'invalid_password',
+      error: 'Password must be at least 6 characters.',
+    });
     expect(rpc).not.toHaveBeenCalled();
   });
 
   it('confirms with the server and refreshes the offline cache with the new password', async () => {
     rpc.mockResolvedValue({ data: [{ ok: true, reason: 'ok' }], error: null });
-    const res = await confirmPasswordReset({ email: 'Asha@Example.com', code: ' 042917 ', newPassword: ' newpass123 ' });
+    const res = await confirmPasswordReset({
+      email: 'Asha@Example.com',
+      code: ' 042917 ',
+      newPassword: ' newpass123 ',
+    });
     expect(res).toEqual({ success: true });
     expect(rpc).toHaveBeenCalledWith('confirm_password_reset', {
-      p_email: 'asha@example.com', p_code: '042917', p_new_password: 'newpass123',
+      p_email: 'asha@example.com',
+      p_code: '042917',
+      p_new_password: 'newpass123',
     });
     expect(dbRun).toHaveBeenCalledWith('UPDATE user_cache SET password_hash = ? WHERE email = ?', [
-      hashLogin('asha@example.com', 'newpass123'), 'asha@example.com',
+      hashLogin('asha@example.com', 'newpass123'),
+      'asha@example.com',
     ]);
     expect(loggedText()).not.toContain('042917');
     expect(loggedText()).not.toContain('newpass123');
@@ -151,7 +164,10 @@ describe('email verification', () => {
     fetchMock.mockResolvedValue(reply(200, { ok: true }));
     expect(await sendVerificationEmail()).toEqual({ success: true, alreadyVerified: false });
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
-      purpose: 'verify', user_id: USER_ID, session_token: 'tok', device_fingerprint: 'fp-1',
+      purpose: 'verify',
+      user_id: USER_ID,
+      session_token: 'tok',
+      device_fingerprint: 'fp-1',
     });
   });
 
@@ -175,10 +191,17 @@ describe('email verification', () => {
     rpc.mockResolvedValueOnce({ data: [{ ok: true, reason: 'ok', verified_at: '2026-10-03T10:00:00Z' }], error: null });
     expect(await confirmEmailVerification({ code: '123456' })).toEqual({ success: true, alreadyVerified: false });
     expect(rpc).toHaveBeenCalledWith('confirm_email_verification', {
-      p_user_id: USER_ID, p_session_token: 'tok', p_device_fingerprint: 'fp-1', p_code: '123456',
+      p_user_id: USER_ID,
+      p_session_token: 'tok',
+      p_device_fingerprint: 'fp-1',
+      p_code: '123456',
     });
     rpc.mockResolvedValueOnce({ data: [{ ok: false, reason: 'whatever' }], error: null });
-    expect(await confirmEmailVerification({ code: '000000' })).toEqual({ success: false, code: 'invalid_code', error: INVALID_CODE_MESSAGE });
+    expect(await confirmEmailVerification({ code: '000000' })).toEqual({
+      success: false,
+      code: 'invalid_code',
+      error: INVALID_CODE_MESSAGE,
+    });
     rpc.mockResolvedValueOnce({ data: [{ ok: false, reason: 'unauthorized' }], error: null });
     expect((await confirmEmailVerification({ code: '000000' })).code).toBe('unauthorized');
   });
@@ -186,8 +209,16 @@ describe('email verification', () => {
   it('reads the verification status', async () => {
     activeSession.value = { userId: USER_ID, sessionToken: 'tok', deviceFingerprint: 'fp-1' };
     rpc.mockResolvedValueOnce({ data: [{ ok: true, email: 'a@b.co', verified_at: null }], error: null });
-    expect(await getEmailVerificationStatus()).toEqual({ success: true, verified: false, verifiedAt: null, email: 'a@b.co' });
-    rpc.mockResolvedValueOnce({ data: [{ ok: true, email: 'a@b.co', verified_at: '2026-10-03T10:00:00Z' }], error: null });
+    expect(await getEmailVerificationStatus()).toEqual({
+      success: true,
+      verified: false,
+      verifiedAt: null,
+      email: 'a@b.co',
+    });
+    rpc.mockResolvedValueOnce({
+      data: [{ ok: true, email: 'a@b.co', verified_at: '2026-10-03T10:00:00Z' }],
+      error: null,
+    });
     expect(await getEmailVerificationStatus()).toMatchObject({ success: true, verified: true });
     rpc.mockResolvedValueOnce({ data: [{ ok: false }], error: null });
     expect(await getEmailVerificationStatus()).toEqual({ success: false, code: 'unauthorized' });
@@ -201,9 +232,15 @@ describe('IPC schemas', () => {
     expect(passwordResetRequestArgs[0].safeParse({ email: 'a@b.co' }).success).toBe(true);
     expect(passwordResetRequestArgs[0].safeParse({ email: 'nope' }).success).toBe(false);
     expect(passwordResetRequestArgs[0].safeParse({ email: 'a@b.co', extra: 1 }).success).toBe(false);
-    expect(passwordResetConfirmArgs[0].safeParse({ email: 'a@b.co', code: '123456', newPassword: 'x' }).success).toBe(true);
-    expect(passwordResetConfirmArgs[0].safeParse({ email: 'a@b.co', code: '12345', newPassword: 'secret' }).success).toBe(false);
-    expect(passwordResetConfirmArgs[0].safeParse({ email: 'a@b.co', code: '12a456', newPassword: 'secret' }).success).toBe(false);
+    expect(passwordResetConfirmArgs[0].safeParse({ email: 'a@b.co', code: '123456', newPassword: 'x' }).success).toBe(
+      true
+    );
+    expect(
+      passwordResetConfirmArgs[0].safeParse({ email: 'a@b.co', code: '12345', newPassword: 'secret' }).success
+    ).toBe(false);
+    expect(
+      passwordResetConfirmArgs[0].safeParse({ email: 'a@b.co', code: '12a456', newPassword: 'secret' }).success
+    ).toBe(false);
     expect(emailVerificationConfirmArgs[0].safeParse({ code: ' 123456 ' }).success).toBe(true);
     expect(emailVerificationConfirmArgs[0].safeParse({ code: '1234567' }).success).toBe(false);
   });

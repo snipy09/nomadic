@@ -1,5 +1,9 @@
 import type { Tone } from '@nomadic/ui';
-import { MANUAL_APPLICATION_KEY_PREFIX, USER_APPLICATION_STATUSES, type UserApplicationStatus } from '@nomadic/app-core/shared/ipc';
+import {
+  MANUAL_APPLICATION_KEY_PREFIX,
+  USER_APPLICATION_STATUSES,
+  type UserApplicationStatus,
+} from '@nomadic/app-core/shared/ipc';
 import type { Application, ApplicationStatusEvent } from '../../types';
 
 /**
@@ -19,14 +23,28 @@ export interface Stage {
 
 /** Kanban columns, in pipeline order. */
 export const STAGES: readonly Stage[] = [
-  { id: 'attention', label: 'Needs action', dropStatus: null, empty: 'Automated applies that did not finish show up here.' },
+  {
+    id: 'attention',
+    label: 'Needs action',
+    dropStatus: null,
+    empty: 'Automated applies that did not finish show up here.',
+  },
   { id: 'applied', label: 'Applied', dropStatus: 'applied', empty: 'Nothing waiting on a reply.' },
-  { id: 'interviewing', label: 'Interviewing', dropStatus: 'interviewing', empty: 'Move an application here when you hear back.' },
+  {
+    id: 'interviewing',
+    label: 'Interviewing',
+    dropStatus: 'interviewing',
+    empty: 'Move an application here when you hear back.',
+  },
   { id: 'offer', label: 'Offer', dropStatus: 'offered', empty: 'No offers yet.' },
   { id: 'closed', label: 'Closed', dropStatus: 'rejected', empty: 'Rejected and withdrawn applications.' },
 ];
 
-interface StatusMeta { label: string; stage: StageId; tone: Tone }
+interface StatusMeta {
+  label: string;
+  stage: StageId;
+  tone: Tone;
+}
 
 /** Every status the app writes (user moves and the apply engine). */
 const STATUS_META: Record<string, StatusMeta> = {
@@ -89,7 +107,13 @@ export function formatDate(ts: string | null | undefined): string {
 export function formatDateTime(ts: string | null | undefined): string {
   const ms = parseTimestamp(ts);
   if (Number.isNaN(ms)) return 'Unknown time';
-  return new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return new Date(ms).toLocaleString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
 }
 
 /** Most recent of applied date, last update and last history entry. */
@@ -117,7 +141,10 @@ export function addDays(from: string, days: number): string {
 export type FollowUpState = 'overdue' | 'today' | 'upcoming';
 
 /** Closed applications never need a follow-up, whatever date is stored. */
-export function followUpState(app: Pick<Application, 'follow_up_at' | 'status'>, today: string = localDay()): FollowUpState | null {
+export function followUpState(
+  app: Pick<Application, 'follow_up_at' | 'status'>,
+  today: string = localDay()
+): FollowUpState | null {
   const at = app.follow_up_at;
   if (!at || stageOf(app.status) === 'closed') return null;
   return at < today ? 'overdue' : at === today ? 'today' : 'upcoming';
@@ -126,11 +153,17 @@ export function followUpState(app: Pick<Application, 'follow_up_at' | 'status'>,
 /** Applications whose follow-up is today or earlier, oldest date first. */
 export function dueFollowUps(apps: Application[], today: string = localDay()): Application[] {
   return apps
-    .filter((a) => { const s = followUpState(a, today); return s === 'overdue' || s === 'today'; })
+    .filter((a) => {
+      const s = followUpState(a, today);
+      return s === 'overdue' || s === 'today';
+    })
     .sort((a, b) => (a.follow_up_at ?? '').localeCompare(b.follow_up_at ?? '') || a.company.localeCompare(b.company));
 }
 
-export function followUpLabel(app: Pick<Application, 'follow_up_at' | 'status'>, today: string = localDay()): string | null {
+export function followUpLabel(
+  app: Pick<Application, 'follow_up_at' | 'status'>,
+  today: string = localDay()
+): string | null {
   const s = followUpState(app, today);
   if (!s) return null;
   if (s === 'today') return 'Follow up today';
@@ -171,21 +204,31 @@ export function matchesSearch(app: Application, search: string): boolean {
 }
 
 export function filterApplications(apps: Application[], f: ApplicationFilters): Application[] {
-  return apps.filter((a) =>
-    matchesSearch(a, f.search) &&
-    (f.stage === 'all' || stageOf(a.status) === f.stage) &&
-    (f.mode === 'all' || (a.mode || '') === f.mode));
+  return apps.filter(
+    (a) =>
+      matchesSearch(a, f.search) &&
+      (f.stage === 'all' || stageOf(a.status) === f.stage) &&
+      (f.mode === 'all' || (a.mode || '') === f.mode)
+  );
 }
 
 export function sortApplications(apps: Application[], sort: SortKey): Application[] {
   const out = [...apps];
   const byId = (a: Application, b: Application) => (b.id ?? 0) - (a.id ?? 0);
   if (sort === 'company') {
-    out.sort((a, b) => a.company.localeCompare(b.company, 'en', { sensitivity: 'base' }) || a.title.localeCompare(b.title) || byId(a, b));
+    out.sort(
+      (a, b) =>
+        a.company.localeCompare(b.company, 'en', { sensitivity: 'base' }) ||
+        a.title.localeCompare(b.title) ||
+        byId(a, b)
+    );
   } else if (sort === 'activity') {
     out.sort((a, b) => lastActivity(b) - lastActivity(a) || byId(a, b));
   } else {
-    const t = (a: Application) => { const n = parseTimestamp(a.applied_at); return Number.isNaN(n) ? 0 : n; };
+    const t = (a: Application) => {
+      const n = parseTimestamp(a.applied_at);
+      return Number.isNaN(n) ? 0 : n;
+    };
     out.sort((a, b) => t(b) - t(a) || byId(a, b));
   }
   return out;

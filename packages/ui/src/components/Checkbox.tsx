@@ -3,8 +3,7 @@ import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
 import { Check, Minus } from 'lucide-react';
 import { cn, focusRing } from '../utils';
 
-export interface CheckboxProps
-  extends Omit<React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>, 'children'> {
+export interface CheckboxProps extends Omit<React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>, 'children'> {
   label?: React.ReactNode;
   description?: React.ReactNode;
   invalid?: boolean;
@@ -13,7 +12,7 @@ export interface CheckboxProps
 /** Checkbox with optional label/description. Supports `checked="indeterminate"`. Space toggles. */
 export const Checkbox = React.forwardRef<HTMLButtonElement, CheckboxProps>(function Checkbox(
   { label, description, invalid, id, className, disabled, ...rest },
-  ref,
+  ref
 ) {
   const autoId = React.useId().replace(/:/g, '');
   const controlId = id ?? `nm-cbx-${autoId}`;
@@ -33,7 +32,7 @@ export const Checkbox = React.forwardRef<HTMLButtonElement, CheckboxProps>(funct
         'disabled:cursor-not-allowed disabled:opacity-50',
         invalid && 'border-danger',
         focusRing,
-        !label && className,
+        !label && className
       )}
       {...rest}
     >

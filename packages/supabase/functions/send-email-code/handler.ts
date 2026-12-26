@@ -91,17 +91,26 @@ export async function sendWithResend(
     const res = await deps.fetch(RESEND_ENDPOINT, {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: sender, to: [to], subject: content.subject, text: content.text, html: content.html }),
+      body: JSON.stringify({
+        from: sender,
+        to: [to],
+        subject: content.subject,
+        text: content.text,
+        html: content.html,
+      }),
     });
     if (res.ok) return true;
     let name = '';
     try {
       const body = (await res.json()) as { name?: unknown };
       name = typeof body?.name === 'string' ? body.name : '';
-    } catch { /* body is optional */ }
-    const hint = sender === DEFAULT_FROM && (res.status === 403 || res.status === 422)
-      ? ' (the default onboarding@resend.dev sender only delivers to the Resend account owner; verify a domain and set the email_from secret)'
-      : '';
+    } catch {
+      /* body is optional */
+    }
+    const hint =
+      sender === DEFAULT_FROM && (res.status === 403 || res.status === 422)
+        ? ' (the default onboarding@resend.dev sender only delivers to the Resend account owner; verify a domain and set the email_from secret)'
+        : '';
     log(`[send-email-code] Resend refused the email: HTTP ${res.status}${name ? ` ${name}` : ''}${hint}`);
     return false;
   } catch {

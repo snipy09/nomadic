@@ -28,7 +28,7 @@ async function test() {
     const page = await browser.newPage();
     await page.goto('https://example.com', { waitUntil: 'domcontentloaded' });
     console.log('4. Navigated to example.com!');
-    await new Promise(r => setTimeout(r, 2000));
+    await new Promise((r) => setTimeout(r, 2000));
     await browser.close();
     console.log('5. Closed!');
   } catch (err) {

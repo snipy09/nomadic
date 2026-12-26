@@ -87,9 +87,14 @@ async function verifyRs256(jwk: RsaJwk, signingInput: string, signature: Uint8Ar
     { kty: 'RSA', n: jwk.n, e: jwk.e, alg: 'RS256', ext: true },
     { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
     false,
-    ['verify'],
+    ['verify']
   );
-  return crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, signature as BufferSource, new TextEncoder().encode(signingInput));
+  return crypto.subtle.verify(
+    'RSASSA-PKCS1-v1_5',
+    key,
+    signature as BufferSource,
+    new TextEncoder().encode(signingInput)
+  );
 }
 
 function findKey(jwks: Jwks | undefined, kid: string): RsaJwk | undefined {
@@ -97,7 +102,9 @@ function findKey(jwks: Jwks | undefined, kid: string): RsaJwk | undefined {
 }
 
 export async function verifyGoogleIdToken(token: string, opts: VerifyOptions): Promise<VerifyResult> {
-  const audiences = (Array.isArray(opts.audience) ? opts.audience : [opts.audience]).filter((a) => typeof a === 'string' && a);
+  const audiences = (Array.isArray(opts.audience) ? opts.audience : [opts.audience]).filter(
+    (a) => typeof a === 'string' && a
+  );
   if (audiences.length === 0) return { ok: false, error: 'bad_audience' };
   if (typeof token !== 'string' || token.length > 8192) return { ok: false, error: 'malformed' };
   const parts = token.split('.');
@@ -133,7 +140,8 @@ export async function verifyGoogleIdToken(token: string, opts: VerifyOptions): P
   if (typeof claims.iss !== 'string' || !GOOGLE_ISSUERS.includes(claims.iss)) return { ok: false, error: 'bad_issuer' };
 
   const aud = claims.aud;
-  const audOk = typeof aud === 'string' ? audiences.includes(aud) : Array.isArray(aud) && aud.some((a) => audiences.includes(a));
+  const audOk =
+    typeof aud === 'string' ? audiences.includes(aud) : Array.isArray(aud) && aud.some((a) => audiences.includes(a));
   if (!audOk) return { ok: false, error: 'bad_audience' };
 
   const now = opts.nowSeconds ?? Math.floor(Date.now() / 1000);
@@ -146,7 +154,8 @@ export async function verifyGoogleIdToken(token: string, opts: VerifyOptions): P
   const sub = typeof claims.sub === 'string' ? claims.sub : '';
   const email = typeof claims.email === 'string' ? claims.email.trim().toLowerCase() : '';
   if (!sub || !email) return { ok: false, error: 'missing_claims' };
-  if (claims.email_verified !== true && claims.email_verified !== 'true') return { ok: false, error: 'email_not_verified' };
+  if (claims.email_verified !== true && claims.email_verified !== 'true')
+    return { ok: false, error: 'email_not_verified' };
 
   const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
   return {

@@ -34,10 +34,41 @@ const entry = (over: Partial<PracticeEntry> & { id: string }): PracticeEntry => 
 });
 
 const ENTRIES: PracticeEntry[] = [
-  entry({ id: 'lc:two-sum', title: 'Two Sum', difficulty: 'easy', topics: ['Array', 'Hash Table'], companies: [{ name: 'Acme', frequency: 40 }, { name: 'Beta', frequency: 90 }], link: 'https://leetcode.com/problems/two-sum/' }),
-  entry({ id: 'lc:lru-cache', title: 'LRU Cache', difficulty: 'medium', topics: ['Design', 'Hash Table'], companies: [{ name: 'Acme', frequency: 95 }], link: 'https://leetcode.com/problems/lru-cache/' }),
-  entry({ id: 'roleq:virtual-dom', kind: 'question', title: 'Explain the virtual DOM', difficulty: null, topics: ['Frontend & UI Engineering'], roles: ['frontend'] }),
-  entry({ id: 'roleq:kafka', kind: 'question', title: 'How does Kafka order messages?', difficulty: null, topics: ['Backend & Systems Architecture'], roles: ['backend'] }),
+  entry({
+    id: 'lc:two-sum',
+    title: 'Two Sum',
+    difficulty: 'easy',
+    topics: ['Array', 'Hash Table'],
+    companies: [
+      { name: 'Acme', frequency: 40 },
+      { name: 'Beta', frequency: 90 },
+    ],
+    link: 'https://leetcode.com/problems/two-sum/',
+  }),
+  entry({
+    id: 'lc:lru-cache',
+    title: 'LRU Cache',
+    difficulty: 'medium',
+    topics: ['Design', 'Hash Table'],
+    companies: [{ name: 'Acme', frequency: 95 }],
+    link: 'https://leetcode.com/problems/lru-cache/',
+  }),
+  entry({
+    id: 'roleq:virtual-dom',
+    kind: 'question',
+    title: 'Explain the virtual DOM',
+    difficulty: null,
+    topics: ['Frontend & UI Engineering'],
+    roles: ['frontend'],
+  }),
+  entry({
+    id: 'roleq:kafka',
+    kind: 'question',
+    title: 'How does Kafka order messages?',
+    difficulty: null,
+    topics: ['Backend & Systems Architecture'],
+    roles: ['backend'],
+  }),
 ];
 
 describe('filterEntries', () => {
@@ -47,7 +78,10 @@ describe('filterEntries', () => {
   });
 
   it('filters by kind, difficulty and topic', () => {
-    expect(filterEntries(ENTRIES, { ...EMPTY_FILTERS, kind: 'question' }).map((e) => e.id)).toEqual(['roleq:virtual-dom', 'roleq:kafka']);
+    expect(filterEntries(ENTRIES, { ...EMPTY_FILTERS, kind: 'question' }).map((e) => e.id)).toEqual([
+      'roleq:virtual-dom',
+      'roleq:kafka',
+    ]);
     expect(filterEntries(ENTRIES, { ...EMPTY_FILTERS, difficulty: 'easy' }).map((e) => e.id)).toEqual(['lc:two-sum']);
     expect(filterEntries(ENTRIES, { ...EMPTY_FILTERS, topic: 'Hash Table' })).toHaveLength(2);
   });
@@ -58,7 +92,10 @@ describe('filterEntries', () => {
   });
 
   it('filters by company and sorts by how often that company asks it', () => {
-    expect(filterEntries(ENTRIES, { ...EMPTY_FILTERS, company: 'Acme' }).map((e) => e.id)).toEqual(['lc:lru-cache', 'lc:two-sum']);
+    expect(filterEntries(ENTRIES, { ...EMPTY_FILTERS, company: 'Acme' }).map((e) => e.id)).toEqual([
+      'lc:lru-cache',
+      'lc:two-sum',
+    ]);
     expect(filterEntries(ENTRIES, { ...EMPTY_FILTERS, company: 'Beta' }).map((e) => e.id)).toEqual(['lc:two-sum']);
   });
 
@@ -76,18 +113,42 @@ describe('attempts', () => {
   const now = new Date('2026-10-03T10:00:00.000Z');
 
   it('builds a self-graded attempt from an entry', () => {
-    const a = buildAttempt(ENTRIES[0], { grading: 'self', result: 'partial', mode: 'single', durationS: 61.4, now, id: '00000000-0000-4000-8000-000000000001' });
+    const a = buildAttempt(ENTRIES[0], {
+      grading: 'self',
+      result: 'partial',
+      mode: 'single',
+      durationS: 61.4,
+      now,
+      id: '00000000-0000-4000-8000-000000000001',
+    });
     expect(a).toEqual({
-      id: '00000000-0000-4000-8000-000000000001', entry_id: 'lc:two-sum', entry_kind: 'problem', skill_id: null,
-      topics: ['Array', 'Hash Table'], difficulty: 'easy', grading: 'self', outcome: 'partial', score: 0.5,
-      mode: 'single', mock_id: null, duration_s: 61, created_at: now.toISOString(),
+      id: '00000000-0000-4000-8000-000000000001',
+      entry_id: 'lc:two-sum',
+      entry_kind: 'problem',
+      skill_id: null,
+      topics: ['Array', 'Hash Table'],
+      difficulty: 'easy',
+      grading: 'self',
+      outcome: 'partial',
+      score: 0.5,
+      mode: 'single',
+      mock_id: null,
+      duration_s: 61,
+      created_at: now.toISOString(),
     });
   });
 
   it('derives the outcome from a quiz score', () => {
-    expect(buildAttempt(ENTRIES[0], { grading: 'quiz', result: 1, mode: 'mock', mockId: 'm', durationS: 5 })).toMatchObject({ outcome: 'solved', score: 1, mock_id: 'm' });
-    expect(buildAttempt(ENTRIES[0], { grading: 'quiz', result: 0.25, mode: 'single', durationS: 5 })).toMatchObject({ outcome: 'partial', score: 0.25 });
-    expect(buildAttempt(ENTRIES[0], { grading: 'quiz', result: 0, mode: 'single', durationS: 5 }).outcome).toBe('unsolved');
+    expect(
+      buildAttempt(ENTRIES[0], { grading: 'quiz', result: 1, mode: 'mock', mockId: 'm', durationS: 5 })
+    ).toMatchObject({ outcome: 'solved', score: 1, mock_id: 'm' });
+    expect(buildAttempt(ENTRIES[0], { grading: 'quiz', result: 0.25, mode: 'single', durationS: 5 })).toMatchObject({
+      outcome: 'partial',
+      score: 0.25,
+    });
+    expect(buildAttempt(ENTRIES[0], { grading: 'quiz', result: 0, mode: 'single', durationS: 5 }).outcome).toBe(
+      'unsolved'
+    );
   });
 
   it('keeps the latest attempt per entry', () => {
@@ -141,14 +202,22 @@ describe('mock interview', () => {
 describe('AI rubric feedback client', () => {
   it('is unavailable and never produces feedback', async () => {
     expect(unavailableFeedbackClient.availability().available).toBe(false);
-    await expect(unavailableFeedbackClient.request({ entryId: 'x', question: 'q', answer: 'a', rubric: ANSWER_RUBRIC })).rejects.toThrow(/not available/);
+    await expect(
+      unavailableFeedbackClient.request({ entryId: 'x', question: 'q', answer: 'a', rubric: ANSWER_RUBRIC })
+    ).rejects.toThrow(/not available/);
   });
 
   it('rejects replies that misquote the answer or skip criteria', () => {
     const answer = 'I would use a hash map  to store seen values.\nThen scan once.';
-    const good = { summary: '', items: ANSWER_RUBRIC.map((r) => ({ criterionId: r.id, score: 3, quote: 'use a hash map to store', comment: '' })) };
+    const good = {
+      summary: '',
+      items: ANSWER_RUBRIC.map((r) => ({ criterionId: r.id, score: 3, quote: 'use a hash map to store', comment: '' })),
+    };
     expect(validateRubricFeedback(answer, ANSWER_RUBRIC, good)).toEqual([]);
-    const bad = { summary: '', items: [{ criterionId: 'correctness', score: 7, quote: 'uses a binary tree', comment: '' }] };
+    const bad = {
+      summary: '',
+      items: [{ criterionId: 'correctness', score: 7, quote: 'uses a binary tree', comment: '' }],
+    };
     const problems = validateRubricFeedback(answer, ANSWER_RUBRIC, bad);
     expect(problems).toContain('Score for "correctness" is out of range.');
     expect(problems).toContain('Quote for "correctness" is not in the answer.');
@@ -158,8 +227,20 @@ describe('AI rubric feedback client', () => {
 
 describe('company sets for the resource vault', () => {
   it('groups problems per company by frequency', () => {
-    const sets = companySetsFromCatalog({ version: 'v', entries: ENTRIES, companies: [{ name: 'Acme', problemCount: 2 }, { name: 'Beta', problemCount: 1 }] });
+    const sets = companySetsFromCatalog({
+      version: 'v',
+      entries: ENTRIES,
+      companies: [
+        { name: 'Acme', problemCount: 2 },
+        { name: 'Beta', problemCount: 1 },
+      ],
+    });
     expect(sets.Acme.problems.map((p) => p.title)).toEqual(['LRU Cache', 'Two Sum']);
-    expect(sets.Beta).toMatchObject({ questionCount: 1, problems: [{ title: 'Two Sum', difficulty: 'EASY', link: 'https://leetcode.com/problems/two-sum/', frequency: '90' }] });
+    expect(sets.Beta).toMatchObject({
+      questionCount: 1,
+      problems: [
+        { title: 'Two Sum', difficulty: 'EASY', link: 'https://leetcode.com/problems/two-sum/', frequency: '90' },
+      ],
+    });
   });
 });

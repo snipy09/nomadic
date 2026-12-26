@@ -4,12 +4,17 @@ import { resolve } from 'node:path';
 import { MAC_DOWNLOAD, macChecksumsPath, macDownloadPath } from '@nomadic/config';
 import { archFromGpuRenderer, detectMac, isMacNavigator } from '../mac-download';
 
-const SAFARI_MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15';
-const WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
+const SAFARI_MAC =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15';
+const WINDOWS =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 
 describe('Mac download detection', () => {
   it('uses Chromium client hints when available', async () => {
-    const nav = { userAgent: SAFARI_MAC, userAgentData: { platform: 'macOS', getHighEntropyValues: async () => ({ architecture: 'arm' }) } };
+    const nav = {
+      userAgent: SAFARI_MAC,
+      userAgentData: { platform: 'macOS', getHighEntropyValues: async () => ({ architecture: 'arm' }) },
+    };
     expect(await detectMac(nav, () => null)).toEqual({ isMac: true, arch: 'arm64' });
     nav.userAgentData.getHighEntropyValues = async () => ({ architecture: 'x86' });
     expect(await detectMac(nav, () => null)).toEqual({ isMac: true, arch: 'x64' });
@@ -17,7 +22,10 @@ describe('Mac download detection', () => {
 
   it('falls back to the GPU name, and stays unknown when Safari only says "Apple GPU"', async () => {
     expect(await detectMac({ userAgent: SAFARI_MAC }, () => 'Apple M2 Pro')).toEqual({ isMac: true, arch: 'arm64' });
-    expect(await detectMac({ userAgent: SAFARI_MAC }, () => 'Intel(R) Iris(TM) Plus Graphics 655')).toEqual({ isMac: true, arch: 'x64' });
+    expect(await detectMac({ userAgent: SAFARI_MAC }, () => 'Intel(R) Iris(TM) Plus Graphics 655')).toEqual({
+      isMac: true,
+      arch: 'x64',
+    });
     expect(await detectMac({ userAgent: SAFARI_MAC }, () => 'Apple GPU')).toEqual({ isMac: true, arch: null });
     expect(archFromGpuRenderer('AMD Radeon Pro 5500M')).toBe('x64');
   });

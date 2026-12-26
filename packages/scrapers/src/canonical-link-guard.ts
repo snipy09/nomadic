@@ -45,7 +45,13 @@ export function validateCanonicalJobUrl(rawUrl: string): CanonicalGuardResult {
       parsed.search.includes('query=')
     ) {
       // Check if it's a known direct ATS that needs a sub-path
-      if (host.includes('elastic.co') || host.includes('greenhouse.io') || host.includes('lever.co') || host.includes('ashbyhq.com') || host.includes('internshala.com')) {
+      if (
+        host.includes('elastic.co') ||
+        host.includes('greenhouse.io') ||
+        host.includes('lever.co') ||
+        host.includes('ashbyhq.com') ||
+        host.includes('internshala.com')
+      ) {
         const segments = pathname.split('/').filter(Boolean);
         if (segments.length < 2 && !pathname.includes('/detail/') && !pathname.includes('/jobs/')) {
           return { isValid: false, platform: 'generic', cleanUrl: trimmed, rejectionReason: 'directory_root_rejected' };
@@ -72,7 +78,12 @@ export function validateCanonicalJobUrl(rawUrl: string): CanonicalGuardResult {
       if (pathname.includes('/jobs/') && pathname.split('/jobs/')[1]?.length > 0) {
         return { isValid: true, platform: 'greenhouse', cleanUrl: trimmed.split('#')[0] };
       }
-      return { isValid: false, platform: 'greenhouse', cleanUrl: trimmed, rejectionReason: 'greenhouse_missing_job_id' };
+      return {
+        isValid: false,
+        platform: 'greenhouse',
+        cleanUrl: trimmed,
+        rejectionReason: 'greenhouse_missing_job_id',
+      };
     }
 
     // ── 3. ASHBY ────────────────────────────────────────────────────────────
@@ -97,7 +108,12 @@ export function validateCanonicalJobUrl(rawUrl: string): CanonicalGuardResult {
           return { isValid: true, platform: 'internshala', cleanUrl: `https://internshala.com${pathname}` };
         }
       }
-      return { isValid: false, platform: 'internshala', cleanUrl: trimmed, rejectionReason: 'internshala_missing_detail_slug' };
+      return {
+        isValid: false,
+        platform: 'internshala',
+        cleanUrl: trimmed,
+        rejectionReason: 'internshala_missing_detail_slug',
+      };
     }
 
     // ── 5. SMARTRECRUITERS ─────────────────────────────────────────────────
@@ -106,7 +122,12 @@ export function validateCanonicalJobUrl(rawUrl: string): CanonicalGuardResult {
       if (segments.length >= 2) {
         return { isValid: true, platform: 'smartrecruiters', cleanUrl: trimmed };
       }
-      return { isValid: false, platform: 'smartrecruiters', cleanUrl: trimmed, rejectionReason: 'smartrecruiters_missing_job_id' };
+      return {
+        isValid: false,
+        platform: 'smartrecruiters',
+        cleanUrl: trimmed,
+        rejectionReason: 'smartrecruiters_missing_job_id',
+      };
     }
 
     // ── 6. REMOTIVE ────────────────────────────────────────────────────────

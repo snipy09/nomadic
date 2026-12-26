@@ -36,7 +36,8 @@ export function doneTaskIds(done: Set<string>, schedule: Schedule | null): Set<s
   for (const k of done) if (!k.includes('@')) out.add(k);
   if (schedule) {
     const parts = new Map<string, string[]>();
-    for (const d of schedule.days) for (const e of d.tasks) if (e.parts > 1) parts.set(e.task_id, [...(parts.get(e.task_id) ?? []), entryKey(e)]);
+    for (const d of schedule.days)
+      for (const e of d.tasks) if (e.parts > 1) parts.set(e.task_id, [...(parts.get(e.task_id) ?? []), entryKey(e)]);
     for (const [id, keys] of parts) if (keys.every((k) => done.has(k))) out.add(id);
   }
   return out;
@@ -83,10 +84,15 @@ export function moduleProgress(tasks: PlanTask[], doneIds: Set<string>, schedule
     if (d && (!m.finish_date || d > m.finish_date)) m.finish_date = d;
     map.set(t.module_id, m);
   }
-  return [...map.values()].map((m) => ({ ...m, percent: m.minutes_total ? Math.round((m.minutes_done / m.minutes_total) * 100) : 0 }));
+  return [...map.values()].map((m) => ({
+    ...m,
+    percent: m.minutes_total ? Math.round((m.minutes_done / m.minutes_total) * 100) : 0,
+  }));
 }
 
-export function streamProgress(modules: ModuleProgress[]): Array<{ stream: Stream; minutes_total: number; minutes_done: number; percent: number }> {
+export function streamProgress(
+  modules: ModuleProgress[]
+): Array<{ stream: Stream; minutes_total: number; minutes_done: number; percent: number }> {
   const map = new Map<Stream, { stream: Stream; minutes_total: number; minutes_done: number; percent: number }>();
   for (const m of modules) {
     const s = map.get(m.stream) ?? { stream: m.stream, minutes_total: 0, minutes_done: 0, percent: 0 };
@@ -94,7 +100,10 @@ export function streamProgress(modules: ModuleProgress[]): Array<{ stream: Strea
     s.minutes_done += m.minutes_done;
     map.set(m.stream, s);
   }
-  return [...map.values()].map((s) => ({ ...s, percent: s.minutes_total ? Math.round((s.minutes_done / s.minutes_total) * 100) : 0 }));
+  return [...map.values()].map((s) => ({
+    ...s,
+    percent: s.minutes_total ? Math.round((s.minutes_done / s.minutes_total) * 100) : 0,
+  }));
 }
 
 export interface Forecast {
@@ -264,7 +273,9 @@ export function masteryFromProgress(index: CatalogIndex, events: LearningEvent[]
   const total = new Map<string, number>();
   const completed = new Map<string, number>();
   for (const mod of index.catalog.modules) {
-    const tasks = moduleTasks(index, { module_id: mod.id, emphasis: 'standard', skip_topics: [] }).filter((t) => t.topic_id);
+    const tasks = moduleTasks(index, { module_id: mod.id, emphasis: 'standard', skip_topics: [] }).filter(
+      (t) => t.topic_id
+    );
     const byTopic = new Map<string, PlanTask[]>();
     for (const t of tasks) byTopic.set(t.topic_id!, [...(byTopic.get(t.topic_id!) ?? []), t]);
     for (const [topicId, list] of byTopic) {

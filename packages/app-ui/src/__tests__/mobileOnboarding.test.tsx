@@ -14,8 +14,18 @@ afterEach(() => {
 });
 
 const emptyProfile = {
-  firstName: '', lastName: '', email: '', phone: '', linkedin: '', github: '', sponsorship: 'No',
-  desiredSalary: '', noticePeriod: '', resumeText: '', customAnswers: {}, onboardingCompleted: false,
+  firstName: '',
+  lastName: '',
+  email: '',
+  phone: '',
+  linkedin: '',
+  github: '',
+  sponsorship: 'No',
+  desiredSalary: '',
+  noticePeriod: '',
+  resumeText: '',
+  customAnswers: {},
+  onboardingCompleted: false,
 } as any;
 
 function stubApi() {
@@ -30,8 +40,12 @@ function stubApi() {
 const renderIt = (onComplete = vi.fn()) => {
   render(
     <UIProvider>
-      <MobileOnboarding initialProfile={emptyProfile} currentUser={{ email: 'asha@test.in', fullName: 'Asha Rao' }} onComplete={onComplete} />
-    </UIProvider>,
+      <MobileOnboarding
+        initialProfile={emptyProfile}
+        currentUser={{ email: 'asha@test.in', fullName: 'Asha Rao' }}
+        onComplete={onComplete}
+      />
+    </UIProvider>
   );
   return onComplete;
 };
@@ -75,7 +89,7 @@ describe('phone onboarding', () => {
     render(
       <UIProvider>
         <MobileOnboarding initialProfile={emptyProfile} currentUser={null} onComplete={vi.fn()} />
-      </UIProvider>,
+      </UIProvider>
     );
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Get started' }));

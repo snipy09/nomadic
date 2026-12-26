@@ -105,7 +105,13 @@ export function setStepDone(up: UserProject, stageId: string, index: number, on:
   return { ...up, steps_done: toggle(up.steps_done, stepKey(stageId, index), on), updated_at: now.toISOString() };
 }
 
-export function setCriterionDone(up: UserProject, stageId: string, criterionId: string, on: boolean, now: Date): UserProject {
+export function setCriterionDone(
+  up: UserProject,
+  stageId: string,
+  criterionId: string,
+  on: boolean,
+  now: Date
+): UserProject {
   return {
     ...up,
     criteria_done: toggle(up.criteria_done, criterionKey(stageId, criterionId), on),
@@ -141,7 +147,8 @@ export function completeStage(
     project: {
       ...up,
       stages_done,
-      stage_started_at: next && !up.stage_started_at[next.id] ? { ...up.stage_started_at, [next.id]: iso } : up.stage_started_at,
+      stage_started_at:
+        next && !up.stage_started_at[next.id] ? { ...up.stage_started_at, [next.id]: iso } : up.stage_started_at,
       status: finished ? 'done' : up.status,
       finished_at: finished ? iso : up.finished_at,
       updated_at: iso,
@@ -185,9 +192,10 @@ export function canStartProject(
 
 /** `owner/repo` from a GitHub URL (https://github.com/owner/repo[.git][/...]). */
 export function parseGithubRepo(url: string): { owner: string; repo: string } | null {
-  const m = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))\/([A-Za-z0-9._-]{1,100}?)(?:\.git)?\/?(?:[#?].*|\/.*)?$/.exec(
-    url.trim()
-  );
+  const m =
+    /^(?:https?:\/\/)?(?:www\.)?github\.com\/([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))\/([A-Za-z0-9._-]{1,100}?)(?:\.git)?\/?(?:[#?].*|\/.*)?$/.exec(
+      url.trim()
+    );
   if (!m) return null;
   if (m[2] === '.' || m[2] === '..') return null;
   return { owner: m[1], repo: m[2] };
@@ -245,7 +253,10 @@ export function evaluateRepoRules(rules: RepoRules, facts: RepoFacts): { ok: boo
   if (rules.readme_sections.length) {
     const headings = facts.readme ? readmeHeadings(facts.readme) : [];
     for (const s of rules.readme_sections) {
-      const want = s.toLowerCase().replace(/^#+\s*/, '').trim();
+      const want = s
+        .toLowerCase()
+        .replace(/^#+\s*/, '')
+        .trim();
       checks.push({ label: `README has a "${s}" section`, ok: headings.some((h) => h === want || h.startsWith(want)) });
     }
   }
@@ -289,7 +300,8 @@ export function finishKit(project: Project, up: UserProject | null): FinishKit {
           : '_Write this section._';
     return `## ${s}\n\n${body}`;
   });
-  const readme = [`# ${project.title}`, '', project.pitch, '', ...sections.flatMap((s) => [s, ''])].join('\n').trim() + '\n';
+  const readme =
+    [`# ${project.title}`, '', project.pitch, '', ...sections.flatMap((s) => [s, ''])].join('\n').trim() + '\n';
   const typed = RESUME_INPUTS.map((i) => (up?.resume_inputs[i.key] ?? '').trim()).filter(Boolean);
   const stack = project.stacks.slice(0, 3).join(', ');
   const resume_bullets = project.finish.resume_verbs.slice(0, 3).map((verb, i) => {

@@ -66,7 +66,7 @@ describe('sandbox fallback', () => {
     const exe = 'C:\\Users\\a b\\Downloads\\Nomadic-v1.0.9-portable.exe';
     const plan = planRelaunch(
       { PORTABLE_EXECUTABLE_FILE: exe, TEMP: 'C:\\Users\\a b\\AppData\\Local\\Temp', NOMADIC_DISABLE_SANDBOX: 'true' },
-      'C:\\Users\\a b\\AppData\\Local\\Temp',
+      'C:\\Users\\a b\\AppData\\Local\\Temp'
     );
     const tempDir = 'C:\\Users\\a b\\AppData\\Local\\Temp\\NomadicRestart';
     expect(plan).toEqual({

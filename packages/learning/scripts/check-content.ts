@@ -20,8 +20,12 @@ const prefix = process.argv[2];
 if (prefix) {
   for (const t of bundle.topics.filter((x) => x.id.startsWith(prefix))) {
     const tasks = t.tasks.reduce((n, k) => n + k.minutes, 0);
-    console.log(`${t.id} [${t.tier}] learn ${t.learn_minutes} min, tasks ${tasks} min, ${t.learn_items.length} learn items, ${t.quiz_item_ids.length} quiz`);
+    console.log(
+      `${t.id} [${t.tier}] learn ${t.learn_minutes} min, tasks ${tasks} min, ${t.learn_items.length} learn items, ${t.quiz_item_ids.length} quiz`
+    );
   }
 }
-console.log(`${bundle.topics.length} topics, ${bundle.practice_items.length} practice items, ${report.errors.length + bad} errors`);
+console.log(
+  `${bundle.topics.length} topics, ${bundle.practice_items.length} practice items, ${report.errors.length + bad} errors`
+);
 process.exit(report.errors.length + bad ? 1 : 0);

@@ -19,7 +19,10 @@ const BRIDGE_SHIM = `(() => {
   Object.defineProperty(window, 'nomadicBridge', { value: bridge, enumerable: false, configurable: false, writable: false });
 })();`;
 
-export async function attachPlaywrightBridge(context: BrowserContext, script: string = AGENT_SCRIPT): Promise<BridgeTransport> {
+export async function attachPlaywrightBridge(
+  context: BrowserContext,
+  script: string = AGENT_SCRIPT
+): Promise<BridgeTransport> {
   const frames = new Map<string, Frame>();
   const listeners = new Set<(data: string) => void>();
   await context.exposeBinding('__nomadicBridgePost', ({ frame }, data: string) => {
@@ -27,7 +30,9 @@ export async function attachPlaywrightBridge(context: BrowserContext, script: st
       const m = JSON.parse(data) as { t?: string; frameId?: string };
       if (m.t === 'hello' && m.frameId) frames.set(m.frameId, frame);
       if (m.t === 'bye' && m.frameId) frames.delete(m.frameId);
-    } catch { /* agent messages are JSON */ }
+    } catch {
+      /* agent messages are JSON */
+    }
     for (const l of listeners) l(data);
   });
   await context.addInitScript({ content: `${BRIDGE_SHIM}\n${script}` });
@@ -37,7 +42,8 @@ export async function attachPlaywrightBridge(context: BrowserContext, script: st
       if (!frame || frame.isDetached()) throw new Error(`frame ${frameId} is gone`);
       // Same delivery as JavaScriptReplyProxy.postMessage: a MessageEvent-like object on onmessage.
       await frame.evaluate((d) => {
-        const b = (window as unknown as { nomadicBridge?: { onmessage: ((e: { data: string }) => void) | null } }).nomadicBridge;
+        const b = (window as unknown as { nomadicBridge?: { onmessage: ((e: { data: string }) => void) | null } })
+          .nomadicBridge;
         b?.onmessage?.({ data: d });
       }, data);
     },

@@ -11,7 +11,7 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
       sum: 'Node.js runs JavaScript outside the browser on the V8 engine, with built-in modules for files, networking and processes instead of the DOM. Modern projects use **ES modules** (`"type": "module"` in `package.json`, `import`/`export`) and manage dependencies with npm. Learn to start a project, run scripts and read command-line input before touching a framework.',
       pts: [
         'Set "type": "module" in package.json so .js files use import/export; .cjs files stay CommonJS.',
-        'Built-in modules use the node: prefix, e.g. import { readFile } from \'node:fs/promises\'.',
+        "Built-in modules use the node: prefix, e.g. import { readFile } from 'node:fs/promises'.",
         'Commit package-lock.json and install with npm ci in CI for repeatable installs.',
       ],
       learn: [
@@ -25,11 +25,27 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'CLI input: util.parseArgs for flags, process.stdout.write, and non-zero exit codes on failure',
       ],
       tasks: [
-        { key: 'build-word-count-cli', kind: 'build', title: 'Build a word-count CLI that reads a file path from process.argv and prints lines, words and the 5 most common words', minutes: 40 },
+        {
+          key: 'build-word-count-cli',
+          kind: 'build',
+          title:
+            'Build a word-count CLI that reads a file path from process.argv and prints lines, words and the 5 most common words',
+          minutes: 40,
+        },
       ],
       quiz: [
-        { q: 'In a package.json with "type": "module", how is a file named config.cjs treated?', options: ['As an ES module', 'As a CommonJS module', 'As JSON', 'It cannot be loaded'], answer: 1, why: 'The .cjs extension always means CommonJS and .mjs always means ES module, whatever the package type field says.' },
-        { q: 'Which dependency range accepts 2.3.9 but rejects 2.4.0?', options: ['^2.3.0', '*', '~2.3.0', '>=2.3.0'], answer: 2, why: 'A tilde range allows patch updates only, so 2.3.x matches and 2.4.0 does not; a caret range would accept 2.4.0.' },
+        {
+          q: 'In a package.json with "type": "module", how is a file named config.cjs treated?',
+          options: ['As an ES module', 'As a CommonJS module', 'As JSON', 'It cannot be loaded'],
+          answer: 1,
+          why: 'The .cjs extension always means CommonJS and .mjs always means ES module, whatever the package type field says.',
+        },
+        {
+          q: 'Which dependency range accepts 2.3.9 but rejects 2.4.0?',
+          options: ['^2.3.0', '*', '~2.3.0', '>=2.3.0'],
+          answer: 2,
+          why: 'A tilde range allows patch updates only, so 2.3.x matches and 2.4.0 does not; a caret range would accept 2.4.0.',
+        },
       ],
     },
     {
@@ -53,12 +69,44 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Events: EventEmitter on/once/emit, and why an unhandled error event crashes the process',
       ],
       tasks: [
-        { key: 'practice-event-loop-order', kind: 'practice', title: 'Write 8 snippets mixing timers, setImmediate, nextTick and promises; predict each output, then run them to check', minutes: 25 },
-        { key: 'build-log-stream-filter', kind: 'build', title: 'Stream a large log file through a Transform that keeps only ERROR lines and gzip the result with pipeline', minutes: 40 },
+        {
+          key: 'practice-event-loop-order',
+          kind: 'practice',
+          title:
+            'Write 8 snippets mixing timers, setImmediate, nextTick and promises; predict each output, then run them to check',
+          minutes: 25,
+        },
+        {
+          key: 'build-log-stream-filter',
+          kind: 'build',
+          title:
+            'Stream a large log file through a Transform that keeps only ERROR lines and gzip the result with pipeline',
+          minutes: 40,
+        },
       ],
       quiz: [
-        { q: 'A route runs a synchronous loop that takes 2 seconds. What happens to other requests during those 2 seconds?', options: ['They run on other threads', 'They wait, because the event loop is blocked', 'Node cancels the slow request', 'They are answered from cache'], answer: 1, why: 'Your JavaScript runs on a single thread; while it is busy, no other callbacks, including other requests, can run.' },
-        { q: 'Why prefer pipeline(source, transform, dest) over chaining .pipe() calls?', options: ['It is synchronous', 'It loads the file into memory first', 'It works only with gzip', 'It forwards errors from every stream and cleans them up'], answer: 3, why: 'With .pipe() an error in one stream is not forwarded and streams can leak; pipeline propagates errors and destroys all streams.' },
+        {
+          q: 'A route runs a synchronous loop that takes 2 seconds. What happens to other requests during those 2 seconds?',
+          options: [
+            'They run on other threads',
+            'They wait, because the event loop is blocked',
+            'Node cancels the slow request',
+            'They are answered from cache',
+          ],
+          answer: 1,
+          why: 'Your JavaScript runs on a single thread; while it is busy, no other callbacks, including other requests, can run.',
+        },
+        {
+          q: 'Why prefer pipeline(source, transform, dest) over chaining .pipe() calls?',
+          options: [
+            'It is synchronous',
+            'It loads the file into memory first',
+            'It works only with gzip',
+            'It forwards errors from every stream and cleans them up',
+          ],
+          answer: 3,
+          why: 'With .pipe() an error in one stream is not forwarded and streams can leak; pipeline propagates errors and destroys all streams.',
+        },
       ],
     },
     {
@@ -76,18 +124,49 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Express app: express(), app.get/post/put/patch/delete, app.listen(port), and res.status(201).json(obj)',
         'Request data: req.params for /items/:id, req.query for ?page=2, req.body after app.use(express.json())',
         'Middleware signature (req, res, next); logging, auth and parsing are all middleware; order matters',
-        'Routers: express.Router() per resource, mounted with app.use(\'/api/items\', itemsRouter)',
+        "Routers: express.Router() per resource, mounted with app.use('/api/items', itemsRouter)",
         'Error middleware: four arguments (err, req, res, next), registered last, maps errors to status and JSON',
         'Express 5 changes: async errors forwarded, wildcards must be named (/*splat), optional parts written {/:id}',
         'Static files and CORS: express.static for a folder; the cors package only when a browser on another origin calls you',
       ],
       tasks: [
-        { key: 'build-notes-crud', kind: 'build', title: 'Build an Express 5 notes API with GET list, GET by id, POST, PATCH and DELETE on an in-memory array', minutes: 50 },
-        { key: 'practice-raw-http', kind: 'practice', title: 'Rewrite GET /health and POST /echo with plain node:http to see what Express does for you', minutes: 25, optional: true },
+        {
+          key: 'build-notes-crud',
+          kind: 'build',
+          title: 'Build an Express 5 notes API with GET list, GET by id, POST, PATCH and DELETE on an in-memory array',
+          minutes: 50,
+        },
+        {
+          key: 'practice-raw-http',
+          kind: 'practice',
+          title: 'Rewrite GET /health and POST /echo with plain node:http to see what Express does for you',
+          minutes: 25,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'In Express, how do you register an error-handling middleware?', options: ['A function with four parameters (err, req, res, next), added after the routes', 'A function named onError', 'app.error(handler) before the routes', 'Any middleware that returns false'], answer: 0, why: 'Express recognises error handlers by their four parameters and calls them when next(err) runs or an async handler rejects.' },
-        { q: 'A POST handler reads req.body.title but req.body is undefined. What is the most likely cause?', options: ['The route uses PATCH', 'Express 5 removed req.body', 'express.json() was not registered before the route', 'The client sent too few headers'], answer: 2, why: 'Express does not parse bodies by default; express.json() must run before the route to fill req.body from a JSON request.' },
+        {
+          q: 'In Express, how do you register an error-handling middleware?',
+          options: [
+            'A function with four parameters (err, req, res, next), added after the routes',
+            'A function named onError',
+            'app.error(handler) before the routes',
+            'Any middleware that returns false',
+          ],
+          answer: 0,
+          why: 'Express recognises error handlers by their four parameters and calls them when next(err) runs or an async handler rejects.',
+        },
+        {
+          q: 'A POST handler reads req.body.title but req.body is undefined. What is the most likely cause?',
+          options: [
+            'The route uses PATCH',
+            'Express 5 removed req.body',
+            'express.json() was not registered before the route',
+            'The client sent too few headers',
+          ],
+          answer: 2,
+          why: 'Express does not parse bodies by default; express.json() must run before the route to fill req.body from a JSON request.',
+        },
       ],
     },
     {
@@ -112,12 +191,37 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Graceful shutdown: on SIGTERM stop accepting requests with server.close() and end the DB pool',
       ],
       tasks: [
-        { key: 'build-validated-api', kind: 'build', title: 'Add zod validation, a JSON error handler and SQLite or PostgreSQL storage to your notes API', minutes: 50 },
-        { key: 'practice-node-test', kind: 'practice', title: 'Write node:test tests for create, list, get missing id (404) and invalid body (400) using fetch', minutes: 35 },
+        {
+          key: 'build-validated-api',
+          kind: 'build',
+          title: 'Add zod validation, a JSON error handler and SQLite or PostgreSQL storage to your notes API',
+          minutes: 50,
+        },
+        {
+          key: 'practice-node-test',
+          kind: 'practice',
+          title: 'Write node:test tests for create, list, get missing id (404) and invalid body (400) using fetch',
+          minutes: 35,
+        },
       ],
       quiz: [
-        { q: 'Why is db.query(\'SELECT * FROM users WHERE email = $1\', [email]) safer than building the string with the email inside?', options: ['It is faster to type', 'The value is sent separately, so it can never change the SQL (no injection)', 'It encrypts the email', 'It caches the result'], answer: 1, why: 'With a parameterised query the driver sends the value apart from the SQL text, so input cannot alter the statement.' },
-        { q: 'Which command runs tests written with the built-in node:test module?', options: ['node --check', 'npm audit', 'node --inspect', 'node --test'], answer: 3, why: 'node --test finds and runs test files with the built-in runner; no extra test framework is needed.' },
+        {
+          q: "Why is db.query('SELECT * FROM users WHERE email = $1', [email]) safer than building the string with the email inside?",
+          options: [
+            'It is faster to type',
+            'The value is sent separately, so it can never change the SQL (no injection)',
+            'It encrypts the email',
+            'It caches the result',
+          ],
+          answer: 1,
+          why: 'With a parameterised query the driver sends the value apart from the SQL text, so input cannot alter the statement.',
+        },
+        {
+          q: 'Which command runs tests written with the built-in node:test module?',
+          options: ['node --check', 'npm audit', 'node --inspect', 'node --test'],
+          answer: 3,
+          why: 'node --test finds and runs test files with the built-in runner; no extra test framework is needed.',
+        },
       ],
     },
   ],
@@ -138,18 +242,34 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Setup: install Python 3.12+, run python --version, start the REPL, run a file with python main.py',
         'Built-in types: int (no overflow), float, bool, str, None; check with type() and isinstance()',
         'Operators: + - * / // % **, comparison chains like 0 < x < 10, and, or, not',
-        'Strings: f-strings f\'{name} is {age}\', slicing s[1:4] and s[::-1], split, join, strip, lower, in',
+        "Strings: f-strings f'{name} is {age}', slicing s[1:4] and s[::-1], split, join, strip, lower, in",
         'Control flow: if/elif/else, for over range(n) and over sequences, while, break, continue',
         'match statement: match a value against literal, sequence and dict patterns with case _ as the default',
         'Input and output: input() returns a str, convert with int(); print with sep and end arguments',
         'Style: four-space indentation, snake_case names, and a formatter such as black or ruff format',
       ],
       tasks: [
-        { key: 'practice-basics-drills', kind: 'practice', title: 'Solve 6 drills: FizzBuzz, reverse a string, count vowels, sum of digits, grade from marks with match, simple calculator', minutes: 40 },
+        {
+          key: 'practice-basics-drills',
+          kind: 'practice',
+          title:
+            'Solve 6 drills: FizzBuzz, reverse a string, count vowels, sum of digits, grade from marks with match, simple calculator',
+          minutes: 40,
+        },
       ],
       quiz: [
-        { q: 'What does print(7 // 2, 7 / 2, 7 % 2) output in Python 3?', options: ['3 3.5 1', '3.5 3.5 1', '3 3 1', '4 3.5 1'], answer: 0, why: '// is floor division (3), / is true division and always returns a float (3.5), and % is the remainder (1).' },
-        { q: 'Which value is truthy in Python?', options: ['0', "''", '[0]', 'None'], answer: 2, why: '[0] is a list with one element, so it is non-empty and truthy; 0, the empty string and None are falsy.' },
+        {
+          q: 'What does print(7 // 2, 7 / 2, 7 % 2) output in Python 3?',
+          options: ['3 3.5 1', '3.5 3.5 1', '3 3 1', '4 3.5 1'],
+          answer: 0,
+          why: '// is floor division (3), / is true division and always returns a float (3.5), and % is the remainder (1).',
+        },
+        {
+          q: 'Which value is truthy in Python?',
+          options: ['0', "''", '[0]', 'None'],
+          answer: 2,
+          why: '[0] is a list with one element, so it is non-empty and truthy; 0, the empty string and None are falsy.',
+        },
       ],
     },
     {
@@ -173,11 +293,32 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Copies: shallow copy vs copy.deepcopy for nested lists; the [[0]*3]*3 shared-row trap',
       ],
       tasks: [
-        { key: 'practice-collection-drills', kind: 'practice', title: 'Solve: two-sum with a dict, group anagrams with defaultdict, top-k words with Counter, dedupe while keeping order', minutes: 45 },
+        {
+          key: 'practice-collection-drills',
+          kind: 'practice',
+          title:
+            'Solve: two-sum with a dict, group anagrams with defaultdict, top-k words with Counter, dedupe while keeping order',
+          minutes: 45,
+        },
       ],
       quiz: [
-        { q: 'grid = [[0] * 3] * 3; grid[0][0] = 1. What is grid?', options: ['[[1,0,0],[0,0,0],[0,0,0]]', '[[1,0,0],[1,0,0],[1,0,0]]', 'An error is raised', '[[1,1,1],[0,0,0],[0,0,0]]'], answer: 1, why: 'Multiplying the outer list repeats a reference to the same inner list, so all three rows change. Use [[0]*3 for _ in range(3)].' },
-        { q: 'Which can be used as a dictionary key?', options: ['[1, 2]', '{1, 2}', '{"a": 1}', '(1, 2)'], answer: 3, why: 'Dict keys must be hashable. Tuples of immutable values are hashable; lists, sets and dicts are mutable and are not.' },
+        {
+          q: 'grid = [[0] * 3] * 3; grid[0][0] = 1. What is grid?',
+          options: [
+            '[[1,0,0],[0,0,0],[0,0,0]]',
+            '[[1,0,0],[1,0,0],[1,0,0]]',
+            'An error is raised',
+            '[[1,1,1],[0,0,0],[0,0,0]]',
+          ],
+          answer: 1,
+          why: 'Multiplying the outer list repeats a reference to the same inner list, so all three rows change. Use [[0]*3 for _ in range(3)].',
+        },
+        {
+          q: 'Which can be used as a dictionary key?',
+          options: ['[1, 2]', '{1, 2}', '{"a": 1}', '(1, 2)'],
+          answer: 3,
+          why: 'Dict keys must be hashable. Tuples of immutable values are hashable; lists, sets and dicts are mutable and are not.',
+        },
       ],
     },
     {
@@ -201,11 +342,32 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Entry point: the if __name__ == "__main__": guard and a main() function',
       ],
       tasks: [
-        { key: 'build-expense-package', kind: 'build', title: 'Build an expense tracker package with models, storage and cli modules, run inside a venv with one pip dependency', minutes: 45 },
+        {
+          key: 'build-expense-package',
+          kind: 'build',
+          title:
+            'Build an expense tracker package with models, storage and cli modules, run inside a venv with one pip dependency',
+          minutes: 45,
+        },
       ],
       quiz: [
-        { q: 'def add(x, acc=[]): acc.append(x); return acc. What do add(1) then add(2) return?', options: ['[1] then [2]', '[1] then [1, 2]', '[1] then an error', '[] then [2]'], answer: 1, why: 'The default list is created once when the function is defined, so both calls append to the same list.' },
-        { q: 'What does a virtual environment give a project?', options: ['Its own Python packages, isolated from other projects', 'Faster code execution', 'Automatic type checking', 'A Docker container'], answer: 0, why: 'A venv has its own site-packages, so each project can pin its own dependency versions without conflicts.' },
+        {
+          q: 'def add(x, acc=[]): acc.append(x); return acc. What do add(1) then add(2) return?',
+          options: ['[1] then [2]', '[1] then [1, 2]', '[1] then an error', '[] then [2]'],
+          answer: 1,
+          why: 'The default list is created once when the function is defined, so both calls append to the same list.',
+        },
+        {
+          q: 'What does a virtual environment give a project?',
+          options: [
+            'Its own Python packages, isolated from other projects',
+            'Faster code execution',
+            'Automatic type checking',
+            'A Docker container',
+          ],
+          answer: 0,
+          why: 'A venv has its own site-packages, so each project can pin its own dependency versions without conflicts.',
+        },
       ],
     },
     {
@@ -228,11 +390,32 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Abstract interfaces: abc.ABC with @abstractmethod, and duck typing as the Pythonic default',
       ],
       tasks: [
-        { key: 'build-library-model', kind: 'build', title: 'Model a library with Book and Member dataclasses and a Library class that lends, returns and lists overdue books', minutes: 45 },
+        {
+          key: 'build-library-model',
+          kind: 'build',
+          title:
+            'Model a library with Book and Member dataclasses and a Library class that lends, returns and lists overdue books',
+          minutes: 45,
+        },
       ],
       quiz: [
-        { q: 'What does @dataclass generate for a class by default?', options: ['A database table', '__init__, __repr__ and __eq__', 'Getters and setters for every field', 'A JSON serialiser'], answer: 1, why: 'By default the decorator writes __init__, __repr__ and __eq__ from the annotated fields; order and frozen are opt-in.' },
-        { q: 'Which decorator suits an alternative constructor such as User.from_dict(data)?', options: ['@property', '@staticmethod', '@abstractmethod', '@classmethod'], answer: 3, why: 'A classmethod receives the class (cls) so it can build and return an instance, and it works correctly for subclasses.' },
+        {
+          q: 'What does @dataclass generate for a class by default?',
+          options: [
+            'A database table',
+            '__init__, __repr__ and __eq__',
+            'Getters and setters for every field',
+            'A JSON serialiser',
+          ],
+          answer: 1,
+          why: 'By default the decorator writes __init__, __repr__ and __eq__ from the annotated fields; order and frozen are opt-in.',
+        },
+        {
+          q: 'Which decorator suits an alternative constructor such as User.from_dict(data)?',
+          options: ['@property', '@staticmethod', '@abstractmethod', '@classmethod'],
+          answer: 3,
+          why: 'A classmethod receives the class (cls) so it can build and return an instance, and it works correctly for subclasses.',
+        },
       ],
     },
     {
@@ -257,12 +440,44 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Logging: logging.basicConfig(level=logging.INFO) and logger.exception inside except blocks',
       ],
       tasks: [
-        { key: 'build-csv-to-json', kind: 'build', title: 'Convert a marks CSV to JSON with per-student averages, handling missing files and bad rows with clear errors', minutes: 40 },
-        { key: 'practice-add-type-hints', kind: 'practice', title: 'Add type hints to your expense tracker and make mypy report no errors', minutes: 25, optional: true },
+        {
+          key: 'build-csv-to-json',
+          kind: 'build',
+          title:
+            'Convert a marks CSV to JSON with per-student averages, handling missing files and bad rows with clear errors',
+          minutes: 40,
+        },
+        {
+          key: 'practice-add-type-hints',
+          kind: 'practice',
+          title: 'Add type hints to your expense tracker and make mypy report no errors',
+          minutes: 25,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'In try/except/else/finally, when does the else block run?', options: ['Always', 'Only if an exception was raised', 'Only if no exception was raised in the try block', 'Only if finally fails'], answer: 2, why: 'else runs when the try block finished without raising; finally runs in every case.' },
-        { q: 'What does raise ParseError("bad row") from err add?', options: ['It records err as the direct cause in the traceback', 'It suppresses err', 'It retries the operation', 'It converts err to a warning'], answer: 0, why: 'from sets __cause__, so the traceback shows the original error and the new one, which helps debugging.' },
+        {
+          q: 'In try/except/else/finally, when does the else block run?',
+          options: [
+            'Always',
+            'Only if an exception was raised',
+            'Only if no exception was raised in the try block',
+            'Only if finally fails',
+          ],
+          answer: 2,
+          why: 'else runs when the try block finished without raising; finally runs in every case.',
+        },
+        {
+          q: 'What does raise ParseError("bad row") from err add?',
+          options: [
+            'It records err as the direct cause in the traceback',
+            'It suppresses err',
+            'It retries the operation',
+            'It converts err to a warning',
+          ],
+          answer: 0,
+          why: 'from sets __cause__, so the traceback shows the original error and the new one, which helps debugging.',
+        },
       ],
     },
     {
@@ -286,12 +501,33 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Concurrency choice: asyncio or threads for I/O-bound work, multiprocessing for CPU-bound work (the GIL)',
       ],
       tasks: [
-        { key: 'build-timing-decorator', kind: 'build', title: 'Write a @timed decorator and a @retry(times=3) decorator and test both on a flaky function', minutes: 35 },
-        { key: 'practice-async-fetch', kind: 'practice', title: 'Simulate 10 slow API calls with asyncio.sleep, run them with gather and compare time against a sequential loop', minutes: 25 },
+        {
+          key: 'build-timing-decorator',
+          kind: 'build',
+          title: 'Write a @timed decorator and a @retry(times=3) decorator and test both on a flaky function',
+          minutes: 35,
+        },
+        {
+          key: 'practice-async-fetch',
+          kind: 'practice',
+          title:
+            'Simulate 10 slow API calls with asyncio.sleep, run them with gather and compare time against a sequential loop',
+          minutes: 25,
+        },
       ],
       quiz: [
-        { q: 'What does sum(x * x for x in range(10**8)) avoid compared with sum([x * x for x in range(10**8)])?', options: ['Using the CPU', 'Building a list of 10**8 items in memory', 'Integer overflow', 'Calling sum'], answer: 1, why: 'The generator expression yields one value at a time, so memory stays constant instead of holding the whole list.' },
-        { q: 'Two coroutines each await asyncio.sleep(1). Run with asyncio.gather, roughly how long does it take?', options: ['2 seconds', '0 seconds', 'It raises an error', '1 second'], answer: 3, why: 'gather runs both concurrently on the event loop; while one waits, the other waits too, so the total is about 1 second.' },
+        {
+          q: 'What does sum(x * x for x in range(10**8)) avoid compared with sum([x * x for x in range(10**8)])?',
+          options: ['Using the CPU', 'Building a list of 10**8 items in memory', 'Integer overflow', 'Calling sum'],
+          answer: 1,
+          why: 'The generator expression yields one value at a time, so memory stays constant instead of holding the whole list.',
+        },
+        {
+          q: 'Two coroutines each await asyncio.sleep(1). Run with asyncio.gather, roughly how long does it take?',
+          options: ['2 seconds', '0 seconds', 'It raises an error', '1 second'],
+          answer: 3,
+          why: 'gather runs both concurrently on the event loop; while one waits, the other waits too, so the total is about 1 second.',
+        },
       ],
     },
   ],
@@ -318,11 +554,37 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Docs: open /docs (Swagger UI) and /openapi.json to see the schema generated from your code',
       ],
       tasks: [
-        { key: 'build-books-read-api', kind: 'build', title: 'Build GET /books (with limit and author filters) and GET /books/{id} over an in-memory list, returning 404 for unknown ids', minutes: 40 },
+        {
+          key: 'build-books-read-api',
+          kind: 'build',
+          title:
+            'Build GET /books (with limit and author filters) and GET /books/{id} over an in-memory list, returning 404 for unknown ids',
+          minutes: 40,
+        },
       ],
       quiz: [
-        { q: 'A FastAPI route is declared as def get_item(item_id: int). What happens on a request to /items/abc?', options: ['item_id is the string "abc"', 'The server crashes', 'FastAPI returns a 422 validation error', 'item_id becomes 0'], answer: 2, why: 'FastAPI validates path parameters from the type hint; "abc" is not an int, so it replies 422 with details.' },
-        { q: 'In @app.get("/items") def list_items(limit: int = 10), what is limit?', options: ['An optional query parameter, e.g. /items?limit=5', 'A path parameter', 'A header', 'A request body field'], answer: 0, why: 'Parameters that are not in the path and are simple types are read from the query string; the default makes it optional.' },
+        {
+          q: 'A FastAPI route is declared as def get_item(item_id: int). What happens on a request to /items/abc?',
+          options: [
+            'item_id is the string "abc"',
+            'The server crashes',
+            'FastAPI returns a 422 validation error',
+            'item_id becomes 0',
+          ],
+          answer: 2,
+          why: 'FastAPI validates path parameters from the type hint; "abc" is not an int, so it replies 422 with details.',
+        },
+        {
+          q: 'In @app.get("/items") def list_items(limit: int = 10), what is limit?',
+          options: [
+            'An optional query parameter, e.g. /items?limit=5',
+            'A path parameter',
+            'A header',
+            'A request body field',
+          ],
+          answer: 0,
+          why: 'Parameters that are not in the path and are simple types are read from the query string; the default makes it optional.',
+        },
       ],
     },
     {
@@ -346,11 +608,37 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Routers: APIRouter(prefix="/items", tags=["items"]) and app.include_router to split files',
       ],
       tasks: [
-        { key: 'build-books-crud', kind: 'build', title: 'Add POST, PATCH and DELETE to the books API with BookCreate, BookUpdate and BookOut models and an APIRouter', minutes: 45 },
+        {
+          key: 'build-books-crud',
+          kind: 'build',
+          title:
+            'Add POST, PATCH and DELETE to the books API with BookCreate, BookUpdate and BookOut models and an APIRouter',
+          minutes: 45,
+        },
       ],
       quiz: [
-        { q: 'Why use model_dump(exclude_unset=True) when handling a PATCH request?', options: ['To include default values', 'To validate the body twice', 'To speed up JSON parsing', 'To update only the fields the client actually sent'], answer: 3, why: 'exclude_unset drops fields the client did not send, so defaults do not overwrite stored values in a partial update.' },
-        { q: 'What does response_model=UserOut do when the handler returns an object that also has password_hash?', options: ['Returns password_hash too', 'Filters the response to the fields declared on UserOut', 'Raises a 500 error', 'Encrypts password_hash'], answer: 1, why: 'FastAPI validates and serialises the return value through the response model, keeping only its declared fields.' },
+        {
+          q: 'Why use model_dump(exclude_unset=True) when handling a PATCH request?',
+          options: [
+            'To include default values',
+            'To validate the body twice',
+            'To speed up JSON parsing',
+            'To update only the fields the client actually sent',
+          ],
+          answer: 3,
+          why: 'exclude_unset drops fields the client did not send, so defaults do not overwrite stored values in a partial update.',
+        },
+        {
+          q: 'What does response_model=UserOut do when the handler returns an object that also has password_hash?',
+          options: [
+            'Returns password_hash too',
+            'Filters the response to the fields declared on UserOut',
+            'Raises a 500 error',
+            'Encrypts password_hash',
+          ],
+          answer: 1,
+          why: 'FastAPI validates and serialises the return value through the response model, keeping only its declared fields.',
+        },
       ],
     },
     {
@@ -375,12 +663,43 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Sync vs async: def endpoints for blocking drivers, async def only with async drivers such as asyncpg',
       ],
       tasks: [
-        { key: 'build-books-sqlalchemy', kind: 'build', title: 'Store the books API in SQLite with SQLAlchemy 2.0, create the table with an Alembic migration, keep all routes working', minutes: 50 },
-        { key: 'practice-pytest-api', kind: 'practice', title: 'Write pytest tests with TestClient for create, list, 404 and 422 cases using a dependency override', minutes: 35 },
+        {
+          key: 'build-books-sqlalchemy',
+          kind: 'build',
+          title:
+            'Store the books API in SQLite with SQLAlchemy 2.0, create the table with an Alembic migration, keep all routes working',
+          minutes: 50,
+        },
+        {
+          key: 'practice-pytest-api',
+          kind: 'practice',
+          title: 'Write pytest tests with TestClient for create, list, 404 and 422 cases using a dependency override',
+          minutes: 35,
+        },
       ],
       quiz: [
-        { q: 'Inside an async def FastAPI endpoint you call a blocking database driver. What is the problem?', options: ['It blocks the event loop, so other requests stall', 'FastAPI refuses to start', 'Nothing; FastAPI moves it to a thread', 'The query runs twice'], answer: 0, why: 'async def endpoints run on the event loop; a blocking call stops it. Use a plain def endpoint or an async driver.' },
-        { q: 'How do you make tests use a test database without editing route code?', options: ['Set a global variable', 'Run the tests against production', 'Override the get_db dependency with app.dependency_overrides', 'Delete the routes'], answer: 2, why: 'dependency_overrides replaces a dependency for the whole app, so every route receives the test session instead.' },
+        {
+          q: 'Inside an async def FastAPI endpoint you call a blocking database driver. What is the problem?',
+          options: [
+            'It blocks the event loop, so other requests stall',
+            'FastAPI refuses to start',
+            'Nothing; FastAPI moves it to a thread',
+            'The query runs twice',
+          ],
+          answer: 0,
+          why: 'async def endpoints run on the event loop; a blocking call stops it. Use a plain def endpoint or an async driver.',
+        },
+        {
+          q: 'How do you make tests use a test database without editing route code?',
+          options: [
+            'Set a global variable',
+            'Run the tests against production',
+            'Override the get_db dependency with app.dependency_overrides',
+            'Delete the routes',
+          ],
+          answer: 2,
+          why: 'dependency_overrides replaces a dependency for the whole app, so every route receives the test session instead.',
+        },
       ],
     },
     {
@@ -405,11 +724,37 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Choosing: Django for admin-heavy products, FastAPI for typed async APIs, Flask for small services',
       ],
       tasks: [
-        { key: 'build-django-books', kind: 'build', title: 'Build the books API in Django with DRF (ModelSerializer plus ModelViewSet) and manage books in the admin', minutes: 55 },
+        {
+          key: 'build-django-books',
+          kind: 'build',
+          title:
+            'Build the books API in Django with DRF (ModelSerializer plus ModelViewSet) and manage books in the admin',
+          minutes: 55,
+        },
       ],
       quiz: [
-        { q: 'After adding a field to a Django model, which commands update the database?', options: ['python manage.py runserver', 'python manage.py makemigrations, then migrate', 'pip install, then collectstatic', 'python manage.py flush'], answer: 1, why: 'makemigrations writes a migration file describing the change and migrate applies it to the database.' },
-        { q: 'What does select_related("author") do in a Django queryset?', options: ['Fetches each book\'s author in the same query with a JOIN', 'Sorts by author', 'Filters out books without authors', 'Caches the queryset forever'], answer: 0, why: 'select_related follows foreign keys with a SQL JOIN, avoiding one extra query per book (the N+1 problem).' },
+        {
+          q: 'After adding a field to a Django model, which commands update the database?',
+          options: [
+            'python manage.py runserver',
+            'python manage.py makemigrations, then migrate',
+            'pip install, then collectstatic',
+            'python manage.py flush',
+          ],
+          answer: 1,
+          why: 'makemigrations writes a migration file describing the change and migrate applies it to the database.',
+        },
+        {
+          q: 'What does select_related("author") do in a Django queryset?',
+          options: [
+            "Fetches each book's author in the same query with a JOIN",
+            'Sorts by author',
+            'Filters out books without authors',
+            'Caches the queryset forever',
+          ],
+          answer: 0,
+          why: 'select_related follows foreign keys with a SQL JOIN, avoiding one extra query per book (the N+1 problem).',
+        },
       ],
     },
   ],
@@ -437,11 +782,27 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Methods: static methods, parameters passed by value (object references are copied too), overloading',
       ],
       tasks: [
-        { key: 'practice-java-drills', kind: 'practice', title: 'Solve in Java: reverse a string, check a palindrome, count word frequency with arrays, print a multiplication table', minutes: 40 },
+        {
+          key: 'practice-java-drills',
+          kind: 'practice',
+          title:
+            'Solve in Java: reverse a string, check a palindrome, count word frequency with arrays, print a multiplication table',
+          minutes: 40,
+        },
       ],
       quiz: [
-        { q: 'String a = new String("hi"); String b = "hi"; What do a == b and a.equals(b) return?', options: ['true and true', 'false and false', 'false and true', 'true and false'], answer: 2, why: '== compares references and new String creates a separate object; equals compares the characters, which match.' },
-        { q: 'What is the value of 7 / 2 in Java when both operands are int?', options: ['3', '3.5', '4', 'A compile error'], answer: 0, why: 'Integer division truncates towards zero, so 7 / 2 is 3. Use 7 / 2.0 for 3.5.' },
+        {
+          q: 'String a = new String("hi"); String b = "hi"; What do a == b and a.equals(b) return?',
+          options: ['true and true', 'false and false', 'false and true', 'true and false'],
+          answer: 2,
+          why: '== compares references and new String creates a separate object; equals compares the characters, which match.',
+        },
+        {
+          q: 'What is the value of 7 / 2 in Java when both operands are int?',
+          options: ['3', '3.5', '4', 'A compile error'],
+          answer: 0,
+          why: 'Integer division truncates towards zero, so 7 / 2 is 3. Use 7 / 2.0 for 3.5.',
+        },
       ],
     },
     {
@@ -464,12 +825,44 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Java 21 patterns: sealed interfaces with permits, switch pattern matching and record patterns',
       ],
       tasks: [
-        { key: 'build-shapes-hierarchy', kind: 'build', title: 'Model a sealed Shape interface with Circle, Rectangle and Triangle records and compute areas with a pattern-matching switch', minutes: 35 },
-        { key: 'practice-bank-account', kind: 'practice', title: 'Write a BankAccount class with private balance, deposit and withdraw that rejects overdrafts with an exception', minutes: 25 },
+        {
+          key: 'build-shapes-hierarchy',
+          kind: 'build',
+          title:
+            'Model a sealed Shape interface with Circle, Rectangle and Triangle records and compute areas with a pattern-matching switch',
+          minutes: 35,
+        },
+        {
+          key: 'practice-bank-account',
+          kind: 'practice',
+          title:
+            'Write a BankAccount class with private balance, deposit and withdraw that rejects overdrafts with an exception',
+          minutes: 25,
+        },
       ],
       quiz: [
-        { q: 'A class overrides equals but not hashCode. What goes wrong?', options: ['It will not compile', 'toString stops working', 'Equal objects may land in different HashMap buckets, so lookups fail', 'Nothing'], answer: 2, why: 'HashMap finds the bucket with hashCode first; equal objects with different hash codes are never compared with equals.' },
-        { q: 'What does record User(String name, int age) {} generate?', options: ['Only a constructor', 'Setters for name and age', 'A database table', 'A constructor, name() and age() accessors, equals, hashCode and toString'], answer: 3, why: 'Records are immutable data carriers; the compiler generates the canonical constructor, accessors and the Object methods.' },
+        {
+          q: 'A class overrides equals but not hashCode. What goes wrong?',
+          options: [
+            'It will not compile',
+            'toString stops working',
+            'Equal objects may land in different HashMap buckets, so lookups fail',
+            'Nothing',
+          ],
+          answer: 2,
+          why: 'HashMap finds the bucket with hashCode first; equal objects with different hash codes are never compared with equals.',
+        },
+        {
+          q: 'What does record User(String name, int age) {} generate?',
+          options: [
+            'Only a constructor',
+            'Setters for name and age',
+            'A database table',
+            'A constructor, name() and age() accessors, equals, hashCode and toString',
+          ],
+          answer: 3,
+          why: 'Records are immutable data carriers; the compiler generates the canonical constructor, accessors and the Object methods.',
+        },
       ],
     },
     {
@@ -493,11 +886,32 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Optional: findFirst returns Optional; orElse, orElseThrow, map; never call get() without a check',
       ],
       tasks: [
-        { key: 'practice-stream-queries', kind: 'practice', title: 'Given a list of Student records, use streams to get the top 3 by marks, average per branch and names joined by commas', minutes: 40 },
+        {
+          key: 'practice-stream-queries',
+          kind: 'practice',
+          title:
+            'Given a list of Student records, use streams to get the top 3 by marks, average per branch and names joined by commas',
+          minutes: 40,
+        },
       ],
       quiz: [
-        { q: 'You need a map that iterates in sorted key order. Which do you choose?', options: ['HashMap', 'TreeMap', 'LinkedHashMap', 'ArrayList'], answer: 1, why: 'TreeMap is a red-black tree that keeps keys sorted, with O(log n) operations; HashMap has no order guarantee.' },
-        { q: 'What happens in names.stream().filter(n -> n.startsWith("A")); with no terminal operation?', options: ['The filter runs and prints results', 'The list is modified', 'A compile error', 'Nothing runs, because streams are lazy'], answer: 3, why: 'Intermediate operations only describe the pipeline; work happens when a terminal operation such as toList() runs.' },
+        {
+          q: 'You need a map that iterates in sorted key order. Which do you choose?',
+          options: ['HashMap', 'TreeMap', 'LinkedHashMap', 'ArrayList'],
+          answer: 1,
+          why: 'TreeMap is a red-black tree that keeps keys sorted, with O(log n) operations; HashMap has no order guarantee.',
+        },
+        {
+          q: 'What happens in names.stream().filter(n -> n.startsWith("A")); with no terminal operation?',
+          options: [
+            'The filter runs and prints results',
+            'The list is modified',
+            'A compile error',
+            'Nothing runs, because streams are lazy',
+          ],
+          answer: 3,
+          why: 'Intermediate operations only describe the pipeline; work happens when a terminal operation such as toList() runs.',
+        },
       ],
     },
     {
@@ -520,11 +934,32 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'JUnit 5: @Test, assertEquals, assertThrows, @BeforeEach; run with mvn test or ./gradlew test',
       ],
       tasks: [
-        { key: 'build-maven-cli', kind: 'build', title: 'Create a Maven project that reads a CSV of marks, prints averages, throws a custom exception on bad rows, with 3 JUnit tests', minutes: 45 },
+        {
+          key: 'build-maven-cli',
+          kind: 'build',
+          title:
+            'Create a Maven project that reads a CSV of marks, prints averages, throws a custom exception on bad rows, with 3 JUnit tests',
+          minutes: 45,
+        },
       ],
       quiz: [
-        { q: 'Which statement about checked exceptions in Java is true?', options: ['The compiler forces you to catch or declare them', 'They extend RuntimeException', 'They cannot be caught', 'They only happen at compile time'], answer: 0, why: 'Checked exceptions such as IOException must be caught or declared with throws; RuntimeException subclasses are unchecked.' },
-        { q: 'Where does a Maven or Gradle project put its unit tests by convention?', options: ['src/main/test', 'test/', 'src/test/java', 'resources/tests'], answer: 2, why: 'The standard layout puts production code in src/main/java and tests in src/test/java; both tools find them there.' },
+        {
+          q: 'Which statement about checked exceptions in Java is true?',
+          options: [
+            'The compiler forces you to catch or declare them',
+            'They extend RuntimeException',
+            'They cannot be caught',
+            'They only happen at compile time',
+          ],
+          answer: 0,
+          why: 'Checked exceptions such as IOException must be caught or declared with throws; RuntimeException subclasses are unchecked.',
+        },
+        {
+          q: 'Where does a Maven or Gradle project put its unit tests by convention?',
+          options: ['src/main/test', 'test/', 'src/test/java', 'resources/tests'],
+          answer: 2,
+          why: 'The standard layout puts production code in src/main/java and tests in src/test/java; both tools find them there.',
+        },
       ],
     },
     {
@@ -548,11 +983,37 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Actuator: add spring-boot-starter-actuator and check /actuator/health',
       ],
       tasks: [
-        { key: 'build-hello-service', kind: 'build', title: 'Create a Spring Boot app with a GreetingService injected into a controller, a configurable greeting and a dev profile', minutes: 40 },
+        {
+          key: 'build-hello-service',
+          kind: 'build',
+          title:
+            'Create a Spring Boot app with a GreetingService injected into a controller, a configurable greeting and a dev profile',
+          minutes: 40,
+        },
       ],
       quiz: [
-        { q: 'Why is constructor injection preferred over field injection with @Autowired on fields?', options: ['It starts faster', 'Dependencies are explicit, can be final, and tests can pass mocks into the constructor', 'Field injection is not supported in Spring Boot 3', 'It avoids writing a controller'], answer: 1, why: 'Constructor injection makes required dependencies visible and immutable, and plain unit tests can call the constructor.' },
-        { q: 'A @Service class sits in a package outside the main application class package. What happens?', options: ['It is found anyway', 'Spring copies it into the main package', 'The app fails to compile', 'Component scanning may not find it, so injecting it fails'], answer: 3, why: '@SpringBootApplication scans its own package and below by default; classes elsewhere are not registered as beans.' },
+        {
+          q: 'Why is constructor injection preferred over field injection with @Autowired on fields?',
+          options: [
+            'It starts faster',
+            'Dependencies are explicit, can be final, and tests can pass mocks into the constructor',
+            'Field injection is not supported in Spring Boot 3',
+            'It avoids writing a controller',
+          ],
+          answer: 1,
+          why: 'Constructor injection makes required dependencies visible and immutable, and plain unit tests can call the constructor.',
+        },
+        {
+          q: 'A @Service class sits in a package outside the main application class package. What happens?',
+          options: [
+            'It is found anyway',
+            'Spring copies it into the main package',
+            'The app fails to compile',
+            'Component scanning may not find it, so injecting it fails',
+          ],
+          answer: 3,
+          why: '@SpringBootApplication scans its own package and below by default; classes elsewhere are not registered as beans.',
+        },
       ],
     },
     {
@@ -576,12 +1037,35 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Testing the web layer: @WebMvcTest with MockMvc, perform(get(...)), andExpect(status().isNotFound())',
       ],
       tasks: [
-        { key: 'build-books-rest', kind: 'build', title: 'Build a books CRUD API in Spring with DTO records, validation, a 404 for unknown ids and a global exception handler', minutes: 50 },
-        { key: 'practice-mockmvc', kind: 'practice', title: 'Write @WebMvcTest tests for create (201), invalid body (400) and missing book (404) with a mocked service', minutes: 35, optional: true },
+        {
+          key: 'build-books-rest',
+          kind: 'build',
+          title:
+            'Build a books CRUD API in Spring with DTO records, validation, a 404 for unknown ids and a global exception handler',
+          minutes: 50,
+        },
+        {
+          key: 'practice-mockmvc',
+          kind: 'practice',
+          title:
+            'Write @WebMvcTest tests for create (201), invalid body (400) and missing book (404) with a mocked service',
+          minutes: 35,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'A POST body fails a @NotBlank check on a @Valid @RequestBody. What status does Spring return by default?', options: ['400 Bad Request', '500 Internal Server Error', '404 Not Found', '200 OK with nulls'], answer: 0, why: 'Validation failure raises MethodArgumentNotValidException, which Spring maps to 400 Bad Request.' },
-        { q: 'Which annotation lets one class handle exceptions thrown by all controllers and return JSON?', options: ['@Service', '@RestControllerAdvice', '@Transactional', '@ResponseBody on each method'], answer: 1, why: 'A @RestControllerAdvice class with @ExceptionHandler methods applies to every controller and writes JSON responses.' },
+        {
+          q: 'A POST body fails a @NotBlank check on a @Valid @RequestBody. What status does Spring return by default?',
+          options: ['400 Bad Request', '500 Internal Server Error', '404 Not Found', '200 OK with nulls'],
+          answer: 0,
+          why: 'Validation failure raises MethodArgumentNotValidException, which Spring maps to 400 Bad Request.',
+        },
+        {
+          q: 'Which annotation lets one class handle exceptions thrown by all controllers and return JSON?',
+          options: ['@Service', '@RestControllerAdvice', '@Transactional', '@ResponseBody on each method'],
+          answer: 1,
+          why: 'A @RestControllerAdvice class with @ExceptionHandler methods applies to every controller and writes JSON responses.',
+        },
       ],
     },
     {
@@ -606,11 +1090,32 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Migrations: Flyway files V1__create_books.sql in db/migration, applied at startup',
       ],
       tasks: [
-        { key: 'build-books-jpa', kind: 'build', title: 'Persist the books API with Spring Data JPA and a Flyway migration, add paging and a findByAuthor endpoint', minutes: 55 },
+        {
+          key: 'build-books-jpa',
+          kind: 'build',
+          title:
+            'Persist the books API with Spring Data JPA and a Flyway migration, add paging and a findByAuthor endpoint',
+          minutes: 55,
+        },
       ],
       quiz: [
-        { q: 'Listing 50 orders and calling order.getCustomer().getName() on each lazy relation runs how many queries?', options: ['1', '2', '51 (1 for orders plus 1 per customer)', '50'], answer: 2, why: 'This is the N+1 problem: each lazy customer loads separately. A join fetch or entity graph loads them in one query.' },
-        { q: 'By default, which exceptions make a @Transactional method roll back?', options: ['Unchecked exceptions (RuntimeException and Error)', 'Only checked exceptions', 'None; you must call rollback()', 'Any log message at ERROR level'], answer: 0, why: 'Spring rolls back on RuntimeException and Error by default; checked exceptions commit unless rollbackFor is set.' },
+        {
+          q: 'Listing 50 orders and calling order.getCustomer().getName() on each lazy relation runs how many queries?',
+          options: ['1', '2', '51 (1 for orders plus 1 per customer)', '50'],
+          answer: 2,
+          why: 'This is the N+1 problem: each lazy customer loads separately. A join fetch or entity graph loads them in one query.',
+        },
+        {
+          q: 'By default, which exceptions make a @Transactional method roll back?',
+          options: [
+            'Unchecked exceptions (RuntimeException and Error)',
+            'Only checked exceptions',
+            'None; you must call rollback()',
+            'Any log message at ERROR level',
+          ],
+          answer: 0,
+          why: 'Spring rolls back on RuntimeException and Error by default; checked exceptions commit unless rollbackFor is set.',
+        },
       ],
     },
     {
@@ -634,11 +1139,37 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Packaging: ./mvnw package, java -jar target/app.jar --spring.profiles.active=prod',
       ],
       tasks: [
-        { key: 'build-secure-books', kind: 'build', title: 'Protect POST, PUT and DELETE in the books API with Spring Security while keeping GET public, and test both cases', minutes: 50 },
+        {
+          key: 'build-secure-books',
+          kind: 'build',
+          title:
+            'Protect POST, PUT and DELETE in the books API with Spring Security while keeping GET public, and test both cases',
+          minutes: 50,
+        },
       ],
       quiz: [
-        { q: 'You add spring-boot-starter-security and change nothing else. What happens to your endpoints?', options: ['Nothing changes', 'Only POST is protected', 'The app fails to start', 'All endpoints require authentication by default'], answer: 3, why: 'Spring Security secures everything by default; you open public routes with a SecurityFilterChain configuration.' },
-        { q: 'What is the main benefit of Java 21 virtual threads for a Spring MVC service?', options: ['Faster CPU-bound maths', 'Many concurrent blocking requests without a large platform thread pool', 'Automatic caching', 'No need for a database'], answer: 1, why: 'Virtual threads are cheap; a blocked one releases its carrier thread, so thread-per-request code handles many waits.' },
+        {
+          q: 'You add spring-boot-starter-security and change nothing else. What happens to your endpoints?',
+          options: [
+            'Nothing changes',
+            'Only POST is protected',
+            'The app fails to start',
+            'All endpoints require authentication by default',
+          ],
+          answer: 3,
+          why: 'Spring Security secures everything by default; you open public routes with a SecurityFilterChain configuration.',
+        },
+        {
+          q: 'What is the main benefit of Java 21 virtual threads for a Spring MVC service?',
+          options: [
+            'Faster CPU-bound maths',
+            'Many concurrent blocking requests without a large platform thread pool',
+            'Automatic caching',
+            'No need for a database',
+          ],
+          answer: 1,
+          why: 'Virtual threads are cheap; a blocked one releases its carrier thread, so thread-per-request code handles many waits.',
+        },
       ],
     },
   ],
@@ -666,18 +1197,34 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Tools: go fmt, go vet, and reading errors from the compiler',
       ],
       tasks: [
-        { key: 'practice-go-drills', kind: 'practice', title: 'Solve in Go: FizzBuzz, reverse a string by runes, sum digits, and a function returning both min and max of a list', minutes: 40 },
+        {
+          key: 'practice-go-drills',
+          kind: 'practice',
+          title:
+            'Solve in Go: FizzBuzz, reverse a string by runes, sum digits, and a function returning both min and max of a list',
+          minutes: 40,
+        },
       ],
       quiz: [
-        { q: 'What is the value of s after var s string in Go?', options: ['nil', 'An empty string ""', 'Undefined', 'A compile error'], answer: 1, why: 'Every Go type has a zero value; for string it is the empty string. Only pointers, slices, maps and similar can be nil.' },
-        { q: 'A Go file imports "os" but never uses it. What happens?', options: ['The import is ignored', 'A warning only', 'It fails to compile', 'It runs but slower'], answer: 2, why: 'Unused imports and unused local variables are compile errors in Go, which keeps code clean.' },
+        {
+          q: 'What is the value of s after var s string in Go?',
+          options: ['nil', 'An empty string ""', 'Undefined', 'A compile error'],
+          answer: 1,
+          why: 'Every Go type has a zero value; for string it is the empty string. Only pointers, slices, maps and similar can be nil.',
+        },
+        {
+          q: 'A Go file imports "os" but never uses it. What happens?',
+          options: ['The import is ignored', 'A warning only', 'It fails to compile', 'It runs but slower'],
+          answer: 2,
+          why: 'Unused imports and unused local variables are compile errors in Go, which keeps code clean.',
+        },
       ],
     },
     {
       key: 'go-collections-structs',
       title: 'Slices, maps, structs and methods',
       min: 40,
-      sum: 'Slices and maps are Go\'s everyday collections, and structs with methods replace classes. A slice is a view over an array with a length and capacity, so `append` and sharing behave in ways you must understand. Methods can have value or pointer receivers, which decides whether they can change the struct.',
+      sum: "Slices and maps are Go's everyday collections, and structs with methods replace classes. A slice is a view over an array with a length and capacity, so `append` and sharing behave in ways you must understand. Methods can have value or pointer receivers, which decides whether they can change the struct.",
       pts: [
         'append may return a new backing array; always write s = append(s, x).',
         'Reading a missing map key returns the zero value; use v, ok := m[k] to tell absent from zero.',
@@ -694,11 +1241,32 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Pointers: &x, *p, new; nil pointers; no pointer arithmetic',
       ],
       tasks: [
-        { key: 'build-gradebook', kind: 'build', title: 'Build a gradebook with a Student struct, a map from roll number to student and methods to add marks and rank students', minutes: 45 },
+        {
+          key: 'build-gradebook',
+          kind: 'build',
+          title:
+            'Build a gradebook with a Student struct, a map from roll number to student and methods to add marks and rank students',
+          minutes: 45,
+        },
       ],
       quiz: [
-        { q: 'm := map[string]int{}; v := m["x"]. What is v?', options: ['0', 'nil', 'A panic', '-1'], answer: 0, why: 'A missing key returns the value type\'s zero value, 0 for int. Use v, ok := m["x"] to know whether the key exists.' },
-        { q: 'func (c Counter) Inc() { c.n++ } is called as c.Inc(). Why does c.n not change?', options: ['Methods cannot change fields', 'n must be exported', 'Inc must return c', 'The value receiver gets a copy; use a pointer receiver (c *Counter)'], answer: 3, why: 'A value receiver works on a copy of the struct; a pointer receiver modifies the original.' },
+        {
+          q: 'm := map[string]int{}; v := m["x"]. What is v?',
+          options: ['0', 'nil', 'A panic', '-1'],
+          answer: 0,
+          why: 'A missing key returns the value type\'s zero value, 0 for int. Use v, ok := m["x"] to know whether the key exists.',
+        },
+        {
+          q: 'func (c Counter) Inc() { c.n++ } is called as c.Inc(). Why does c.n not change?',
+          options: [
+            'Methods cannot change fields',
+            'n must be exported',
+            'Inc must return c',
+            'The value receiver gets a copy; use a pointer receiver (c *Counter)',
+          ],
+          answer: 3,
+          why: 'A value receiver works on a copy of the struct; a pointer receiver modifies the original.',
+        },
       ],
     },
     {
@@ -721,18 +1289,44 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Generics: func Map[T, U any](s []T, f func(T) U) []U, and constraints such as cmp.Ordered',
       ],
       tasks: [
-        { key: 'build-store-interface', kind: 'build', title: 'Define a Store interface with an in-memory implementation that returns a wrapped ErrNotFound, and check it with errors.Is', minutes: 40 },
+        {
+          key: 'build-store-interface',
+          kind: 'build',
+          title:
+            'Define a Store interface with an in-memory implementation that returns a wrapped ErrNotFound, and check it with errors.Is',
+          minutes: 40,
+        },
       ],
       quiz: [
-        { q: 'How does a Go type declare that it implements an interface?', options: ['With the implements keyword', 'By having all the interface\'s methods; no declaration is needed', 'By embedding the interface name', 'By registering it in init()'], answer: 1, why: 'Go interfaces are satisfied implicitly: if the method set matches, the type implements the interface.' },
-        { q: 'err := fmt.Errorf("get user: %w", ErrNotFound). What does errors.Is(err, ErrNotFound) return?', options: ['false, because the message changed', 'It panics', 'true, because %w keeps the wrapped error in the chain', 'Only true in tests'], answer: 2, why: '%w wraps the original error, and errors.Is walks the chain of wrapped errors to find a match.' },
+        {
+          q: 'How does a Go type declare that it implements an interface?',
+          options: [
+            'With the implements keyword',
+            "By having all the interface's methods; no declaration is needed",
+            'By embedding the interface name',
+            'By registering it in init()',
+          ],
+          answer: 1,
+          why: 'Go interfaces are satisfied implicitly: if the method set matches, the type implements the interface.',
+        },
+        {
+          q: 'err := fmt.Errorf("get user: %w", ErrNotFound). What does errors.Is(err, ErrNotFound) return?',
+          options: [
+            'false, because the message changed',
+            'It panics',
+            'true, because %w keeps the wrapped error in the chain',
+            'Only true in tests',
+          ],
+          answer: 2,
+          why: '%w wraps the original error, and errors.Is walks the chain of wrapped errors to find a match.',
+        },
       ],
     },
     {
       key: 'go-http-api',
       title: 'REST API with net/http and JSON',
       min: 45,
-      sum: 'Go\'s standard library is enough for a production REST API. Since Go 1.22, `http.ServeMux` supports method and wildcard patterns such as `GET /items/{id}`, so you rarely need a router library. Decode and encode JSON with struct tags, write correct status codes, and add middleware by wrapping handlers.',
+      sum: "Go's standard library is enough for a production REST API. Since Go 1.22, `http.ServeMux` supports method and wildcard patterns such as `GET /items/{id}`, so you rarely need a router library. Decode and encode JSON with struct tags, write correct status codes, and add middleware by wrapping handlers.",
       pts: [
         'Each request runs in its own goroutine; protect shared in-memory data with a sync.Mutex.',
         'Set the Content-Type header and call WriteHeader before writing the body; later header changes are ignored.',
@@ -749,11 +1343,32 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Server: &http.Server{Addr, Handler, ReadHeaderTimeout}, srv.ListenAndServe(), strconv.Atoi for ids',
       ],
       tasks: [
-        { key: 'build-todo-api', kind: 'build', title: 'Build a todo REST API with net/http 1.22 patterns: list, get, create, update and delete, with a mutex-guarded map', minutes: 55 },
+        {
+          key: 'build-todo-api',
+          kind: 'build',
+          title:
+            'Build a todo REST API with net/http 1.22 patterns: list, get, create, update and delete, with a mutex-guarded map',
+          minutes: 55,
+        },
       ],
       quiz: [
-        { q: 'With Go 1.22+ ServeMux, how do you read the id in a handler registered for "GET /todos/{id}"?', options: ['r.URL.Query().Get("id")', 'mux.Vars(r)["id"]', 'r.Header.Get("id")', 'r.PathValue("id")'], answer: 3, why: 'Go 1.22 added wildcard patterns to ServeMux; r.PathValue returns the matched segment as a string.' },
-        { q: 'Two requests update the same in-memory map at once in a net/http server. What is the risk?', options: ['A data race, possibly a crash with a concurrent map write error', 'None; handlers run one at a time', 'The second request waits automatically', 'Go copies the map per request'], answer: 0, why: 'The server runs each request in its own goroutine; unsynchronised map writes are a race and Go may abort the program.' },
+        {
+          q: 'With Go 1.22+ ServeMux, how do you read the id in a handler registered for "GET /todos/{id}"?',
+          options: ['r.URL.Query().Get("id")', 'mux.Vars(r)["id"]', 'r.Header.Get("id")', 'r.PathValue("id")'],
+          answer: 3,
+          why: 'Go 1.22 added wildcard patterns to ServeMux; r.PathValue returns the matched segment as a string.',
+        },
+        {
+          q: 'Two requests update the same in-memory map at once in a net/http server. What is the risk?',
+          options: [
+            'A data race, possibly a crash with a concurrent map write error',
+            'None; handlers run one at a time',
+            'The second request waits automatically',
+            'Go copies the map per request',
+          ],
+          answer: 0,
+          why: 'The server runs each request in its own goroutine; unsynchronised map writes are a race and Go may abort the program.',
+        },
       ],
     },
     {
@@ -761,7 +1376,7 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
       title: 'Goroutines, channels, select and context',
       min: 45,
       depth: 'standard',
-      sum: 'Concurrency is Go\'s signature feature. **Goroutines** are cheap functions running concurrently and **channels** pass values between them safely. `select` waits on several channels, `sync.WaitGroup` waits for a group, and `context.Context` carries cancellation and deadlines through a request so no goroutine is left running forever.',
+      sum: "Concurrency is Go's signature feature. **Goroutines** are cheap functions running concurrently and **channels** pass values between them safely. `select` waits on several channels, `sync.WaitGroup` waits for a group, and `context.Context` carries cancellation and deadlines through a request so no goroutine is left running forever.",
       pts: [
         'Every goroutine you start needs a clear way to stop; a goroutine blocked forever is a leak.',
         'Only the sender closes a channel; sending on a closed channel panics.',
@@ -778,11 +1393,37 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Race detector: go test -race and go run -race to find data races',
       ],
       tasks: [
-        { key: 'build-worker-pool', kind: 'build', title: 'Build a worker pool that checks 50 URLs from a slice with 5 workers, a 2-second timeout per call via context, and collects results', minutes: 50 },
+        {
+          key: 'build-worker-pool',
+          kind: 'build',
+          title:
+            'Build a worker pool that checks 50 URLs from a slice with 5 workers, a 2-second timeout per call via context, and collects results',
+          minutes: 50,
+        },
       ],
       quiz: [
-        { q: 'What happens when you send on an unbuffered channel and no goroutine is receiving?', options: ['The value is dropped', 'The sender blocks until a receiver is ready', 'The channel grows automatically', 'It returns an error'], answer: 1, why: 'An unbuffered channel hands the value directly to a receiver, so the sender waits; with none, it blocks (deadlock if forever).' },
-        { q: 'Why call defer cancel() after ctx, cancel := context.WithTimeout(parent, 2*time.Second)?', options: ['To start the timer', 'It is required for the code to compile', 'To release the context\'s resources as soon as the work is done', 'To retry the operation'], answer: 2, why: 'cancel stops the timer and frees the context; not calling it leaks resources until the timeout fires (go vet warns).' },
+        {
+          q: 'What happens when you send on an unbuffered channel and no goroutine is receiving?',
+          options: [
+            'The value is dropped',
+            'The sender blocks until a receiver is ready',
+            'The channel grows automatically',
+            'It returns an error',
+          ],
+          answer: 1,
+          why: 'An unbuffered channel hands the value directly to a receiver, so the sender waits; with none, it blocks (deadlock if forever).',
+        },
+        {
+          q: 'Why call defer cancel() after ctx, cancel := context.WithTimeout(parent, 2*time.Second)?',
+          options: [
+            'To start the timer',
+            'It is required for the code to compile',
+            "To release the context's resources as soon as the work is done",
+            'To retry the operation',
+          ],
+          answer: 2,
+          why: 'cancel stops the timer and frees the context; not calling it leaks resources until the timeout fires (go vet warns).',
+        },
       ],
     },
     {
@@ -806,12 +1447,38 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Graceful shutdown: signal.NotifyContext(ctx, os.Interrupt), then srv.Shutdown with a timeout context',
       ],
       tasks: [
-        { key: 'build-todo-postgres', kind: 'build', title: 'Move the todo API to database/sql with SQLite or PostgreSQL, map sql.ErrNoRows to 404 and add graceful shutdown', minutes: 50 },
-        { key: 'practice-table-tests', kind: 'practice', title: 'Write table-driven httptest tests for the todo API covering 201, 400, 404 and 405 responses', minutes: 35 },
+        {
+          key: 'build-todo-postgres',
+          kind: 'build',
+          title:
+            'Move the todo API to database/sql with SQLite or PostgreSQL, map sql.ErrNoRows to 404 and add graceful shutdown',
+          minutes: 50,
+        },
+        {
+          key: 'practice-table-tests',
+          kind: 'practice',
+          title: 'Write table-driven httptest tests for the todo API covering 201, 400, 404 and 405 responses',
+          minutes: 35,
+        },
       ],
       quiz: [
-        { q: 'QueryRowContext(...).Scan(&title) finds no row. What does Scan return?', options: ['nil, with title empty', 'A panic', 'io.EOF', 'sql.ErrNoRows'], answer: 3, why: 'Scan returns sql.ErrNoRows when the query matched nothing; check it with errors.Is and map it to 404.' },
-        { q: 'What does an httptest.ResponseRecorder let you do?', options: ['Call a handler directly and inspect the status, headers and body it wrote', 'Record production traffic', 'Replay requests against a live server', 'Mock the database'], answer: 0, why: 'NewRecorder implements http.ResponseWriter in memory, so a test can call ServeHTTP and assert on rec.Code and rec.Body.' },
+        {
+          q: 'QueryRowContext(...).Scan(&title) finds no row. What does Scan return?',
+          options: ['nil, with title empty', 'A panic', 'io.EOF', 'sql.ErrNoRows'],
+          answer: 3,
+          why: 'Scan returns sql.ErrNoRows when the query matched nothing; check it with errors.Is and map it to 404.',
+        },
+        {
+          q: 'What does an httptest.ResponseRecorder let you do?',
+          options: [
+            'Call a handler directly and inspect the status, headers and body it wrote',
+            'Record production traffic',
+            'Replay requests against a live server',
+            'Mock the database',
+          ],
+          answer: 0,
+          why: 'NewRecorder implements http.ResponseWriter in memory, so a test can call ServeHTTP and assert on rec.Code and rec.Body.',
+        },
       ],
     },
   ],
@@ -838,11 +1505,37 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Representations: JSON bodies, Content-Type and Accept headers, consistent camelCase or snake_case field names',
       ],
       tasks: [
-        { key: 'practice-design-endpoints', kind: 'practice', title: 'Design the endpoints, methods and status codes for a college library API with books, members and loans, in a table', minutes: 35 },
+        {
+          key: 'practice-design-endpoints',
+          kind: 'practice',
+          title:
+            'Design the endpoints, methods and status codes for a college library API with books, members and loans, in a table',
+          minutes: 35,
+        },
       ],
       quiz: [
-        { q: 'A client creates an order successfully. Which response is most correct?', options: ['200 OK with no body', '201 Created with a Location header pointing to the new order', '204 No Content', '202 Accepted always'], answer: 1, why: '201 signals that a resource was created, and Location tells the client its URL.' },
-        { q: 'A signed-in user requests another user\'s private invoice. What should the API return?', options: ['401 Unauthorized', '400 Bad Request', '403 Forbidden (or 404 to hide that it exists)', '500 Internal Server Error'], answer: 2, why: 'The user is authenticated but not allowed; 403 fits, and some APIs use 404 so they do not reveal the invoice exists.' },
+        {
+          q: 'A client creates an order successfully. Which response is most correct?',
+          options: [
+            '200 OK with no body',
+            '201 Created with a Location header pointing to the new order',
+            '204 No Content',
+            '202 Accepted always',
+          ],
+          answer: 1,
+          why: '201 signals that a resource was created, and Location tells the client its URL.',
+        },
+        {
+          q: "A signed-in user requests another user's private invoice. What should the API return?",
+          options: [
+            '401 Unauthorized',
+            '400 Bad Request',
+            '403 Forbidden (or 404 to hide that it exists)',
+            '500 Internal Server Error',
+          ],
+          answer: 2,
+          why: 'The user is authenticated but not allowed; 403 fits, and some APIs use 404 so they do not reveal the invoice exists.',
+        },
       ],
     },
     {
@@ -865,11 +1558,37 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Compatibility: additive changes, tolerant clients that ignore unknown fields, never reuse a field name',
       ],
       tasks: [
-        { key: 'build-cursor-pagination', kind: 'build', title: 'Add cursor pagination, a status filter and problem-details errors to the API you built in your server language', minutes: 45 },
+        {
+          key: 'build-cursor-pagination',
+          kind: 'build',
+          title:
+            'Add cursor pagination, a status filter and problem-details errors to the API you built in your server language',
+          minutes: 45,
+        },
       ],
       quiz: [
-        { q: 'Why is cursor pagination preferred for a feed where new items keep arriving?', options: ['It allows jumping to page 500 directly', 'It needs no index', 'It is the only kind browsers support', 'It continues from the last seen item, so inserts do not cause skips or repeats'], answer: 3, why: 'Offsets shift when rows are added; a cursor anchors on the last item returned, so pages stay consistent.' },
-        { q: 'Which change to a public API response is non-breaking for well-behaved clients?', options: ['Adding a new optional field', 'Renaming a field', 'Changing a number field to a string', 'Removing a field'], answer: 0, why: 'Clients that ignore unknown fields keep working when a field is added; renames, removals and type changes break them.' },
+        {
+          q: 'Why is cursor pagination preferred for a feed where new items keep arriving?',
+          options: [
+            'It allows jumping to page 500 directly',
+            'It needs no index',
+            'It is the only kind browsers support',
+            'It continues from the last seen item, so inserts do not cause skips or repeats',
+          ],
+          answer: 3,
+          why: 'Offsets shift when rows are added; a cursor anchors on the last item returned, so pages stay consistent.',
+        },
+        {
+          q: 'Which change to a public API response is non-breaking for well-behaved clients?',
+          options: [
+            'Adding a new optional field',
+            'Renaming a field',
+            'Changing a number field to a string',
+            'Removing a field',
+          ],
+          answer: 0,
+          why: 'Clients that ignore unknown fields keep working when a field is added; renames, removals and type changes break them.',
+        },
       ],
     },
     {
@@ -893,12 +1612,44 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'OpenAPI 3.1: paths, operations, schemas, responses and security schemes; generate docs and clients from it',
       ],
       tasks: [
-        { key: 'build-idempotent-post', kind: 'build', title: 'Add Idempotency-Key support to a POST /payments endpoint so that a repeated key returns the first response unchanged', minutes: 45 },
-        { key: 'practice-openapi-spec', kind: 'practice', title: 'Write an OpenAPI 3.1 file for your library API with two paths, request schemas and error responses', minutes: 35, optional: true },
+        {
+          key: 'build-idempotent-post',
+          kind: 'build',
+          title:
+            'Add Idempotency-Key support to a POST /payments endpoint so that a repeated key returns the first response unchanged',
+          minutes: 45,
+        },
+        {
+          key: 'practice-openapi-spec',
+          kind: 'practice',
+          title: 'Write an OpenAPI 3.1 file for your library API with two paths, request schemas and error responses',
+          minutes: 35,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'A client times out on POST /payments and retries with the same Idempotency-Key. What should the server do?', options: ['Create a second payment', 'Return 409 always', 'Return the stored result of the first request without charging again', 'Ignore the key'], answer: 2, why: 'The key identifies the operation; the server replays the saved response so a retry never repeats the side effect.' },
-        { q: 'A GET includes If-None-Match with the current ETag of the resource. What is the correct response?', options: ['304 Not Modified with no body', '200 OK with the full body', '412 Precondition Failed', '204 No Content'], answer: 0, why: 'A matching ETag means the client\'s cached copy is current, so the server sends 304 and saves the transfer.' },
+        {
+          q: 'A client times out on POST /payments and retries with the same Idempotency-Key. What should the server do?',
+          options: [
+            'Create a second payment',
+            'Return 409 always',
+            'Return the stored result of the first request without charging again',
+            'Ignore the key',
+          ],
+          answer: 2,
+          why: 'The key identifies the operation; the server replays the saved response so a retry never repeats the side effect.',
+        },
+        {
+          q: 'A GET includes If-None-Match with the current ETag of the resource. What is the correct response?',
+          options: [
+            '304 Not Modified with no body',
+            '200 OK with the full body',
+            '412 Precondition Failed',
+            '204 No Content',
+          ],
+          answer: 0,
+          why: "A matching ETag means the client's cached copy is current, so the server sends 304 and saves the transfer.",
+        },
       ],
     },
   ],
@@ -926,11 +1677,37 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Access and refresh tokens: short-lived access token (minutes), rotating refresh token, revocation list on logout',
       ],
       tasks: [
-        { key: 'build-auth-endpoints', kind: 'build', title: 'Add register and login to your API with bcrypt or argon2 hashing, issue a 15-minute JWT, and protect one route with it', minutes: 55 },
+        {
+          key: 'build-auth-endpoints',
+          kind: 'build',
+          title:
+            'Add register and login to your API with bcrypt or argon2 hashing, issue a 15-minute JWT, and protect one route with it',
+          minutes: 55,
+        },
       ],
       quiz: [
-        { q: 'Which statement about a JWT is true?', options: ['Its payload is encrypted, so it can hold secrets', 'The server must store every JWT it issues', 'Anyone can decode the payload; the signature only proves it was not altered', 'It never expires'], answer: 2, why: 'The payload is base64url-encoded JSON, readable by anyone; the signature protects integrity, not confidentiality.' },
-        { q: 'Why is bcrypt or argon2 used for passwords instead of SHA-256?', options: ['They are deliberately slow and salted, making brute force costly', 'They produce shorter hashes', 'They are reversible for password reset', 'SHA-256 cannot hash strings'], answer: 0, why: 'Fast hashes let attackers try billions of guesses; slow, salted, tunable hashes make cracking leaked hashes far harder.' },
+        {
+          q: 'Which statement about a JWT is true?',
+          options: [
+            'Its payload is encrypted, so it can hold secrets',
+            'The server must store every JWT it issues',
+            'Anyone can decode the payload; the signature only proves it was not altered',
+            'It never expires',
+          ],
+          answer: 2,
+          why: 'The payload is base64url-encoded JSON, readable by anyone; the signature protects integrity, not confidentiality.',
+        },
+        {
+          q: 'Why is bcrypt or argon2 used for passwords instead of SHA-256?',
+          options: [
+            'They are deliberately slow and salted, making brute force costly',
+            'They produce shorter hashes',
+            'They are reversible for password reset',
+            'SHA-256 cannot hash strings',
+          ],
+          answer: 0,
+          why: 'Fast hashes let attackers try billions of guesses; slow, salted, tunable hashes make cracking leaked hashes far harder.',
+        },
       ],
     },
     {
@@ -952,15 +1729,47 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'OpenID Connect: openid scope, ID token claims sub, email, aud and exp; userinfo endpoint',
         'Machine-to-machine: client credentials flow for service calls without a user',
         'RBAC: roles map to permissions (admin can delete, user can read); checked in middleware or service code',
-        'Object-level authorisation: query by id and owner, return 404 or 403 for other users\' records (IDOR)',
+        "Object-level authorisation: query by id and owner, return 404 or 403 for other users' records (IDOR)",
       ],
       tasks: [
-        { key: 'practice-pkce-generator', kind: 'practice', title: 'Generate a PKCE code_verifier and S256 code_challenge in your server language and verify the pair matches', minutes: 25 },
-        { key: 'build-rbac-middleware', kind: 'build', title: 'Add roles to your API: users edit only their own records, admins edit any, with tests for each 403 case', minutes: 45 },
+        {
+          key: 'practice-pkce-generator',
+          kind: 'practice',
+          title:
+            'Generate a PKCE code_verifier and S256 code_challenge in your server language and verify the pair matches',
+          minutes: 25,
+        },
+        {
+          key: 'build-rbac-middleware',
+          kind: 'build',
+          title:
+            'Add roles to your API: users edit only their own records, admins edit any, with tests for each 403 case',
+          minutes: 45,
+        },
       ],
       quiz: [
-        { q: 'What does PKCE protect against in the Authorization Code flow?', options: ['Slow logins', 'An attacker who intercepts the authorisation code being able to exchange it for tokens', 'Weak user passwords', 'Expired refresh tokens'], answer: 1, why: 'Only the client that created the code_verifier can redeem the code, so a stolen code alone is useless.' },
-        { q: 'User A is signed in and calls GET /invoices/77, which belongs to user B. The API returns it. What is the flaw?', options: ['Missing HTTPS', 'Wrong status code', 'Missing pagination', 'Broken object-level authorisation (IDOR): ownership was not checked'], answer: 3, why: 'Authentication passed, but the server never checked that invoice 77 belongs to user A, so any user can read any invoice.' },
+        {
+          q: 'What does PKCE protect against in the Authorization Code flow?',
+          options: [
+            'Slow logins',
+            'An attacker who intercepts the authorisation code being able to exchange it for tokens',
+            'Weak user passwords',
+            'Expired refresh tokens',
+          ],
+          answer: 1,
+          why: 'Only the client that created the code_verifier can redeem the code, so a stolen code alone is useless.',
+        },
+        {
+          q: 'User A is signed in and calls GET /invoices/77, which belongs to user B. The API returns it. What is the flaw?',
+          options: [
+            'Missing HTTPS',
+            'Wrong status code',
+            'Missing pagination',
+            'Broken object-level authorisation (IDOR): ownership was not checked',
+          ],
+          answer: 3,
+          why: 'Authentication passed, but the server never checked that invoice 77 belongs to user A, so any user can read any invoice.',
+        },
       ],
     },
   ],
@@ -987,11 +1796,37 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'Responses: data and errors keys, partial results, and introspection for tooling',
       ],
       tasks: [
-        { key: 'build-blog-graphql', kind: 'build', title: 'Build a GraphQL server for users and posts with queries user(id), posts(limit) and a createPost mutation', minutes: 50 },
+        {
+          key: 'build-blog-graphql',
+          kind: 'build',
+          title:
+            'Build a GraphQL server for users and posts with queries user(id), posts(limit) and a createPost mutation',
+          minutes: 50,
+        },
       ],
       quiz: [
-        { q: 'What does the type [String!] allow?', options: ['A null list, or a list with no null items', 'A non-null list that may contain nulls', 'Only a non-null list of non-null strings', 'A single string'], answer: 0, why: 'The inner ! forbids null items; without an outer ! the list itself may be null.' },
-        { q: 'What is the main advantage of GraphQL over a set of fixed REST endpoints for a mobile screen?', options: ['It is always faster on the server', 'It removes the need for authentication', 'The client fetches exactly the fields it needs, often in one request', 'It caches every response automatically'], answer: 2, why: 'Clients shape the response, avoiding over-fetching and several round trips; server-side caching becomes harder.' },
+        {
+          q: 'What does the type [String!] allow?',
+          options: [
+            'A null list, or a list with no null items',
+            'A non-null list that may contain nulls',
+            'Only a non-null list of non-null strings',
+            'A single string',
+          ],
+          answer: 0,
+          why: 'The inner ! forbids null items; without an outer ! the list itself may be null.',
+        },
+        {
+          q: 'What is the main advantage of GraphQL over a set of fixed REST endpoints for a mobile screen?',
+          options: [
+            'It is always faster on the server',
+            'It removes the need for authentication',
+            'The client fetches exactly the fields it needs, often in one request',
+            'It caches every response automatically',
+          ],
+          answer: 2,
+          why: 'Clients shape the response, avoiding over-fetching and several round trips; server-side caching becomes harder.',
+        },
       ],
     },
     {
@@ -1015,11 +1850,37 @@ export const BACKEND_SYLLABUS: DevSyllabus = {
         'When to choose GraphQL: many clients with different needs vs a simple CRUD API where REST is easier',
       ],
       tasks: [
-        { key: 'practice-dataloader', kind: 'practice', title: 'Log SQL queries for posts { author { name } }, then add a per-request DataLoader and confirm it drops to 2 queries', minutes: 40 },
+        {
+          key: 'practice-dataloader',
+          kind: 'practice',
+          title:
+            'Log SQL queries for posts { author { name } }, then add a per-request DataLoader and confirm it drops to 2 queries',
+          minutes: 40,
+        },
       ],
       quiz: [
-        { q: 'Why should a DataLoader be created per request rather than once globally?', options: ['Global loaders are slower to create', 'Its cache would otherwise serve one user\'s data to another and grow stale', 'GraphQL forbids globals', 'Batching only works on the first request'], answer: 1, why: 'DataLoader caches by key; a shared instance would keep stale or permission-sensitive data across users and requests.' },
-        { q: 'Which measure protects a GraphQL API from a deeply nested, very expensive query?', options: ['Enabling CORS', 'Returning HTTP 200 for errors', 'Using mutations instead of queries', 'Query depth and complexity limits'], answer: 3, why: 'Depth and cost limits reject queries that would fetch huge nested graphs before any resolver runs.' },
+        {
+          q: 'Why should a DataLoader be created per request rather than once globally?',
+          options: [
+            'Global loaders are slower to create',
+            "Its cache would otherwise serve one user's data to another and grow stale",
+            'GraphQL forbids globals',
+            'Batching only works on the first request',
+          ],
+          answer: 1,
+          why: 'DataLoader caches by key; a shared instance would keep stale or permission-sensitive data across users and requests.',
+        },
+        {
+          q: 'Which measure protects a GraphQL API from a deeply nested, very expensive query?',
+          options: [
+            'Enabling CORS',
+            'Returning HTTP 200 for errors',
+            'Using mutations instead of queries',
+            'Query depth and complexity limits',
+          ],
+          answer: 3,
+          why: 'Depth and cost limits reject queries that would fetch huge nested graphs before any resolver runs.',
+        },
       ],
     },
   ],

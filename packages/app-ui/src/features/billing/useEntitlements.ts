@@ -8,7 +8,10 @@ import type { EntitlementsStatus } from './billingLogic';
 export const ENTITLEMENTS_KEY = ['entitlements'] as const;
 
 export class EntitlementsError extends Error {
-  constructor(message: string, readonly code: string) {
+  constructor(
+    message: string,
+    readonly code: string
+  ) {
     super(message);
     this.name = 'EntitlementsError';
   }
@@ -46,10 +49,12 @@ export function useEntitlements(options: { pollMs?: number | false } = {}): Enti
       retry: false,
       refetchInterval: options.pollMs || false,
     },
-    client,
+    client
   );
   const refresh = useCallback(async () => {
-    await client.fetchQuery({ queryKey: ENTITLEMENTS_KEY, queryFn: () => fetchEntitlements(true), staleTime: 0, retry: false }).catch(() => undefined);
+    await client
+      .fetchQuery({ queryKey: ENTITLEMENTS_KEY, queryFn: () => fetchEntitlements(true), staleTime: 0, retry: false })
+      .catch(() => undefined);
   }, [client]);
 
   // A failed refetch drops to 'unknown' even if older data exists: paid features fail closed.
@@ -65,5 +70,7 @@ export function useEntitlements(options: { pollMs?: number | false } = {}): Enti
 /** Marks entitlements stale after something that changes usage (e.g. a submission). */
 export function useInvalidateEntitlements(): () => void {
   const client = useContext(QueryClientContext) ?? appQueryClient;
-  return useCallback(() => { void client.invalidateQueries({ queryKey: ENTITLEMENTS_KEY }); }, [client]);
+  return useCallback(() => {
+    void client.invalidateQueries({ queryKey: ENTITLEMENTS_KEY });
+  }, [client]);
 }

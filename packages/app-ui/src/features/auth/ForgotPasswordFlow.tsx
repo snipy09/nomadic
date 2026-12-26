@@ -3,7 +3,12 @@ import { AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { Button, Field, IconButton, Input } from '@nomadic/ui';
 import { getApi } from '../../types';
 import {
-  CODE_LENGTH, MIN_PASSWORD_LENGTH, RESET_FALLBACK_ERROR, normalizeCode, validateEmailOnly, validateResetConfirm,
+  CODE_LENGTH,
+  MIN_PASSWORD_LENGTH,
+  RESET_FALLBACK_ERROR,
+  normalizeCode,
+  validateEmailOnly,
+  validateResetConfirm,
   type ResetFieldErrors,
 } from './authForm';
 
@@ -97,7 +102,10 @@ export const ForgotPasswordFlow: React.FC<ForgotPasswordFlowProps> = ({ initialE
       });
       if (!res?.success) {
         setError(res?.error || RESET_FALLBACK_ERROR);
-        if (res?.code === 'invalid_code') { setCode(''); setShowErrors(false); }
+        if (res?.code === 'invalid_code') {
+          setCode('');
+          setShowErrors(false);
+        }
         return;
       }
       setStep('done');
@@ -126,7 +134,9 @@ export const ForgotPasswordFlow: React.FC<ForgotPasswordFlowProps> = ({ initialE
         <div className="flex items-start gap-3" role="status">
           <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
           <div className="flex flex-col gap-1">
-            <h2 id="reset-done-title" className="text-body-lg font-strong text-fg">Password updated</h2>
+            <h2 id="reset-done-title" className="text-body-lg font-strong text-fg">
+              Password updated
+            </h2>
             <p className="text-body text-fg-muted">
               Sign in with your new password. Any computer that was signed in to your account has been signed out.
             </p>
@@ -145,7 +155,10 @@ export const ForgotPasswordFlow: React.FC<ForgotPasswordFlowProps> = ({ initialE
         noValidate
         aria-label="Choose a new password"
         className="flex flex-col gap-4"
-        onSubmit={(e) => { e.preventDefault(); void submitCode(); }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submitCode();
+        }}
       >
         <p className="text-body text-fg-muted" role="status">
           If an account exists for <span className="font-strong text-fg">{email.trim().toLowerCase()}</span>, we sent a{' '}
@@ -154,7 +167,10 @@ export const ForgotPasswordFlow: React.FC<ForgotPasswordFlowProps> = ({ initialE
         <Field label="Code" required error={confirmErrors.code} id={IDS.code}>
           <Input
             value={code}
-            onChange={(e) => { setCode(normalizeCode(e.target.value)); setError(null); }}
+            onChange={(e) => {
+              setCode(normalizeCode(e.target.value));
+              setError(null);
+            }}
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={CODE_LENGTH + 2}
@@ -172,7 +188,10 @@ export const ForgotPasswordFlow: React.FC<ForgotPasswordFlowProps> = ({ initialE
           <Input
             type={showPassword ? 'text' : 'password'}
             value={password}
-            onChange={(e) => { setPassword(e.target.value); setError(null); }}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setError(null);
+            }}
             autoComplete="new-password"
             disabled={busy !== null}
             rightSlot={
@@ -187,15 +206,33 @@ export const ForgotPasswordFlow: React.FC<ForgotPasswordFlowProps> = ({ initialE
           />
         </Field>
         {errorBox}
-        {notice && <p role="status" className="text-label text-fg-muted">{notice}</p>}
-        <Button type="submit" variant="primary" fullWidth loading={busy === 'confirm'} loadingText="Updating password…" disabled={busy !== null && busy !== 'confirm'}>
+        {notice && (
+          <p role="status" className="text-label text-fg-muted">
+            {notice}
+          </p>
+        )}
+        <Button
+          type="submit"
+          variant="primary"
+          fullWidth
+          loading={busy === 'confirm'}
+          loadingText="Updating password…"
+          disabled={busy !== null && busy !== 'confirm'}
+        >
           Update password
         </Button>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Button variant="ghost" size="sm" onClick={() => onBack(email.trim().toLowerCase())} disabled={busy !== null}>
             Back to sign in
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => void requestCode('resend')} loading={busy === 'resend'} loadingText="Sending…" disabled={busy !== null && busy !== 'resend'}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => void requestCode('resend')}
+            loading={busy === 'resend'}
+            loadingText="Sending…"
+            disabled={busy !== null && busy !== 'resend'}
+          >
             Send a new code
           </Button>
         </div>
@@ -208,14 +245,22 @@ export const ForgotPasswordFlow: React.FC<ForgotPasswordFlowProps> = ({ initialE
       noValidate
       aria-label="Reset password"
       className="flex flex-col gap-4"
-      onSubmit={(e) => { e.preventDefault(); submitEmail(); }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        submitEmail();
+      }}
     >
-      <p className="text-body text-fg-muted">Enter the email you signed up with and we will send you a {CODE_LENGTH}-digit code.</p>
+      <p className="text-body text-fg-muted">
+        Enter the email you signed up with and we will send you a {CODE_LENGTH}-digit code.
+      </p>
       <Field label="Email" required error={emailError} id={IDS.email}>
         <Input
           type="email"
           value={email}
-          onChange={(e) => { setEmail(e.target.value); setError(null); }}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            setError(null);
+          }}
           autoComplete="email"
           disabled={busy !== null}
           autoFocus

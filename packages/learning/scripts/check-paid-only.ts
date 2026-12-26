@@ -14,7 +14,11 @@ async function isPaidOnly(slug: string): Promise<boolean | null> {
   try {
     const res = await fetch('https://leetcode.com/graphql', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Referer: 'https://leetcode.com', 'User-Agent': 'NomadicContentCheck/1.0' },
+      headers: {
+        'Content-Type': 'application/json',
+        Referer: 'https://leetcode.com',
+        'User-Agent': 'NomadicContentCheck/1.0',
+      },
       body: JSON.stringify({ query: QUERY, variables: { s: slug } }),
       signal: AbortSignal.timeout(10_000),
     });
@@ -37,7 +41,9 @@ async function main() {
     await new Promise((r) => setTimeout(r, 250));
   }
   writeFileSync(new URL('./seed-source/v2/paid-only.json', import.meta.url), JSON.stringify(out, null, 1) + '\n');
-  console.log(`checked ${Object.keys(out).length} of ${slugs.length}; ${Object.values(out).filter(Boolean).length} paid-only`);
+  console.log(
+    `checked ${Object.keys(out).length} of ${slugs.length}; ${Object.values(out).filter(Boolean).length} paid-only`
+  );
 }
 
 main().catch((e) => {

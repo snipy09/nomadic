@@ -9,7 +9,10 @@ const h = vi.hoisted(() => ({
 
 vi.mock('../db', () => ({ getDb: () => h.db, persistDb: () => {} }));
 vi.mock('../services/app-context', () => ({ log: () => {}, errorMessage: (e: unknown) => String(e) }));
-vi.mock('../services/ai-proxy', () => ({ callAiProxy: (...a: unknown[]) => h.ai(...a), aiErrorMessage: (code: string) => `error ${code}` }));
+vi.mock('../services/ai-proxy', () => ({
+  callAiProxy: (...a: unknown[]) => h.ai(...a),
+  aiErrorMessage: (code: string) => `error ${code}`,
+}));
 vi.mock('../services/entitlements', () => ({
   getEntitlements: async () => ({ success: true, entitlements: { plan: h.plan, accountStatus: 'active' } }),
 }));
@@ -47,7 +50,9 @@ const intake = (patch: Record<string, unknown> = {}) =>
     ...patch,
   });
 
-beforeAll(async () => { SQL = await initSqlJs(); });
+beforeAll(async () => {
+  SQL = await initSqlJs();
+});
 beforeEach(() => {
   h.db = new SQL.Database();
   migrateLearningSchema(h.db);
@@ -57,12 +62,15 @@ beforeEach(() => {
 });
 
 describe('AI catalogue', () => {
-  it.each(['frontend', 'backend', 'fullstack', 'devops', 'data-ml', 'data-analyst', 'product-manager', 'design'])('stays under 64 KB for %s', (role) => {
-    const c = buildAiCatalog(intake({ role }));
-    expect(c.text.length).toBeLessThanOrEqual(AI_CATALOG_MAX_CHARS);
-    expect(c.module_ids.length).toBeGreaterThan(0);
-    expect(c.module_ids.length).toBeLessThanOrEqual(200);
-  });
+  it.each(['frontend', 'backend', 'fullstack', 'devops', 'data-ml', 'data-analyst', 'product-manager', 'design'])(
+    'stays under 64 KB for %s',
+    (role) => {
+      const c = buildAiCatalog(intake({ role }));
+      expect(c.text.length).toBeLessThanOrEqual(AI_CATALOG_MAX_CHARS);
+      expect(c.module_ids.length).toBeGreaterThan(0);
+      expect(c.module_ids.length).toBeLessThanOrEqual(200);
+    }
+  );
   it('lists modules with hours and topics, and only the chosen language', () => {
     const c = buildAiCatalog(intake({ language: 'java' }));
     expect(c.text).toMatch(/M\|dsa\.arrays\|Arrays\|dsa\|L1\|h [\d.]+\/[\d.]+\/[\d.]+/);
@@ -93,8 +101,14 @@ describe('generate', () => {
       quota: { plan: 'free', limit: 2, used: 1, remaining: 1, resetsAt: null },
       result: {
         summary: 'Focus on arrays first.',
-        streams: [{ stream: 'dsa', percent: 70 }, { stream: 'dev', percent: 30 }],
-        modules: [{ module_id: 'dsa.graphs', emphasis: 'standard', skip_topics: [], why: 'Graphs are common.' }, { module_id: 'dev.react', emphasis: 'light', why: 'UI work.' }],
+        streams: [
+          { stream: 'dsa', percent: 70 },
+          { stream: 'dev', percent: 30 },
+        ],
+        modules: [
+          { module_id: 'dsa.graphs', emphasis: 'standard', skip_topics: [], why: 'Graphs are common.' },
+          { module_id: 'dev.react', emphasis: 'light', why: 'UI work.' },
+        ],
         custom_modules: [],
         projects: [{ project_id: 'fe-placement-tracker-ui', after_module: 'dev.react', why: 'Portfolio.' }],
         warnings: [],
@@ -105,7 +119,9 @@ describe('generate', () => {
     expect(r.source).toBe('ai');
     expect(res.draft!.notice).toBeNull();
     // Hard prerequisites came along at light emphasis.
-    expect(r.modules.map((m) => m.module_id)).toEqual(expect.arrayContaining(['dsa.trees', 'dsa.recursion', 'dev.javascript', 'dsa.graphs']));
+    expect(r.modules.map((m) => m.module_id)).toEqual(
+      expect.arrayContaining(['dsa.trees', 'dsa.recursion', 'dev.javascript', 'dsa.graphs'])
+    );
     expect(r.modules.find((m) => m.module_id === 'dev.javascript')!.added_for).toBeTruthy();
     // The free plan gets beginner projects only, so the intermediate pick was dropped.
     expect(r.projects).toEqual([]);
@@ -148,7 +164,9 @@ describe('accept, saves and limits', () => {
 
   it('refuses a schedule for another roadmap', async () => {
     const d = await draft();
-    expect(acceptRoadmap(U, d.roadmap, { ...d.schedule, roadmap_id: '00000000-0000-4000-8000-000000000009' }).success).toBe(false);
+    expect(
+      acceptRoadmap(U, d.roadmap, { ...d.schedule, roadmap_id: '00000000-0000-4000-8000-000000000009' }).success
+    ).toBe(false);
   });
 
   it('saves a schedule only for the accepted roadmap', async () => {
@@ -159,8 +177,18 @@ describe('accept, saves and limits', () => {
   });
 
   const started = (id: string) => ({
-    project_id: id, status: 'active', repo_url: null, started_at: '2026-10-05T00:00:00Z', finished_at: null,
-    stage_started_at: {}, steps_done: [], criteria_done: [], hints_shown: {}, stages_done: [], resume_inputs: {}, updated_at: '2026-10-05T00:00:00Z',
+    project_id: id,
+    status: 'active',
+    repo_url: null,
+    started_at: '2026-10-05T00:00:00Z',
+    finished_at: null,
+    stage_started_at: {},
+    steps_done: [],
+    criteria_done: [],
+    hints_shown: {},
+    stages_done: [],
+    resume_inputs: {},
+    updated_at: '2026-10-05T00:00:00Z',
   });
 
   it('free plan: beginner projects only, one at a time', async () => {
@@ -172,7 +200,8 @@ describe('accept, saves and limits', () => {
 
   it('pro plan: three active projects of any level', async () => {
     h.plan = 'pro';
-    for (const id of ['fe-placement-tracker-ui', 'be-placement-api', 'fs-campus-events']) expect((await saveProject(U, started(id))).success).toBe(true);
+    for (const id of ['fe-placement-tracker-ui', 'be-placement-api', 'fs-campus-events'])
+      expect((await saveProject(U, started(id))).success).toBe(true);
     expect((await saveProject(U, started('be-url-shortener'))).limited).toBe(true);
   });
 
@@ -189,14 +218,34 @@ describe('accept, saves and limits', () => {
   });
 
   it('saves and removes problem notes', () => {
-    expect(saveProblemNote(U, { ref: 'lc:two-sum', note: 'map', resolve_later: false, updated_at: '2026-10-05T00:00:00Z' }).notes).toHaveLength(1);
-    expect(saveProblemNote(U, { ref: 'lc:two-sum', note: '  ', resolve_later: false, updated_at: '2026-10-05T00:00:00Z' }).notes).toHaveLength(0);
+    expect(
+      saveProblemNote(U, { ref: 'lc:two-sum', note: 'map', resolve_later: false, updated_at: '2026-10-05T00:00:00Z' })
+        .notes
+    ).toHaveLength(1);
+    expect(
+      saveProblemNote(U, { ref: 'lc:two-sum', note: '  ', resolve_later: false, updated_at: '2026-10-05T00:00:00Z' })
+        .notes
+    ).toHaveLength(0);
   });
 
   it('a proposed change re-plans from today without saving', async () => {
     const d = await draft();
     acceptRoadmap(U, d.roadmap, d.schedule);
-    const diff = { summary_of_change: 'Exams', warnings: [], add: [], remove: [], emphasis: [], streams: null, blackouts_add: ['2026-11-10', '2026-11-11'], weekday_minutes: null, weekend_minutes: null, end_date: null, project_add: [], project_remove: [], order: null };
+    const diff = {
+      summary_of_change: 'Exams',
+      warnings: [],
+      add: [],
+      remove: [],
+      emphasis: [],
+      streams: null,
+      blackouts_add: ['2026-11-10', '2026-11-11'],
+      weekday_minutes: null,
+      weekend_minutes: null,
+      end_date: null,
+      project_add: [],
+      project_remove: [],
+      order: null,
+    };
     const res = proposeChange(d.roadmap, d.schedule, diff, '2026-10-20', []);
     expect(res.success).toBe(true);
     const days = res.proposal!.schedule.days.filter((x) => x.date === '2026-11-10' || x.date === '2026-11-11');
@@ -219,25 +268,49 @@ describe('generated projects and project help', () => {
   });
 
   it('asks the AI proxy with the stage and step as context and returns the answer', async () => {
-    h.ai = vi.fn(async () => ({ ok: true, result: { answer: 'Use useState.', next_steps: ['Add state'], code: null }, quota: { plan: 'free', limit: 5, used: 1, remaining: 4, resetsAt: 'x' } }));
-    const res = await askProjectHelp({ projectId: id, stageId: 'model', stepIndex: 2, question: 'How do I render the list?' });
+    h.ai = vi.fn(async () => ({
+      ok: true,
+      result: { answer: 'Use useState.', next_steps: ['Add state'], code: null },
+      quota: { plan: 'free', limit: 5, used: 1, remaining: 4, resetsAt: 'x' },
+    }));
+    const res = await askProjectHelp({
+      projectId: id,
+      stageId: 'model',
+      stepIndex: 2,
+      question: 'How do I render the list?',
+    });
     expect(res).toMatchObject({ success: true, answer: 'Use useState.', nextSteps: ['Add state'], code: null });
     const [kind, payload] = h.ai.mock.calls[0] as [string, Record<string, string>];
     expect(kind).toBe('project_help');
-    expect(payload).toMatchObject({ project: 'Expense tracker (React)', stage: 'Model the expense and show a list', question: 'How do I render the list?' });
+    expect(payload).toMatchObject({
+      project: 'Expense tracker (React)',
+      stage: 'Model the expense and show a list',
+      question: 'How do I render the list?',
+    });
     expect(payload.step).toMatch(/^Render the list: /);
     expect(payload).not.toHaveProperty('code');
   });
 
   it('passes quota refusals through with the reset time', async () => {
-    h.ai = vi.fn(async () => ({ ok: false, code: 'quota_exceeded', error: 'limit', quota: { resetsAt: '2026-10-05T18:30:00Z' } }));
+    h.ai = vi.fn(async () => ({
+      ok: false,
+      code: 'quota_exceeded',
+      error: 'limit',
+      quota: { resetsAt: '2026-10-05T18:30:00Z' },
+    }));
     const res = await askProjectHelp({ projectId: id, stageId: 'model', question: 'Help please' });
     expect(res).toMatchObject({ success: false, code: 'quota_exceeded', quota: { resetsAt: '2026-10-05T18:30:00Z' } });
   });
 
   it('refuses unknown stages and malformed AI replies', async () => {
-    expect(await askProjectHelp({ projectId: id, stageId: 'nope', question: 'Help please' })).toMatchObject({ success: false, code: 'not_found' });
+    expect(await askProjectHelp({ projectId: id, stageId: 'nope', question: 'Help please' })).toMatchObject({
+      success: false,
+      code: 'not_found',
+    });
     h.ai = vi.fn(async () => ({ ok: true, result: { nothing: true }, quota: null }));
-    expect(await askProjectHelp({ projectId: id, stageId: 'model', question: 'Help please' })).toMatchObject({ success: false, code: 'failed' });
+    expect(await askProjectHelp({ projectId: id, stageId: 'model', question: 'Help please' })).toMatchObject({
+      success: false,
+      code: 'failed',
+    });
   });
 });

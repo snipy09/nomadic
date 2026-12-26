@@ -17,7 +17,12 @@ export interface DataHealthState {
 /** Local database health as reported by the main process at startup. */
 export function useDataHealth(): DataHealthState {
   const [state, setState] = useState<Omit<DataHealthState, 'refresh'>>({
-    loading: true, error: null, health: null, backups: 0, latestBackupAt: null, sizeBytes: null,
+    loading: true,
+    error: null,
+    health: null,
+    backups: 0,
+    latestBackupAt: null,
+    sizeBytes: null,
   });
   const [nonce, setNonce] = useState(0);
   const reqId = useRef(0);
@@ -30,14 +35,23 @@ export function useDataHealth(): DataHealthState {
       return;
     }
     setState((s) => ({ ...s, loading: true, error: null }));
-    api.getDataHealth()
+    api
+      .getDataHealth()
       .then((res) => {
         if (id !== reqId.current) return;
         if (!res?.success) throw new Error(res?.error || 'Could not read local data status.');
-        setState({ loading: false, error: null, health: res.health, backups: res.backups, latestBackupAt: res.latestBackupAt, sizeBytes: res.sizeBytes });
+        setState({
+          loading: false,
+          error: null,
+          health: res.health,
+          backups: res.backups,
+          latestBackupAt: res.latestBackupAt,
+          sizeBytes: res.sizeBytes,
+        });
       })
       .catch((e) => {
-        if (id === reqId.current) setState((s) => ({ ...s, loading: false, error: errMsg(e, 'Could not read local data status.') }));
+        if (id === reqId.current)
+          setState((s) => ({ ...s, loading: false, error: errMsg(e, 'Could not read local data status.') }));
       });
   }, [nonce]);
 
@@ -105,26 +119,29 @@ export function useAccountDeletion(onDeleted: () => void): {
 } {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const remove = useCallback(async (confirmEmail: string, password: string) => {
-    const api = getApi();
-    if (!api.deleteAccount) {
-      setError('Account deletion is not available in this build.');
-      return false;
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await api.deleteAccount({ confirmEmail: confirmEmail.trim().toLowerCase(), password });
-      if (!res?.success) throw new Error(res?.error || 'The account was not deleted.');
-      onDeleted();
-      return true;
-    } catch (e) {
-      setError(errMsg(e, 'The account was not deleted.'));
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  }, [onDeleted]);
+  const remove = useCallback(
+    async (confirmEmail: string, password: string) => {
+      const api = getApi();
+      if (!api.deleteAccount) {
+        setError('Account deletion is not available in this build.');
+        return false;
+      }
+      setBusy(true);
+      setError(null);
+      try {
+        const res = await api.deleteAccount({ confirmEmail: confirmEmail.trim().toLowerCase(), password });
+        if (!res?.success) throw new Error(res?.error || 'The account was not deleted.');
+        onDeleted();
+        return true;
+      } catch (e) {
+        setError(errMsg(e, 'The account was not deleted.'));
+        return false;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [onDeleted]
+  );
   const reset = useCallback(() => setError(null), []);
   return { busy, error, remove, reset };
 }

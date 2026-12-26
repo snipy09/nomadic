@@ -40,7 +40,12 @@ describe('Learn v2 seed content', () => {
   it('has 18 DSA modules and 3 language modules', () => {
     const dsa = bundle.modules.filter((m) => m.stream === 'dsa');
     expect(dsa.filter((m) => !m.language)).toHaveLength(18);
-    expect(dsa.filter((m) => m.language).map((m) => m.language).sort()).toEqual(['cpp', 'java', 'python']);
+    expect(
+      dsa
+        .filter((m) => m.language)
+        .map((m) => m.language)
+        .sort()
+    ).toEqual(['cpp', 'java', 'python']);
   });
   it('has 5 core CS, 3 aptitude and 2 interview modules', () => {
     expect(bundle.modules.filter((m) => m.stream === 'core_cs')).toHaveLength(5);
@@ -60,7 +65,15 @@ describe('Learn v2 seed content', () => {
     }
   });
   it('adds the seven new skills with a lesson and a practice item each', () => {
-    for (const id of ['oop', 'operating-systems', 'computer-networks', 'dbms', 'aptitude-quant', 'aptitude-logical', 'aptitude-verbal']) {
+    for (const id of [
+      'oop',
+      'operating-systems',
+      'computer-networks',
+      'dbms',
+      'aptitude-quant',
+      'aptitude-logical',
+      'aptitude-verbal',
+    ]) {
       expect(bundle.skills.some((s) => s.id === id)).toBe(true);
       expect(bundle.lessons.some((l) => l.skill_id === id)).toBe(true);
       expect(bundle.practice_items.some((p) => p.skill_id === id)).toBe(true);
@@ -80,7 +93,8 @@ describe('Learn v2 seed content', () => {
   });
   it('paid-only problems are never must or good', () => {
     const paid = new Set(bundle.problems.filter((p) => p.paid_only).map((p) => p.ref));
-    for (const t of bundle.topics) for (const r of [...t.problems.must, ...t.problems.good]) expect(paid.has(r), `${t.id} ${r}`).toBe(false);
+    for (const t of bundle.topics)
+      for (const r of [...t.problems.must, ...t.problems.good]) expect(paid.has(r), `${t.id} ${r}`).toBe(false);
   });
   it('no lesson or task text carries a URL', () => {
     for (const t of bundle.topics) {
@@ -112,8 +126,12 @@ describe('rules planner over the real catalogue', () => {
     }
   }
   it('aptitude only appears for campus aims', () => {
-    expect(planRoadmapRules(intake({ aim: 'campus' }), index, NOW).modules.some((m) => m.module_id.startsWith('apt.'))).toBe(true);
-    expect(planRoadmapRules(intake({ aim: 'offcampus' }), index, NOW).modules.some((m) => m.module_id.startsWith('apt.'))).toBe(false);
+    expect(
+      planRoadmapRules(intake({ aim: 'campus' }), index, NOW).modules.some((m) => m.module_id.startsWith('apt.'))
+    ).toBe(true);
+    expect(
+      planRoadmapRules(intake({ aim: 'offcampus' }), index, NOW).modules.some((m) => m.module_id.startsWith('apt.'))
+    ).toBe(false);
   });
   it('the chosen DSA language module is included', () => {
     const ids = planRoadmapRules(intake({ language: 'python' }), index, NOW).modules.map((m) => m.module_id);

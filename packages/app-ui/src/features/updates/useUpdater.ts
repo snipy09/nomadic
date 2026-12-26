@@ -24,9 +24,18 @@ export function useUpdater(): UpdaterState {
     const a = getApi();
     if (!a.updaterGetStatus) return;
     let alive = true;
-    a.updaterGetStatus().then((s) => { if (alive) setInfo(s); }).catch((e) => { if (alive) setError(errMsg(e, 'Could not read update status.')); });
+    a.updaterGetStatus()
+      .then((s) => {
+        if (alive) setInfo(s);
+      })
+      .catch((e) => {
+        if (alive) setError(errMsg(e, 'Could not read update status.'));
+      });
     const off = a.onUpdaterStatus?.((s) => setInfo((prev) => ({ channel: prev?.channel ?? 'stable', ...s })));
-    return () => { alive = false; off?.(); };
+    return () => {
+      alive = false;
+      off?.();
+    };
   }, []);
 
   const run = useCallback(async (fn: () => Promise<UpdaterInfo> | undefined, fallback: string) => {
@@ -41,7 +50,10 @@ export function useUpdater(): UpdaterState {
 
   const check = useCallback(() => run(() => getApi().updaterCheck?.(), 'Could not check for updates.'), [run]);
   const download = useCallback(() => run(() => getApi().updaterDownload?.(), 'Could not download the update.'), [run]);
-  const setChannel = useCallback((c: UpdateChannel) => run(() => getApi().updaterSetChannel?.(c), 'Could not change the update channel.'), [run]);
+  const setChannel = useCallback(
+    (c: UpdateChannel) => run(() => getApi().updaterSetChannel?.(c), 'Could not change the update channel.'),
+    [run]
+  );
   const install = useCallback(async () => {
     setError(null);
     try {
@@ -62,8 +74,16 @@ export function useUpdatePolicy(): UpdatePolicyResult | null {
     const a = getApi();
     if (!a.getUpdatePolicy) return;
     let alive = true;
-    a.getUpdatePolicy().then((p) => { if (alive) setPolicy(p); }).catch(() => { /* unknown: do not block */ });
-    return () => { alive = false; };
+    a.getUpdatePolicy()
+      .then((p) => {
+        if (alive) setPolicy(p);
+      })
+      .catch(() => {
+        /* unknown: do not block */
+      });
+    return () => {
+      alive = false;
+    };
   }, []);
   return policy;
 }
@@ -75,8 +95,16 @@ export function useWhatsNew(): { info: WhatsNewInfo | null; dismiss: () => void 
     const a = getApi();
     if (!a.getWhatsNew) return;
     let alive = true;
-    a.getWhatsNew().then((w) => { if (alive && w?.show) setInfo(w); }).catch(() => { /* nothing to show */ });
-    return () => { alive = false; };
+    a.getWhatsNew()
+      .then((w) => {
+        if (alive && w?.show) setInfo(w);
+      })
+      .catch(() => {
+        /* nothing to show */
+      });
+    return () => {
+      alive = false;
+    };
   }, []);
   const dismiss = useCallback(() => {
     setInfo(null);

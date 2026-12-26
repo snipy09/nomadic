@@ -34,7 +34,7 @@ const chip = (on: boolean) =>
   cn(
     'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-body transition-colors duration-fast',
     'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-    on ? 'border-accent bg-accent-subtle text-accent-subtle-fg' : 'border-line bg-surface text-fg active:bg-fg/[0.06]',
+    on ? 'border-accent bg-accent-subtle text-accent-subtle-fg' : 'border-line bg-surface text-fg active:bg-fg/[0.06]'
   );
 
 const INTAKE_PROBLEMS = new Set(['Type the role you want to prepare for.', 'Keep the role under 80 characters.']);
@@ -42,7 +42,10 @@ const INTAKE_PROBLEMS = new Set(['Type the role you want to prepare for.', 'Keep
 export const MobileOnboarding: React.FC<MobileOnboardingProps> = ({ initialProfile, currentUser, onComplete }) => {
   const [stepIndex, setStepIndex] = useState(0);
   const [form, setForm] = useState<ProfileForm>(() =>
-    toForm(initialProfile, currentUser ?? null, { workspaceMode: prefs.getWorkspaceMode(), opportunityType: prefs.getOppType() }),
+    toForm(initialProfile, currentUser ?? null, {
+      workspaceMode: prefs.getWorkspaceMode(),
+      opportunityType: prefs.getOppType(),
+    })
   );
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -59,7 +62,10 @@ export const MobileOnboarding: React.FC<MobileOnboardingProps> = ({ initialProfi
   const set = <K extends keyof ProfileForm>(key: K, value: ProfileForm[K]) => setForm((f) => ({ ...f, [key]: value }));
 
   useEffect(() => {
-    if (firstRender.current) { firstRender.current = false; return; }
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
     headingRef.current?.focus();
     const page = document.getElementById('main-onboarding');
     if (page) page.scrollTop = 0;
@@ -78,11 +84,19 @@ export const MobileOnboarding: React.FC<MobileOnboardingProps> = ({ initialProfi
       const api = getApi();
       if (!api?.saveMasterProfile) throw new Error('Profile storage is not available.');
       if (withRoadmap && roleReq.role.trim()) {
-        const built = await api.learnRoleRoadmapGenerate({ role: roleReq.role.trim(), level: roleReq.level, note: roleReq.note.trim() });
+        const built = await api.learnRoleRoadmapGenerate({
+          role: roleReq.role.trim(),
+          level: roleReq.level,
+          note: roleReq.note.trim(),
+        });
         if (!built?.success) throw new Error(built?.error || 'Your roadmap could not be built.');
       }
       const profile = buildOnboardingProfile(form, initialProfile, []);
-      const res = await api.saveMasterProfile({ ...profile, customAnswersJson: JSON.stringify(profile.customAnswers || {}), onboarding_completed: 1 });
+      const res = await api.saveMasterProfile({
+        ...profile,
+        customAnswersJson: JSON.stringify(profile.customAnswers || {}),
+        onboarding_completed: 1,
+      });
       if (!res || res.success === false) throw new Error(res?.error || 'Saving your profile failed.');
       onComplete({ ...profile, onboardingCompleted: true });
     } catch (e) {
@@ -106,7 +120,10 @@ export const MobileOnboarding: React.FC<MobileOnboardingProps> = ({ initialProfi
     }
     if (step === 'roadmap') {
       const problem = roleReq.role.trim() ? roleProblem(roleReq.role) : null;
-      if (problem) { setSaveError(problem); return; }
+      if (problem) {
+        setSaveError(problem);
+        return;
+      }
       void finish(true);
       return;
     }
@@ -122,14 +139,27 @@ export const MobileOnboarding: React.FC<MobileOnboardingProps> = ({ initialProfi
   const suggestions = suggestedSkills(form.targetRole, 12);
   const inlineProblem = saveError && INTAKE_PROBLEMS.has(saveError);
 
-  const primaryLabel = step === 'welcome' ? 'Get started' : onLastPage ? (saveError && !inlineProblem ? 'Try again' : 'Finish setup') : 'Continue';
+  const primaryLabel =
+    step === 'welcome'
+      ? 'Get started'
+      : onLastPage
+        ? saveError && !inlineProblem
+          ? 'Try again'
+          : 'Finish setup'
+        : 'Continue';
 
   return (
     <div className="flex h-[100dvh] flex-col bg-canvas text-fg">
       {/* Top bar: back + progress (steps 1–3). */}
       <div className="flex shrink-0 items-center gap-2 px-2 pt-[calc(env(safe-area-inset-top)+8px)] pb-2">
         {step !== 'welcome' ? (
-          <button type="button" onClick={back} disabled={saving} aria-label="Back" className="flex size-11 items-center justify-center rounded-full text-accent active:bg-fg/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+          <button
+            type="button"
+            onClick={back}
+            disabled={saving}
+            aria-label="Back"
+            className="flex size-11 items-center justify-center rounded-full text-accent active:bg-fg/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+          >
             <ChevronLeft className="size-6" aria-hidden="true" />
           </button>
         ) : (
@@ -145,7 +175,9 @@ export const MobileOnboarding: React.FC<MobileOnboardingProps> = ({ initialProfi
             aria-valuetext={`Step ${stepIndex} of 3`}
             className="flex flex-1 gap-1.5 pr-4"
           >
-            {[1, 2, 3].map((i) => <span key={i} className={cn('h-1 flex-1 rounded-full', i <= stepIndex ? 'bg-accent' : 'bg-fg/[0.12]')} />)}
+            {[1, 2, 3].map((i) => (
+              <span key={i} className={cn('h-1 flex-1 rounded-full', i <= stepIndex ? 'bg-accent' : 'bg-fg/[0.12]')} />
+            ))}
           </div>
         )}
       </div>
@@ -154,23 +186,44 @@ export const MobileOnboarding: React.FC<MobileOnboardingProps> = ({ initialProfi
         noValidate
         id="main-onboarding"
         className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5"
-        onSubmit={(e) => { e.preventDefault(); next(); }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          next();
+        }}
       >
         {step === 'welcome' && (
           <div className="flex flex-1 flex-col justify-center gap-8 py-6">
             <div className="flex flex-col items-start gap-4">
               <NomadicMark title={null} className="h-12" />
-              <h1 ref={headingRef} tabIndex={-1} className="text-display font-bold leading-tight text-fg outline-none">Your placement prep, in your pocket</h1>
-              <p className="text-body-lg text-fg-muted">Set up in about two minutes. Everything syncs with Nomadic on your computer.</p>
+              <h1 ref={headingRef} tabIndex={-1} className="text-display font-bold leading-tight text-fg outline-none">
+                Your placement prep, in your pocket
+              </h1>
+              <p className="text-body-lg text-fg-muted">
+                Set up in about two minutes. Everything syncs with Nomadic on your computer.
+              </p>
             </div>
             <ul className="flex flex-col gap-4">
               {[
-                { icon: BookOpen, title: 'Learn for any role', text: 'A roadmap of topics for the role you want, each with YouTube and ChatGPT, ending in projects.' },
-                { icon: Bookmark, title: 'Find and save jobs', text: 'Openings matched to your skills, news on who is hiring, hackathons.' },
-                { icon: Laptop, title: 'Apply from your computer', text: 'Saved jobs wait in the desktop app, which fills each form for you to review.' },
+                {
+                  icon: BookOpen,
+                  title: 'Learn for any role',
+                  text: 'A roadmap of topics for the role you want, each with YouTube and ChatGPT, ending in projects.',
+                },
+                {
+                  icon: Bookmark,
+                  title: 'Find and save jobs',
+                  text: 'Openings matched to your skills, news on who is hiring, hackathons.',
+                },
+                {
+                  icon: Laptop,
+                  title: 'Apply from your computer',
+                  text: 'Saved jobs wait in the desktop app, which fills each form for you to review.',
+                },
               ].map(({ icon: Icon, title, text }) => (
                 <li key={title} className="flex items-start gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-accent text-white [&_svg]:size-5"><Icon aria-hidden="true" /></span>
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-accent text-white [&_svg]:size-5">
+                    <Icon aria-hidden="true" />
+                  </span>
                   <span>
                     <span className="block text-body font-strong text-fg">{title}</span>
                     <span className="block text-body text-fg-muted">{text}</span>
@@ -183,22 +236,47 @@ export const MobileOnboarding: React.FC<MobileOnboardingProps> = ({ initialProfi
 
         {step === 'about' && (
           <div className="flex flex-col gap-5 py-4">
-            <Heading ref={headingRef} title="About you" text="Your name and contact go on applications. Only what you type is used." />
+            <Heading
+              ref={headingRef}
+              title="About you"
+              text="Your name and contact go on applications. Only what you type is used."
+            />
             <Field label="Full name" required error={errors.fullName} id="monb-fullName">
               <Input value={form.fullName} onChange={(e) => set('fullName', e.target.value)} autoComplete="name" />
             </Field>
             <Field label="Email" required error={errors.email} id="monb-email">
-              <Input type="email" inputMode="email" value={form.email} onChange={(e) => set('email', e.target.value)} autoComplete="email" />
+              <Input
+                type="email"
+                inputMode="email"
+                value={form.email}
+                onChange={(e) => set('email', e.target.value)}
+                autoComplete="email"
+              />
             </Field>
-            <Field label="Phone" error={errors.phone} id="monb-phone" hint="Optional now. Forms ask for it when you apply.">
-              <Input type="tel" inputMode="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} autoComplete="tel" />
+            <Field
+              label="Phone"
+              error={errors.phone}
+              id="monb-phone"
+              hint="Optional now. Forms ask for it when you apply."
+            >
+              <Input
+                type="tel"
+                inputMode="tel"
+                value={form.phone}
+                onChange={(e) => set('phone', e.target.value)}
+                autoComplete="tel"
+              />
             </Field>
           </div>
         )}
 
         {step === 'goal' && (
           <div className="flex flex-col gap-6 py-4">
-            <Heading ref={headingRef} title="Your goal" text="Tap what fits. It shapes your matches and your roadmap; change it any time in Settings." />
+            <Heading
+              ref={headingRef}
+              title="Your goal"
+              text="Tap what fits. It shapes your matches and your roadmap; change it any time in Settings."
+            />
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 text-body font-strong text-fg">Looking for</legend>
               <div className="overflow-hidden rounded-lg bg-surface shadow-e1">
@@ -228,13 +306,21 @@ export const MobileOnboarding: React.FC<MobileOnboardingProps> = ({ initialProfi
               <div className="flex flex-wrap gap-2">
                 {ROLE_OPTIONS.map((r) => {
                   const on = form.targetRole.trim().toLowerCase() === r.toLowerCase();
-                  return <button key={r} type="button" aria-pressed={on} className={chip(on)} onClick={() => pickRole(r)}>{on && <Check className="size-4" aria-hidden="true" />}{r}</button>;
+                  return (
+                    <button key={r} type="button" aria-pressed={on} className={chip(on)} onClick={() => pickRole(r)}>
+                      {on && <Check className="size-4" aria-hidden="true" />}
+                      {r}
+                    </button>
+                  );
                 })}
               </div>
               <Field label="Or type your own" id="monb-role">
                 <Input
                   value={customRole}
-                  onChange={(e) => { setCustomRole(e.target.value); set('targetRole', e.target.value); }}
+                  onChange={(e) => {
+                    setCustomRole(e.target.value);
+                    set('targetRole', e.target.value);
+                  }}
                   placeholder="e.g. Data Analyst Intern"
                   enterKeyHint="done"
                 />
@@ -243,11 +329,24 @@ export const MobileOnboarding: React.FC<MobileOnboardingProps> = ({ initialProfi
             {suggestions.length > 0 && (
               <fieldset className="flex flex-col gap-2">
                 <legend className="mb-1 text-body font-strong text-fg">Skills you have</legend>
-                <p className="mb-1 text-caption text-fg-subtle">Common for {form.targetRole.trim()}. Tap the ones you know.</p>
+                <p className="mb-1 text-caption text-fg-subtle">
+                  Common for {form.targetRole.trim()}. Tap the ones you know.
+                </p>
                 <div className="flex flex-wrap gap-2">
                   {suggestions.map((s) => {
                     const on = form.skills.some((x) => x.toLowerCase() === s.toLowerCase());
-                    return <button key={s} type="button" aria-pressed={on} className={chip(on)} onClick={() => set('skills', toggleSkill(form.skills, s))}>{on && <Check className="size-4" aria-hidden="true" />}{s}</button>;
+                    return (
+                      <button
+                        key={s}
+                        type="button"
+                        aria-pressed={on}
+                        className={chip(on)}
+                        onClick={() => set('skills', toggleSkill(form.skills, s))}
+                      >
+                        {on && <Check className="size-4" aria-hidden="true" />}
+                        {s}
+                      </button>
+                    );
                   })}
                 </div>
               </fieldset>
@@ -264,15 +363,26 @@ export const MobileOnboarding: React.FC<MobileOnboardingProps> = ({ initialProfi
             />
             <RoleFields
               value={roleReq}
-              onChange={(v) => { roleTouched.current = true; setSaveError(null); setRoleReq(v); }}
+              onChange={(v) => {
+                roleTouched.current = true;
+                setSaveError(null);
+                setRoleReq(v);
+              }}
               error={inlineProblem ? saveError : null}
             />
-            {!roleReq.role.trim() && <p className="text-caption text-fg-subtle">Without a role, setup finishes without a roadmap; build it later in Learn.</p>}
+            {!roleReq.role.trim() && (
+              <p className="text-caption text-fg-subtle">
+                Without a role, setup finishes without a roadmap; build it later in Learn.
+              </p>
+            )}
           </div>
         )}
 
         {saveError && !inlineProblem && (
-          <div role="alert" className="mb-3 flex items-start gap-2 rounded-md border border-danger/40 bg-danger-subtle px-3 py-2 text-body text-danger-fg">
+          <div
+            role="alert"
+            className="mb-3 flex items-start gap-2 rounded-md border border-danger/40 bg-danger-subtle px-3 py-2 text-body text-danger-fg"
+          >
             <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <span>We could not finish setup: {saveError} Nothing was marked complete. Try again.</span>
           </div>
@@ -280,9 +390,25 @@ export const MobileOnboarding: React.FC<MobileOnboardingProps> = ({ initialProfi
 
         {/* Bottom actions stay in reach of the thumb. */}
         <div className="sticky bottom-0 -mx-5 mt-auto flex flex-col gap-1 border-t border-line bg-canvas px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+12px)]">
-          <Button type="submit" size="lg" className="w-full" loading={saving} loadingText={step === 'roadmap' && roleReq.role.trim() ? 'Building your roadmap…' : 'Saving…'}>{primaryLabel}</Button>
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full"
+            loading={saving}
+            loadingText={step === 'roadmap' && roleReq.role.trim() ? 'Building your roadmap…' : 'Saving…'}
+          >
+            {primaryLabel}
+          </Button>
           {step === 'roadmap' && (
-            <Button type="button" variant="ghost" className="w-full" disabled={saving} onClick={() => void finish(false)}>Skip the roadmap for now</Button>
+            <Button
+              type="button"
+              variant="ghost"
+              className="w-full"
+              disabled={saving}
+              onClick={() => void finish(false)}
+            >
+              Skip the roadmap for now
+            </Button>
           )}
         </div>
       </form>
@@ -290,10 +416,15 @@ export const MobileOnboarding: React.FC<MobileOnboardingProps> = ({ initialProfi
   );
 };
 
-const Heading = React.forwardRef<HTMLHeadingElement, { title: string; text: string }>(function Heading({ title, text }, ref) {
+const Heading = React.forwardRef<HTMLHeadingElement, { title: string; text: string }>(function Heading(
+  { title, text },
+  ref
+) {
   return (
     <div className="flex flex-col gap-1">
-      <h1 ref={ref} tabIndex={-1} className="text-headline font-bold text-fg outline-none">{title}</h1>
+      <h1 ref={ref} tabIndex={-1} className="text-headline font-bold text-fg outline-none">
+        {title}
+      </h1>
       <p className="text-body text-fg-muted">{text}</p>
     </div>
   );

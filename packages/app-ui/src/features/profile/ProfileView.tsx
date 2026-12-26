@@ -1,11 +1,33 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowDownToLine, BookOpen, CheckCircle2, ChevronLeft, ChevronRight, Database, FileText, Globe, Save, Settings2, ShieldCheck, User } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowDownToLine,
+  BookOpen,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Database,
+  FileText,
+  Globe,
+  Save,
+  Settings2,
+  ShieldCheck,
+  User,
+} from 'lucide-react';
 import { Badge, Button, NavItem, NavScope, NavSection, ProgressRing, useToast } from '@nomadic/ui';
 import { prefs } from '../../store/preferences';
 import type { AppUser, MasterProfile, TabType } from '../../types';
 import { completeness, toForm, toMasterProfile, validate, type ProfileForm } from './profileForm';
 import { useResumes } from './useResumes';
-import { AccountSection, AnswersSection, PersonalSection, PortalsSection, PreferencesSection, ResumesSection, TargetingSection } from './sections';
+import {
+  AccountSection,
+  AnswersSection,
+  PersonalSection,
+  PortalsSection,
+  PreferencesSection,
+  ResumesSection,
+  TargetingSection,
+} from './sections';
 import { DataSafetyPanel } from '../data-safety/DataSafetyPanel';
 import { UpdateSettingsCard } from '../updates/UpdateSettingsCard';
 import { CrashReportsCard } from '../help/CrashReportsCard';
@@ -15,7 +37,11 @@ type Section = 'profile' | 'preferences' | 'resumes' | 'answers' | 'portals' | '
 
 /** macOS System Settings style: each section has a small coloured icon tile. */
 const tile = (bg: string, icon: React.ReactNode) => (
-  <span className={`flex size-6 items-center justify-center rounded-[7px] text-white shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.08)] [&_svg]:!size-3.5 ${bg}`}>{icon}</span>
+  <span
+    className={`flex size-6 items-center justify-center rounded-[7px] text-white shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.08)] [&_svg]:!size-3.5 ${bg}`}
+  >
+    {icon}
+  </span>
 );
 
 const NAV: Array<{ id: Section; label: string; icon: React.ReactNode }> = [
@@ -49,11 +75,23 @@ const SECTIONS = IS_MOBILE ? NAV.filter((n) => !MOBILE_HIDDEN_SECTIONS.has(n.id)
 
 const fromSaved = () => ({ workspaceMode: prefs.getWorkspaceMode(), opportunityType: prefs.getOppType() });
 
-export const ProfileView: React.FC<ProfileViewProps> = ({ profile, onSaveProfile, onLog, currentUser, onLogout, onRerunOnboarding, onOpenUpgrade, onNavigateTab, initialSection }) => {
+export const ProfileView: React.FC<ProfileViewProps> = ({
+  profile,
+  onSaveProfile,
+  onLog,
+  currentUser,
+  onLogout,
+  onRerunOnboarding,
+  onOpenUpgrade,
+  onNavigateTab,
+  initialSection,
+}) => {
   const { toast } = useToast();
   const [section, setSection] = useState<Section>(() => SECTIONS.find((n) => n.id === initialSection)?.id ?? 'profile');
   // Phone: a grouped list of sections first, then one section at a time.
-  const [mobileOpen, setMobileOpen] = useState<boolean>(() => Boolean(initialSection && SECTIONS.some((n) => n.id === initialSection)));
+  const [mobileOpen, setMobileOpen] = useState<boolean>(() =>
+    Boolean(initialSection && SECTIONS.some((n) => n.id === initialSection))
+  );
   const [form, setForm] = useState<ProfileForm>(() => toForm(profile, currentUser, fromSaved()));
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -89,7 +127,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ profile, onSaveProfile
         onLog?.('[Settings] Profile saved');
         toast({ title: 'Profile saved', tone: 'success' });
       } else {
-        toast({ title: 'Could not save your profile', description: 'Nothing was lost. Check your connection and try again.', tone: 'danger', action: { label: 'Retry', onClick: () => void save() } });
+        toast({
+          title: 'Could not save your profile',
+          description: 'Nothing was lost. Check your connection and try again.',
+          tone: 'danger',
+          action: { label: 'Retry', onClick: () => void save() },
+        });
       }
     } finally {
       setSaving(false);
@@ -101,19 +144,43 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ profile, onSaveProfile
 
   const content = (
     <>
-      {section === 'profile' && (<><PersonalSection {...props} /><TargetingSection {...props} /></>)}
+      {section === 'profile' && (
+        <>
+          <PersonalSection {...props} />
+          <TargetingSection {...props} />
+        </>
+      )}
       {section === 'preferences' && <PreferencesSection {...props} />}
       {section === 'resumes' && <ResumesSection state={resumes} targetRole={form.targetRole} />}
-      {section === 'answers' && <AnswersSection {...props} onOpenAnswers={onNavigateTab ? () => onNavigateTab('answers') : undefined} />}
+      {section === 'answers' && (
+        <AnswersSection {...props} onOpenAnswers={onNavigateTab ? () => onNavigateTab('answers') : undefined} />
+      )}
       {section === 'portals' && <PortalsSection />}
-      {section === 'account' && <AccountSection user={currentUser} onLogout={onLogout} onRerunOnboarding={onRerunOnboarding} onOpenUpgrade={onOpenUpgrade} />}
-      {section === 'data' && (<><CrashReportsCard /><DataSafetyPanel accountEmail={currentUser?.email} onAccountDeleted={() => onLogout?.()} /></>)}
+      {section === 'account' && (
+        <AccountSection
+          user={currentUser}
+          onLogout={onLogout}
+          onRerunOnboarding={onRerunOnboarding}
+          onOpenUpgrade={onOpenUpgrade}
+        />
+      )}
+      {section === 'data' && (
+        <>
+          <CrashReportsCard />
+          <DataSafetyPanel accountEmail={currentUser?.email} onAccountDeleted={() => onLogout?.()} />
+        </>
+      )}
       {section === 'updates' && <UpdateSettingsCard />}
     </>
   );
 
   const saveButton = (
-    <Button leftIcon={dirty ? <Save /> : <CheckCircle2 />} loading={saving} disabled={!dirty && !saving} onClick={() => void save()}>
+    <Button
+      leftIcon={dirty ? <Save /> : <CheckCircle2 />}
+      loading={saving}
+      disabled={!dirty && !saving}
+      onClick={() => void save()}
+    >
       {dirty ? 'Save changes' : 'Saved'}
     </Button>
   );
@@ -128,7 +195,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ profile, onSaveProfile
             <div className="min-w-0 flex-1">
               <h1 className="text-headline font-bold text-fg">Settings</h1>
               <p className="text-caption text-fg-subtle">
-                {missing.length ? `Add ${missing.join(', ').toLowerCase()} to complete your profile.` : 'Your profile is complete.'}
+                {missing.length
+                  ? `Add ${missing.join(', ').toLowerCase()} to complete your profile.`
+                  : 'Your profile is complete.'}
               </p>
             </div>
           </div>
@@ -137,7 +206,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ profile, onSaveProfile
               <li key={n.id} className="border-b border-line last:border-b-0">
                 <button
                   type="button"
-                  onClick={() => { setSection(n.id); setMobileOpen(true); }}
+                  onClick={() => {
+                    setSection(n.id);
+                    setMobileOpen(true);
+                  }}
                   className="flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-left text-body text-fg active:bg-fg/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
                 >
                   {n.icon}
@@ -147,21 +219,35 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ profile, onSaveProfile
               </li>
             ))}
           </ul>
-          <p className="px-1 text-caption text-fg-subtle">Resumes, portal sign-ins and updates are in the Nomadic desktop app.</p>
+          <p className="px-1 text-caption text-fg-subtle">
+            Resumes, portal sign-ins and updates are in the Nomadic desktop app.
+          </p>
         </div>
       );
     }
     return (
       <div className="flex flex-col gap-4 pb-24">
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" leftIcon={<ChevronLeft />} onClick={() => setMobileOpen(false)}>Settings</Button>
-          {dirty && <Badge tone="warning" dot>Unsaved</Badge>}
+          <Button variant="ghost" size="sm" leftIcon={<ChevronLeft />} onClick={() => setMobileOpen(false)}>
+            Settings
+          </Button>
+          {dirty && (
+            <Badge tone="warning" dot>
+              Unsaved
+            </Badge>
+          )}
         </div>
         <h1 className="text-headline font-bold text-fg">{current.label}</h1>
-        {showErrors && hasErrors && <Badge tone="danger" icon={<AlertCircle />}>{Object.keys(errors).length} to fix</Badge>}
+        {showErrors && hasErrors && (
+          <Badge tone="danger" icon={<AlertCircle />}>
+            {Object.keys(errors).length} to fix
+          </Badge>
+        )}
         {content}
         {(section === 'profile' || section === 'preferences' || section === 'answers') && (
-          <div className="sticky bottom-0 -mx-4 border-t border-line bg-canvas/95 px-4 py-3 [&>button]:w-full">{saveButton}</div>
+          <div className="sticky bottom-0 -mx-4 border-t border-line bg-canvas/95 px-4 py-3 [&>button]:w-full">
+            {saveButton}
+          </div>
         )}
       </div>
     );
@@ -174,11 +260,21 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ profile, onSaveProfile
         <div className="min-w-0 flex-1">
           <h1 className="text-headline font-bold text-fg">Profile &amp; settings</h1>
           <p className="truncate text-caption text-fg-subtle">
-            {missing.length ? `Add ${missing.join(', ').toLowerCase()} to complete your profile.` : 'Your profile is complete.'}
+            {missing.length
+              ? `Add ${missing.join(', ').toLowerCase()} to complete your profile.`
+              : 'Your profile is complete.'}
           </p>
         </div>
-        {dirty && <Badge tone="warning" dot>Unsaved changes</Badge>}
-        {showErrors && hasErrors && <Badge tone="danger" icon={<AlertCircle />}>{Object.keys(errors).length} to fix</Badge>}
+        {dirty && (
+          <Badge tone="warning" dot>
+            Unsaved changes
+          </Badge>
+        )}
+        {showErrors && hasErrors && (
+          <Badge tone="danger" icon={<AlertCircle />}>
+            {Object.keys(errors).length} to fix
+          </Badge>
+        )}
         {saveButton}
       </header>
       <div className="flex min-h-0 flex-1">
@@ -186,15 +282,19 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ profile, onSaveProfile
           <NavScope>
             <NavSection>
               {SECTIONS.map((n) => (
-                <NavItem key={n.id} label={n.label} icon={n.icon} active={section === n.id} onClick={() => setSection(n.id)} />
+                <NavItem
+                  key={n.id}
+                  label={n.label}
+                  icon={n.icon}
+                  active={section === n.id}
+                  onClick={() => setSection(n.id)}
+                />
               ))}
             </NavSection>
           </NavScope>
         </nav>
         <div className="min-w-0 flex-1 overflow-y-auto p-6">
-          <div className="mx-auto flex max-w-3xl flex-col gap-4">
-            {content}
-          </div>
+          <div className="mx-auto flex max-w-3xl flex-col gap-4">{content}</div>
         </div>
       </div>
     </div>

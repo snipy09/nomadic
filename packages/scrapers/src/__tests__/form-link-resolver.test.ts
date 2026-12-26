@@ -65,7 +65,7 @@ describe('Flawless Form Link Resolver & Quality Pipeline', () => {
         applyUrl: 'https://jobs.elastic.co/?size=n_5_n',
         source: 'Directory',
         jobHash: 'hash2',
-      }
+      },
     ];
 
     const verified = await batchResolveAndFilterJobs(sampleJobs, 2);

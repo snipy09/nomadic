@@ -26,7 +26,8 @@ export function PersonForm({ initial, defaultCompany = '', onSave, onCancel }: P
 
   const emailBad = email.trim() !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const linkedinBad = linkedinUrl.trim() !== '' && !LINKEDIN.test(linkedinUrl.trim());
-  const canSave = company.trim() !== '' && !emailBad && !linkedinBad && (email.trim() !== '' || linkedinUrl.trim() !== '');
+  const canSave =
+    company.trim() !== '' && !emailBad && !linkedinBad && (email.trim() !== '' || linkedinUrl.trim() !== '');
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,13 +67,22 @@ export function PersonForm({ initial, defaultCompany = '', onSave, onCancel }: P
           />
         </Field>
         <Field label="Role">
-          <Input value={roleTitle} onChange={(e) => setRoleTitle(e.target.value)} placeholder="e.g. Engineering Manager" />
+          <Input
+            value={roleTitle}
+            onChange={(e) => setRoleTitle(e.target.value)}
+            placeholder="e.g. Engineering Manager"
+          />
         </Field>
         <Field label="Email" error={emailBad ? 'That does not look like an email address.' : undefined}>
           <Input type="email" value={email} invalid={emailBad} onChange={(e) => setEmail(e.target.value)} />
         </Field>
         <Field label="LinkedIn profile" error={linkedinBad ? 'Paste a linkedin.com link.' : undefined}>
-          <Input value={linkedinUrl} invalid={linkedinBad} onChange={(e) => setLinkedinUrl(e.target.value)} placeholder="https://www.linkedin.com/in/..." />
+          <Input
+            value={linkedinUrl}
+            invalid={linkedinBad}
+            onChange={(e) => setLinkedinUrl(e.target.value)}
+            placeholder="https://www.linkedin.com/in/..."
+          />
         </Field>
       </div>
       <Field label="Notes" hint="Only on this computer.">
@@ -81,10 +91,18 @@ export function PersonForm({ initial, defaultCompany = '', onSave, onCancel }: P
       {!canSave && company.trim() !== '' && !emailBad && !linkedinBad && (
         <p className="text-caption text-fg-muted">Add an email address or a LinkedIn link.</p>
       )}
-      {error && <p role="alert" className="text-caption text-danger-fg">{error}</p>}
+      {error && (
+        <p role="alert" className="text-caption text-danger-fg">
+          {error}
+        </p>
+      )}
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>
-        <Button type="submit" disabled={!canSave} loading={saving}>Save</Button>
+        <Button type="button" variant="ghost" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={!canSave} loading={saving}>
+          Save
+        </Button>
       </div>
     </form>
   );

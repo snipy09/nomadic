@@ -58,7 +58,12 @@ export function Tooltip({
 }: TooltipProps) {
   if (disabled || content == null || content === '') return children;
   return (
-    <TooltipPrimitive.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} delayDuration={delayDuration}>
+    <TooltipPrimitive.Root
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange}
+      delayDuration={delayDuration}
+    >
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Content
@@ -69,7 +74,7 @@ export function Tooltip({
           className={cn(
             'z-tooltip flex max-w-[280px] select-none items-center gap-2 rounded-md bg-fg/90 px-2 py-1 text-label text-canvas shadow-e2 backdrop-blur-md',
             'data-[state=delayed-open]:animate-nm-fade-in data-[state=instant-open]:animate-nm-fade-in data-[state=closed]:animate-nm-fade-out',
-            className,
+            className
           )}
         >
           <span>{content}</span>

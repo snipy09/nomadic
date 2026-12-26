@@ -8,6 +8,13 @@ describe('macOS menu', () => {
     const menu = macMenuTemplate('Nomadic');
     expect(menu.map((m) => m.label ?? m.role)).toEqual(['Nomadic', 'editMenu', 'View', 'windowMenu', 'help']);
     const appMenu = menu[0].submenu as { role?: string }[];
-    expect(appMenu.map((i) => i.role).filter(Boolean)).toEqual(['about', 'services', 'hide', 'hideOthers', 'unhide', 'quit']);
+    expect(appMenu.map((i) => i.role).filter(Boolean)).toEqual([
+      'about',
+      'services',
+      'hide',
+      'hideOthers',
+      'unhide',
+      'quit',
+    ]);
   });
 });

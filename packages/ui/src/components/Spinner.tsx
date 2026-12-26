@@ -15,7 +15,7 @@ export interface SpinnerProps extends Omit<React.HTMLAttributes<HTMLSpanElement>
 /** Indeterminate activity indicator. Slows down under prefers-reduced-motion. */
 export const Spinner = React.forwardRef<HTMLSpanElement, SpinnerProps>(function Spinner(
   { size = 'md', label = 'Loading', className, ...rest },
-  ref,
+  ref
 ) {
   const px = typeof size === 'number' ? size : sizes[size];
   const decorative = label === null || label === '';

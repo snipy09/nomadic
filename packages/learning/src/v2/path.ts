@@ -115,7 +115,10 @@ function dayTitle(
   roadmap: Pick<Roadmap, 'modules'>,
   index: CatalogIndex
 ): { title: string; subtitle: string; stream: Stream | null } {
-  const byTitle = new Map<string, { minutes: number; stream: Stream; order: number; learnPart: number | null; learnFirst: boolean; topic: boolean }>();
+  const byTitle = new Map<
+    string,
+    { minutes: number; stream: Stream; order: number; learnPart: number | null; learnFirst: boolean; topic: boolean }
+  >();
   let order = 0;
   for (const e of entries) {
     if (!e.task) continue;
@@ -125,7 +128,14 @@ function dayTitle(
     else if (t.project_id) label = `Build: ${index.projects.get(t.project_id)?.title ?? 'project'}`;
     else if (t.kind === 'mock') label = `${moduleTitle(t.module_id, roadmap, index)} check`;
     else label = t.title;
-    const cur = byTitle.get(label) ?? { minutes: 0, stream: t.stream, order: order++, learnPart: null, learnFirst: false, topic: !!t.topic_id };
+    const cur = byTitle.get(label) ?? {
+      minutes: 0,
+      stream: t.stream,
+      order: order++,
+      learnPart: null,
+      learnFirst: false,
+      topic: !!t.topic_id,
+    };
     cur.minutes += e.entry.minutes;
     if (t.kind === 'learn' || t.kind === 'read') {
       cur.learnPart = e.entry.part;
@@ -136,10 +146,24 @@ function dayTitle(
   const ranked = [...byTitle.entries()].sort((a, b) => b[1].minutes - a[1].minutes || a[1].order - b[1].order);
   const special = entries.find((e) => !e.task);
   if (kind === 'mock' || special?.entry.task_id.startsWith('mock/oa/')) {
-    return { title: 'Online assessment mock', subtitle: ranked.map(([t]) => t).slice(0, 2).join(' · '), stream: 'dsa' };
+    return {
+      title: 'Online assessment mock',
+      subtitle: ranked
+        .map(([t]) => t)
+        .slice(0, 2)
+        .join(' · '),
+      stream: 'dsa',
+    };
   }
   if (kind === 'revision' || special?.entry.task_id.startsWith('revise/week/')) {
-    return { title: 'Weekly revision', subtitle: ranked.map(([t]) => t).slice(0, 2).join(' · '), stream: ranked[0]?.[1].stream ?? null };
+    return {
+      title: 'Weekly revision',
+      subtitle: ranked
+        .map(([t]) => t)
+        .slice(0, 2)
+        .join(' · '),
+      stream: ranked[0]?.[1].stream ?? null,
+    };
   }
   if (!ranked.length) return { title: kind === 'buffer' ? 'Catch-up day' : 'Rest day', subtitle: '', stream: null };
   const [label, top] = ranked[0];
@@ -147,7 +171,10 @@ function dayTitle(
   const suffix = !top.topic || top.learnFirst ? '' : top.learnPart != null ? ' (continued)' : ': practice';
   return {
     title: `${label}${suffix}`,
-    subtitle: ranked.slice(1, 3).map(([t]) => t).join(' · '),
+    subtitle: ranked
+      .slice(1, 3)
+      .map(([t]) => t)
+      .join(' · '),
     stream: top.stream,
   };
 }
@@ -195,7 +222,7 @@ export function buildPath(input: {
     if (!d.tasks.length) continue;
     const entries: PathEntry[] = d.tasks.map((entry) => {
       const key = entryKey(entry);
-      const task = isSpecialTask(entry.task_id) ? null : tasks.get(entry.task_id) ?? null;
+      const task = isSpecialTask(entry.task_id) ? null : (tasks.get(entry.task_id) ?? null);
       return { key, entry, task, done: done.has(key) || done.has(entry.task_id) };
     });
     // An entry whose task left the plan (an older roadmap) is not shown.

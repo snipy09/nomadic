@@ -29,7 +29,7 @@ export async function scrapeAggregatorsAndRss(rssUrls: { name: string; url: stri
               description,
               applyUrl,
               source: `RSS: ${feed.name}`,
-              jobHash: hash
+              jobHash: hash,
             });
           }
         }

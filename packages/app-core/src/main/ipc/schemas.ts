@@ -12,7 +12,12 @@ import {
   UserProjectSchema,
   UuidSchema,
 } from '@job-automator/learning';
-import { OUTREACH_CONTACT_KINDS, OUTREACH_PURPOSES, OUTREACH_REPORT_REASONS, USER_APPLICATION_STATUSES } from '../../shared/ipc.js';
+import {
+  OUTREACH_CONTACT_KINDS,
+  OUTREACH_PURPOSES,
+  OUTREACH_REPORT_REASONS,
+  USER_APPLICATION_STATUSES,
+} from '../../shared/ipc.js';
 import {
   ADMIN_ASSIGNABLE_TIERS,
   ADMIN_CONTENT_KINDS,
@@ -84,20 +89,33 @@ export const feedbackArgs: ArgSchemas<'send-feedback'> = [
 // ── profile & resumes ──────────────────────────────────────────────────────
 const masterProfileInput = z
   .object({
-    firstName: field(), first_name: field(),
-    lastName: field(), last_name: field(),
-    email: field(), phone: field(),
-    linkedin: field(URL_MAX), linkedin_url: field(URL_MAX),
-    github: field(URL_MAX), github_url: field(URL_MAX),
+    firstName: field(),
+    first_name: field(),
+    lastName: field(),
+    last_name: field(),
+    email: field(),
+    phone: field(),
+    linkedin: field(URL_MAX),
+    linkedin_url: field(URL_MAX),
+    github: field(URL_MAX),
+    github_url: field(URL_MAX),
     sponsorship: field(),
-    desiredSalary: field(), desired_salary: field(),
-    noticePeriod: field(), notice_period: field(),
-    groqApiKey: field(), groq_api_key: field(),
-    smtpPassword: field(), smtp_password: field(),
-    resumeText: field(LONG), resume_text: field(LONG),
-    customAnswersJson: field(LONG), custom_answers_json: z.union([str(LONG), freeRecord]).nullish(),
-    desiredTitle: field(), desired_title: field(),
-    techStack: field(MEDIUM), tech_stack: field(MEDIUM),
+    desiredSalary: field(),
+    desired_salary: field(),
+    noticePeriod: field(),
+    notice_period: field(),
+    groqApiKey: field(),
+    groq_api_key: field(),
+    smtpPassword: field(),
+    smtp_password: field(),
+    resumeText: field(LONG),
+    resume_text: field(LONG),
+    customAnswersJson: field(LONG),
+    custom_answers_json: z.union([str(LONG), freeRecord]).nullish(),
+    desiredTitle: field(),
+    desired_title: field(),
+    techStack: field(MEDIUM),
+    tech_stack: field(MEDIUM),
   })
   .passthrough();
 export const saveMasterProfileArgs: ArgSchemas<'save-master-profile'> = [masterProfileInput];
@@ -170,7 +188,15 @@ const applicationStatus = z.object({ id, status: z.enum(USER_APPLICATION_STATUSE
 export const applicationStatusArgs: ArgSchemas<'update-application-status'> = [applicationStatus];
 const applicationNotes = z.object({ id, notes: str(APPLICATION_NOTES_MAX) }).passthrough();
 export const applicationNotesArgs: ArgSchemas<'update-application-notes'> = [applicationNotes];
-const applicationFollowUp = z.object({ id, followUpAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable() }).strict();
+const applicationFollowUp = z
+  .object({
+    id,
+    followUpAt: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .nullable(),
+  })
+  .strict();
 export const applicationFollowUpArgs: ArgSchemas<'update-application-follow-up'> = [applicationFollowUp];
 
 const applicationInput = z
@@ -186,9 +212,7 @@ const applicationInput = z
 export const saveApplicationArgs: ArgSchemas<'save-application'> = [applicationInput];
 export const jobUrlsArgs: ArgSchemas<'launch-autonomous'> = [urlList];
 
-const batchTarget = z
-  .object({ url, company: opt(str()), title: opt(str()) })
-  .passthrough();
+const batchTarget = z.object({ url, company: opt(str()), title: opt(str()) }).passthrough();
 const BATCH_MAX = 50;
 export const batchTargetsArgs: ArgSchemas<'start-batch-copilot'> = [
   z.array(batchTarget).max(BATCH_MAX),
@@ -205,7 +229,10 @@ export const getEntitlementsArgs: ArgSchemas<'get-entitlements'> = [
   opt(z.object({ fresh: opt(z.boolean()) }).strict()),
 ];
 export const startCheckoutArgs: ArgSchemas<'start-checkout'> = [z.enum(['pro', 'max'])];
-export const upiCreateOrderArgs: ArgSchemas<'upi-create-order'> = [z.enum(['pro', 'max']), z.string().max(40).optional()];
+export const upiCreateOrderArgs: ArgSchemas<'upi-create-order'> = [
+  z.enum(['pro', 'max']),
+  z.string().max(40).optional(),
+];
 // Spaces are allowed while typing; the service and the server strip them before the 12-digit check.
 export const upiSubmitUtrArgs: ArgSchemas<'upi-submit-utr'> = [z.string().uuid(), z.string().max(40)];
 
@@ -213,7 +240,10 @@ export const upiSubmitUtrArgs: ArgSchemas<'upi-submit-utr'> = [z.string().uuid()
 const outreachKind = z.enum(OUTREACH_CONTACT_KINDS);
 const outreachPurpose = z.enum(OUTREACH_PURPOSES);
 const outreachChannel = z.enum(['email', 'linkedin']);
-const nullableField = (max: number = SHORT) => str(max).nullish().transform((v) => (v == null ? null : v));
+const nullableField = (max: number = SHORT) =>
+  str(max)
+    .nullish()
+    .transform((v) => (v == null ? null : v));
 export const outreachListContactsArgs: ArgSchemas<'outreach-list-contacts'> = [
   z
     .object({
@@ -239,13 +269,26 @@ export const outreachSavePersonArgs: ArgSchemas<'outreach-save-person'> = [
     .object({
       id: opt(numericId),
       name: nullableField(200),
-      email: str(320).trim().email().nullish().or(z.literal('')).transform((v) => (v ? v : null)),
-      linkedinUrl: str(URL_MAX).trim().regex(/^https:\/\/([a-z0-9-]+\.)?linkedin\.com\//i).nullish().or(z.literal('')).transform((v) => (v ? v : null)),
+      email: str(320)
+        .trim()
+        .email()
+        .nullish()
+        .or(z.literal(''))
+        .transform((v) => (v ? v : null)),
+      linkedinUrl: str(URL_MAX)
+        .trim()
+        .regex(/^https:\/\/([a-z0-9-]+\.)?linkedin\.com\//i)
+        .nullish()
+        .or(z.literal(''))
+        .transform((v) => (v ? v : null)),
       company: z.string().trim().min(1).max(200),
       roleTitle: nullableField(200),
       kind: outreachKind,
       contactId: UuidSchema.nullish().transform((v) => (v == null ? null : v)),
-      sourceUrl: str(URL_MAX).regex(/^https?:\/\//i).nullish().transform((v) => (v == null ? null : v)),
+      sourceUrl: str(URL_MAX)
+        .regex(/^https?:\/\//i)
+        .nullish()
+        .transform((v) => (v == null ? null : v)),
       notes: nullableField(2_000),
     })
     .strict(),
@@ -259,7 +302,10 @@ export const outreachSaveMessageArgs: ArgSchemas<'outreach-save-message'> = [
       channel: outreachChannel,
       purpose: outreachPurpose,
       jobTitle: nullableField(200),
-      jobUrl: str(URL_MAX).regex(/^https?:\/\//i).nullish().transform((v) => (v == null ? null : v)),
+      jobUrl: str(URL_MAX)
+        .regex(/^https?:\/\//i)
+        .nullish()
+        .transform((v) => (v == null ? null : v)),
       subject: str(300),
       body: str(5_000),
     })
@@ -285,7 +331,12 @@ export const outreachDraftAiArgs: ArgSchemas<'outreach-draft-ai'> = [
 export const outreachSaveSmtpArgs: ArgSchemas<'outreach-save-smtp'> = [
   z
     .object({
-      host: z.string().trim().min(3).max(253).regex(/^[a-z0-9.-]+$/i),
+      host: z
+        .string()
+        .trim()
+        .min(3)
+        .max(253)
+        .regex(/^[a-z0-9.-]+$/i),
       port: z.number().int().min(1).max(65_535),
       secure: z.boolean(),
       user: z.string().trim().min(3).max(320),
@@ -309,19 +360,27 @@ const learningEventInput = z.object({
   type: LearningEventTypeSchema,
   skill_id: str(120).min(1).nullable(),
   item_id: str(120).min(1).nullable(),
-  payload: LearningEventPayloadSchema.refine((p) => JSON.stringify(p).length <= 4_000, 'payload is too large').default({}),
+  payload: LearningEventPayloadSchema.refine((p) => JSON.stringify(p).length <= 4_000, 'payload is too large').default(
+    {}
+  ),
   duration_s: z.number().int().min(0).max(86_400).default(0),
   created_at: z.string().datetime({ offset: true }),
 });
 /** At most 500 events per call (the server RPC's batch limit). */
-export const learningRecordEventsArgs: ArgSchemas<'learning-record-events'> = [z.array(learningEventInput).min(1).max(500)];
+export const learningRecordEventsArgs: ArgSchemas<'learning-record-events'> = [
+  z.array(learningEventInput).min(1).max(500),
+];
 
 // Learn v2: the documents are validated with the shared zod model (the same one the
 // main process and sync use), plus size caps so a bad caller cannot flood the store.
 const sized = <T extends z.ZodTypeAny>(schema: T, maxChars: number, what: string) =>
-  z.unknown().superRefine((v, ctx) => {
-    if (JSON.stringify(v ?? null).length > maxChars) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `${what} is too large` });
-  }).pipe(schema);
+  z
+    .unknown()
+    .superRefine((v, ctx) => {
+      if (JSON.stringify(v ?? null).length > maxChars)
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: `${what} is too large` });
+    })
+    .pipe(schema);
 export const learnRoadmapGenerateArgs: ArgSchemas<'learn-roadmap-generate'> = [sized(IntakeSchema, 20_000, 'intake')];
 export const learnRoadmapAdjustArgs: ArgSchemas<'learn-roadmap-adjust'> = [z.string().trim().min(3).max(500)];
 export const learnRoadmapAcceptArgs: ArgSchemas<'learn-roadmap-accept'> = [
@@ -341,7 +400,9 @@ export const learnProjectHelpArgs: ArgSchemas<'learn-project-help'> = [
   }),
 ];
 export const learnRoleRoadmapGenerateArgs: ArgSchemas<'learn-role-roadmap-generate'> = [RoleRoadmapRequestSchema];
-export const learnRoleRoadmapSaveArgs: ArgSchemas<'learn-role-roadmap-save'> = [sized(RoleRoadmapSchema, 300_000, 'roadmap')];
+export const learnRoleRoadmapSaveArgs: ArgSchemas<'learn-role-roadmap-save'> = [
+  sized(RoleRoadmapSchema, 300_000, 'roadmap'),
+];
 export const learnCapstoneGenerateArgs: ArgSchemas<'learn-capstone-generate'> = [str(60).min(1)];
 export const learnCapstoneHelpArgs: ArgSchemas<'learn-capstone-help'> = [
   z.object({
@@ -354,7 +415,12 @@ export const learnProjectCheckRepoArgs: ArgSchemas<'learn-project-check-repo'> =
   z.object({
     projectId: str(120).min(1),
     stageId: str(120).min(1),
-    repoUrl: z.string().trim().min(10).max(200).regex(/^(https?:\/\/)?(www\.)?github\.com\//i, 'must be a GitHub repository link'),
+    repoUrl: z
+      .string()
+      .trim()
+      .min(10)
+      .max(200)
+      .regex(/^(https?:\/\/)?(www\.)?github\.com\//i, 'must be a GitHub repository link'),
   }),
 ];
 
@@ -364,14 +430,19 @@ export const learnProjectCheckRepoArgs: ArgSchemas<'learn-project-check-repo'> =
 const practiceAttempt = z.unknown().transform((value, ctx): PracticeAttempt => {
   const parsed = PracticeAttemptSchema.safeParse(value);
   if (parsed.success) return parsed.data;
-  for (const issue of parsed.error.issues) ctx.addIssue({ code: z.ZodIssueCode.custom, path: issue.path, message: issue.message });
+  for (const issue of parsed.error.issues)
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: issue.path, message: issue.message });
   return z.NEVER;
 });
 export const practiceRecordAttemptArgs: ArgSchemas<'practice-record-attempt'> = [practiceAttempt];
 
 // AI rubric feedback: same limits the ai-proxy Edge Function enforces (8000-char answer,
 // 1-10 criteria with unique ids), so oversized requests never leave the device.
-const nonBlank = (max: number) => z.string().max(max).refine((v) => v.trim().length > 0, 'must not be empty');
+const nonBlank = (max: number) =>
+  z
+    .string()
+    .max(max)
+    .refine((v) => v.trim().length > 0, 'must not be empty');
 const rubricCriterion = z
   .object({
     id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
@@ -405,12 +476,22 @@ const credentials = z
   })
   .passthrough();
 export const credentialsArgs: ArgSchemas<'auth-login'> = [credentials];
-export const googleSignInArgs: ArgSchemas<'auth-google'> = [opt(z.object({ forceTakeover: opt(z.boolean()) }).strict())];
+export const googleSignInArgs: ArgSchemas<'auth-google'> = [
+  opt(z.object({ forceTakeover: opt(z.boolean()) }).strict()),
+];
 
 // Password reset / email verification (019). Strict: these channels have no legacy callers. Password length
 // rules are applied by the service (same messages as sign-up); the server re-checks everything.
-const resetEmail = z.string().trim().min(3).max(320).regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Enter a valid email address.');
-const emailCode = z.string().trim().regex(/^[0-9]{6}$/, 'Enter the 6-digit code.');
+const resetEmail = z
+  .string()
+  .trim()
+  .min(3)
+  .max(320)
+  .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Enter a valid email address.');
+const emailCode = z
+  .string()
+  .trim()
+  .regex(/^[0-9]{6}$/, 'Enter the 6-digit code.');
 export const passwordResetRequestArgs: ArgSchemas<'auth-request-password-reset'> = [
   z.object({ email: resetEmail }).strict(),
 ];

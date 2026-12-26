@@ -1,9 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BAD_CREDENTIALS, friendlyAuthError, normalizeCode, validateAuth, validateCode, validateEmailOnly, validateResetConfirm,
+  BAD_CREDENTIALS,
+  friendlyAuthError,
+  normalizeCode,
+  validateAuth,
+  validateCode,
+  validateEmailOnly,
+  validateResetConfirm,
 } from '../features/auth/authForm';
 import {
-  ROLE_OPTIONS, STEPS, applyReadinessErrors, buildOnboardingProfile, roadmapRoleFor, stepErrors, suggestedSkills, toggleSkill,
+  ROLE_OPTIONS,
+  STEPS,
+  applyReadinessErrors,
+  buildOnboardingProfile,
+  roadmapRoleFor,
+  stepErrors,
+  suggestedSkills,
+  toggleSkill,
 } from '../features/onboarding/onboardingLogic';
 import { toForm } from '../features/profile/profileForm';
 import { profileMastery } from '../features/feed/match';
@@ -34,14 +47,24 @@ describe('validateAuth', () => {
 
 describe('friendlyAuthError', () => {
   it('collapses every credential-related sign-in error into one message', () => {
-    for (const raw of ['Incorrect email or password.', 'Incorrect password.', 'User not found', 'No account for this email', 'Please sign in with the email address your license was issued to.']) {
+    for (const raw of [
+      'Incorrect email or password.',
+      'Incorrect password.',
+      'User not found',
+      'No account for this email',
+      'Please sign in with the email address your license was issued to.',
+    ]) {
       expect(friendlyAuthError('signin', raw)).toBe(BAD_CREDENTIALS);
     }
   });
 
   it('keeps actionable non-credential messages', () => {
-    expect(friendlyAuthError('signin', 'Too many failed attempts. Try again in 15 minutes.')).toBe('Too many failed attempts. Try again in 15 minutes.');
-    expect(friendlyAuthError('signup', 'Password must be at least 6 characters.')).toBe('Password must be at least 6 characters.');
+    expect(friendlyAuthError('signin', 'Too many failed attempts. Try again in 15 minutes.')).toBe(
+      'Too many failed attempts. Try again in 15 minutes.'
+    );
+    expect(friendlyAuthError('signup', 'Password must be at least 6 characters.')).toBe(
+      'Password must be at least 6 characters.'
+    );
   });
 
   it('gives a generic retry message when there is no error text', () => {
@@ -110,7 +133,13 @@ describe('onboarding steps', () => {
 describe('buildOnboardingProfile', () => {
   it('saves only what the user entered and keeps fields onboarding does not own', () => {
     const base = { resumeText: 'from parser', groqApiKey: 'k', desiredSalary: '' } as any;
-    const form = { ...toForm(base), fullName: 'Asha Rao', email: 'asha@example.com', targetRole: 'Data Analyst', skills: ['SQL'] };
+    const form = {
+      ...toForm(base),
+      fullName: 'Asha Rao',
+      email: 'asha@example.com',
+      targetRole: 'Data Analyst',
+      skills: ['SQL'],
+    };
     const p = buildOnboardingProfile(form, base, []);
     expect(p.firstName).toBe('Asha');
     expect(p.lastName).toBe('Rao');

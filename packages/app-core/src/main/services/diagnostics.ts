@@ -68,7 +68,11 @@ export function formatDiagnostics(info: DiagnosticsInfo): string {
     ...(h?.migrationError ? [`  Migration error: ${redactLine(h.migrationError)}`] : []),
     `  Size: ${info.database.sizeBytes === null ? 'unknown' : `${info.database.sizeBytes} bytes`}`,
     `  Backups: ${info.database.backups}${info.database.latestBackupAt ? ` (latest ${info.database.latestBackupAt})` : ''}`,
-    `  Rows: ${Object.entries(info.database.rowCounts).map(([t, n]) => `${t}=${n}`).join(', ') || 'none'}`,
+    `  Rows: ${
+      Object.entries(info.database.rowCounts)
+        .map(([t, n]) => `${t}=${n}`)
+        .join(', ') || 'none'
+    }`,
     '',
     `Recent log (${info.recentLog.length} lines, redacted)`,
     ...info.recentLog.map((l) => `  ${redactLine(l)}`),
@@ -77,23 +81,42 @@ export function formatDiagnostics(info: DiagnosticsInfo): string {
 }
 
 // Tables whose row counts help support; counts only, never contents.
-const COUNTED_TABLES = ['local_applications', 'application_status_history', 'saved_jobs', 'resumes', 'learner_progress', 'custom_roadmaps', 'cached_form_answers', 'user_activity_log'];
+const COUNTED_TABLES = [
+  'local_applications',
+  'application_status_history',
+  'saved_jobs',
+  'resumes',
+  'learner_progress',
+  'custom_roadmaps',
+  'cached_form_answers',
+  'user_activity_log',
+];
 
 function rowCounts(): Record<string, number> {
   const out: Record<string, number> = {};
   try {
     const db = getDb();
     for (const t of COUNTED_TABLES) {
-      try { out[t] = Number(db.exec(`SELECT COUNT(*) FROM ${t}`)[0]?.values[0]?.[0] ?? 0); } catch { /* table missing */ }
+      try {
+        out[t] = Number(db.exec(`SELECT COUNT(*) FROM ${t}`)[0]?.values[0]?.[0] ?? 0);
+      } catch {
+        /* table missing */
+      }
     }
-  } catch { /* db not initialised */ }
+  } catch {
+    /* db not initialised */
+  }
   return out;
 }
 
 export function collectDiagnostics(): DiagnosticsInfo {
   const dbPath = getLocalDbPath();
   let sizeBytes: number | null = null;
-  try { if (dbPath) sizeBytes = fs.statSync(dbPath).size; } catch { /* missing */ }
+  try {
+    if (dbPath) sizeBytes = fs.statSync(dbPath).size;
+  } catch {
+    /* missing */
+  }
   const backups = dbPath ? listBackups(dbPath) : [];
   return {
     generatedAt: new Date().toISOString(),

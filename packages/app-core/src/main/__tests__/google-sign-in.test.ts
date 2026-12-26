@@ -15,7 +15,9 @@ vi.hoisted(() => {
 });
 
 const rpc = vi.fn();
-const from = vi.fn(() => { throw new Error('users_profile must not be accessed from the desktop'); });
+const from = vi.fn(() => {
+  throw new Error('users_profile must not be accessed from the desktop');
+});
 const openExternal = vi.fn<(url: string) => Promise<void>>(async () => {});
 const sendToRenderer = vi.fn();
 const startHeartbeatLoop = vi.fn();
@@ -23,7 +25,10 @@ const syncPull = vi.fn(async () => true);
 const seedProfileIdentity = vi.fn();
 const dbRun = vi.fn();
 
-vi.mock('electron', () => ({ app: { getPath: () => '/tmp/nomadic-test' }, shell: { openExternal: (u: string) => openExternal(u) } }));
+vi.mock('electron', () => ({
+  app: { getPath: () => '/tmp/nomadic-test' },
+  shell: { openExternal: (u: string) => openExternal(u) },
+}));
 vi.mock('../db.js', () => ({ getDb: () => ({ run: dbRun, exec: () => [] }), persistDb: vi.fn() }));
 vi.mock('../device.js', () => ({
   getDeviceIdentifier: () => ({ deviceFingerprint: 'fp-1', deviceName: 'Test Laptop' }),
@@ -39,7 +44,9 @@ vi.mock('../services/session.js', () => ({
   startHeartbeatLoop: (...a: unknown[]) => startHeartbeatLoop(...a),
 }));
 vi.mock('../services/supabase.js', () => ({ getAnonSupabase: () => ({ rpc, from }) }));
-vi.mock('../services/cloud-sync.js', () => ({ syncPullUserDataToLocalDb: (...a: unknown[]) => syncPull(...(a as [])) }));
+vi.mock('../services/cloud-sync.js', () => ({
+  syncPullUserDataToLocalDb: (...a: unknown[]) => syncPull(...(a as [])),
+}));
 vi.mock('../services/profile.js', () => ({
   isOnboardingCompleted: () => false,
   seedProfileIdentity: (...a: unknown[]) => seedProfileIdentity(...a),
@@ -59,9 +66,21 @@ const USER_ID = '22222222-2222-2222-2222-222222222222';
 
 function serverRow(overrides: Record<string, unknown> = {}) {
   return {
-    ok: true, reason: 'ok', id: USER_ID, email: 'person@example.com', full_name: 'Test Person', tier: 'max',
-    role: 'admin', status: 'active', license_key: 'NOMADIC-ABC', expires_at: null, apps_count: 3,
-    login_ticket: 'ticket-from-server', given_name: 'Test', family_name: 'Person', ...overrides,
+    ok: true,
+    reason: 'ok',
+    id: USER_ID,
+    email: 'person@example.com',
+    full_name: 'Test Person',
+    tier: 'max',
+    role: 'admin',
+    status: 'active',
+    license_key: 'NOMADIC-ABC',
+    expires_at: null,
+    apps_count: 3,
+    login_ticket: 'ticket-from-server',
+    given_name: 'Test',
+    family_name: 'Person',
+    ...overrides,
   };
 }
 
@@ -154,7 +173,9 @@ describe('Google sign-in (installed-app flow with PKCE)', () => {
     expect(body.get('code')).toBe('auth-code');
     expect(body.get('grant_type')).toBe('authorization_code');
     expect(body.get('redirect_uri')).toBe(GOOGLE_REDIRECT_URI);
-    expect(crypto.createHash('sha256').update(body.get('code_verifier')!).digest('base64url')).toBe(q.get('code_challenge'));
+    expect(crypto.createHash('sha256').update(body.get('code_verifier')!).digest('base64url')).toBe(
+      q.get('code_challenge')
+    );
     expect(body.has('client_secret')).toBe(false);
 
     // Edge Function: ID token + nonce, anon key as bearer.
@@ -164,7 +185,12 @@ describe('Google sign-in (installed-app flow with PKCE)', () => {
 
     // Same path as password sign-in: ticket -> device registration -> heartbeat -> pull, server UUID everywhere.
     expect(registerCalls()).toHaveLength(1);
-    expect(registerCalls()[0]).toMatchObject({ p_user_id: USER_ID, p_login_ticket: 'ticket-from-server', p_force_takeover: false, p_device_fingerprint: 'fp-1' });
+    expect(registerCalls()[0]).toMatchObject({
+      p_user_id: USER_ID,
+      p_login_ticket: 'ticket-from-server',
+      p_force_takeover: false,
+      p_device_fingerprint: 'fp-1',
+    });
     const token = registerCalls()[0].p_session_token;
     expect(startHeartbeatLoop).toHaveBeenCalledWith(USER_ID, token, 'fp-1');
     expect(syncPull).toHaveBeenCalledWith(USER_ID, token, 'fp-1');
@@ -173,7 +199,13 @@ describe('Google sign-in (installed-app flow with PKCE)', () => {
 
     // Role and tier come from the server row only.
     expect(res.success).toBe(true);
-    expect(res.user).toMatchObject({ id: USER_ID, role: 'admin', tier: 'max', email: 'person@example.com', sessionToken: token });
+    expect(res.user).toMatchObject({
+      id: USER_ID,
+      role: 'admin',
+      tier: 'max',
+      email: 'person@example.com',
+      sessionToken: token,
+    });
     expect(seedProfileIdentity).toHaveBeenCalledWith('Test', 'Person', 'person@example.com');
     expect(from).not.toHaveBeenCalled();
   });
@@ -244,10 +276,16 @@ describe('Google sign-in (installed-app flow with PKCE)', () => {
   it('completes through the loopback listener and notifies the renderer', async () => {
     const q = await begin();
     const status = await new Promise<number>((resolve, reject) => {
-      http.get(`${GOOGLE_REDIRECT_URI}?code=auth-code&state=${encodeURIComponent(q.get('state')!)}`, { agent: false }, (res) => {
-        res.resume();
-        res.on('end', () => resolve(res.statusCode ?? 0));
-      }).on('error', reject);
+      http
+        .get(
+          `${GOOGLE_REDIRECT_URI}?code=auth-code&state=${encodeURIComponent(q.get('state')!)}`,
+          { agent: false },
+          (res) => {
+            res.resume();
+            res.on('end', () => resolve(res.statusCode ?? 0));
+          }
+        )
+        .on('error', reject);
     });
     expect(status).toBe(200);
     expect(sendToRenderer).toHaveBeenCalledWith('oauth-callback', expect.objectContaining({ success: true }));
@@ -257,9 +295,17 @@ describe('Google sign-in (installed-app flow with PKCE)', () => {
   it('reports a cancelled consent screen to the renderer', async () => {
     await begin();
     await new Promise<void>((resolve, reject) => {
-      http.get(`${GOOGLE_REDIRECT_URI}?error=access_denied`, { agent: false }, (res) => { res.resume(); res.on('end', () => resolve()); }).on('error', reject);
+      http
+        .get(`${GOOGLE_REDIRECT_URI}?error=access_denied`, { agent: false }, (res) => {
+          res.resume();
+          res.on('end', () => resolve());
+        })
+        .on('error', reject);
     });
-    expect(sendToRenderer).toHaveBeenCalledWith('oauth-callback', { success: false, error: 'Google sign-in was cancelled.' });
+    expect(sendToRenderer).toHaveBeenCalledWith('oauth-callback', {
+      success: false,
+      error: 'Google sign-in was cancelled.',
+    });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

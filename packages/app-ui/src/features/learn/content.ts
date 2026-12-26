@@ -73,7 +73,10 @@ export function skillIdsFromNames(names: string[]): string[] {
     const t = n.trim().toLowerCase();
     if (!t) continue;
     const exact = byName.get(t);
-    if (exact) { out.add(exact); continue; }
+    if (exact) {
+      out.add(exact);
+      continue;
+    }
     for (const s of bundle.skills) if (s.aliases.some((a) => a.toLowerCase() === t)) out.add(s.id);
   }
   return [...out].sort();

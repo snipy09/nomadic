@@ -39,7 +39,11 @@ export const topic = (id: string, module_id: string, patch: Partial<Record<strin
     ...patch,
   });
 
-export const prob = (slug: string, difficulty: 'easy' | 'medium' | 'hard', patch: Partial<ProblemInfo> = {}): ProblemInfo =>
+export const prob = (
+  slug: string,
+  difficulty: 'easy' | 'medium' | 'hard',
+  patch: Partial<ProblemInfo> = {}
+): ProblemInfo =>
   ProblemInfoSchema.parse({
     ref: `lc:${slug}`,
     title: slug.replace(/-/g, ' '),
@@ -80,7 +84,11 @@ export const project = (id: string, patch: Partial<Record<string, unknown>> = {}
     prerequisite_modules: ['dev.js'],
     outcome: 'A working app.',
     stages: [stage('setup', 0, [20, 20, 30]), stage('core', 1, [30, 30, 30, 20]), stage('ship', 2, [15, 15, 15])],
-    finish: { readme_sections: ['Features', 'Stack', 'Setup'], deploy_steps: ['Push to the host.'], resume_verbs: ['Built', 'Shipped'] },
+    finish: {
+      readme_sections: ['Features', 'Stack', 'Setup'],
+      deploy_steps: ['Push to the host.'],
+      resume_verbs: ['Built', 'Shipped'],
+    },
     ...patch,
   });
 
@@ -97,7 +105,12 @@ export const PROBLEMS: ProblemInfo[] = [
 
 export const MODULES: LearnModule[] = [
   mod('dsa.basics', { level: 1, order: 0, skill_ids: ['programming-fundamentals'] }),
-  mod('dsa.arrays', { level: 2, order: 1, prerequisites: [{ module_id: 'dsa.basics', kind: 'hard' }], skill_ids: ['dsa'] }),
+  mod('dsa.arrays', {
+    level: 2,
+    order: 1,
+    prerequisites: [{ module_id: 'dsa.basics', kind: 'hard' }],
+    skill_ids: ['dsa'],
+  }),
   mod('dsa.graphs', {
     level: 4,
     order: 2,
@@ -108,7 +121,13 @@ export const MODULES: LearnModule[] = [
   mod('lang.cpp', { language: 'cpp', level: 1, order: 0, skill_ids: ['programming-fundamentals'] }),
   mod('lang.java', { language: 'java', level: 1, order: 0, skill_ids: ['programming-fundamentals'] }),
   mod('cs.oop', { stream: 'core_cs', level: 2, order: 0, skill_ids: ['oop'] }),
-  mod('dev.js', { stream: 'dev', level: 2, order: 0, role_families: ['frontend', 'fullstack'], skill_ids: ['javascript'] }),
+  mod('dev.js', {
+    stream: 'dev',
+    level: 2,
+    order: 0,
+    role_families: ['frontend', 'fullstack'],
+    skill_ids: ['javascript'],
+  }),
   mod('dev.react', {
     stream: 'dev',
     level: 3,
@@ -117,7 +136,13 @@ export const MODULES: LearnModule[] = [
     prerequisites: [{ module_id: 'dev.js', kind: 'hard' }],
     skill_ids: ['react'],
   }),
-  mod('dev.backend', { stream: 'dev', level: 3, order: 2, role_families: ['backend', 'fullstack'], skill_ids: ['nodejs'] }),
+  mod('dev.backend', {
+    stream: 'dev',
+    level: 3,
+    order: 2,
+    role_families: ['backend', 'fullstack'],
+    skill_ids: ['nodejs'],
+  }),
   mod('apt.quant', { stream: 'aptitude', level: 1, order: 0, aims: ['campus'], skill_ids: ['aptitude-quant'] }),
   mod('int.hr', { stream: 'interview', level: 1, order: 0, skill_ids: ['behavioral-interviews'] }),
 ];
@@ -158,17 +183,27 @@ export const TOPICS: LearnTopic[] = [
       { key: 'extra', kind: 'practice', title: 'Extra drills', minutes: 20, optional: true },
     ],
   }),
-  topic('dev.react.components', 'dev.react', { learn_minutes: 40, tasks: [{ key: 'b', kind: 'build', title: 'Build a card', minutes: 30 }] }),
+  topic('dev.react.components', 'dev.react', {
+    learn_minutes: 40,
+    tasks: [{ key: 'b', kind: 'build', title: 'Build a card', minutes: 30 }],
+  }),
   topic('dev.react.hooks', 'dev.react', { order: 1, tier: 'standard', learn_minutes: 40 }),
   topic('dev.backend.rest', 'dev.backend', { learn_minutes: 40 }),
-  topic('apt.quant.percent', 'apt.quant', { learn_minutes: 20, tasks: [{ key: 'drill', kind: 'practice', title: 'Percent drill', minutes: 20 }] }),
+  topic('apt.quant.percent', 'apt.quant', {
+    learn_minutes: 20,
+    tasks: [{ key: 'drill', kind: 'practice', title: 'Percent drill', minutes: 20 }],
+  }),
   topic('int.hr.star', 'int.hr', { learn_minutes: 20 }),
 ];
 
 export const PROJECTS: Project[] = [
   project('todo-app'),
   project('dashboard', { level: 'intermediate', prerequisite_modules: ['dev.js', 'dev.react'] }),
-  project('api-server', { role_families: ['backend', 'fullstack'], level: 'beginner', prerequisite_modules: ['dev.backend'] }),
+  project('api-server', {
+    role_families: ['backend', 'fullstack'],
+    level: 'beginner',
+    prerequisite_modules: ['dev.backend'],
+  }),
 ];
 
 export const CATALOG: Catalog = { modules: MODULES, topics: TOPICS, problems: PROBLEMS, projects: PROJECTS };

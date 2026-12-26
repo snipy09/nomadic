@@ -20,7 +20,12 @@ import { INDEX, NOW, ev, intake } from './v2-fixtures';
 
 describe('language basics come first', () => {
   it('orders lang.* before every other DSA module, whatever the preference', () => {
-    expect(orderModules(INDEX, ['dsa.basics', 'dsa.arrays', 'lang.cpp', 'cs.oop'])).toEqual(['lang.cpp', 'dsa.basics', 'dsa.arrays', 'cs.oop']);
+    expect(orderModules(INDEX, ['dsa.basics', 'dsa.arrays', 'lang.cpp', 'cs.oop'])).toEqual([
+      'lang.cpp',
+      'dsa.basics',
+      'dsa.arrays',
+      'cs.oop',
+    ]);
   });
   it('leaves other streams in the preferred order', () => {
     expect(orderModules(INDEX, ['cs.oop', 'dsa.basics', 'lang.cpp']).indexOf('cs.oop')).toBe(0);
@@ -54,12 +59,21 @@ describe('language basics come first', () => {
       for (const language of ['cpp', 'java', 'python'] as const) {
         it(`schedules ${language} basics before the first problem (${role}, ${aim})`, () => {
           const i = IntakeSchema.parse({
-            role, aim, language, start_date: '2026-10-05', end_date: '2026-12-27', study_days: [0, 1, 2, 3, 4, 5, 6],
-            weekday_minutes: 90, weekend_minutes: 150, streams: ['dsa', 'core_cs', 'dev', 'aptitude', 'interview'],
+            role,
+            aim,
+            language,
+            start_date: '2026-10-05',
+            end_date: '2026-12-27',
+            study_days: [0, 1, 2, 3, 4, 5, 6],
+            weekday_minutes: 90,
+            weekend_minutes: 150,
+            streams: ['dsa', 'core_cs', 'dev', 'aptitude', 'interview'],
           });
           const fit = fitRoadmap(planRoadmapRules(i, seed, NOW), seed, { now: NOW });
           const tasks = new Map(expandRoadmap(fit.roadmap, seed).map((t) => [t.id, t]));
-          const entries = fit.schedule.days.flatMap((d) => d.tasks.map((e) => ({ date: d.date, task: tasks.get(e.task_id) })));
+          const entries = fit.schedule.days.flatMap((d) =>
+            d.tasks.map((e) => ({ date: d.date, task: tasks.get(e.task_id) }))
+          );
           const firstSolve = entries.find((e) => e.task?.kind === 'solve');
           if (!firstSolve) return;
           const lang = entries.find((e) => e.task?.module_id === `lang.${language}`);
@@ -78,7 +92,9 @@ describe('rollForward', () => {
   };
   it('does nothing when no earlier work is open', () => {
     const { roadmap, schedule } = base();
-    expect(rollForward({ schedule, roadmap, index: INDEX, done: new Set(), today: schedule.start_date, now: NOW })).toBeNull();
+    expect(
+      rollForward({ schedule, roadmap, index: INDEX, done: new Set(), today: schedule.start_date, now: NOW })
+    ).toBeNull();
   });
   it('moves unfinished work from earlier days forward and is idempotent', () => {
     const { roadmap, schedule } = base();
@@ -92,20 +108,41 @@ describe('rollForward', () => {
   it('keeps done work on its day', () => {
     const { roadmap, schedule } = base();
     const e = schedule.days[0].tasks[0];
-    const r = rollForward({ schedule, roadmap, index: INDEX, done: new Set([entryKey(e)]), today: '2026-10-08', now: NOW })!;
+    const r = rollForward({
+      schedule,
+      roadmap,
+      index: INDEX,
+      done: new Set([entryKey(e)]),
+      today: '2026-10-08',
+      now: NOW,
+    })!;
     expect(r.schedule.days[0].tasks.map((t) => entryKey(t))).toEqual([entryKey(e)]);
   });
 });
 
 describe('planStreak', () => {
-  const day = (date: string, capacity: number, kind: ScheduleDay['kind'] = capacity ? 'study' : 'off'): ScheduleDay => ({
-    date, kind, capacity, review_minutes: 0, tasks: [],
+  const day = (
+    date: string,
+    capacity: number,
+    kind: ScheduleDay['kind'] = capacity ? 'study' : 'off'
+  ): ScheduleDay => ({
+    date,
+    kind,
+    capacity,
+    review_minutes: 0,
+    tasks: [],
   });
   // Mon 5 Oct to Sun 11 Oct; Sunday is a rest day.
   const schedule = {
     days: [
-      day('2026-10-05', 60), day('2026-10-06', 60), day('2026-10-07', 60), day('2026-10-08', 60),
-      day('2026-10-09', 60), day('2026-10-10', 60, 'buffer'), day('2026-10-11', 0), day('2026-10-12', 60),
+      day('2026-10-05', 60),
+      day('2026-10-06', 60),
+      day('2026-10-07', 60),
+      day('2026-10-08', 60),
+      day('2026-10-09', 60),
+      day('2026-10-10', 60, 'buffer'),
+      day('2026-10-11', 0),
+      day('2026-10-12', 60),
     ],
   };
   const active = (...dates: string[]) => dates.map((d) => ev('task_done', `${d}T10:00:00Z`));

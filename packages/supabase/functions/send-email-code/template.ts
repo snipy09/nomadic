@@ -31,19 +31,7 @@ export function buildEmail(purpose: EmailPurpose, code: string): EmailContent {
   const c = COPY[purpose];
   const expiry = `The code expires in ${CODE_TTL_MINUTES} minutes and can be used once.`;
 
-  const text = [
-    c.heading,
-    '',
-    c.lead,
-    '',
-    `    ${code}`,
-    '',
-    expiry,
-    '',
-    c.ignore,
-    '',
-    'Nomadic',
-  ].join('\n');
+  const text = [c.heading, '', c.lead, '', `    ${code}`, '', expiry, '', c.ignore, '', 'Nomadic'].join('\n');
 
   const html = `<!doctype html>
 <html lang="en">

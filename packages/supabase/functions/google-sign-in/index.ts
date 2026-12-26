@@ -66,7 +66,10 @@ Deno.serve(async (req: Request) => {
 
     // The Vault value may list several client ids separated by commas: the desktop client and the web client id the
     // Android app asks Credential Manager for (its tokens carry that id as aud).
-    const audiences = audience.split(',').map((s) => s.trim()).filter(Boolean);
+    const audiences = audience
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
     const result = await verifyGoogleIdToken(idToken, { audience: audiences, getJwks, expectedNonce: nonce });
     if (!result.ok) {
       console.warn(`[google-sign-in] Token rejected: ${result.error}`);

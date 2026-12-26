@@ -21,12 +21,13 @@ export function normalizeUnstopJob(item: any, kind: UnstopKind, now = new Date()
   const remote = region === 'online';
   const detail = item?.jobDetail ?? {};
   const cities: string[] = (Array.isArray(detail?.locations) ? detail.locations : [])
-    .map((l: any) => cleanText(typeof l === 'string' ? l : l?.city ?? l?.name, 80))
+    .map((l: any) => cleanText(typeof l === 'string' ? l : (l?.city ?? l?.name), 80))
     .filter(Boolean);
   const addrCity = cleanText(item?.address_with_country_logo?.city, 80);
   const place = [...new Set(cities.length ? cities : addrCity ? [addrCity] : [])].slice(0, 4).join(', ');
   const location = remote ? (place ? `${place} (work from home)` : 'India (work from home)') : place || 'India';
-  const typeHint = kind === 'internships' ? 'internship' : cleanText(detail?.type ?? detail?.job_type ?? item?.type, 40) || null;
+  const typeHint =
+    kind === 'internships' ? 'internship' : cleanText(detail?.type ?? detail?.job_type ?? item?.type, 40) || null;
   return {
     source: 'unstop',
     sourceJobId: `${kind}:${id}`,

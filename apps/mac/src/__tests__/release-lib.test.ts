@@ -18,7 +18,10 @@ const pkg = JSON.parse(readFileSync(resolve(__dirname, '../../package.json'), 'u
 
 describe('macOS release naming', () => {
   it('electron-builder, the release script and the website agree on DMG names', () => {
-    const fromBuilder = pkg.build.dmg.artifactName.replace('${version}', '1.4.0').replace('${arch}', 'x64').replace('${ext}', 'dmg');
+    const fromBuilder = pkg.build.dmg.artifactName
+      .replace('${version}', '1.4.0')
+      .replace('${arch}', 'x64')
+      .replace('${ext}', 'dmg');
     expect(fromBuilder).toBe(dmgFileName('1.4.0', 'x64'));
     expect(macDmgFileName('1.4.0', 'arm64')).toBe(dmgFileName('1.4.0', 'arm64'));
   });
@@ -58,14 +61,22 @@ describe('macOS DMG validation helpers', () => {
       '',
     ].join('\n');
     const libs = parseOtoolLibs(out);
-    expect(libs).toEqual(['@rpath/Electron Framework.framework/Electron Framework', '/usr/lib/libSystem.B.dylib', '/opt/homebrew/lib/libfoo.dylib']);
+    expect(libs).toEqual([
+      '@rpath/Electron Framework.framework/Electron Framework',
+      '/usr/lib/libSystem.B.dylib',
+      '/opt/homebrew/lib/libfoo.dylib',
+    ]);
     expect(libs.filter((l) => !isBundledOrSystemLib(l))).toEqual(['/opt/homebrew/lib/libfoo.dylib']);
   });
 
   it("ignores a dylib's own install name (Electron's libEGL is ./libEGL.dylib)", () => {
-    const ids = parseOtoolIds('/A/libEGL.dylib (architecture x86_64):\n./libEGL.dylib\n/A/libEGL.dylib (architecture arm64):\n./libEGL.dylib\n');
+    const ids = parseOtoolIds(
+      '/A/libEGL.dylib (architecture x86_64):\n./libEGL.dylib\n/A/libEGL.dylib (architecture arm64):\n./libEGL.dylib\n'
+    );
     expect(ids).toEqual(['./libEGL.dylib', './libEGL.dylib']);
-    const libs = parseOtoolLibs('/A/libEGL.dylib:\n\t./libEGL.dylib (compatibility version 0.0.0, current version 0.0.0)\n\t/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 1.0.0)\n');
+    const libs = parseOtoolLibs(
+      '/A/libEGL.dylib:\n\t./libEGL.dylib (compatibility version 0.0.0, current version 0.0.0)\n\t/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 1.0.0)\n'
+    );
     expect(libs.filter((l) => !ids.includes(l) && !isBundledOrSystemLib(l))).toEqual([]);
   });
 
@@ -82,7 +93,13 @@ describe('macOS DMG validation helpers', () => {
 
   it('flags secrets and app source maps in app.asar, not third-party maps', () => {
     expect(
-      forbiddenAsarEntries(['/out/main/index.cjs', '/out/main/index.cjs.map', '/.env', '/node_modules/x/index.js.map', '/certs/a.p12']),
+      forbiddenAsarEntries([
+        '/out/main/index.cjs',
+        '/out/main/index.cjs.map',
+        '/.env',
+        '/node_modules/x/index.js.map',
+        '/certs/a.p12',
+      ])
     ).toEqual(['/out/main/index.cjs.map', '/.env', '/certs/a.p12']);
   });
 });

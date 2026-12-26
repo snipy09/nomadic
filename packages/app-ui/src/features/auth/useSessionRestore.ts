@@ -29,7 +29,7 @@ export function storedSession(user: AppUser | null): StoredSession | null {
 export function useSessionRestore(
   currentUser: AppUser | null,
   onEnded: (reason?: string) => void,
-  onStatus: (status: HeartbeatStatus) => void,
+  onStatus: (status: HeartbeatStatus) => void
 ): boolean {
   // Only the user restored from storage at launch needs this; a fresh sign-in already started the session.
   const initialUser = useRef(currentUser);
@@ -71,8 +71,12 @@ export function useSessionRestore(
     }
     Promise.resolve(api.startHeartbeat(saved.userId, saved.sessionToken, saved.deviceFingerprint))
       .catch(() => undefined)
-      .finally(() => { if (!cancelled) setReady(true); });
-    return () => { cancelled = true; };
+      .finally(() => {
+        if (!cancelled) setReady(true);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return ready || !currentUser;

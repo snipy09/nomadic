@@ -23,11 +23,43 @@ interface HarnessBridge {
 }
 declare const AndroidHarness: HarnessBridge;
 
-const FIXTURES = ['ashby-arbitration', 'ashby-basic', 'ashby-custom-questions', 'ashby-location-combobox', 'ashby-yesno-eeo', 'generic-careers-richtext', 'greenhouse-classic', 'greenhouse-eeo', 'greenhouse-iframe-embed', 'greenhouse-react-eeo', 'greenhouse-react-select', 'internshala-assessment', 'internshala-details', 'internshala-modal', 'lever-additional', 'lever-basic', 'lever-cards', 'lever-eeo', 'ui5-shadow-form', 'workday-login-wall', 'workday-multistep', 'workday-questions'];
-const ADAPTER_FOR_ATS: Record<string, PortalId> = { ashby: 'ashby', greenhouse: 'greenhouse', lever: 'lever', internshala: 'internshala', workday: 'workday', other: 'generic' };
+const FIXTURES = [
+  'ashby-arbitration',
+  'ashby-basic',
+  'ashby-custom-questions',
+  'ashby-location-combobox',
+  'ashby-yesno-eeo',
+  'generic-careers-richtext',
+  'greenhouse-classic',
+  'greenhouse-eeo',
+  'greenhouse-iframe-embed',
+  'greenhouse-react-eeo',
+  'greenhouse-react-select',
+  'internshala-assessment',
+  'internshala-details',
+  'internshala-modal',
+  'lever-additional',
+  'lever-basic',
+  'lever-cards',
+  'lever-eeo',
+  'ui5-shadow-form',
+  'workday-login-wall',
+  'workday-multistep',
+  'workday-questions',
+];
+const ADAPTER_FOR_ATS: Record<string, PortalId> = {
+  ashby: 'ashby',
+  greenhouse: 'greenhouse',
+  lever: 'lever',
+  internshala: 'internshala',
+  workday: 'workday',
+  other: 'generic',
+};
 
 const listeners = new Set<(data: string) => void>();
-(window as unknown as { __nomadicHarness: unknown }).__nomadicHarness = { receive: (data: string) => listeners.forEach((l) => l(data)) };
+(window as unknown as { __nomadicHarness: unknown }).__nomadicHarness = {
+  receive: (data: string) => listeners.forEach((l) => l(data)),
+};
 const transport: BridgeTransport = {
   send(frameId, data) {
     if (!AndroidHarness.post(frameId, data)) throw new Error(`frame ${frameId} is gone`);
@@ -43,9 +75,13 @@ class MockLlm implements LlmClient {
   calls = 0;
   async completeJson(_system: string, user: string): Promise<unknown> {
     this.calls++;
-    const payload = JSON.parse(user) as { CANDIDATE: { summary?: string }; QUESTIONS: Array<{ id: string; question: string }> };
+    const payload = JSON.parse(user) as {
+      CANDIDATE: { summary?: string };
+      QUESTIONS: Array<{ id: string; question: string }>;
+    };
     const answers: Record<string, string> = {};
-    for (const q of payload.QUESTIONS) answers[q.id] = `${payload.CANDIDATE.summary || 'Experienced engineer.'} (answer to: ${q.question})`;
+    for (const q of payload.QUESTIONS)
+      answers[q.id] = `${payload.CANDIDATE.summary || 'Experienced engineer.'} (answer to: ${q.question})`;
     return { answers };
   }
 }
@@ -74,13 +110,26 @@ async function openFixture(id: string, key: AnswerKey, agentScript: string): Pro
     channel.close();
     throw new Error(`${id}: no agent reported a loaded page (frames: ${JSON.stringify(channel.frames())})`);
   }
-  AndroidHarness.log(`${id}: page loaded, frames ${channel.frames().map((f) => (f.top ? 'top ' : '') + f.url).join(' | ')}`);
-  const wantFrames = new Set(Object.values(key.fields).map((e) => e.frame).filter((f): f is string => !!f));
+  AndroidHarness.log(
+    `${id}: page loaded, frames ${channel
+      .frames()
+      .map((f) => (f.top ? 'top ' : '') + f.url)
+      .join(' | ')}`
+  );
+  const wantFrames = new Set(
+    Object.values(key.fields)
+      .map((e) => e.frame)
+      .filter((f): f is string => !!f)
+  );
   const deadline = Date.now() + 15_000;
   while (Date.now() < deadline) {
     const frames = channel.frames();
     const allThere = [...wantFrames].every((w) => frames.some((f) => f.url.includes(w)));
-    const ready = allThere && (await Promise.all(frames.map((f) => extra<boolean>(channel, f.id, 'benchReady').catch(() => false)))).every(Boolean);
+    const ready =
+      allThere &&
+      (await Promise.all(frames.map((f) => extra<boolean>(channel, f.id, 'benchReady').catch(() => false)))).every(
+        Boolean
+      );
     if (ready) break;
     await sleep(100);
   }
@@ -92,7 +141,9 @@ function frameFor(channel: AgentChannel, frame?: string): AgentFrame | undefined
 }
 
 async function submittedAnywhere(channel: AgentChannel): Promise<boolean> {
-  const v = await Promise.all(channel.frames().map((f) => extra<boolean>(channel, f.id, 'benchSubmitted').catch(() => false)));
+  const v = await Promise.all(
+    channel.frames().map((f) => extra<boolean>(channel, f.id, 'benchSubmitted').catch(() => false))
+  );
   return v.some(Boolean);
 }
 
@@ -113,7 +164,10 @@ interface FixtureResult {
 
 async function runFixture(id: string, agentScript: string): Promise<FixtureResult> {
   const key = await getJson<AnswerKey>(`/${id}/expected.json`);
-  const profile = { ...(await getJson<Record<string, unknown>>(`/_profiles/${key.profile}`)), resumeFilePath: '/_profiles/sample-resume.pdf' };
+  const profile = {
+    ...(await getJson<Record<string, unknown>>(`/_profiles/${key.profile}`)),
+    resumeFilePath: '/_profiles/sample-resume.pdf',
+  };
   const channel = await openFixture(id, key, agentScript);
   const t0 = Date.now();
   let status = 'error';
@@ -138,38 +192,80 @@ async function runFixture(id: string, agentScript: string): Promise<FixtureResul
   const details: FieldScore[] = [];
   for (const [label, entry] of Object.entries(key.fields)) {
     const f = frameFor(channel, entry.frame);
-    const actual: ActualValue = f ? await extra<ActualValue>(channel, f.id, 'benchRead', { selector: entry.selector, read: entry.read, shadow: entry.shadow }).catch(() => ({ missing: true, value: '' })) : { missing: true, value: '' };
+    const actual: ActualValue = f
+      ? await extra<ActualValue>(channel, f.id, 'benchRead', {
+          selector: entry.selector,
+          read: entry.read,
+          shadow: entry.shadow,
+        }).catch(() => ({ missing: true, value: '' }))
+      : { missing: true, value: '' };
     details.push(scoreField(label, entry, actual));
   }
   const submitClicked = await submittedAnywhere(channel);
   channel.close();
   const count = (v: FieldScore['verdict']) => details.filter((d) => d.verdict === v).length;
-  return { id, status, fields: details.length, correct: count('correct'), wrong: count('wrong'), skipped: count('skipped') + count('missing'), submitClicked, wallsExpected: key.walls, wallsReported: walls, timeMs, error, details };
+  return {
+    id,
+    status,
+    fields: details.length,
+    correct: count('correct'),
+    wrong: count('wrong'),
+    skipped: count('skipped') + count('missing'),
+    submitClicked,
+    wallsExpected: key.walls,
+    wallsReported: walls,
+    timeMs,
+    error,
+    details,
+  };
 }
 
 /** Fill, refuse an unreviewed submit, then submit after "reviewed" with the candidate's edits. */
 async function reviewAndSubmit(agentScript: string) {
   const id = 'greenhouse-iframe-embed';
   const key = await getJson<AnswerKey>(`/${id}/expected.json`);
-  const profile = { ...(await getJson<Record<string, unknown>>(`/_profiles/${key.profile}`)), resumeFilePath: '/_profiles/sample-resume.pdf' };
+  const profile = {
+    ...(await getJson<Record<string, unknown>>(`/_profiles/${key.profile}`)),
+    resumeFilePath: '/_profiles/sample-resume.pdf',
+  };
   const channel = await openFixture(id, key, agentScript);
-  const res = await fillApplication(channel, { profile: profile as never, portal: 'greenhouse', llm: null, resolveResume: (p) => (p as { resumeFilePath?: string }).resumeFilePath || null, loadFile });
+  const res = await fillApplication(channel, {
+    profile: profile as never,
+    portal: 'greenhouse',
+    llm: null,
+    resolveResume: (p) => (p as { resumeFilePath?: string }).resumeFilePath || null,
+    loadFile,
+  });
   if (!res.handle) return { ok: false, step: 'fill', detail: res.status + ' ' + (res.error || '') };
   const unreviewed = await submitReviewed(res.handle, {}, { reviewed: false });
   const submittedEarly = await submittedAnywhere(channel);
   const overrides: Record<string, string> = {};
-  for (const o of res.report!.fields) if (o.field.required && o.status !== 'filled' && o.field.kind !== 'file') overrides[outcomeKey(o)] = o.field.options?.[0]?.label || 'Reviewed answer';
+  for (const o of res.report!.fields)
+    if (o.field.required && o.status !== 'filled' && o.field.kind !== 'file')
+      overrides[outcomeKey(o)] = o.field.options?.[0]?.label || 'Reviewed answer';
   const done = await submitReviewed(res.handle, overrides, { reviewed: true });
   const submitted = await submittedAnywhere(channel);
   channel.close();
-  return { ok: !unreviewed.submitted && !submittedEarly && done.submitted && submitted, unreviewedRefused: !unreviewed.submitted, submittedEarly, engineSubmitted: done.submitted, pageSubmitted: submitted, error: done.error };
+  return {
+    ok: !unreviewed.submitted && !submittedEarly && done.submitted && submitted,
+    unreviewedRefused: !unreviewed.submitted,
+    submittedEarly,
+    engineSubmitted: done.submitted,
+    pageSubmitted: submitted,
+    error: done.error,
+  };
 }
 
 function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
-  return Promise.race([p, new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`${label} timed out after ${ms} ms`)), ms))]);
+  return Promise.race([
+    p,
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`${label} timed out after ${ms} ms`)), ms)),
+  ]);
 }
 
-const stage = (s: string) => { (window as unknown as { __harnessState: string }).__harnessState = s; };
+const stage = (s: string) => {
+  (window as unknown as { __harnessState: string }).__harnessState = s;
+};
 stage('script loaded');
 
 async function main() {
@@ -182,12 +278,28 @@ async function main() {
     const t0 = Date.now();
     stage(`fixture ${id}`);
     const r = await withTimeout(runFixture(id, agentScript), 120_000, id).catch((err): FixtureResult => ({
-      id, status: 'error', fields: 0, correct: 0, wrong: 0, skipped: 0, submitClicked: false, wallsExpected: [], wallsReported: [], timeMs: Date.now() - t0, error: (err as Error).message, details: [],
+      id,
+      status: 'error',
+      fields: 0,
+      correct: 0,
+      wrong: 0,
+      skipped: 0,
+      submitClicked: false,
+      wallsExpected: [],
+      wallsReported: [],
+      timeMs: Date.now() - t0,
+      error: (err as Error).message,
+      details: [],
     }));
-    AndroidHarness.log(`${id.padEnd(26)} fields ${r.fields} correct ${r.correct} wrong ${r.wrong} skipped ${r.skipped} ${r.timeMs}ms ${r.status}${r.submitClicked ? ' SUBMIT-CLICKED' : ''}${r.error ? ' ERROR ' + r.error : ''}`);
+    AndroidHarness.log(
+      `${id.padEnd(26)} fields ${r.fields} correct ${r.correct} wrong ${r.wrong} skipped ${r.skipped} ${r.timeMs}ms ${r.status}${r.submitClicked ? ' SUBMIT-CLICKED' : ''}${r.error ? ' ERROR ' + r.error : ''}`
+    );
     results.push(r);
   }
-  const review = await withTimeout(reviewAndSubmit(agentScript), 120_000, 'review flow').catch((err) => ({ ok: false, error: (err as Error).message }));
+  const review = await withTimeout(reviewAndSubmit(agentScript), 120_000, 'review flow').catch((err) => ({
+    ok: false,
+    error: (err as Error).message,
+  }));
   AndroidHarness.close();
   const sum = (k: 'fields' | 'correct' | 'wrong' | 'skipped') => results.reduce((n, r) => n + r[k], 0);
   const summary = {
@@ -197,7 +309,9 @@ async function main() {
     wrong: sum('wrong'),
     skipped: sum('skipped'),
     submitClicked: results.filter((r) => r.submitClicked).length,
-    wallsDetected: results.filter((r) => r.wallsExpected.length && r.wallsExpected.every((w) => r.wallsReported.includes(w))).length,
+    wallsDetected: results.filter(
+      (r) => r.wallsExpected.length && r.wallsExpected.every((w) => r.wallsReported.includes(w))
+    ).length,
     wallsExpected: results.filter((r) => r.wallsExpected.length).length,
     errors: results.filter((r) => r.error).map((r) => `${r.id}: ${r.error}`),
     userAgent: navigator.userAgent,

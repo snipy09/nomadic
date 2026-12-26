@@ -45,13 +45,19 @@ export function readDrafts(result: unknown, ids: string[]): Record<string, strin
   if (!parsed.success) return null;
   const out: Record<string, string> = {};
   for (const id of ids) {
-    const v = parsed.data.answers[id]?.trim().replace(/^["']|["']$/g, '').trim();
+    const v = parsed.data.answers[id]
+      ?.trim()
+      .replace(/^["']|["']$/g, '')
+      .trim();
     if (v && !NO_VALUE.test(v)) out[id] = v.slice(0, DRAFTABLE.get(id)?.maxChars ?? 800);
   }
   return out;
 }
 
-export async function draftProfileAnswers(input: DraftAnswersInput, opts: AiProxyOptions = {}): Promise<DraftAnswersResult> {
+export async function draftProfileAnswers(
+  input: DraftAnswersInput,
+  opts: AiProxyOptions = {}
+): Promise<DraftAnswersResult> {
   const req = buildDraftRequest(input);
   if ('error' in req) return { success: false, error: req.error };
   const res = await callAiProxy('form_answers', req.payload, FEATURE, opts);

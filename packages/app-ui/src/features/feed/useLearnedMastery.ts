@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react';
-import { deriveMastery, masteryFromProgress, mergeMastery, type LearningEvent, type MasteryMap } from '@job-automator/learning';
+import {
+  deriveMastery,
+  masteryFromProgress,
+  mergeMastery,
+  type LearningEvent,
+  type MasteryMap,
+} from '@job-automator/learning';
 import { learnIndex } from '../learn/catalog';
 import { getApi } from '../../types';
 
@@ -14,7 +20,8 @@ export function useLearnedMastery(): MasteryMap {
     let live = true;
     const api = getApi();
     if (!api.learningGetState) return;
-    api.learningGetState()
+    api
+      .learningGetState()
       .then((state) => {
         // Events are validated by the main process on the way in.
         if (!live || !Array.isArray(state?.events)) return;
@@ -22,7 +29,9 @@ export function useLearnedMastery(): MasteryMap {
         setMastery(mergeMastery(deriveMastery(events), masteryFromProgress(learnIndex(), events)));
       })
       .catch(() => {});
-    return () => { live = false; };
+    return () => {
+      live = false;
+    };
   }, []);
   return mastery;
 }

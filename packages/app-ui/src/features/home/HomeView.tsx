@@ -38,8 +38,11 @@ export function HomeView({ profile, currentUser, workspaceMode, onNavigate }: Ho
   const [checklistHidden, setChecklistHidden] = useState(() => prefs.getHomeChecklistHidden());
 
   const profilePercent = useMemo(
-    () => completeness(toForm(profile, currentUser, { workspaceMode: prefs.getWorkspaceMode(), opportunityType: prefs.getOppType() })).percent,
-    [profile, currentUser],
+    () =>
+      completeness(
+        toForm(profile, currentUser, { workspaceMode: prefs.getWorkspaceMode(), opportunityType: prefs.getOppType() })
+      ).percent,
+    [profile, currentUser]
   );
   const checklist = setupChecklist({
     mode: workspaceMode,
@@ -60,9 +63,13 @@ export function HomeView({ profile, currentUser, workspaceMode, onNavigate }: Ho
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6 pb-16">
       <header>
-        <h1 className="text-headline font-bold text-fg">{greeting()}{first ? `, ${first}` : ''}</h1>
+        <h1 className="text-headline font-bold text-fg">
+          {greeting()}
+          {first ? `, ${first}` : ''}
+        </h1>
         <p className="mt-0.5 text-body text-fg-muted">
-          {longDate()}{learn.hasRoadmap ? ` · ${learn.roleName} roadmap` : ''}
+          {longDate()}
+          {learn.hasRoadmap ? ` · ${learn.roleName} roadmap` : ''}
         </p>
       </header>
 
@@ -71,7 +78,10 @@ export function HomeView({ profile, currentUser, workspaceMode, onNavigate }: Ho
           items={checklist}
           done={doneCount}
           onGo={(item) => onNavigate(item.tab, item.intent)}
-          onHide={() => { prefs.setHomeChecklistHidden(true); setChecklistHidden(true); }}
+          onHide={() => {
+            prefs.setHomeChecklistHidden(true);
+            setChecklistHidden(true);
+          }}
         />
       )}
 
@@ -85,27 +95,49 @@ export function HomeView({ profile, currentUser, workspaceMode, onNavigate }: Ho
   );
 }
 
-function SetupChecklist({ items, done, onGo, onHide }: { items: ChecklistItem[]; done: number; onGo: (i: ChecklistItem) => void; onHide: () => void }) {
+function SetupChecklist({
+  items,
+  done,
+  onGo,
+  onHide,
+}: {
+  items: ChecklistItem[];
+  done: number;
+  onGo: (i: ChecklistItem) => void;
+  onHide: () => void;
+}) {
   const next = items.find((i) => !i.done);
   return (
     <Card aria-labelledby="setup-title">
       <div className="flex flex-wrap items-center gap-3 px-4 pt-4">
         <div className="mr-auto">
-          <h2 id="setup-title" className="text-body-lg font-strong text-fg">Get set up</h2>
-          <p className="text-body text-fg-muted">{done} of {items.length} done. Each step makes matches and applications better.</p>
+          <h2 id="setup-title" className="text-body-lg font-strong text-fg">
+            Get set up
+          </h2>
+          <p className="text-body text-fg-muted">
+            {done} of {items.length} done. Each step makes matches and applications better.
+          </p>
         </div>
-        <Button size="sm" variant="ghost" onClick={onHide}>Hide</Button>
+        <Button size="sm" variant="ghost" onClick={onHide}>
+          Hide
+        </Button>
       </div>
       <div className="mx-4 mt-3 h-1 overflow-hidden rounded-full bg-surface-sunken" aria-hidden="true">
-        <div className="h-full rounded-full bg-accent transition-[width] duration-slow" style={{ width: `${Math.round((done / items.length) * 100)}%` }} />
+        <div
+          className="h-full rounded-full bg-accent transition-[width] duration-slow"
+          style={{ width: `${Math.round((done / items.length) * 100)}%` }}
+        />
       </div>
       <ol className="mt-2 flex flex-col px-2 pb-2">
         {items.map((item) => (
-          <li key={item.id} className={cn('flex items-center gap-3 rounded-md px-2 py-2.5', item === next && 'bg-surface-hover/60')}>
+          <li
+            key={item.id}
+            className={cn('flex items-center gap-3 rounded-md px-2 py-2.5', item === next && 'bg-surface-hover/60')}
+          >
             <span
               className={cn(
                 'flex size-5 shrink-0 items-center justify-center rounded-full border [&_svg]:size-3',
-                item.done ? 'border-success bg-success text-white' : 'border-line-strong text-transparent',
+                item.done ? 'border-success bg-success text-white' : 'border-line-strong text-transparent'
               )}
               aria-hidden="true"
             >
@@ -119,7 +151,9 @@ function SetupChecklist({ items, done, onGo, onHide }: { items: ChecklistItem[];
               {!item.done && <p className="truncate text-caption text-fg-subtle">{item.description}</p>}
             </div>
             {!item.done && (
-              <Button size="sm" variant={item === next ? 'primary' : 'secondary'} onClick={() => onGo(item)}>{item.action}</Button>
+              <Button size="sm" variant={item === next ? 'primary' : 'secondary'} onClick={() => onGo(item)}>
+                {item.action}
+              </Button>
             )}
           </li>
         ))}
@@ -129,9 +163,24 @@ function SetupChecklist({ items, done, onGo, onHide }: { items: ChecklistItem[];
 }
 
 function TodayCard({ learn, onNavigate }: { learn: LearnSummary; onNavigate: HomeViewProps['onNavigate'] }) {
-  const header = <CardHeader icon={<Compass />} title="Your learning" description={learn.hasRoadmap ? `${learn.roleName} · ${learn.percent}% done` : 'Your roadmap shows up here'} />;
+  const header = (
+    <CardHeader
+      icon={<Compass />}
+      title="Your learning"
+      description={learn.hasRoadmap ? `${learn.roleName} · ${learn.percent}% done` : 'Your roadmap shows up here'}
+    />
+  );
   if (learn.status === 'loading') {
-    return <Card>{header}<div className="flex flex-col gap-2 p-4"><Skeleton height={20} width="60%" /><Skeleton height={8} /><Skeleton height={32} width={120} /></div></Card>;
+    return (
+      <Card>
+        {header}
+        <div className="flex flex-col gap-2 p-4">
+          <Skeleton height={20} width="60%" />
+          <Skeleton height={8} />
+          <Skeleton height={32} width={120} />
+        </div>
+      </Card>
+    );
   }
   if (!learn.hasRoadmap || !learn.roadmap) {
     return (
@@ -143,7 +192,9 @@ function TodayCard({ learn, onNavigate }: { learn: LearnSummary; onNavigate: Hom
               ? 'Learn has a new layout: build your roadmap again and every topic gets its own YouTube and ChatGPT buttons.'
               : 'Type any role you want. Nomadic splits it into subjects, modules and topics to study, and ends with five projects.'}
           </p>
-          <Button variant="primary" onClick={() => onNavigate('learner-roadmaps')}>{learn.needsRebuild ? 'Rebuild my roadmap' : 'Build my roadmap'}</Button>
+          <Button variant="primary" onClick={() => onNavigate('learner-roadmaps')}>
+            {learn.needsRebuild ? 'Rebuild my roadmap' : 'Build my roadmap'}
+          </Button>
         </div>
       </Card>
     );
@@ -155,27 +206,49 @@ function TodayCard({ learn, onNavigate }: { learn: LearnSummary; onNavigate: Hom
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex items-center gap-3">
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-sunken" aria-hidden="true">
-            <div className="h-full rounded-full bg-success transition-[width] duration-slow" style={{ width: `${learn.percent}%` }} />
+            <div
+              className="h-full rounded-full bg-success transition-[width] duration-slow"
+              style={{ width: `${learn.percent}%` }}
+            />
           </div>
-          <span className="text-caption tabular-nums text-fg-muted">{learn.done}/{learn.total} topics</span>
+          <span className="text-caption tabular-nums text-fg-muted">
+            {learn.done}/{learn.total} topics
+          </span>
         </div>
         {n ? (
           <div className="flex flex-col gap-2">
             <div>
-              <p className="text-caption text-fg-subtle">{learn.done ? 'Continue with' : 'Start with'} · {n.subject.title} · {n.module.title}</p>
+              <p className="text-caption text-fg-subtle">
+                {learn.done ? 'Continue with' : 'Start with'} · {n.subject.title} · {n.module.title}
+              </p>
               <p className="mt-0.5 text-heading font-strong text-fg">{n.topic.title}</p>
             </div>
             <LearnButtons
               name={n.topic.title}
               search={n.topic.search}
-              prompt={topicPrompt({ role: learn.roadmap.role, level: learn.roadmap.level, subject: n.subject.title, module: n.module.title, topic: n.topic })}
+              prompt={topicPrompt({
+                role: learn.roadmap.role,
+                level: learn.roadmap.level,
+                subject: n.subject.title,
+                module: n.module.title,
+                topic: n.topic,
+              })}
             />
           </div>
         ) : (
-          <p className="text-body text-fg-muted">Every topic is done.{learn.capstone ? ` Capstone: ${learn.capstone.done} of ${learn.capstone.total} steps.` : ' Pick a capstone project next.'}</p>
+          <p className="text-body text-fg-muted">
+            Every topic is done.
+            {learn.capstone
+              ? ` Capstone: ${learn.capstone.done} of ${learn.capstone.total} steps.`
+              : ' Pick a capstone project next.'}
+          </p>
         )}
         <div className="mt-auto pt-1">
-          <Button variant="primary" rightIcon={<ArrowRight />} onClick={() => onNavigate('learner-roadmaps', n ? undefined : 'projects')}>
+          <Button
+            variant="primary"
+            rightIcon={<ArrowRight />}
+            onClick={() => onNavigate('learner-roadmaps', n ? undefined : 'projects')}
+          >
             {n ? 'Open my roadmap' : 'Open my projects'}
           </Button>
         </div>
@@ -184,7 +257,13 @@ function TodayCard({ learn, onNavigate }: { learn: LearnSummary; onNavigate: Hom
   );
 }
 
-function ApplicationsCard({ data, onNavigate }: { data: ReturnType<typeof useApplications>; onNavigate: HomeViewProps['onNavigate'] }) {
+function ApplicationsCard({
+  data,
+  onNavigate,
+}: {
+  data: ReturnType<typeof useApplications>;
+  onNavigate: HomeViewProps['onNavigate'];
+}) {
   const counts = stageCounts(data.apps);
   const due = dueFollowUps(data.apps);
   const header = (
@@ -192,19 +271,37 @@ function ApplicationsCard({ data, onNavigate }: { data: ReturnType<typeof useApp
       icon={<LayoutGrid />}
       title="Applications"
       description={data.apps.length ? `${data.apps.length} tracked` : 'Everything you apply to is tracked here'}
-      actions={data.apps.length ? <Button size="sm" variant="ghost" onClick={() => onNavigate('applications')}>View all</Button> : undefined}
+      actions={
+        data.apps.length ? (
+          <Button size="sm" variant="ghost" onClick={() => onNavigate('applications')}>
+            View all
+          </Button>
+        ) : undefined
+      }
     />
   );
   if (data.loading && data.apps.length === 0) {
-    return <Card>{header}<div className="flex flex-col gap-2 p-4"><Skeleton height={48} /><Skeleton height={20} width="70%" /></div></Card>;
+    return (
+      <Card>
+        {header}
+        <div className="flex flex-col gap-2 p-4">
+          <Skeleton height={48} />
+          <Skeleton height={20} width="70%" />
+        </div>
+      </Card>
+    );
   }
   if (data.apps.length === 0) {
     return (
       <Card>
         {header}
         <div className="flex flex-1 flex-col items-start gap-3 p-4">
-          <p className="text-body text-fg-muted">Pick jobs on the board; Nomadic fills each form and you review it before it is sent.</p>
-          <Button variant="primary" leftIcon={<Briefcase />} onClick={() => onNavigate('feed')}>Browse jobs</Button>
+          <p className="text-body text-fg-muted">
+            Pick jobs on the board; Nomadic fills each form and you review it before it is sent.
+          </p>
+          <Button variant="primary" leftIcon={<Briefcase />} onClick={() => onNavigate('feed')}>
+            Browse jobs
+          </Button>
         </div>
       </Card>
     );
@@ -229,21 +326,30 @@ function ApplicationsCard({ data, onNavigate }: { data: ReturnType<typeof useApp
         </dl>
         {due.length > 0 ? (
           <div className="flex flex-col gap-1">
-            <p className="flex items-center gap-1.5 text-caption font-strong text-warning-fg [&_svg]:size-3.5"><BellRing aria-hidden="true" />{due.length === 1 ? '1 follow-up due' : `${due.length} follow-ups due`}</p>
+            <p className="flex items-center gap-1.5 text-caption font-strong text-warning-fg [&_svg]:size-3.5">
+              <BellRing aria-hidden="true" />
+              {due.length === 1 ? '1 follow-up due' : `${due.length} follow-ups due`}
+            </p>
             <ul className="flex flex-col">
               {due.slice(0, 3).map((a) => (
                 <li key={a.id} className="flex items-center gap-2 py-1 text-body">
                   <CompanyLogo company={a.company} url={a.apply_url} size="xs" />
-                  <span className="min-w-0 flex-1 truncate text-fg">{a.title} <span className="text-fg-subtle">at {a.company}</span></span>
+                  <span className="min-w-0 flex-1 truncate text-fg">
+                    {a.title} <span className="text-fg-subtle">at {a.company}</span>
+                  </span>
                   <span className="shrink-0 text-caption text-fg-subtle">{followUpLabel(a)}</span>
                 </li>
               ))}
             </ul>
           </div>
         ) : counts.attention > 0 ? (
-          <p className="text-body text-fg-muted">{counts.attention} {counts.attention === 1 ? 'application needs' : 'applications need'} your action.</p>
+          <p className="text-body text-fg-muted">
+            {counts.attention} {counts.attention === 1 ? 'application needs' : 'applications need'} your action.
+          </p>
         ) : (
-          <p className="text-body text-fg-muted">No follow-ups due. Set a reminder on any application to see it here.</p>
+          <p className="text-body text-fg-muted">
+            No follow-ups due. Set a reminder on any application to see it here.
+          </p>
         )}
       </div>
     </Card>
@@ -258,26 +364,49 @@ function TopMatches({ profile, onNavigate }: { profile: MasterProfile; onNavigat
   const role = useMemo(() => inferRole(profile.desiredTitle), [profile.desiredTitle]);
   const hasSkills = Object.keys(mastery).length > 0;
   const top = useMemo<ScoredJob[]>(() => {
-    const pool = withoutHidden(feed.jobs, feed.hidden.map((h) => h.applyUrl)).map((j) => ({ ...j, match: matchJob(j, mastery, role) }));
-    return hasSkills ? [...pool].sort((a, b) => (b.match?.score ?? -1) - (a.match?.score ?? -1)).slice(0, 5) : pool.slice(0, 5);
+    const pool = withoutHidden(
+      feed.jobs,
+      feed.hidden.map((h) => h.applyUrl)
+    ).map((j) => ({ ...j, match: matchJob(j, mastery, role) }));
+    return hasSkills
+      ? [...pool].sort((a, b) => (b.match?.score ?? -1) - (a.match?.score ?? -1)).slice(0, 5)
+      : pool.slice(0, 5);
   }, [feed.jobs, feed.hidden, mastery, role, hasSkills]);
 
   return (
     <section aria-labelledby="matches-title" className="flex flex-col gap-3">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h2 id="matches-title" className="flex items-center gap-1.5 text-body-lg font-strong text-fg [&_svg]:size-4 [&_svg]:text-accent"><Sparkles aria-hidden="true" />{hasSkills ? 'Best matches for you' : 'Latest openings'}</h2>
-          <p className="text-body text-fg-muted">{hasSkills ? 'From the newest openings, by how many of their skills you have.' : 'Add skills to your profile to see how well each one matches you.'}</p>
+          <h2
+            id="matches-title"
+            className="flex items-center gap-1.5 text-body-lg font-strong text-fg [&_svg]:size-4 [&_svg]:text-accent"
+          >
+            <Sparkles aria-hidden="true" />
+            {hasSkills ? 'Best matches for you' : 'Latest openings'}
+          </h2>
+          <p className="text-body text-fg-muted">
+            {hasSkills
+              ? 'From the newest openings, by how many of their skills you have.'
+              : 'Add skills to your profile to see how well each one matches you.'}
+          </p>
         </div>
-        <Button size="sm" variant="ghost" rightIcon={<ArrowRight />} onClick={() => onNavigate('feed')}>Job board</Button>
+        <Button size="sm" variant="ghost" rightIcon={<ArrowRight />} onClick={() => onNavigate('feed')}>
+          Job board
+        </Button>
       </div>
       <Card>
         {feed.loading && top.length === 0 ? (
-          <div className="flex flex-col gap-2 p-3">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} height={44} />)}</div>
+          <div className="flex flex-col gap-2 p-3">
+            {Array.from({ length: 4 }, (_, i) => (
+              <Skeleton key={i} height={44} />
+            ))}
+          </div>
         ) : feed.error ? (
           <div className="flex items-center justify-between gap-3 p-4 text-body text-fg-muted">
             <span>Jobs could not be loaded: {feed.error}</span>
-            <Button size="sm" variant="secondary" onClick={feed.refresh}>Try again</Button>
+            <Button size="sm" variant="secondary" onClick={feed.refresh}>
+              Try again
+            </Button>
           </div>
         ) : top.length === 0 ? (
           <p className="p-4 text-body text-fg-muted">No openings right now. New jobs are added every few days.</p>
@@ -293,12 +422,22 @@ function TopMatches({ profile, onNavigate }: { profile: MasterProfile; onNavigat
                   <CompanyLogo company={j.company} url={j.applyUrl} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-body font-strong text-fg">{j.title}</span>
-                    <span className="block truncate text-caption text-fg-subtle">{[j.company, j.location, postedLabel(j.createdAt)].filter(Boolean).join(' · ')}</span>
+                    <span className="block truncate text-caption text-fg-subtle">
+                      {[j.company, j.location, postedLabel(j.createdAt)].filter(Boolean).join(' · ')}
+                    </span>
                   </span>
-                  {j.employmentType === 'internship' && <Badge size="sm" tone="neutral">Internship</Badge>}
+                  {j.employmentType === 'internship' && (
+                    <Badge size="sm" tone="neutral">
+                      Internship
+                    </Badge>
+                  )}
                   {j.match && (
-                    <Badge size="sm" tone={j.match.score >= HIGH_MATCH ? 'success' : j.match.score >= 40 ? 'accent' : 'neutral'}>
-                      {j.match.estimated ? '~' : ''}{j.match.score}% match
+                    <Badge
+                      size="sm"
+                      tone={j.match.score >= HIGH_MATCH ? 'success' : j.match.score >= 40 ? 'accent' : 'neutral'}
+                    >
+                      {j.match.estimated ? '~' : ''}
+                      {j.match.score}% match
                     </Badge>
                   )}
                 </button>

@@ -7,15 +7,28 @@ import { AutoApplyEngine } from '../auto-apply-engine.js';
 import type { MasterProfile } from '../auto-apply-engine.js';
 
 async function tryLaunch(): Promise<Browser | null> {
-  const executablePath = [process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE, '/opt/pw-browsers/chromium'].find((p) => p && fs.existsSync(p));
-  try { return await chromium.launch({ executablePath }); } catch { return null; }
+  const executablePath = [process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE, '/opt/pw-browsers/chromium'].find(
+    (p) => p && fs.existsSync(p)
+  );
+  try {
+    return await chromium.launch({ executablePath });
+  } catch {
+    return null;
+  }
 }
 const browser = await tryLaunch();
-afterAll(async () => { await browser?.close(); });
+afterAll(async () => {
+  await browser?.close();
+});
 
 const profile: MasterProfile = {
-  firstName: 'Aarav', lastName: 'Sharma', email: 'aarav@example.in', phone: '+91 98765 43210',
-  noticePeriod: 'Immediately', coverLetter: 'I build React apps.', github: 'https://github.com/aarav',
+  firstName: 'Aarav',
+  lastName: 'Sharma',
+  email: 'aarav@example.in',
+  phone: '+91 98765 43210',
+  noticePeriod: 'Immediately',
+  coverLetter: 'I build React apps.',
+  github: 'https://github.com/aarav',
 };
 
 describe('portal adapters', () => {
@@ -29,10 +42,20 @@ describe('portal adapters', () => {
   });
 
   it('maps engine events onto the desktop status events', () => {
-    expect(AutoApplyEngine.toStatusEvent({ type: 'field_filled', fieldId: 'a', label: 'Email', kind: 'text', value: 'x', source: 'profile', attempt: 1 }))
-      .toMatchObject({ phase: 'filling', colorState: 'green', formEvent: { type: 'field_filled' } });
-    expect(AutoApplyEngine.toStatusEvent({ type: 'needs_user', label: 'Referral', reason: 'not in profile', required: true }))
-      .toMatchObject({ phase: 'user_input_required', colorState: 'red', actionRequired: 'not in profile' });
+    expect(
+      AutoApplyEngine.toStatusEvent({
+        type: 'field_filled',
+        fieldId: 'a',
+        label: 'Email',
+        kind: 'text',
+        value: 'x',
+        source: 'profile',
+        attempt: 1,
+      })
+    ).toMatchObject({ phase: 'filling', colorState: 'green', formEvent: { type: 'field_filled' } });
+    expect(
+      AutoApplyEngine.toStatusEvent({ type: 'needs_user', label: 'Referral', reason: 'not in profile', required: true })
+    ).toMatchObject({ phase: 'user_input_required', colorState: 'red', actionRequired: 'not in profile' });
   });
 });
 

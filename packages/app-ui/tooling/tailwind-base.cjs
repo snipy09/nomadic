@@ -9,7 +9,10 @@ module.exports = {
   presets: [require('@nomadic/ui/tailwind-preset')],
   darkMode: 'class',
   /** The shared UI and design system; apps append their own renderer files. */
-  sharedContent: [path.join(root, 'packages/app-ui/src/**/*.{ts,tsx}'), path.join(root, 'packages/ui/src/**/*.{ts,tsx}')],
+  sharedContent: [
+    path.join(root, 'packages/app-ui/src/**/*.{ts,tsx}'),
+    path.join(root, 'packages/ui/src/**/*.{ts,tsx}'),
+  ],
   theme: {
     extend: {
       // Font families come from the @nomadic/ui preset (SF Pro on macOS, bundled Inter elsewhere).

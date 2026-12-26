@@ -15,7 +15,16 @@ afterEach(() => {
   localStorage.clear();
 });
 
-const user = { id: 'u1', email: 'asha@example.com', fullName: 'Asha Rao', role: 'user', tier: 'trial', status: 'active', appsCount: 0, createdAt: '' };
+const user = {
+  id: 'u1',
+  email: 'asha@example.com',
+  fullName: 'Asha Rao',
+  role: 'user',
+  tier: 'trial',
+  status: 'active',
+  appsCount: 0,
+  createdAt: '',
+};
 const INVALID = 'That code is not valid or has expired. Request a new code.';
 
 function setup(api: Record<string, unknown> = {}) {
@@ -31,7 +40,11 @@ function setup(api: Record<string, unknown> = {}) {
     ...api,
   };
   const onLoginSuccess = vi.fn();
-  render(<UIProvider><AuthScreen onLoginSuccess={onLoginSuccess} /></UIProvider>);
+  render(
+    <UIProvider>
+      <AuthScreen onLoginSuccess={onLoginSuccess} />
+    </UIProvider>
+  );
   return { onLoginSuccess, api: (window as any).api };
 }
 
@@ -54,7 +67,11 @@ describe('Forgot password', () => {
     await userEvent.type(screen.getByLabelText(/^new password/i), 'newpass123');
     await userEvent.click(screen.getByRole('button', { name: /update password/i }));
 
-    expect(api.authConfirmPasswordReset).toHaveBeenCalledWith({ email: 'asha@example.com', code: '042917', newPassword: 'newpass123' });
+    expect(api.authConfirmPasswordReset).toHaveBeenCalledWith({
+      email: 'asha@example.com',
+      code: '042917',
+      newPassword: 'newpass123',
+    });
     expect(await screen.findByRole('heading', { name: /password updated/i })).toBeTruthy();
     expect(screen.getByText(/has been signed out/i)).toBeTruthy();
 
@@ -102,7 +119,9 @@ describe('Forgot password', () => {
   });
 
   it('shows one generic message for a bad code and clears the field', async () => {
-    setup({ authConfirmPasswordReset: vi.fn().mockResolvedValue({ success: false, code: 'invalid_code', error: INVALID }) });
+    setup({
+      authConfirmPasswordReset: vi.fn().mockResolvedValue({ success: false, code: 'invalid_code', error: INVALID }),
+    });
     await userEvent.click(screen.getByRole('button', { name: /forgot password/i }));
     await userEvent.type(screen.getByLabelText(/^email/i), 'asha@example.com');
     await userEvent.click(screen.getByRole('button', { name: /send code/i }));
@@ -127,7 +146,13 @@ describe('Forgot password', () => {
   });
 
   it('shows a network error from the main process', async () => {
-    setup({ authRequestPasswordReset: vi.fn().mockResolvedValue({ success: false, code: 'network', error: 'Could not reach the server. Check your connection and try again.' }) });
+    setup({
+      authRequestPasswordReset: vi.fn().mockResolvedValue({
+        success: false,
+        code: 'network',
+        error: 'Could not reach the server. Check your connection and try again.',
+      }),
+    });
     await userEvent.click(screen.getByRole('button', { name: /forgot password/i }));
     await userEvent.type(screen.getByLabelText(/^email/i), 'asha@example.com');
     await userEvent.click(screen.getByRole('button', { name: /send code/i }));
@@ -148,7 +173,11 @@ describe('Forgot password', () => {
     await userEvent.keyboard('123456');
     await userEvent.tab();
     await userEvent.keyboard('newpass123{Enter}');
-    expect(api.authConfirmPasswordReset).toHaveBeenCalledWith({ email: 'asha@example.com', code: '123456', newPassword: 'newpass123' });
+    expect(api.authConfirmPasswordReset).toHaveBeenCalledWith({
+      email: 'asha@example.com',
+      code: '123456',
+      newPassword: 'newpass123',
+    });
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: /back to sign in/i })));
     await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText(/^password/i)));
@@ -188,7 +217,11 @@ describe('Verify email after sign-up', () => {
   it('shows why a code could not be sent and still allows skipping', async () => {
     localStorage.setItem('nomadic_terms_accepted', LEGAL_VERSION);
     const { onLoginSuccess } = setup({
-      authSendVerification: vi.fn().mockResolvedValue({ success: false, code: 'email_failed', error: 'We could not send the email right now. Try again later.' }),
+      authSendVerification: vi.fn().mockResolvedValue({
+        success: false,
+        code: 'email_failed',
+        error: 'We could not send the email right now. Try again later.',
+      }),
     });
     await userEvent.click(screen.getByRole('tab', { name: /create account/i }));
     await userEvent.type(await screen.findByLabelText(/full name/i), 'Asha');
@@ -209,7 +242,11 @@ describe('EmailVerificationNotice (Settings > Account)', () => {
       authConfirmVerification: vi.fn().mockResolvedValue({ success: true }),
       ...api,
     };
-    render(<UIProvider><EmailVerificationNotice email="asha@example.com" /></UIProvider>);
+    render(
+      <UIProvider>
+        <EmailVerificationNotice email="asha@example.com" />
+      </UIProvider>
+    );
     return (window as any).api;
   }
 

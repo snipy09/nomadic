@@ -26,21 +26,46 @@ const REQ = { role: 'Quant trader', level: 'beginner' as const, note: '' };
 const AI = {
   summary: 'Maths, programming and markets for an entry-level quant trader role.',
   subjects: [
-    { title: 'Mathematics', why: 'Pricing and risk are applied probability.', modules: [
-      { title: 'Probability', summary: 'Reason about uncertainty', topics: [
-        { title: 'Basic probability', covers: 'Sample spaces, events, counting', search: 'basic probability counting' },
-        { title: 'Conditional probability', covers: 'Bayes rule', search: 'conditional probability bayes' },
-        { title: 'Basic probability', covers: 'duplicate', search: 'x' },
-        { title: 'See https://example.com for more', covers: '', search: '' },
-      ] },
-      { title: 'Calculus', summary: '', topics: [{ title: 'Derivatives', covers: '', search: '' }] },
-      { title: 'Empty module', summary: '', topics: [] },
-    ] },
-    { title: 'Programming', why: '', modules: [{ title: 'Python', summary: '', topics: [{ title: 'NumPy', covers: 'arrays', search: 'numpy tutorial' }] }] },
+    {
+      title: 'Mathematics',
+      why: 'Pricing and risk are applied probability.',
+      modules: [
+        {
+          title: 'Probability',
+          summary: 'Reason about uncertainty',
+          topics: [
+            {
+              title: 'Basic probability',
+              covers: 'Sample spaces, events, counting',
+              search: 'basic probability counting',
+            },
+            { title: 'Conditional probability', covers: 'Bayes rule', search: 'conditional probability bayes' },
+            { title: 'Basic probability', covers: 'duplicate', search: 'x' },
+            { title: 'See https://example.com for more', covers: '', search: '' },
+          ],
+        },
+        { title: 'Calculus', summary: '', topics: [{ title: 'Derivatives', covers: '', search: '' }] },
+        { title: 'Empty module', summary: '', topics: [] },
+      ],
+    },
+    {
+      title: 'Programming',
+      why: '',
+      modules: [
+        { title: 'Python', summary: '', topics: [{ title: 'NumPy', covers: 'arrays', search: 'numpy tutorial' }] },
+      ],
+    },
     { title: '[Subject name]', why: '', modules: [{ title: 'X', topics: [{ title: 'Y' }] }] },
   ],
   projects: [
-    { title: 'Backtest a moving-average strategy', brief: 'Test a crossover', deliverable: 'A notebook', level: 'Starter', hours: 12, uses: ['Python', 'Probability', 'Unknown'] },
+    {
+      title: 'Backtest a moving-average strategy',
+      brief: 'Test a crossover',
+      deliverable: 'A notebook',
+      level: 'Starter',
+      hours: 12,
+      uses: ['Python', 'Probability', 'Unknown'],
+    },
     { title: 'Option pricer', brief: '', deliverable: '', level: 'intermediate', hours: 900, uses: [] },
     { title: 'Backtest a moving-average strategy', level: 'stretch', hours: 3, uses: [] },
   ],
@@ -88,17 +113,33 @@ describe('progress and edits', () => {
   it('removes and restores a topic or module without losing its id', () => {
     const removed = setTopicRemoved(r, 'probability', 'conditional-probability', true);
     expect(roleProgress(removed, new Set()).total).toBe(3);
-    expect(roleProgress(setTopicRemoved(removed, 'probability', 'conditional-probability', false), new Set()).total).toBe(4);
+    expect(
+      roleProgress(setTopicRemoved(removed, 'probability', 'conditional-probability', false), new Set()).total
+    ).toBe(4);
     expect(roleProgress(setModuleRemoved(r, 'probability', true), new Set()).total).toBe(2);
   });
-  it('adds the student\'s own topic once', () => {
+  it("adds the student's own topic once", () => {
     const added = addTopic(r, 'calculus', 'Taylor series')!;
-    expect(roadmapTopics(added).find((t) => t.topic.title === 'Taylor series')).toMatchObject({ key: 'topic:calculus/taylor-series', topic: { custom: true } });
+    expect(roadmapTopics(added).find((t) => t.topic.title === 'Taylor series')).toMatchObject({
+      key: 'topic:calculus/taylor-series',
+      topic: { custom: true },
+    });
     expect(addTopic(added, 'calculus', 'taylor series')).toBeNull();
     expect(addTopic(r, 'calculus', '   ')).toBeNull();
   });
   it('counts capstone steps', () => {
-    const cap = normaliseCapstone({ milestones: [{ title: 'Get data', steps: [{ title: 'Download prices', done_when: 'You have a DataFrame' }, { title: 'Clean it' }] }] }, r.projects[0].id, NOW)!;
+    const cap = normaliseCapstone(
+      {
+        milestones: [
+          {
+            title: 'Get data',
+            steps: [{ title: 'Download prices', done_when: 'You have a DataFrame' }, { title: 'Clean it' }],
+          },
+        ],
+      },
+      r.projects[0].id,
+      NOW
+    )!;
     const withCap = { ...r, capstone: cap };
     const p = roleProgress(withCap, new Set([capstoneStepKey(cap.project_id, 'download-prices')]));
     expect(p.capstone).toEqual({ done: 1, total: 2 });
@@ -118,7 +159,10 @@ describe('catalogue fallback', () => {
     expect(matchRoleFamily('Chartered accountant')).toBeNull();
   });
   it('builds a valid tree with curated projects for a built-in role', () => {
-    const r = catalogRoleRoadmap({ role: 'Backend developer', level: 'beginner', note: '' }, index, { id: ID, now: NOW })!;
+    const r = catalogRoleRoadmap({ role: 'Backend developer', level: 'beginner', note: '' }, index, {
+      id: ID,
+      now: NOW,
+    })!;
     expect(r.source).toBe('catalog');
     expect(r.subjects[0].title).toBe('Role skills');
     expect(roadmapTopics(r).length).toBeGreaterThan(30);

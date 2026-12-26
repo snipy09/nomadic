@@ -52,14 +52,20 @@ describe('titles', () => {
           skip_topics: [],
           why: '',
           added_for: null,
-          custom: { title: 'Flutter basics', summary: '', stream: 'dev', topics: [{ key: 'widgets', title: 'Widgets', summary: '', tasks: [] }] },
+          custom: {
+            title: 'Flutter basics',
+            summary: '',
+            stream: 'dev',
+            topics: [{ key: 'widgets', title: 'Widgets', summary: '', tasks: [] }],
+          },
         },
       ],
     } as unknown as Roadmap;
     expect(topicTitle('custom.1.widgets', custom, INDEX)).toBe('Widgets');
     expect(moduleTitle('custom.1', custom, INDEX)).toBe('Flutter basics');
   });
-  it('names project modules after the project', () => expect(moduleTitle('project.todo-app', roadmap, INDEX)).toBe('Project todo-app'));
+  it('names project modules after the project', () =>
+    expect(moduleTitle('project.todo-app', roadmap, INDEX)).toBe('Project todo-app'));
   it('falls back to the id', () => expect(topicTitle('nope', roadmap, INDEX)).toBe('nope'));
 });
 
@@ -95,7 +101,9 @@ describe('buildPath', () => {
     const day = path.weeks.flatMap((w) => w.days).find((d) => d.kind === 'study' && d.topic_ids.length > 1);
     expect(day).toBeTruthy();
     const minutesByTopic = new Map<string, number>();
-    for (const e of day!.entries) if (e.task?.topic_id) minutesByTopic.set(e.task.topic_id, (minutesByTopic.get(e.task.topic_id) ?? 0) + e.entry.minutes);
+    for (const e of day!.entries)
+      if (e.task?.topic_id)
+        minutesByTopic.set(e.task.topic_id, (minutesByTopic.get(e.task.topic_id) ?? 0) + e.entry.minutes);
     const top = Math.max(...minutesByTopic.values());
     const winners = [...minutesByTopic].filter(([, m]) => m === top).map(([id]) => topicTitle(id, roadmap, INDEX));
     expect(winners).toContain(day!.title);
@@ -154,10 +162,32 @@ describe('buildPath', () => {
   });
 
   it('counts a split task part as done by its key', () => {
-    const t: PlanTask = { id: 'dsa.basics.complexity/learn', kind: 'learn', title: 'x', minutes: 60, stream: 'dsa', module_id: 'dsa.basics', topic_id: 'dsa.basics.complexity', optional: false, splittable: true };
+    const t: PlanTask = {
+      id: 'dsa.basics.complexity/learn',
+      kind: 'learn',
+      title: 'x',
+      minutes: 60,
+      stream: 'dsa',
+      module_id: 'dsa.basics',
+      topic_id: 'dsa.basics.complexity',
+      optional: false,
+      splittable: true,
+    };
     const days: ScheduleDay[] = [
-      { date: '2026-10-05', kind: 'study', capacity: 30, review_minutes: 0, tasks: [{ task_id: t.id, minutes: 30, stream: 'dsa', part: 1, parts: 2 }] },
-      { date: '2026-10-06', kind: 'study', capacity: 30, review_minutes: 0, tasks: [{ task_id: t.id, minutes: 30, stream: 'dsa', part: 2, parts: 2 }] },
+      {
+        date: '2026-10-05',
+        kind: 'study',
+        capacity: 30,
+        review_minutes: 0,
+        tasks: [{ task_id: t.id, minutes: 30, stream: 'dsa', part: 1, parts: 2 }],
+      },
+      {
+        date: '2026-10-06',
+        kind: 'study',
+        capacity: 30,
+        review_minutes: 0,
+        tasks: [{ task_id: t.id, minutes: 30, stream: 'dsa', part: 2, parts: 2 }],
+      },
     ];
     const path = buildPath({
       schedule: { start_date: '2026-10-05', end_date: '2026-10-06', days },
@@ -174,17 +204,55 @@ describe('buildPath', () => {
   });
 
   it('marks a topic carried over from an earlier day', () => {
-    const learn: PlanTask = { id: 'dsa.basics.complexity/learn', kind: 'learn', title: 'x', minutes: 60, stream: 'dsa', module_id: 'dsa.basics', topic_id: 'dsa.basics.complexity', optional: false, splittable: true };
-    const solve: PlanTask = { ...learn, id: 'dsa.basics.complexity/solve/two-sum', kind: 'solve', minutes: 20, splittable: false, problem_ref: 'lc:two-sum' };
+    const learn: PlanTask = {
+      id: 'dsa.basics.complexity/learn',
+      kind: 'learn',
+      title: 'x',
+      minutes: 60,
+      stream: 'dsa',
+      module_id: 'dsa.basics',
+      topic_id: 'dsa.basics.complexity',
+      optional: false,
+      splittable: true,
+    };
+    const solve: PlanTask = {
+      ...learn,
+      id: 'dsa.basics.complexity/solve/two-sum',
+      kind: 'solve',
+      minutes: 20,
+      splittable: false,
+      problem_ref: 'lc:two-sum',
+    };
     const days: ScheduleDay[] = [
-      { date: '2026-10-05', kind: 'study', capacity: 30, review_minutes: 0, tasks: [{ task_id: learn.id, minutes: 30, stream: 'dsa', part: 1, parts: 2 }] },
-      { date: '2026-10-06', kind: 'study', capacity: 30, review_minutes: 0, tasks: [{ task_id: learn.id, minutes: 30, stream: 'dsa', part: 2, parts: 2 }] },
-      { date: '2026-10-07', kind: 'study', capacity: 30, review_minutes: 0, tasks: [{ task_id: solve.id, minutes: 20, stream: 'dsa', part: 1, parts: 1 }] },
+      {
+        date: '2026-10-05',
+        kind: 'study',
+        capacity: 30,
+        review_minutes: 0,
+        tasks: [{ task_id: learn.id, minutes: 30, stream: 'dsa', part: 1, parts: 2 }],
+      },
+      {
+        date: '2026-10-06',
+        kind: 'study',
+        capacity: 30,
+        review_minutes: 0,
+        tasks: [{ task_id: learn.id, minutes: 30, stream: 'dsa', part: 2, parts: 2 }],
+      },
+      {
+        date: '2026-10-07',
+        kind: 'study',
+        capacity: 30,
+        review_minutes: 0,
+        tasks: [{ task_id: solve.id, minutes: 20, stream: 'dsa', part: 1, parts: 1 }],
+      },
     ];
     const path = buildPath({
       schedule: { start_date: '2026-10-05', end_date: '2026-10-07', days },
       roadmap: { modules: [] },
-      tasks: new Map([[learn.id, learn], [solve.id, solve]]),
+      tasks: new Map([
+        [learn.id, learn],
+        [solve.id, solve],
+      ]),
       index: INDEX,
       done: new Set(),
       today: '2026-10-05',
@@ -198,7 +266,13 @@ describe('buildPath', () => {
 
   it('skips entries whose task is no longer in the plan', () => {
     const days: ScheduleDay[] = [
-      { date: '2026-10-05', kind: 'study', capacity: 30, review_minutes: 0, tasks: [{ task_id: 'gone/learn', minutes: 30, stream: 'dsa', part: 1, parts: 1 }] },
+      {
+        date: '2026-10-05',
+        kind: 'study',
+        capacity: 30,
+        review_minutes: 0,
+        tasks: [{ task_id: 'gone/learn', minutes: 30, stream: 'dsa', part: 1, parts: 1 }],
+      },
     ];
     const path = buildPath({
       schedule: { start_date: '2026-10-05', end_date: '2026-10-05', days },

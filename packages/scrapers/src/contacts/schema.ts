@@ -7,7 +7,15 @@ import { isValidEmailSyntax } from '@job-automator/email-verifier';
  */
 
 /** Everyone who can move an application forward, not only HR. */
-export const CONTACT_KINDS = ['recruiter', 'hiring_manager', 'founder', 'employee', 'alumni', 'team_inbox', 'unknown'] as const;
+export const CONTACT_KINDS = [
+  'recruiter',
+  'hiring_manager',
+  'founder',
+  'employee',
+  'alumni',
+  'team_inbox',
+  'unknown',
+] as const;
 export type ContactKind = (typeof CONTACT_KINDS)[number];
 
 export const CONTACT_SOURCES = ['hn_whos_hiring', 'job_description', 'company_page'] as const;

@@ -37,7 +37,9 @@ export function topicPrompt(ctx: {
     `I am a student in India preparing to become a ${ctx.role}. I am ${LEVEL_TEXT[ctx.level]}.`,
     `Teach me "${ctx.topic.title}" (part of ${ctx.module}, in ${ctx.subject}).`,
     ctx.topic.covers ? `Cover: ${clip(ctx.topic.covers, 400)}.` : null,
-  ].filter(Boolean).join(' ');
+  ]
+    .filter(Boolean)
+    .join(' ');
   const tail = [
     'Please:',
     '1. Explain it simply from the basics, with an intuitive example.',

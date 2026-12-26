@@ -66,7 +66,16 @@ export interface ReviewHandle {
 }
 
 export interface AutoApplyStatusEvent {
-  phase: 'navigating' | 'filling' | 'answering' | 'uploading' | 'submitting' | 'advancing' | 'success' | 'user_input_required' | 'cancelled';
+  phase:
+    | 'navigating'
+    | 'filling'
+    | 'answering'
+    | 'uploading'
+    | 'submitting'
+    | 'advancing'
+    | 'success'
+    | 'user_input_required'
+    | 'cancelled';
   message: string;
   colorState: 'grey' | 'green' | 'red';
   progress?: number;
@@ -122,9 +131,14 @@ async function launchUserBrowserSession(): Promise<ExternalBrowserSession> {
     context = await chromium.launchPersistentContext(userDataDir, userBrowserLaunchOptions(browser));
   } catch (err) {
     if (isProfileInUseError(err)) {
-      throw new Error(`A Nomadic window in ${browser.name} is still open from an earlier run. Close it, then try again.`, { cause: err });
+      throw new Error(
+        `A Nomadic window in ${browser.name} is still open from an earlier run. Close it, then try again.`,
+        { cause: err }
+      );
     }
-    throw new Error(`Could not open ${browser.name}: ${err instanceof Error ? err.message : String(err)}`, { cause: err });
+    throw new Error(`Could not open ${browser.name}: ${err instanceof Error ? err.message : String(err)}`, {
+      cause: err,
+    });
   }
   const session: ExternalBrowserSession = { context, userDataDir, browser };
   context.on('close', () => {
@@ -180,12 +194,20 @@ export class AutoApplyEngine {
           await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
           await page.bringToFront().catch(() => {});
           await handleCloudflareTurnstile(page);
-          const engine = new FormEngine({ llm: AutoApplyEngine.llm, onEvent: (ev) => AutoApplyEngine.formEvents.emit('event', { url, event: ev } satisfies AutoApplyFormEvent) });
-          const { report } = await runPortalAdapter(page, profile, adapterFor(page.url()), { engine, ctx: { jobTitle: profile.desiredTitle } });
+          const engine = new FormEngine({
+            llm: AutoApplyEngine.llm,
+            onEvent: (ev) => AutoApplyEngine.formEvents.emit('event', { url, event: ev } satisfies AutoApplyFormEvent),
+          });
+          const { report } = await runPortalAdapter(page, profile, adapterFor(page.url()), {
+            engine,
+            ctx: { jobTitle: profile.desiredTitle },
+          });
           const pending = report.unresolvedRequired.length;
           await AutoApplyEngine.injectOverlay(
             page,
-            pending ? `Nomadic: ${report.filled} filled, ${pending} need you` : `Auto-filled ${report.filled} fields. Ready for review and submit`,
+            pending
+              ? `Nomadic: ${report.filled} filled, ${pending} need you`
+              : `Auto-filled ${report.filled} fields. Ready for review and submit`,
             pending || report.walls.length ? '#f59e0b' : '#22c55e'
           );
           progressCallback(`[Ready for Review] ${url} (${report.filled} fields filled, ${pending} need input)`);
@@ -210,14 +232,30 @@ export class AutoApplyEngine {
     options: SubmitApplicationOptions = {}
   ): Promise<ApplyResult> {
     if (!url || !url.trim()) {
-      return { url: '', success: false, submitted: false, prefilled: false, captchaDetected: false, fieldsFilledCount: 0, error: 'Invalid URL' };
+      return {
+        url: '',
+        success: false,
+        submitted: false,
+        prefilled: false,
+        captchaDetected: false,
+        fieldsFilledCount: 0,
+        error: 'Invalid URL',
+      };
     }
     try {
       const session = await getOrLaunchExternalSession();
       return await runFormEngineApply(AutoApplyEngine, session.context, url, profile, onProgress, options);
     } catch (err: any) {
       onProgress?.({ phase: 'cancelled', message: `Notice: ${err?.message}`, colorState: 'grey' });
-      return { url, success: false, submitted: false, prefilled: false, captchaDetected: false, fieldsFilledCount: 0, error: err?.message || String(err) };
+      return {
+        url,
+        success: false,
+        submitted: false,
+        prefilled: false,
+        captchaDetected: false,
+        fieldsFilledCount: 0,
+        error: err?.message || String(err),
+      };
     }
   }
 
@@ -225,7 +263,11 @@ export class AutoApplyEngine {
    * Submit a form held by `onReadyForReview`, after writing the candidate's reviewed values
    * (keyed by question fingerprint) into the same tab. Never submits with unresolved required fields.
    */
-  public static async submitReviewed(handle: ReviewHandle, overrides: Record<string, string> = {}, onProgress?: ProgressCallback): Promise<ApplyResult> {
+  public static async submitReviewed(
+    handle: ReviewHandle,
+    overrides: Record<string, string> = {},
+    onProgress?: ProgressCallback
+  ): Promise<ApplyResult> {
     return submitReviewedApplication(AutoApplyEngine, handle, overrides, onProgress);
   }
 
@@ -273,42 +315,51 @@ export class AutoApplyEngine {
       const errorSignatures = [
         "sorry, we couldn't find anything here",
         "the job posting you're looking for might have closed",
-        "404 error",
-        "404 not found",
-        "404 - not found",
-        "page not found",
-        "page does not exist",
-        "job not found",
-        "this job has expired",
-        "this internship has expired",
-        "no longer accepting applications",
-        "position has been filled",
-        "job is no longer available",
-        "looks like you crashed",
-        "application closed for this",
-        "no such job",
-        "no such internship",
+        '404 error',
+        '404 not found',
+        '404 - not found',
+        'page not found',
+        'page does not exist',
+        'job not found',
+        'this job has expired',
+        'this internship has expired',
+        'no longer accepting applications',
+        'position has been filled',
+        'job is no longer available',
+        'looks like you crashed',
+        'application closed for this',
+        'no such job',
+        'no such internship',
       ];
 
       const targets = AutoApplyEngine.getAllFrames(page);
       for (const target of targets) {
-        const isError = await target.evaluate((sigs) => {
-          const title = (document.title || '').toLowerCase();
-          const body = (document.body?.innerText || '').toLowerCase();
+        const isError = await target
+          .evaluate((sigs) => {
+            const title = (document.title || '').toLowerCase();
+            const body = (document.body?.innerText || '').toLowerCase();
 
-          for (const sig of sigs) {
-            if (title.includes(sig) || body.includes(sig)) {
-              return { is404: true, reason: sig };
+            for (const sig of sigs) {
+              if (title.includes(sig) || body.includes(sig)) {
+                return { is404: true, reason: sig };
+              }
             }
-          }
 
-          const h1Text = Array.from(document.querySelectorAll('h1, h2, h3')).map(h => (h.textContent || '').toLowerCase()).join(' ');
-          if (h1Text.includes('404') || h1Text.includes('not found') || h1Text.includes('page not found') || h1Text.includes('expired')) {
-            return { is404: true, reason: '404_heading' };
-          }
+            const h1Text = Array.from(document.querySelectorAll('h1, h2, h3'))
+              .map((h) => (h.textContent || '').toLowerCase())
+              .join(' ');
+            if (
+              h1Text.includes('404') ||
+              h1Text.includes('not found') ||
+              h1Text.includes('page not found') ||
+              h1Text.includes('expired')
+            ) {
+              return { is404: true, reason: '404_heading' };
+            }
 
-          return { is404: false };
-        }, errorSignatures).catch(() => ({ is404: false }));
+            return { is404: false };
+          }, errorSignatures)
+          .catch(() => ({ is404: false }));
 
         if (isError.is404) return isError;
       }
@@ -339,12 +390,16 @@ export class AutoApplyEngine {
           'your application was sent',
           'thanks for applying',
         ];
-        const hasSuccessText = successPhrases.some(phrase => text.includes(phrase));
+        const hasSuccessText = successPhrases.some((phrase) => text.includes(phrase));
         const hasSuccessContainer = Boolean(
-          document.querySelector('.application-confirmation, .success-message, [data-qa="success-message"], #application_confirmation, .submission-success')
+          document.querySelector(
+            '.application-confirmation, .success-message, [data-qa="success-message"], #application_confirmation, .submission-success'
+          )
         );
 
-        return hasSuccessContainer || (hasSuccessText && (filled > 0 || !document.querySelector('input, select, textarea')));
+        return (
+          hasSuccessContainer || (hasSuccessText && (filled > 0 || !document.querySelector('input, select, textarea')))
+        );
       }, fieldsFilledCount);
     } catch {
       return false;
@@ -386,17 +441,19 @@ export class AutoApplyEngine {
 
       const targets = AutoApplyEngine.getAllFrames(page);
       for (const target of targets) {
-        const check = await target.evaluate((sigs) => {
-          const body = (document.body?.innerText || '').toLowerCase();
-          const title = (document.title || '').toLowerCase();
+        const check = await target
+          .evaluate((sigs) => {
+            const body = (document.body?.innerText || '').toLowerCase();
+            const title = (document.title || '').toLowerCase();
 
-          for (const sig of sigs) {
-            if (body.includes(sig) || title.includes(sig)) {
-              return { isBlocked: true, reason: sig };
+            for (const sig of sigs) {
+              if (body.includes(sig) || title.includes(sig)) {
+                return { isBlocked: true, reason: sig };
+              }
             }
-          }
-          return { isBlocked: false };
-        }, wafSignatures).catch(() => ({ isBlocked: false }));
+            return { isBlocked: false };
+          }, wafSignatures)
+          .catch(() => ({ isBlocked: false }));
 
         if (check.isBlocked) return check;
       }
@@ -453,60 +510,73 @@ export class AutoApplyEngine {
         currentUrl.includes('/signup') ||
         currentUrl.includes('accounts.google.com')
       ) {
-        const portal = currentUrl.includes('internshala') ? 'Internshala' :
-                       currentUrl.includes('naukri') ? 'Naukri' :
-                       currentUrl.includes('workday') ? 'Workday' : 'Job Portal';
+        const portal = currentUrl.includes('internshala')
+          ? 'Internshala'
+          : currentUrl.includes('naukri')
+            ? 'Naukri'
+            : currentUrl.includes('workday')
+              ? 'Workday'
+              : 'Job Portal';
         return { requiresLogin: true, portalName: portal };
       }
 
       const targets = AutoApplyEngine.getAllFrames(page);
       for (const target of targets) {
-        const check = await target.evaluate(() => {
-          const body = (document.body?.innerText || '').toLowerCase();
-          const title = (document.title || '').toLowerCase();
+        const check = await target
+          .evaluate(() => {
+            const body = (document.body?.innerText || '').toLowerCase();
+            const title = (document.title || '').toLowerCase();
 
-          const loginSignatures = [
-            'sign up now to unlock',
-            'sign up with google',
-            'sign up with email',
-            'register now to access',
-            'register to apply',
-            'sign in to apply',
-            'log in to apply',
-            'login to continue',
-            'please log in',
-            'create an account to apply',
-            'sign in with your account',
-            'enter your password',
-          ];
+            const loginSignatures = [
+              'sign up now to unlock',
+              'sign up with google',
+              'sign up with email',
+              'register now to access',
+              'register to apply',
+              'sign in to apply',
+              'log in to apply',
+              'login to continue',
+              'please log in',
+              'create an account to apply',
+              'sign in with your account',
+              'enter your password',
+            ];
 
-          for (const sig of loginSignatures) {
-            if (body.includes(sig) || title.includes(sig)) {
-              return { requiresLogin: true, match: sig };
+            for (const sig of loginSignatures) {
+              if (body.includes(sig) || title.includes(sig)) {
+                return { requiresLogin: true, match: sig };
+              }
             }
-          }
 
-          const hasModal = Boolean(
-            document.querySelector('#registration_modal, #login_modal, .registration_modal, .login_modal, [id*="signup-modal"], [class*="signup-modal"]')
-          );
-          if (hasModal) {
-            return { requiresLogin: true, match: 'modal_detected' };
-          }
+            const hasModal = Boolean(
+              document.querySelector(
+                '#registration_modal, #login_modal, .registration_modal, .login_modal, [id*="signup-modal"], [class*="signup-modal"]'
+              )
+            );
+            if (hasModal) {
+              return { requiresLogin: true, match: 'modal_detected' };
+            }
 
-          const hasPw = Boolean(document.querySelector('input[type="password"]'));
-          const hasLoginText = body.includes('sign in') || body.includes('log in') || body.includes('register');
-          if (hasPw && hasLoginText) {
-            return { requiresLogin: true, match: 'password_input' };
-          }
+            const hasPw = Boolean(document.querySelector('input[type="password"]'));
+            const hasLoginText = body.includes('sign in') || body.includes('log in') || body.includes('register');
+            if (hasPw && hasLoginText) {
+              return { requiresLogin: true, match: 'password_input' };
+            }
 
-          return { requiresLogin: false };
-        }).catch(() => ({ requiresLogin: false }));
+            return { requiresLogin: false };
+          })
+          .catch(() => ({ requiresLogin: false }));
 
         if (check.requiresLogin) {
-          const portal = currentUrl.includes('internshala') ? 'Internshala' :
-                         currentUrl.includes('naukri') ? 'Naukri' :
-                         currentUrl.includes('workday') ? 'Workday' :
-                         currentUrl.includes('lever') ? 'Lever' : 'Job Portal';
+          const portal = currentUrl.includes('internshala')
+            ? 'Internshala'
+            : currentUrl.includes('naukri')
+              ? 'Naukri'
+              : currentUrl.includes('workday')
+                ? 'Workday'
+                : currentUrl.includes('lever')
+                  ? 'Lever'
+                  : 'Job Portal';
           return { requiresLogin: true, portalName: portal };
         }
       }
@@ -531,32 +601,37 @@ export class AutoApplyEngine {
 
   public static async injectOverlay(page: Page, text: string, color: string = '#22c55e'): Promise<void> {
     try {
-      await page.evaluate(({ message, badgeColor }) => {
-        let el = document.getElementById('nomadic-auto-apply-overlay');
-        if (!el) {
-          el = document.createElement('div');
-          el.id = 'nomadic-auto-apply-overlay';
-          el.style.position = 'fixed';
-          el.style.bottom = '24px';
-          el.style.right = '24px';
-          el.style.zIndex = '2147483647';
-          el.style.pointerEvents = 'none';
-          el.style.padding = '10px 18px';
-          el.style.borderRadius = '9999px';
-          el.style.background = '#09090b';
-          el.style.color = '#ffffff';
-          el.style.fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-          el.style.fontSize = '12px';
-          el.style.fontWeight = '600';
-          el.style.display = 'flex';
-          el.style.alignItems = 'center';
-          el.style.gap = '8px';
-          el.style.boxShadow = '0 10px 25px -5px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.1)';
-          el.style.transition = 'all 0.2s ease-in-out';
-          document.body.appendChild(el);
-        }
-        el.innerHTML = `<span style="width: 8px; height: 8px; border-radius: 50%; background: ${badgeColor}; display: inline-block;"></span> <span>${message}</span>`;
-      }, { message: text, badgeColor: color }).catch(() => {});
+      await page
+        .evaluate(
+          ({ message, badgeColor }) => {
+            let el = document.getElementById('nomadic-auto-apply-overlay');
+            if (!el) {
+              el = document.createElement('div');
+              el.id = 'nomadic-auto-apply-overlay';
+              el.style.position = 'fixed';
+              el.style.bottom = '24px';
+              el.style.right = '24px';
+              el.style.zIndex = '2147483647';
+              el.style.pointerEvents = 'none';
+              el.style.padding = '10px 18px';
+              el.style.borderRadius = '9999px';
+              el.style.background = '#09090b';
+              el.style.color = '#ffffff';
+              el.style.fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+              el.style.fontSize = '12px';
+              el.style.fontWeight = '600';
+              el.style.display = 'flex';
+              el.style.alignItems = 'center';
+              el.style.gap = '8px';
+              el.style.boxShadow = '0 10px 25px -5px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.1)';
+              el.style.transition = 'all 0.2s ease-in-out';
+              document.body.appendChild(el);
+            }
+            el.innerHTML = `<span style="width: 8px; height: 8px; border-radius: 50%; background: ${badgeColor}; display: inline-block;"></span> <span>${message}</span>`;
+          },
+          { message: text, badgeColor: color }
+        )
+        .catch(() => {});
     } catch {}
   }
 
@@ -567,7 +642,9 @@ export class AutoApplyEngine {
     onProgress?: ProgressCallback
   ): Promise<ApplyResult> {
     // Render clean interactive test application UI
-    await page.setContent(`
+    await page
+      .setContent(
+        `
       <!DOCTYPE html>
       <html>
         <head>
@@ -626,9 +703,15 @@ export class AutoApplyEngine {
           </div>
         </body>
       </html>
-    `).catch(() => {});
+    `
+      )
+      .catch(() => {});
 
-    await AutoApplyEngine.emitStatus(page, { phase: 'filling', message: 'Nomadic AI filling application fields...', colorState: 'grey' }, onProgress);
+    await AutoApplyEngine.emitStatus(
+      page,
+      { phase: 'filling', message: 'Nomadic AI filling application fields...', colorState: 'grey' },
+      onProgress
+    );
 
     // Rapid populate fields with candidate profile
     const nameVal = profile.fullName || `${profile.firstName || ''} ${profile.lastName || ''}`.trim() || 'Candidate';
@@ -638,14 +721,26 @@ export class AutoApplyEngine {
     await page.fill('#linkedin', profile.linkedin || 'https://linkedin.com/in/candidate').catch(() => {});
     await page.waitForTimeout(400);
 
-    await AutoApplyEngine.emitStatus(page, { phase: 'uploading', message: 'Attaching candidate PDF resume...', colorState: 'grey' }, onProgress);
+    await AutoApplyEngine.emitStatus(
+      page,
+      { phase: 'uploading', message: 'Attaching candidate PDF resume...', colorState: 'grey' },
+      onProgress
+    );
     await page.waitForTimeout(300);
 
-    await AutoApplyEngine.emitStatus(page, { phase: 'submitting', message: 'Submitting completed application...', colorState: 'grey' }, onProgress);
+    await AutoApplyEngine.emitStatus(
+      page,
+      { phase: 'submitting', message: 'Submitting completed application...', colorState: 'grey' },
+      onProgress
+    );
     await page.click('#submitBtn').catch(() => {});
     await page.waitForTimeout(400);
 
-    await AutoApplyEngine.emitStatus(page, { phase: 'success', message: 'Demo Application Submitted Successfully!', colorState: 'green' }, onProgress);
+    await AutoApplyEngine.emitStatus(
+      page,
+      { phase: 'success', message: 'Demo Application Submitted Successfully!', colorState: 'green' },
+      onProgress
+    );
 
     return {
       url,

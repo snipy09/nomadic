@@ -40,7 +40,7 @@ export default function CountUp({ to, duration = 900, className }: CountUpProps)
           run();
         }
       },
-      { threshold: 0.6 },
+      { threshold: 0.6 }
     );
     io.observe(el);
     return () => {

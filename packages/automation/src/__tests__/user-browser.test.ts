@@ -10,13 +10,20 @@ import {
   userBrowserLaunchOptions,
 } from '../user-browser.js';
 
-const ENV = { PROGRAMFILES: 'C:\\Program Files', 'PROGRAMFILES(X86)': 'C:\\Program Files (x86)', LOCALAPPDATA: 'C:\\Users\\a\\AppData\\Local' };
+const ENV = {
+  PROGRAMFILES: 'C:\\Program Files',
+  'PROGRAMFILES(X86)': 'C:\\Program Files (x86)',
+  LOCALAPPDATA: 'C:\\Users\\a\\AppData\\Local',
+};
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const CHROME_USER = 'C:\\Users\\a\\AppData\\Local\\Google\\Chrome\\Application\\chrome.exe';
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 const BRAVE = 'C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe';
 
-const installed = (...files: string[]) => (file: string) => files.includes(file);
+const installed =
+  (...files: string[]) =>
+  (file: string) =>
+    files.includes(file);
 
 describe('user browser', () => {
   it('maps the Windows https ProgId to a browser', () => {
@@ -30,11 +37,7 @@ describe('user browser', () => {
 
   it('looks in Program Files, Program Files (x86) and the per-user folder', () => {
     const c = browserCandidates('win32', ENV);
-    expect(c.chrome).toEqual([
-      CHROME,
-      'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-      CHROME_USER,
-    ]);
+    expect(c.chrome).toEqual([CHROME, 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe', CHROME_USER]);
     expect(c.edge).toContain(EDGE);
   });
 
@@ -44,20 +47,30 @@ describe('user browser', () => {
   });
 
   it('uses the default browser when it is Chrome or Brave', () => {
-    expect(findUserBrowser({ platform: 'win32', env: ENV, exists: installed(CHROME, EDGE, BRAVE), progId: 'BraveHTML' }))
-      .toEqual({ kind: 'brave', name: 'Brave', executablePath: BRAVE });
-    expect(findUserBrowser({ platform: 'win32', env: ENV, exists: installed(CHROME_USER, EDGE), progId: 'ChromeHTML' }))
-      .toEqual({ kind: 'chrome', name: 'Google Chrome', executablePath: CHROME_USER });
+    expect(
+      findUserBrowser({ platform: 'win32', env: ENV, exists: installed(CHROME, EDGE, BRAVE), progId: 'BraveHTML' })
+    ).toEqual({ kind: 'brave', name: 'Brave', executablePath: BRAVE });
+    expect(
+      findUserBrowser({ platform: 'win32', env: ENV, exists: installed(CHROME_USER, EDGE), progId: 'ChromeHTML' })
+    ).toEqual({ kind: 'chrome', name: 'Google Chrome', executablePath: CHROME_USER });
   });
 
   it('prefers installed Chrome over Edge left as the Windows factory default', () => {
-    expect(findUserBrowser({ platform: 'win32', env: ENV, exists: installed(CHROME, EDGE), progId: 'MSEdgeHTM' })?.kind).toBe('chrome');
-    expect(findUserBrowser({ platform: 'win32', env: ENV, exists: installed(EDGE, BRAVE), progId: 'MSEdgeHTM' })?.kind).toBe('edge');
+    expect(
+      findUserBrowser({ platform: 'win32', env: ENV, exists: installed(CHROME, EDGE), progId: 'MSEdgeHTM' })?.kind
+    ).toBe('chrome');
+    expect(
+      findUserBrowser({ platform: 'win32', env: ENV, exists: installed(EDGE, BRAVE), progId: 'MSEdgeHTM' })?.kind
+    ).toBe('edge');
   });
 
   it('falls back to Chrome, then Edge, then Brave when the default is something else', () => {
-    expect(findUserBrowser({ platform: 'win32', env: ENV, exists: installed(EDGE, BRAVE), progId: 'FirefoxURL' })?.kind).toBe('edge');
-    expect(findUserBrowser({ platform: 'win32', env: ENV, exists: installed(BRAVE), progId: null })?.kind).toBe('brave');
+    expect(
+      findUserBrowser({ platform: 'win32', env: ENV, exists: installed(EDGE, BRAVE), progId: 'FirefoxURL' })?.kind
+    ).toBe('edge');
+    expect(findUserBrowser({ platform: 'win32', env: ENV, exists: installed(BRAVE), progId: null })?.kind).toBe(
+      'brave'
+    );
     expect(pickUserBrowser({}, 'chrome')).toBeNull();
   });
 

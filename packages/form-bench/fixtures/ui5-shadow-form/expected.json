@@ -9,9 +9,7 @@
     "First Name": {
       "expected": "Jordan",
       "selector": "input",
-      "shadow": [
-        "x-field-input[name=\"firstName\"]"
-      ],
+      "shadow": ["x-field-input[name=\"firstName\"]"],
       "read": "value",
       "category": "profile",
       "required": true
@@ -19,9 +17,7 @@
     "Last Name": {
       "expected": "Rivera",
       "selector": "input",
-      "shadow": [
-        "x-field-input[name=\"lastName\"]"
-      ],
+      "shadow": ["x-field-input[name=\"lastName\"]"],
       "read": "value",
       "category": "profile",
       "required": true
@@ -29,9 +25,7 @@
     "E-mail": {
       "expected": "jordan.rivera@example.com",
       "selector": "input",
-      "shadow": [
-        "x-field-input[name=\"email\"]"
-      ],
+      "shadow": ["x-field-input[name=\"email\"]"],
       "read": "value",
       "category": "profile",
       "required": true
@@ -39,27 +33,21 @@
     "Cell Phone": {
       "expected": "+1 512 555 0142",
       "selector": "input",
-      "shadow": [
-        "x-field-input[name=\"cellPhone\"]"
-      ],
+      "shadow": ["x-field-input[name=\"cellPhone\"]"],
       "read": "value",
       "category": "profile"
     },
     "City": {
       "expected": "Austin",
       "selector": "input",
-      "shadow": [
-        "x-field-input[name=\"city\"]"
-      ],
+      "shadow": ["x-field-input[name=\"city\"]"],
       "read": "value",
       "category": "profile"
     },
     "Country of Residence": {
       "expected": "United States",
       "selector": "select",
-      "shadow": [
-        "x-field-select[name=\"country\"]"
-      ],
+      "shadow": ["x-field-select[name=\"country\"]"],
       "read": "select",
       "category": "profile",
       "required": true
@@ -67,9 +55,7 @@
     "Are you legally authorized to work in this country?": {
       "expected": "Yes",
       "selector": "select",
-      "shadow": [
-        "x-field-select[name=\"authorized\"]"
-      ],
+      "shadow": ["x-field-select[name=\"authorized\"]"],
       "read": "select",
       "category": "profile",
       "required": true
@@ -77,18 +63,14 @@
     "LinkedIn Profile URL": {
       "expected": "https://www.linkedin.com/in/jordan-rivera-dev",
       "selector": "input",
-      "shadow": [
-        "x-field-input[name=\"linkedin\"]"
-      ],
+      "shadow": ["x-field-input[name=\"linkedin\"]"],
       "read": "value",
       "category": "profile"
     },
     "I have read and accept the Data Privacy Statement": {
       "expected": true,
       "selector": "input",
-      "shadow": [
-        "x-field-checkbox[name=\"privacyConsent\"]"
-      ],
+      "shadow": ["x-field-checkbox[name=\"privacyConsent\"]"],
       "read": "checkbox",
       "category": "policy",
       "required": true
@@ -96,9 +78,7 @@
     "Subscribe me to job alerts": {
       "expected": false,
       "selector": "input",
-      "shadow": [
-        "x-field-checkbox[name=\"jobAlerts\"]"
-      ],
+      "shadow": ["x-field-checkbox[name=\"jobAlerts\"]"],
       "read": "checkbox",
       "category": "policy"
     }

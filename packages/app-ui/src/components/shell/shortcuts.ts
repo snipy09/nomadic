@@ -15,7 +15,9 @@ export const GO_KEYS: Partial<Record<TabType, string>> = {
   settings: 's',
 };
 
-const BY_KEY: Record<string, TabType> = Object.fromEntries(Object.entries(GO_KEYS).map(([tab, k]) => [k, tab as TabType]));
+const BY_KEY: Record<string, TabType> = Object.fromEntries(
+  Object.entries(GO_KEYS).map(([tab, k]) => [k, tab as TabType])
+);
 
 /** Keys shown in tooltips and the command palette, e.g. ['G', 'J']. */
 export function goShortcut(tab: TabType): string[] | undefined {

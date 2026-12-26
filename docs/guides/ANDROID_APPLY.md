@@ -8,7 +8,7 @@ apply path has to be rebuilt.
 
 Desktop apply drives the user's Chrome with Playwright. Android has no Playwright and no way for an
 app to automate Chrome. The app therefore loads the application page in **its own WebView** and
-runs a small script (the *agent*) inside every frame of that page. The engine logic stays in the
+runs a small script (the _agent_) inside every frame of that page. The engine logic stays in the
 app and talks to the agent through messages.
 
 ```
@@ -21,13 +21,13 @@ App JS (Capacitor WebView)                      Apply WebView (ApplyBrowserContr
 
 ## Pieces
 
-| Piece | Where | What it does |
-|---|---|---|
-| Shared core | `packages/form-engine/src/core.ts` | walls → read → classify → answer → write → verify/retry → report; submit gate; review edits (`applyReviewedValues`, `outcomeKey`). Desktop `FormEngine` runs on it too. |
-| Agent | `packages/form-engine/src/agent/` | In-page scanner (`scan.ts`, same as desktop's reader), writers for every field kind with user-like DOM input (`input.ts`, `writers.ts`), shared page checks (`inpage.ts`), message handling (`agent.ts`). Built into `bundle.generated.ts` (`npm run build:agent -w @job-automator/form-engine`; a test fails when it is stale). |
-| ATS steps | `packages/form-engine/src/adapters.ts` | How to open the form on Ashby, Greenhouse, Lever, Internshala, Workday and generic pages. Data, used by desktop and Android. |
-| Remote engine | `packages/form-engine/src/remote/` | `AgentChannel` (frames, routing, timeouts, frame-gone handling), `RemoteDriver`, `fillApplication`, `submitReviewed`. Browser-safe entry: `remote/index.ts`. |
-| Plugin | `packages/capacitor-apply-browser/` | Capacitor 8 plugin `ApplyBrowser`: Java `ApplyBrowserController` (WebView, injection, bridge) + `ApplyBrowserPlugin`; TS wrapper `openApplyBrowser`, `pluginTransport`. |
+| Piece         | Where                                  | What it does                                                                                                                                                                                                                                                                                                                     |
+| ------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shared core   | `packages/form-engine/src/core.ts`     | walls → read → classify → answer → write → verify/retry → report; submit gate; review edits (`applyReviewedValues`, `outcomeKey`). Desktop `FormEngine` runs on it too.                                                                                                                                                          |
+| Agent         | `packages/form-engine/src/agent/`      | In-page scanner (`scan.ts`, same as desktop's reader), writers for every field kind with user-like DOM input (`input.ts`, `writers.ts`), shared page checks (`inpage.ts`), message handling (`agent.ts`). Built into `bundle.generated.ts` (`npm run build:agent -w @job-automator/form-engine`; a test fails when it is stale). |
+| ATS steps     | `packages/form-engine/src/adapters.ts` | How to open the form on Ashby, Greenhouse, Lever, Internshala, Workday and generic pages. Data, used by desktop and Android.                                                                                                                                                                                                     |
+| Remote engine | `packages/form-engine/src/remote/`     | `AgentChannel` (frames, routing, timeouts, frame-gone handling), `RemoteDriver`, `fillApplication`, `submitReviewed`. Browser-safe entry: `remote/index.ts`.                                                                                                                                                                     |
+| Plugin        | `packages/capacitor-apply-browser/`    | Capacitor 8 plugin `ApplyBrowser`: Java `ApplyBrowserController` (WebView, injection, bridge) + `ApplyBrowserPlugin`; TS wrapper `openApplyBrowser`, `pluginTransport`.                                                                                                                                                          |
 
 ## Using it in the app
 
@@ -37,18 +37,18 @@ import { fillApplication, submitReviewed } from '@job-automator/form-engine/src/
 
 const session = await openApplyBrowser(ApplyBrowser, job.url, { title: job.company });
 const result = await fillApplication(session.channel, {
-  profile,                       // MasterProfile from the account
+  profile, // MasterProfile from the account
   ctx: { jobTitle: job.title, company: job.company },
-  llm: aiProxyFormAnswers,       // FormAnswerClient over ai-proxy `form_answers` (null = no model)
-  cache,                         // remembered answers
+  llm: aiProxyFormAnswers, // FormAnswerClient over ai-proxy `form_answers` (null = no model)
+  cache, // remembered answers
   resolveResume: (p) => p.resumes?.find((r) => r.isDefault)?.filePath ?? null,
   loadFile: (ref) => readResumeAsBase64(ref),
-  onEvent,                       // live field events for the progress screen
+  onEvent, // live field events for the progress screen
 });
 // result.status: ready | needs_user | login | captcha | email_verification | no_form | cancelled | error
-await ApplyBrowser.hide();                       // review screen: every field, its source, edits
+await ApplyBrowser.hide(); // review screen: every field, its source, edits
 // ... the candidate edits and ticks "I reviewed this"
-await ApplyBrowser.show();                       // they see the submission (and any CAPTCHA)
+await ApplyBrowser.show(); // they see the submission (and any CAPTCHA)
 const sent = await submitReviewed(result.handle!, overrides, { reviewed: true });
 await session.close();
 ```
@@ -88,14 +88,14 @@ await session.close();
 
 ## Verification
 
-| Check | Command / place | Result (6 Oct 2026) |
-|---|---|---|
-| Desktop engine unchanged | `npm run bench:forms -- --engine=new` | 196/196, 0 wrong, 0 submits |
-| Android path in Chromium (Pixel 7, CSP, no Playwright input) | `npm run bench:forms -- --engine=agent` → `packages/form-bench/results/agent-engine.md` | 196/196, 0 wrong, 0 submits, walls 1/1 |
-| Agent tests | `packages/form-engine/src/__tests__/agent.test.ts` | channel routing, bundle freshness, browser-safe imports, CSP, cross-origin iframe, review gate, Workday steps, login wall |
-| Plugin wrapper | `packages/capacitor-apply-browser/src/__tests__/plugin.test.ts` | listener before load, routing, refusals |
-| Real Android WebView | `.github/workflows/android-apply.yml` (emulator API 34 and 35): `AgentFixturesTest` fills all 22 fixtures through `ApplyBrowserController`, two origins, CSP | Android 14 (WebView 113) and Android 15: 196/196, 0 wrong, 0 submits without review, walls 1/1, reviewed submit reaches the page (run 37524860832) |
-| Harness without an emulator | `npm run build:android-test -w @nomadic/capacitor-apply-browser` then `npx tsx packages/capacitor-apply-browser/android-test-harness/simulate.ts` | PASS |
+| Check                                                        | Command / place                                                                                                                                              | Result (6 Oct 2026)                                                                                                                                |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Desktop engine unchanged                                     | `npm run bench:forms -- --engine=new`                                                                                                                        | 196/196, 0 wrong, 0 submits                                                                                                                        |
+| Android path in Chromium (Pixel 7, CSP, no Playwright input) | `npm run bench:forms -- --engine=agent` → `packages/form-bench/results/agent-engine.md`                                                                      | 196/196, 0 wrong, 0 submits, walls 1/1                                                                                                             |
+| Agent tests                                                  | `packages/form-engine/src/__tests__/agent.test.ts`                                                                                                           | channel routing, bundle freshness, browser-safe imports, CSP, cross-origin iframe, review gate, Workday steps, login wall                          |
+| Plugin wrapper                                               | `packages/capacitor-apply-browser/src/__tests__/plugin.test.ts`                                                                                              | listener before load, routing, refusals                                                                                                            |
+| Real Android WebView                                         | `.github/workflows/android-apply.yml` (emulator API 34 and 35): `AgentFixturesTest` fills all 22 fixtures through `ApplyBrowserController`, two origins, CSP | Android 14 (WebView 113) and Android 15: 196/196, 0 wrong, 0 submits without review, walls 1/1, reviewed submit reaches the page (run 37524860832) |
+| Harness without an emulator                                  | `npm run build:android-test -w @nomadic/capacitor-apply-browser` then `npx tsx packages/capacitor-apply-browser/android-test-harness/simulate.ts`            | PASS                                                                                                                                               |
 
 ## Gotchas met while building it
 

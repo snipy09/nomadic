@@ -42,60 +42,60 @@ topics are AI-drafted drafts (owner action "Learn v2 content checks" is still op
 
 Other features that read Learn:
 
-| Feature | What it uses | Effect of this plan |
-|---|---|---|
-| Home (`features/home/HomeView.tsx`, `useLearnSummary.ts`) | buildPath, buildTodayModel; button opens Learn with intent `today` / `path` | Intents become `today` / `plan`; button goes to the next step |
-| Job match (`features/feed/match.ts`, `useLearnedMastery.ts`) | progress → mastery | none (same events) |
-| Projects (`features/projects/*`) | catalog, `TopicScreen` for linked topics, ProjectBuild | ProjectsView must switch to the new topic view |
-| Onboarding (desktop + mobile) | IntakePage, INTAKE_STEPS, draft helpers | same pages as the new intake |
-| Practice | v1 learning engine | none |
-| App shell (`App.tsx`) | LearnView `initialTab` from `tabIntent` | accept old values `path` / `progress` → `plan` |
-| Android | same screens, `IS_MOBILE` branches, bottom nav Learn | sheets open from the bottom; projects stay desktop-only |
-| Tests | `learnView.test.tsx`, `learnModel.test.ts`, `learnLinks.test.ts`, `learnLibrary.test.ts`, `heatmapLogic.test.ts`, app-core `learn-v2.test.ts`, learning v2 tests | rewritten / extended per phase |
-| Docs | `context/product.md` ("Duolingo-style path"), `context/history.md`, `apps/*/CONTEXT.md`, `index.css` bob animation | updated |
+| Feature                                                      | What it uses                                                                                                                                                     | Effect of this plan                                           |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Home (`features/home/HomeView.tsx`, `useLearnSummary.ts`)    | buildPath, buildTodayModel; button opens Learn with intent `today` / `path`                                                                                      | Intents become `today` / `plan`; button goes to the next step |
+| Job match (`features/feed/match.ts`, `useLearnedMastery.ts`) | progress → mastery                                                                                                                                               | none (same events)                                            |
+| Projects (`features/projects/*`)                             | catalog, `TopicScreen` for linked topics, ProjectBuild                                                                                                           | ProjectsView must switch to the new topic view                |
+| Onboarding (desktop + mobile)                                | IntakePage, INTAKE_STEPS, draft helpers                                                                                                                          | same pages as the new intake                                  |
+| Practice                                                     | v1 learning engine                                                                                                                                               | none                                                          |
+| App shell (`App.tsx`)                                        | LearnView `initialTab` from `tabIntent`                                                                                                                          | accept old values `path` / `progress` → `plan`                |
+| Android                                                      | same screens, `IS_MOBILE` branches, bottom nav Learn                                                                                                             | sheets open from the bottom; projects stay desktop-only       |
+| Tests                                                        | `learnView.test.tsx`, `learnModel.test.ts`, `learnLinks.test.ts`, `learnLibrary.test.ts`, `heatmapLogic.test.ts`, app-core `learn-v2.test.ts`, learning v2 tests | rewritten / extended per phase                                |
+| Docs                                                         | `context/product.md` ("Duolingo-style path"), `context/history.md`, `apps/*/CONTEXT.md`, `index.css` bob animation                                               | updated                                                       |
 
 ## 1. What is confusing today (measured)
 
 Sample plan: Full-stack, campus, 12 weeks, 90 min weekdays / 150 min weekends, every stream on.
 
-| # | Problem | Evidence |
-|---|---|---|
-| 1 | No clear "what do I do now": Learn opens on the Path (84 day nodes); starting = node → popover → Start; the "Start today" card is `hidden xl:flex` (missing under 1280 px and on Android). | `LearnView.tsx:118`, `PathScreen.tsx:107` |
-| 2 | Learn does not teach in the app: a lesson is 6–8 dense one-liners + "Learn from YouTube / ChatGPT"; the instruction is "Study the points below until you could explain each one without notes". | `DayTaskList.tsx:74` |
-| 3 | No stated focus for a day: up to 4 cards of different kinds and subjects with equal weight (Day 1: Time complexity + HTML + Fizz Buzz + Palindrome). The scheduler already caps a day at 2 subjects; the problem is presentation, not the mix. | sample run, `packTasks()` |
-| 4 | Order bug: "C++ basics for problem solving" lands on day 7, LeetCode problems start on day 1 (`lang.*` and `dsa.basics` are both order 0 with no edge between them). | sample run, seed modules |
-| 5 | Topic page "Solved" writes `problem_attempted`: the Today task stays unticked and the page's own Status column stays "—". | `TopicScreen.tsx:51,175`, `progressV2.ts:19` |
-| 6 | Same content twice: "What to learn" inline on Today and again on the Topic page. | `DayTaskList.tsx`, `TopicScreen.tsx` |
-| 7 | ~22 controls on Today for a 4-task day and up to 3 stacked banners. | `TodayScreen.tsx` |
-| 8 | ~20 terms on the main screens (module, stream, part, pace, forecast, shortfall, re-plan …). | copy |
-| 9 | Streak, forecast, roadmap % repeated (3 / 3 / 2 places); Progress lists all modules as bars. | Path, Today, Progress |
-| 10 | Planner settings on Today every day (pace chips, measured pace). | `TodayScreen.tsx:248` |
-| 11 | Reviews below the task list; quizzes are separate tasks that can be ticked without taking them; "Take quiz" opens a long page with the quiz at the bottom. | `TodayScreen.tsx:198`, `TopicScreen.tsx:205` |
-| 12 | Rigid calendar: every missed day turns orange on the Path and raises "N tasks from earlier days not done. Re-plan"; nothing moves until the student presses Re-plan. | `PathScreen.tsx` DayNode, `TodayScreen.tsx:137` |
-| 13 | Streak counts calendar days: a student who planned Mon–Sat loses the streak every Sunday. | `learning/src/progress.ts:37` |
-| 14 | Heavy setup: 9 intake pages, then a review screen listing every module, project and left-out task. | `intakeSteps.ts`, `ReviewScreen.tsx` |
+| #   | Problem                                                                                                                                                                                                                                        | Evidence                                        |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| 1   | No clear "what do I do now": Learn opens on the Path (84 day nodes); starting = node → popover → Start; the "Start today" card is `hidden xl:flex` (missing under 1280 px and on Android).                                                     | `LearnView.tsx:118`, `PathScreen.tsx:107`       |
+| 2   | Learn does not teach in the app: a lesson is 6–8 dense one-liners + "Learn from YouTube / ChatGPT"; the instruction is "Study the points below until you could explain each one without notes".                                                | `DayTaskList.tsx:74`                            |
+| 3   | No stated focus for a day: up to 4 cards of different kinds and subjects with equal weight (Day 1: Time complexity + HTML + Fizz Buzz + Palindrome). The scheduler already caps a day at 2 subjects; the problem is presentation, not the mix. | sample run, `packTasks()`                       |
+| 4   | Order bug: "C++ basics for problem solving" lands on day 7, LeetCode problems start on day 1 (`lang.*` and `dsa.basics` are both order 0 with no edge between them).                                                                           | sample run, seed modules                        |
+| 5   | Topic page "Solved" writes `problem_attempted`: the Today task stays unticked and the page's own Status column stays "—".                                                                                                                      | `TopicScreen.tsx:51,175`, `progressV2.ts:19`    |
+| 6   | Same content twice: "What to learn" inline on Today and again on the Topic page.                                                                                                                                                               | `DayTaskList.tsx`, `TopicScreen.tsx`            |
+| 7   | ~22 controls on Today for a 4-task day and up to 3 stacked banners.                                                                                                                                                                            | `TodayScreen.tsx`                               |
+| 8   | ~20 terms on the main screens (module, stream, part, pace, forecast, shortfall, re-plan …).                                                                                                                                                    | copy                                            |
+| 9   | Streak, forecast, roadmap % repeated (3 / 3 / 2 places); Progress lists all modules as bars.                                                                                                                                                   | Path, Today, Progress                           |
+| 10  | Planner settings on Today every day (pace chips, measured pace).                                                                                                                                                                               | `TodayScreen.tsx:248`                           |
+| 11  | Reviews below the task list; quizzes are separate tasks that can be ticked without taking them; "Take quiz" opens a long page with the quiz at the bottom.                                                                                     | `TodayScreen.tsx:198`, `TopicScreen.tsx:205`    |
+| 12  | Rigid calendar: every missed day turns orange on the Path and raises "N tasks from earlier days not done. Re-plan"; nothing moves until the student presses Re-plan.                                                                           | `PathScreen.tsx` DayNode, `TodayScreen.tsx:137` |
+| 13  | Streak counts calendar days: a student who planned Mon–Sat loses the streak every Sunday.                                                                                                                                                      | `learning/src/progress.ts:37`                   |
+| 14  | Heavy setup: 9 intake pages, then a review screen listing every module, project and left-out task.                                                                                                                                             | `intakeSteps.ts`, `ReviewScreen.tsx`            |
 
 ## 2. Research → rules
 
-| Finding | Rule here |
-|---|---|
-| Mayer: cut extraneous material (coherence d≈0.70), signal what matters (d≈0.46), no redundancy (d≈0.87); user-paced segments (d≈0.70); name concepts first (pre-training d≈0.46). Largest for novices. | One small segment per screen, user-paced; show the names of the points before the details; never the same content twice; nothing on screen that is not the current step. |
-| Worked examples then fading (Sweller; Renkl, Atkinson); expertise reversal. | Understand → see it → try it per topic; keep "I already know this". |
-| Retrieval beats re-reading (Roediger & Karpicke 2006; Rowland 2014); spacing beats massing. | Check at the end of the lesson; the scheduled quiz on a later day becomes a short review; due reviews open each session. |
-| Self-explanation prompts help (Chi 1994; small–moderate in meta-analyses). | One optional "say it in one line" per lesson. |
-| Progressive disclosure; never hide the primary action. | One primary button per screen; settings and details one click away. |
-| Fewer options, faster decisions (Hick: strong for simple choices, a heuristic beyond). Duolingo's single path aimed to "decrease confusion"; users disliked losing choice. | Default to the next step; any day can still be opened, done early or moved. |
-| Goal-gradient (Kivetz 2006): effort rises near a goal, fades when it looks far. | Show today and this week, not "9 % of 84 days". |
+| Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Rule here                                                                                                                                                                                                    |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Mayer: cut extraneous material (coherence d≈0.70), signal what matters (d≈0.46), no redundancy (d≈0.87); user-paced segments (d≈0.70); name concepts first (pre-training d≈0.46). Largest for novices.                                                                                                                                                                                                                                                                                                                             | One small segment per screen, user-paced; show the names of the points before the details; never the same content twice; nothing on screen that is not the current step.                                     |
+| Worked examples then fading (Sweller; Renkl, Atkinson); expertise reversal.                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Understand → see it → try it per topic; keep "I already know this".                                                                                                                                          |
+| Retrieval beats re-reading (Roediger & Karpicke 2006; Rowland 2014); spacing beats massing.                                                                                                                                                                                                                                                                                                                                                                                                                                        | Check at the end of the lesson; the scheduled quiz on a later day becomes a short review; due reviews open each session.                                                                                     |
+| Self-explanation prompts help (Chi 1994; small–moderate in meta-analyses).                                                                                                                                                                                                                                                                                                                                                                                                                                                         | One optional "say it in one line" per lesson.                                                                                                                                                                |
+| Progressive disclosure; never hide the primary action.                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | One primary button per screen; settings and details one click away.                                                                                                                                          |
+| Fewer options, faster decisions (Hick: strong for simple choices, a heuristic beyond). Duolingo's single path aimed to "decrease confusion"; users disliked losing choice.                                                                                                                                                                                                                                                                                                                                                         | Default to the next step; any day can still be opened, done early or moved.                                                                                                                                  |
+| Goal-gradient (Kivetz 2006): effort rises near a goal, fades when it looks far.                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Show today and this week, not "9 % of 84 days".                                                                                                                                                              |
 | **Timeline**: self-paced MOOCs complete less (MIT supply-chain MOOC: completion −6 %, pass −10 % when self-paced; other studies mixed). External, spaced deadlines beat one final deadline (Ariely & Wertenbroch 2002, though a recent replication failed). If-then plans ("when and where") help (Gollwitzer & Sheeran 2006, d≈0.65). One slip often makes people drop the whole goal ("what-the-hell" effect); built-in "emergency reserve" days raise persistence after a miss (Sharif & Shu 2021; one small null replication). | Keep the end date and weekly targets; stop treating each dated day as a promise. Missed work moves forward by itself; catch-up days are the reserve; the student is asked only when the end date is at risk. |
-| Streaks: evidence for engagement, thin for learning; rigid streaks cause guilt. | One streak chip, counted over the student's own study days (rest days never break it). |
+| Streaks: evidence for engagement, thin for learning; rigid streaks cause guilt.                                                                                                                                                                                                                                                                                                                                                                                                                                                    | One streak chip, counted over the student's own study days (rest days never break it).                                                                                                                       |
 
 ## 3. Timeline: keep it, but make it forgiving
 
-| Option | For | Against |
-|---|---|---|
-| A. Strict dated days (today) | Clear deadline, forecast | Every miss is a red mark + a manual Re-plan; guilt → drop-off; most UI complexity (missed, shortfall, re-plan, move) |
-| B. No dates, just "next lesson" | Simplest, no guilt | Campus drives have fixed dates; self-paced completes less; no way to tell if the student will be ready |
-| **C. Sequence first, dates as a projection (recommended)** | Keeps the deadline and weekly rhythm, removes missed-day failure states | Small engine work (auto-roll, weekly target, study-day streak) |
+| Option                                                     | For                                                                     | Against                                                                                                              |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| A. Strict dated days (today)                               | Clear deadline, forecast                                                | Every miss is a red mark + a manual Re-plan; guilt → drop-off; most UI complexity (missed, shortfall, re-plan, move) |
+| B. No dates, just "next lesson"                            | Simplest, no guilt                                                      | Campus drives have fixed dates; self-paced completes less; no way to tell if the student will be ready               |
+| **C. Sequence first, dates as a projection (recommended)** | Keeps the deadline and weekly rhythm, removes missed-day failure states | Small engine work (auto-roll, weekly target, study-day streak)                                                       |
 
 Option C, concretely (same data model, same scheduler):
 
@@ -274,17 +274,17 @@ screens at 1280 px and phone width, and `context/history.md`, `context/product.m
 
 ## 7. Targets
 
-| Measure | Now | Target |
-|---|---|---|
-| Clicks from opening Learn to the first point of today's lesson | 2 (+ leave the app) | 1 |
-| Controls on Today (4-task day) | ~22 | ≤ 8 |
-| Failure states for a missed day | orange node + banner + manual Re-plan | none (auto-roll; one question only if the end date breaks) |
-| Streak broken by a planned rest day | yes | no |
-| Places showing streak / forecast | 3 / 3 | 1 / 1 |
-| Terms on the main screens | ~20 | 11 |
-| Ways to mark a problem solved | 2 (one broken) | 1 |
-| Language basics before the first DSA problem | no | yes, every role × aim × language |
-| Intake pages | 9 | 6 |
+| Measure                                                        | Now                                   | Target                                                     |
+| -------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------- |
+| Clicks from opening Learn to the first point of today's lesson | 2 (+ leave the app)                   | 1                                                          |
+| Controls on Today (4-task day)                                 | ~22                                   | ≤ 8                                                        |
+| Failure states for a missed day                                | orange node + banner + manual Re-plan | none (auto-roll; one question only if the end date breaks) |
+| Streak broken by a planned rest day                            | yes                                   | no                                                         |
+| Places showing streak / forecast                               | 3 / 3                                 | 1 / 1                                                      |
+| Terms on the main screens                                      | ~20                                   | 11                                                         |
+| Ways to mark a problem solved                                  | 2 (one broken)                        | 1                                                          |
+| Language basics before the first DSA problem                   | no                                    | yes, every role × aim × language                           |
+| Intake pages                                                   | 9                                     | 6                                                          |
 
 ## 8. Risks
 

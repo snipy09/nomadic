@@ -1,4 +1,14 @@
-import { BETA_ALL_MAX_PLAN, LEGAL_ENTITY, SUPPORT_EMAIL, formatPrice, getPlan, limitOrNull, normalizeTier, tierRank, type PlanId } from '@nomadic/config';
+import {
+  BETA_ALL_MAX_PLAN,
+  LEGAL_ENTITY,
+  SUPPORT_EMAIL,
+  formatPrice,
+  getPlan,
+  limitOrNull,
+  normalizeTier,
+  tierRank,
+  type PlanId,
+} from '@nomadic/config';
 import type { Entitlements, PaymentRecord } from '@nomadic/app-core/shared/ipc';
 
 /** What the renderer knows about the plan: 'unknown' means the server could not be asked. */
@@ -50,19 +60,30 @@ export function renewalLine(ent: Entitlements, now: Date = new Date()): string {
   const date = formatDate(ent.expiresAt);
   if (ent.accountStatus === 'suspended') return 'This account is suspended. Contact support.';
   if (ent.accountStatus === 'expired') {
-    const was = ent.storedTier && ent.storedTier !== 'trial' ? getPlan(normalizeTier(ent.storedTier)).name : 'Your trial';
-    return date ? `${was} ended on ${date}. You are on the Free plan.` : 'Your paid period ended. You are on the Free plan.';
+    const was =
+      ent.storedTier && ent.storedTier !== 'trial' ? getPlan(normalizeTier(ent.storedTier)).name : 'Your trial';
+    return date
+      ? `${was} ended on ${date}. You are on the Free plan.`
+      : 'Your paid period ended. You are on the Free plan.';
   }
-  if (ent.plan === 'free') return ent.storedTier === 'trial' && date ? `Trial account until ${date}. Upgrade any time.` : 'Upgrade any time.';
+  if (ent.plan === 'free')
+    return ent.storedTier === 'trial' && date ? `Trial account until ${date}. Upgrade any time.` : 'Upgrade any time.';
   if (!date) return 'No end date.';
   const days = Math.ceil((new Date(ent.expiresAt!).getTime() - now.getTime()) / 86_400_000);
-  return days <= 7 ? `Paid until ${date} (${days} day${days === 1 ? '' : 's'} left). Pay again to renew.` : `Paid until ${date}. Pay again before then to renew.`;
+  return days <= 7
+    ? `Paid until ${date} (${days} day${days === 1 ? '' : 's'} left). Pay again to renew.`
+    : `Paid until ${date}. Pay again before then to renew.`;
 }
 
 export const planRank = (p: PlanId): number => tierRank(p);
 
 /** Plain-text receipt for one payment (copied to the clipboard; not a GST tax invoice). */
-export function receiptText(p: PaymentRecord, email: string | undefined, entity = LEGAL_ENTITY, support = SUPPORT_EMAIL): string {
+export function receiptText(
+  p: PaymentRecord,
+  email: string | undefined,
+  entity = LEGAL_ENTITY,
+  support = SUPPORT_EMAIL
+): string {
   const plan = p.plan === 'lifetime' ? 'Lifetime' : getPlan(p.plan).name;
   return [
     `${entity} payment receipt`,

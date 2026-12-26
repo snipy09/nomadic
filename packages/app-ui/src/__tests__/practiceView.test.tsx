@@ -9,31 +9,99 @@ import type { PracticeAttempt } from '@job-automator/learning';
 import { PracticeView } from '../features/practice/PracticeView';
 import type { PracticeCatalog, PracticeEntry } from '@nomadic/app-core/shared/ipc';
 
-afterEach(() => { cleanup(); delete (window as any).api; });
+afterEach(() => {
+  cleanup();
+  delete (window as any).api;
+});
 
-const base: Pick<PracticeEntry, 'prompt' | 'roles' | 'companies' | 'link' | 'skillId' | 'referenceAnswer' | 'quiz' | 'source'> = {
-  prompt: '', roles: [], companies: [], link: null, skillId: null, referenceAnswer: null, quiz: null, source: 'test',
+const base: Pick<
+  PracticeEntry,
+  'prompt' | 'roles' | 'companies' | 'link' | 'skillId' | 'referenceAnswer' | 'quiz' | 'source'
+> = {
+  prompt: '',
+  roles: [],
+  companies: [],
+  link: null,
+  skillId: null,
+  referenceAnswer: null,
+  quiz: null,
+  source: 'test',
 };
 const entries: PracticeEntry[] = [
-  { ...base, id: 'lc:two-sum', kind: 'problem', title: 'Two Sum', difficulty: 'easy', topics: ['Array', 'Hash Table'], companies: [{ name: 'Acme', frequency: 90 }], link: 'https://leetcode.com/problems/two-sum/', skillId: 'dsa' },
-  { ...base, id: 'roleq:virtual-dom', kind: 'question', title: 'Explain the virtual DOM', difficulty: null, topics: ['Frontend & UI Engineering'], roles: ['frontend'] },
   {
-    ...base, id: 'sql-q1', kind: 'quiz', title: 'Which clause filters groups?', prompt: 'Which clause filters groups?', difficulty: 'easy', topics: ['SQL'], skillId: 'sql', referenceAnswer: 'HAVING filters after GROUP BY.',
-    quiz: { id: 'sql-q1', kind: 'mcq', skill_id: 'sql', lesson_id: null, prompt: 'Which clause filters groups?', explanation: 'HAVING filters after GROUP BY.', difficulty: 'easy', company_tags: [], status: 'published', ai_drafted: false, version: 1, options: ['WHERE', 'HAVING'], correct: [1] },
+    ...base,
+    id: 'lc:two-sum',
+    kind: 'problem',
+    title: 'Two Sum',
+    difficulty: 'easy',
+    topics: ['Array', 'Hash Table'],
+    companies: [{ name: 'Acme', frequency: 90 }],
+    link: 'https://leetcode.com/problems/two-sum/',
+    skillId: 'dsa',
+  },
+  {
+    ...base,
+    id: 'roleq:virtual-dom',
+    kind: 'question',
+    title: 'Explain the virtual DOM',
+    difficulty: null,
+    topics: ['Frontend & UI Engineering'],
+    roles: ['frontend'],
+  },
+  {
+    ...base,
+    id: 'sql-q1',
+    kind: 'quiz',
+    title: 'Which clause filters groups?',
+    prompt: 'Which clause filters groups?',
+    difficulty: 'easy',
+    topics: ['SQL'],
+    skillId: 'sql',
+    referenceAnswer: 'HAVING filters after GROUP BY.',
+    quiz: {
+      id: 'sql-q1',
+      kind: 'mcq',
+      skill_id: 'sql',
+      lesson_id: null,
+      prompt: 'Which clause filters groups?',
+      explanation: 'HAVING filters after GROUP BY.',
+      difficulty: 'easy',
+      company_tags: [],
+      status: 'published',
+      ai_drafted: false,
+      version: 1,
+      options: ['WHERE', 'HAVING'],
+      correct: [1],
+    },
   },
 ];
 const catalog: PracticeCatalog = { version: 't', entries, companies: [{ name: 'Acme', problemCount: 1 }] };
 
 const pastAttempt = (entry_id: string, topics: string[], score: number, i: number): PracticeAttempt => ({
-  id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`, entry_id, entry_kind: 'problem', skill_id: 'dsa', topics, difficulty: 'easy',
-  grading: 'self', outcome: score === 1 ? 'solved' : 'unsolved', score, mode: 'single', mock_id: null, duration_s: 10, created_at: new Date().toISOString(),
+  id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
+  entry_id,
+  entry_kind: 'problem',
+  skill_id: 'dsa',
+  topics,
+  difficulty: 'easy',
+  grading: 'self',
+  outcome: score === 1 ? 'solved' : 'unsolved',
+  score,
+  mode: 'single',
+  mock_id: null,
+  duration_s: 10,
+  created_at: new Date().toISOString(),
 });
 
 function mockApi(over: Record<string, unknown> = {}) {
   const api = {
     practiceGetCatalog: vi.fn().mockResolvedValue({ success: true, catalog }),
-    practiceGetState: vi.fn().mockResolvedValue({ success: true, state: { attempts: [], usedToday: 3, signedIn: true } }),
-    practiceRecordAttempt: vi.fn().mockImplementation(async (attempt: PracticeAttempt) => ({ success: true, attempt, usedToday: 4 })),
+    practiceGetState: vi
+      .fn()
+      .mockResolvedValue({ success: true, state: { attempts: [], usedToday: 3, signedIn: true } }),
+    practiceRecordAttempt: vi
+      .fn()
+      .mockImplementation(async (attempt: PracticeAttempt) => ({ success: true, attempt, usedToday: 4 })),
     openExternalUrl: vi.fn().mockResolvedValue({ success: true }),
     ...over,
   };
@@ -42,7 +110,11 @@ function mockApi(over: Record<string, unknown> = {}) {
 }
 
 const renderView = (user: any = { tier: 'free' }, onOpenUpgrade = vi.fn()) =>
-  render(<UIProvider><PracticeView currentUser={user} onOpenUpgrade={onOpenUpgrade} /></UIProvider>);
+  render(
+    <UIProvider>
+      <PracticeView currentUser={user} onOpenUpgrade={onOpenUpgrade} />
+    </UIProvider>
+  );
 
 describe('PracticeView', () => {
   it('lists practice from the main process and shows the daily limit', async () => {
@@ -54,7 +126,9 @@ describe('PracticeView', () => {
   });
 
   it('shows an error state with retry when the catalog fails', async () => {
-    const api = mockApi({ practiceGetCatalog: vi.fn().mockResolvedValue({ success: false, error: 'Dataset missing' }) });
+    const api = mockApi({
+      practiceGetCatalog: vi.fn().mockResolvedValue({ success: false, error: 'Dataset missing' }),
+    });
     renderView();
     expect(await screen.findByText(/could not load practice questions/i)).toBeTruthy();
     api.practiceGetCatalog.mockResolvedValue({ success: true, catalog });
@@ -82,7 +156,14 @@ describe('PracticeView', () => {
     expect(api.openExternalUrl).toHaveBeenCalledWith('https://leetcode.com/problems/two-sum/');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Solved it' }));
     await waitFor(() => expect(api.practiceRecordAttempt).toHaveBeenCalledTimes(1));
-    expect(api.practiceRecordAttempt.mock.calls[0][0]).toMatchObject({ entry_id: 'lc:two-sum', grading: 'self', outcome: 'solved', score: 1, mode: 'single', skill_id: 'dsa' });
+    expect(api.practiceRecordAttempt.mock.calls[0][0]).toMatchObject({
+      entry_id: 'lc:two-sum',
+      grading: 'self',
+      outcome: 'solved',
+      score: 1,
+      mode: 'single',
+      skill_id: 'dsa',
+    });
     expect(await within(dialog).findByText('Attempt saved.')).toBeTruthy();
     expect(screen.getByText('6 of 10 attempts left today')).toBeTruthy();
   });
@@ -97,7 +178,12 @@ describe('PracticeView', () => {
     expect(await within(dialog).findByText('Not correct')).toBeTruthy();
     expect(within(dialog).getByText('HAVING filters after GROUP BY.')).toBeTruthy();
     await waitFor(() => expect(api.practiceRecordAttempt).toHaveBeenCalledTimes(1));
-    expect(api.practiceRecordAttempt.mock.calls[0][0]).toMatchObject({ entry_id: 'sql-q1', grading: 'quiz', outcome: 'unsolved', score: 0 });
+    expect(api.practiceRecordAttempt.mock.calls[0][0]).toMatchObject({
+      entry_id: 'sql-q1',
+      grading: 'quiz',
+      outcome: 'unsolved',
+      score: 0,
+    });
   });
 
   it('shows AI feedback as unavailable outside the desktop app and never fakes it', async () => {
@@ -116,7 +202,12 @@ describe('PracticeView', () => {
     quota: { plan: 'pro', limit: 30, used: 1, remaining: 29, resetsAt: null },
     feedback: {
       summary: 'A good start; add trade-offs.',
-      items: ['correctness', 'structure', 'depth', 'communication'].map((id, i) => ({ criterionId: id, score: i, quote: id === 'correctness' ? quote : '', comment: `Comment ${id}` })),
+      items: ['correctness', 'structure', 'depth', 'communication'].map((id, i) => ({
+        criterionId: id,
+        score: i,
+        quote: id === 'correctness' ? quote : '',
+        comment: `Comment ${id}`,
+      })),
     },
   });
 
@@ -126,7 +217,10 @@ describe('PracticeView', () => {
     const dialog = await screen.findByRole('dialog');
     const button = within(dialog).getByRole('button', { name: 'Get AI feedback' }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
-    await userEvent.type(within(dialog).getByLabelText(/your answer/i), 'It diffs a  virtual tree and patches the real DOM.');
+    await userEvent.type(
+      within(dialog).getByLabelText(/your answer/i),
+      'It diffs a  virtual tree and patches the real DOM.'
+    );
     await userEvent.click(button);
     return { dialog, api };
   }
@@ -137,12 +231,14 @@ describe('PracticeView', () => {
     expect(await within(dialog).findByText('“diffs a virtual tree”')).toBeTruthy();
     expect(within(dialog).getByText('A good start; add trade-offs.')).toBeTruthy();
     expect(within(dialog).getByText('3/4')).toBeTruthy();
-    expect(aiRubricFeedback).toHaveBeenCalledWith(expect.objectContaining({
-      entryId: 'roleq:virtual-dom',
-      question: 'Explain the virtual DOM',
-      answer: 'It diffs a  virtual tree and patches the real DOM.',
-      rubric: expect.arrayContaining([expect.objectContaining({ id: 'correctness' })]),
-    }));
+    expect(aiRubricFeedback).toHaveBeenCalledWith(
+      expect.objectContaining({
+        entryId: 'roleq:virtual-dom',
+        question: 'Explain the virtual DOM',
+        answer: 'It diffs a  virtual tree and patches the real DOM.',
+        rubric: expect.arrayContaining([expect.objectContaining({ id: 'correctness' })]),
+      })
+    );
   });
 
   it('does not show feedback whose quote is not in the answer', async () => {
@@ -165,7 +261,11 @@ describe('PracticeView', () => {
   });
 
   it('offers no upgrade for a network failure', async () => {
-    const api = mockApi({ aiRubricFeedback: vi.fn().mockResolvedValue({ success: false, code: 'network', error: 'Could not reach Nomadic AI.' }) });
+    const api = mockApi({
+      aiRubricFeedback: vi
+        .fn()
+        .mockResolvedValue({ success: false, code: 'network', error: 'Could not reach Nomadic AI.' }),
+    });
     const { dialog } = await askFeedback(api);
     expect(await within(dialog).findByText('Could not reach Nomadic AI.')).toBeTruthy();
     expect(within(dialog).queryByRole('button', { name: 'Upgrade' })).toBeNull();
@@ -174,7 +274,11 @@ describe('PracticeView', () => {
 
   it('stops grading once the server reports the daily limit', async () => {
     const onOpenUpgrade = vi.fn();
-    mockApi({ practiceRecordAttempt: vi.fn().mockResolvedValue({ success: false, code: 'daily_limit', error: 'Daily limit reached.' }) });
+    mockApi({
+      practiceRecordAttempt: vi
+        .fn()
+        .mockResolvedValue({ success: false, code: 'daily_limit', error: 'Daily limit reached.' }),
+    });
     renderView({ tier: 'free' }, onOpenUpgrade);
     await userEvent.click(await screen.findByRole('button', { name: /two sum/i }));
     let dialog = await screen.findByRole('dialog');
@@ -202,7 +306,16 @@ describe('PracticeView', () => {
     mockApi({
       practiceGetState: vi.fn().mockResolvedValue({
         success: true,
-        state: { attempts: [pastAttempt('lc:a', ['Graph'], 0, 1), pastAttempt('lc:b', ['Graph'], 0, 2), pastAttempt('lc:two-sum', ['Array'], 1, 3), pastAttempt('lc:c', ['Array'], 1, 4)], usedToday: 4, signedIn: true },
+        state: {
+          attempts: [
+            pastAttempt('lc:a', ['Graph'], 0, 1),
+            pastAttempt('lc:b', ['Graph'], 0, 2),
+            pastAttempt('lc:two-sum', ['Array'], 1, 3),
+            pastAttempt('lc:c', ['Array'], 1, 4),
+          ],
+          usedToday: 4,
+          signedIn: true,
+        },
       }),
     });
     renderView({ tier: 'pro' });
@@ -234,8 +347,12 @@ describe('PracticeView', () => {
 
   it('tells signed-out users attempts are not saved', async () => {
     mockApi({
-      practiceGetState: vi.fn().mockResolvedValue({ success: true, state: { attempts: [], usedToday: null, signedIn: false } }),
-      practiceRecordAttempt: vi.fn().mockResolvedValue({ success: false, code: 'not_signed_in', error: 'Sign in to save practice attempts.' }),
+      practiceGetState: vi
+        .fn()
+        .mockResolvedValue({ success: true, state: { attempts: [], usedToday: null, signedIn: false } }),
+      practiceRecordAttempt: vi
+        .fn()
+        .mockResolvedValue({ success: false, code: 'not_signed_in', error: 'Sign in to save practice attempts.' }),
     });
     renderView();
     expect(await screen.findByText('Sign in to save attempts')).toBeTruthy();

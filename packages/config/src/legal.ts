@@ -19,10 +19,10 @@ export const TRADE_NAME = 'Nomadic';
  */
 export const REGISTERED_ADDRESS = '';
 export const LEGAL_ENTITY = `${LEGAL_NAME} (operating as Nomadic)`;
-export const CONTACT_EMAIL = 'sajalmishra0908@gmail.com';
+export const CONTACT_EMAIL = 'support.nomadic@gmail.com';
 export const CONTACT_PHONE = '+91 93468 78325';
 export const CONTACT_PHONE_HREF = 'tel:+919346878325';
-/** No nomadic.app mailbox exists yet: support and grievances go to the owner's email until one does. */
+/** Support and grievance mail goes to the same published mailbox. */
 export const SUPPORT_EMAIL = CONTACT_EMAIL;
 export const GRIEVANCE_EMAIL = CONTACT_EMAIL;
 export const GOVERNING_LAW = 'the laws of India';
@@ -56,7 +56,9 @@ export const TERMS: LegalDoc = {
     {
       title: 'Your account',
       paragraphs: [
-        'You are responsible for keeping your password safe and for everything done through your account. Tell us straight away at ' + SUPPORT_EMAIL + ' if you think someone else has access.',
+        'You are responsible for keeping your password safe and for everything done through your account. Tell us straight away at ' +
+          SUPPORT_EMAIL +
+          ' if you think someone else has access.',
         'One account is for one person. An account can be signed in on one computer at a time; signing in on another computer ends the earlier session.',
       ],
     },
@@ -80,7 +82,7 @@ export const TERMS: LegalDoc = {
       title: 'Acceptable use',
       paragraphs: [
         'Do not use the Service to submit false information, impersonate anyone, spam employers, break the rules of the websites you apply on, or break any law.',
-        'Do not copy, resell, reverse-engineer or interfere with the Service, try to get around usage limits or security controls, or access other users\' data.',
+        "Do not copy, resell, reverse-engineer or interfere with the Service, try to get around usage limits or security controls, or access other users' data.",
         'We may suspend or close an account that breaks these terms, after telling you where that is reasonable.',
       ],
     },
@@ -119,7 +121,9 @@ export const TERMS: LegalDoc = {
     {
       title: 'Ending your account',
       paragraphs: [
-        'You can stop using the Service at any time and ask us to delete your account by writing to ' + SUPPORT_EMAIL + '. We will delete your account data as described in the Privacy Policy.',
+        'You can stop using the Service at any time and ask us to delete your account by writing to ' +
+          SUPPORT_EMAIL +
+          '. We will delete your account data as described in the Privacy Policy.',
       ],
     },
     {
@@ -164,7 +168,7 @@ export const PRIVACY: LegalDoc = {
     {
       title: 'Where your data is stored',
       paragraphs: [
-        'Your data is stored first on your own computer in the app\'s local database. To keep it safe across reinstalls and devices, it is also synced to your Nomadic account on our database provider, Supabase, hosted in Mumbai, India (ap-south-1). Data in transit is encrypted with TLS.',
+        "Your data is stored first on your own computer in the app's local database. To keep it safe across reinstalls and devices, it is also synced to your Nomadic account on our database provider, Supabase, hosted in Mumbai, India (ap-south-1). Data in transit is encrypted with TLS.",
       ],
     },
     {
@@ -181,7 +185,7 @@ export const PRIVACY: LegalDoc = {
       paragraphs: [
         'Service providers who process data on our behalf, only to provide the Service: Supabase (database and server functions), PayU and Razorpay (online payments, where offered), Resend (sending account emails), and Google (Gemini AI for answer suggestions and practice feedback, and Google sign-in if you choose it).',
         'When you use an AI feature, we send only what that request needs, for example an application question with the relevant profile details, or a practice question with your answer. Our AI requests go through our own server; your data is not used by us to train AI models.',
-        'Company logos are loaded from Google\'s public favicon service. It receives the company\'s web address and, like any website, your device\'s IP address; never your account or profile details.',
+        "Company logos are loaded from Google's public favicon service. It receives the company's web address and, like any website, your device's IP address; never your account or profile details.",
         'Employers and job websites receive the application details only when you review and submit an application yourself.',
         'Authorities, if the law requires it.',
       ],
@@ -197,13 +201,17 @@ export const PRIVACY: LegalDoc = {
       title: 'Launch email list',
       paragraphs: [
         'If you leave your email address on the website to hear when the download opens, we store that address, the page section you used and the time, in our Supabase database in Mumbai. We use it only to email you about the launch, and we do not share it.',
-        'You can ask us to remove it at any time by writing to ' + SUPPORT_EMAIL + '. We delete the list once launch emails have been sent, or within 12 months, whichever comes first.',
+        'You can ask us to remove it at any time by writing to ' +
+          SUPPORT_EMAIL +
+          '. We delete the list once launch emails have been sent, or within 12 months, whichever comes first.',
       ],
     },
     {
       title: 'Your rights',
       paragraphs: [
-        'You can access and correct most of your data in the app at any time. You can also ask us for a summary of your data, to correct or delete it, or to withdraw your consent, by writing to ' + SUPPORT_EMAIL + '. Withdrawing consent may mean we can no longer provide parts of the Service.',
+        'You can access and correct most of your data in the app at any time. You can also ask us for a summary of your data, to correct or delete it, or to withdraw your consent, by writing to ' +
+          SUPPORT_EMAIL +
+          '. Withdrawing consent may mean we can no longer provide parts of the Service.',
         `You can raise a grievance with us at ${GRIEVANCE_EMAIL}. If you are not satisfied with our response, you may complain to the Data Protection Board of India.`,
       ],
     },
@@ -215,9 +223,7 @@ export const PRIVACY: LegalDoc = {
     },
     {
       title: 'Changes',
-      paragraphs: [
-        'We will tell you in the app about important changes to this policy before they apply.',
-      ],
+      paragraphs: ['We will tell you in the app about important changes to this policy before they apply.'],
     },
   ],
 };
@@ -225,13 +231,16 @@ export const PRIVACY: LegalDoc = {
 export const REFUNDS: LegalDoc = {
   id: 'refunds',
   title: 'Refund and Cancellation Policy',
-  summary: 'Paid plans last 30 days, do not renew automatically, and are non-refundable except for payment errors, which are refunded in 5 to 7 working days.',
+  summary:
+    'Paid plans last 30 days, do not renew automatically, and are non-refundable except for payment errors, which are refunded in 5 to 7 working days.',
   sections: [
     {
       title: 'Cancellation Policy: duration',
       paragraphs: [
         'Each payment buys one plan period of 30 days. Plans do not renew automatically and nothing is charged again unless you choose to pay for another period, so there is no subscription to cancel.',
-        'You can stop at any time. A plan stays active until the end of the 30 days you paid for, then your account moves to the Free plan and keeps all your data. To close your account entirely, write to ' + SUPPORT_EMAIL + '; we confirm within 2 working days and delete your account data within 30 days.',
+        'You can stop at any time. A plan stays active until the end of the 30 days you paid for, then your account moves to the Free plan and keeps all your data. To close your account entirely, write to ' +
+          SUPPORT_EMAIL +
+          '; we confirm within 2 working days and delete your account data within 30 days.',
       ],
     },
     {
@@ -243,13 +252,16 @@ export const REFUNDS: LegalDoc = {
     {
       title: 'Refund Policy: payment errors (duration and mode)',
       paragraphs: [
-        'The only exception is a payment error: you were charged twice, charged a wrong amount, or paid and your plan was not activated. Report it within 7 days of the payment by writing to ' + SUPPORT_EMAIL + ' with your account email and the payment reference.',
+        'The only exception is a payment error: you were charged twice, charged a wrong amount, or paid and your plan was not activated. Report it within 7 days of the payment by writing to ' +
+          SUPPORT_EMAIL +
+          ' with your account email and the payment reference.',
         'Once we confirm the error, the extra or failed amount is refunded in full within 5 to 7 working days. The refund mode is the original payment method (card, UPI account, net banking or wallet used to pay); where that is not possible we refund by UPI or bank transfer to the account that paid. If your plan was not activated, we may activate it instead of refunding, if you prefer.',
       ],
     },
     {
       title: 'Contact',
-      paragraphs: [`For any payment question write to ${SUPPORT_EMAIL} with your account email and the payment reference.`,
+      paragraphs: [
+        `For any payment question write to ${SUPPORT_EMAIL} with your account email and the payment reference.`,
         `Merchant: ${LEGAL_NAME}, trading as ${TRADE_NAME}.${REGISTERED_ADDRESS ? ` Registered address: ${REGISTERED_ADDRESS}.` : ''} Email: ${CONTACT_EMAIL}. Phone: ${CONTACT_PHONE}.`,
       ],
     },
@@ -277,7 +289,9 @@ export const SHIPPING: LegalDoc = {
       title: 'Delivery of a paid plan: duration',
       paragraphs: [
         'After a successful online payment through PayU, your plan is activated on your account within 5 minutes, usually within 60 seconds. For a UPI payment made directly to us, we confirm the transaction reference and activate the plan within 1 working day.',
-        'If your plan is not active 24 hours after a successful payment, write to ' + SUPPORT_EMAIL + ' with your account email and the payment reference. We activate it or refund the payment as set out in the Refund and Cancellation Policy.',
+        'If your plan is not active 24 hours after a successful payment, write to ' +
+          SUPPORT_EMAIL +
+          ' with your account email and the payment reference. We activate it or refund the payment as set out in the Refund and Cancellation Policy.',
       ],
     },
     {

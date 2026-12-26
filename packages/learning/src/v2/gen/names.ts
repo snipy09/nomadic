@@ -2,7 +2,12 @@
 import type { AppIdea, Ctx, FieldDef, FieldType, Names, StackDef } from './types';
 import type { ProjectLevel } from '../types';
 
-const words = (s: string) => s.trim().toLowerCase().split(/[\s_-]+/).filter(Boolean);
+const words = (s: string) =>
+  s
+    .trim()
+    .toLowerCase()
+    .split(/[\s_-]+/)
+    .filter(Boolean);
 const cap = (w: string) => (w ? w[0].toUpperCase() + w.slice(1) : w);
 
 export function names(one: string, many: string): Names {
@@ -112,7 +117,14 @@ export const SQL_TYPE: Record<FieldType, string> = {
 export function fieldList(fields: FieldDef[]): string {
   const parts = fields.map((f) => {
     if (f.type === 'enum' && f.options?.length) return `${f.label} (${orList(f.options)})`;
-    const t = f.type === 'longtext' ? 'long text' : f.type === 'money' ? 'amount in rupees' : f.type === 'boolean' ? 'yes/no' : f.type;
+    const t =
+      f.type === 'longtext'
+        ? 'long text'
+        : f.type === 'money'
+          ? 'amount in rupees'
+          : f.type === 'boolean'
+            ? 'yes/no'
+            : f.type;
     return `${f.label} (${t}${f.required ? ', required' : ''})`;
   });
   return andList(parts);

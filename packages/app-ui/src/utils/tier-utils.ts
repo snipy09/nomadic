@@ -34,10 +34,7 @@ export function getTierLevel(tier?: string | null): number {
 /**
  * Checks if a user's tier has at least the required tier level
  */
-export function hasFeatureAccess(
-  userTier: string | null | undefined,
-  requiredTier: SubscriptionTier
-): boolean {
+export function hasFeatureAccess(userTier: string | null | undefined, requiredTier: SubscriptionTier): boolean {
   return getTierLevel(userTier) >= getTierLevel(requiredTier);
 }
 

@@ -15,13 +15,7 @@ export {
   type BotApplyOptions,
 } from './portal-adapter.js';
 
-export {
-  InternshalaBot,
-  LeverBot,
-  GreenhouseBot,
-  AshbyBot,
-  type SpecializedBotResult,
-};
+export { InternshalaBot, LeverBot, GreenhouseBot, AshbyBot, type SpecializedBotResult };
 
 /**
  * Directs the browser session straight to the specialized bot for that portal.

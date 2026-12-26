@@ -14,13 +14,18 @@ describe('saved jobs across desktop and phone', () => {
   });
 
   it('keeps everything when the account has every local save', () => {
-    expect(reconcileSavedJobs([{ apply_url: 'u', synced_at: null }], new Set(['u']))).toEqual({ remove: [], upload: [] });
+    expect(reconcileSavedJobs([{ apply_url: 'u', synced_at: null }], new Set(['u']))).toEqual({
+      remove: [],
+      upload: [],
+    });
   });
 
   it('adds the upload marker column once', async () => {
     const SQL = await initSqlJs();
     const db = new SQL.Database();
-    db.run('CREATE TABLE saved_jobs (id INTEGER PRIMARY KEY, apply_url TEXT UNIQUE, saved_at DATETIME DEFAULT CURRENT_TIMESTAMP)');
+    db.run(
+      'CREATE TABLE saved_jobs (id INTEGER PRIMARY KEY, apply_url TEXT UNIQUE, saved_at DATETIME DEFAULT CURRENT_TIMESTAMP)'
+    );
     migrateSavedJobsSyncSchema(db);
     migrateSavedJobsSyncSchema(db);
     const cols = db.exec('PRAGMA table_info(saved_jobs)')[0].values.map((v) => String(v[1]));

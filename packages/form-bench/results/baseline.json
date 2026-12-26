@@ -74,9 +74,7 @@
       "wallsReported": [],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "legacy interactions reported: 23"
-      ],
+      "notes": ["legacy interactions reported: 23"],
       "details": [
         {
           "label": "Full Legal Name",
@@ -161,9 +159,7 @@
       "wallsReported": [],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "legacy interactions reported: 14"
-      ],
+      "notes": ["legacy interactions reported: 14"],
       "details": [
         {
           "label": "Name",
@@ -264,9 +260,7 @@
       "wallsReported": [],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "legacy interactions reported: 14"
-      ],
+      "notes": ["legacy interactions reported: 14"],
       "details": [
         {
           "label": "Name",
@@ -351,9 +345,7 @@
       "wallsReported": [],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "legacy interactions reported: 37"
-      ],
+      "notes": ["legacy interactions reported: 37"],
       "details": [
         {
           "label": "Name",
@@ -407,10 +399,7 @@
           "label": "Which of the following technologies have you used professionally?",
           "category": "profile",
           "required": false,
-          "expected": [
-            "TypeScript",
-            "PostgreSQL"
-          ],
+          "expected": ["TypeScript", "PostgreSQL"],
           "actual": [],
           "verdict": "skipped"
         },
@@ -441,9 +430,7 @@
       "wallsReported": [],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "legacy interactions reported: 10"
-      ],
+      "notes": ["legacy interactions reported: 10"],
       "details": [
         {
           "label": "Name",
@@ -536,9 +523,7 @@
       "wallsReported": [],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "legacy interactions reported: 11"
-      ],
+      "notes": ["legacy interactions reported: 11"],
       "details": [
         {
           "label": "Given name",
@@ -639,9 +624,7 @@
       "wallsReported": [],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "legacy interactions reported: 17"
-      ],
+      "notes": ["legacy interactions reported: 17"],
       "details": [
         {
           "label": "First Name",
@@ -742,9 +725,7 @@
       "wallsReported": [],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "legacy interactions reported: 24"
-      ],
+      "notes": ["legacy interactions reported: 24"],
       "details": [
         {
           "label": "First Name",
@@ -853,9 +834,7 @@
       "wallsReported": [],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "legacy interactions reported: 8"
-      ],
+      "notes": ["legacy interactions reported: 8"],
       "details": [
         {
           "label": "First Name",
@@ -956,9 +935,7 @@
       "wallsReported": [],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "legacy interactions reported: 17"
-      ],
+      "notes": ["legacy interactions reported: 17"],
       "details": [
         {
           "label": "First Name",
@@ -1075,9 +1052,7 @@
       "wallsReported": [],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "legacy interactions reported: 10"
-      ],
+      "notes": ["legacy interactions reported: 10"],
       "details": [
         {
           "label": "First Name",
@@ -1178,9 +1153,7 @@
       "wallsReported": [],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "legacy interactions reported: 7"
-      ],
+      "notes": ["legacy interactions reported: 7"],
       "details": [
         {
           "label": "Why should you be hired for this role?",
@@ -1241,9 +1214,7 @@
       "wallsReported": [],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "legacy interactions reported: 8"
-      ],
+      "notes": ["legacy interactions reported: 8"],
       "details": [
         {
           "label": "Why should you be hired for this role?",
@@ -1312,9 +1283,7 @@
       "wallsReported": [],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "legacy interactions reported: 4"
-      ],
+      "notes": ["legacy interactions reported: 4"],
       "details": [
         {
           "label": "Why should you be hired for this role?",
@@ -1351,9 +1320,7 @@
       "wallsReported": [],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "legacy interactions reported: 17"
-      ],
+      "notes": ["legacy interactions reported: 17"],
       "details": [
         {
           "label": "Resume/CV",
@@ -1423,16 +1390,8 @@
           "label": "Which languages can you work in professionally?",
           "category": "profile",
           "required": false,
-          "expected": [
-            "English",
-            "Spanish"
-          ],
-          "actual": [
-            "English",
-            "Spanish",
-            "French",
-            "German"
-          ],
+          "expected": ["English", "Spanish"],
+          "actual": ["English", "Spanish", "French", "German"],
           "verdict": "wrong"
         },
         {
@@ -1470,9 +1429,7 @@
       "wallsReported": [],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "legacy interactions reported: 12"
-      ],
+      "notes": ["legacy interactions reported: 12"],
       "details": [
         {
           "label": "Resume/CV",
@@ -1573,9 +1530,7 @@
       "wallsReported": [],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "legacy interactions reported: 20"
-      ],
+      "notes": ["legacy interactions reported: 20"],
       "details": [
         {
           "label": "Resume/CV",
@@ -1668,9 +1623,7 @@
       "wallsReported": [],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "legacy interactions reported: 21"
-      ],
+      "notes": ["legacy interactions reported: 21"],
       "details": [
         {
           "label": "Resume/CV",
@@ -1771,9 +1724,7 @@
       "wallsReported": [],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "legacy interactions reported: 4"
-      ],
+      "notes": ["legacy interactions reported: 4"],
       "details": [
         {
           "label": "First Name",
@@ -1870,18 +1821,11 @@
       "missing": 0,
       "timeMs": 2,
       "submitClicked": false,
-      "wallsExpected": [
-        "login"
-      ],
-      "wallsReported": [
-        "login"
-      ],
+      "wallsExpected": ["login"],
+      "wallsReported": ["login"],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "pass 1: login wall",
-        "legacy interactions reported: 0"
-      ],
+      "notes": ["pass 1: login wall", "legacy interactions reported: 0"],
       "details": [
         {
           "label": "Password",
@@ -2075,9 +2019,7 @@
       "wallsReported": [],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "legacy interactions reported: 16"
-      ],
+      "notes": ["legacy interactions reported: 16"],
       "details": [
         {
           "label": "Are you legally authorized to work in the country for which you are applying?",

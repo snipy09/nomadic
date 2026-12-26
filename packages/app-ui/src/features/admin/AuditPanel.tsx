@@ -1,7 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { History, RefreshCw } from 'lucide-react';
 import {
-  Badge, Button, EmptyState, Select, Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Badge,
+  Button,
+  EmptyState,
+  Select,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from '@nomadic/ui';
 import { getApi } from '../../types';
 import type { AdminAuditEntry, AdminAuditPage, AdminAuditTargetType } from '@nomadic/app-core/shared/admin';
@@ -38,17 +47,25 @@ function AuditRows({ entries, compact }: { entries: AdminAuditEntry[]; compact?:
         {entries.map((e) => (
           <TableRow key={e.id}>
             <TableCell muted className="whitespace-nowrap">
-              <time dateTime={e.createdAt} title={formatDateTime(e.createdAt)}>{formatRelative(e.createdAt)}</time>
+              <time dateTime={e.createdAt} title={formatDateTime(e.createdAt)}>
+                {formatRelative(e.createdAt)}
+              </time>
             </TableCell>
             {!compact && <TableCell className="max-w-[180px] truncate">{e.actorEmail ?? 'Unknown'}</TableCell>}
-            <TableCell className="whitespace-nowrap"><Badge tone={actionTone(e.action)} size="sm">{actionLabel(e.action)}</Badge></TableCell>
+            <TableCell className="whitespace-nowrap">
+              <Badge tone={actionTone(e.action)} size="sm">
+                {actionLabel(e.action)}
+              </Badge>
+            </TableCell>
             {!compact && (
               <TableCell className="max-w-[200px] truncate" title={e.targetId ?? undefined}>
                 {e.targetLabel ?? e.targetId ?? 'None'}
               </TableCell>
             )}
             <TableCell className="min-w-[180px] text-fg-muted">{describeChange(e)}</TableCell>
-            <TableCell className="min-w-[160px] max-w-[280px] break-words">{e.reason ?? <span className="text-fg-subtle">None</span>}</TableCell>
+            <TableCell className="min-w-[160px] max-w-[280px] break-words">
+              {e.reason ?? <span className="text-fg-subtle">None</span>}
+            </TableCell>
           </TableRow>
         ))}
       </TableBody>
@@ -57,8 +74,24 @@ function AuditRows({ entries, compact }: { entries: AdminAuditEntry[]; compact?:
 }
 
 /** Audit entries for one query (used by the panel and the user drawer). */
-export function AuditList({ query, compact, emptyText }: { query: AdminQuery<AdminAuditPage>; compact?: boolean; emptyText: string }) {
-  if (query.error) return <AdminErrorState title="Could not load the audit log" error={query.error} code={query.code} onRetry={query.refresh} />;
+export function AuditList({
+  query,
+  compact,
+  emptyText,
+}: {
+  query: AdminQuery<AdminAuditPage>;
+  compact?: boolean;
+  emptyText: string;
+}) {
+  if (query.error)
+    return (
+      <AdminErrorState
+        title="Could not load the audit log"
+        error={query.error}
+        code={query.code}
+        onRetry={query.refresh}
+      />
+    );
   if (query.loading && !query.data) return <LoadingRows label="Loading audit log" rows={compact ? 3 : 6} />;
   const entries = query.data?.entries ?? [];
   if (entries.length === 0) return <EmptyState size="sm" bordered icon={<History />} title={emptyText} />;
@@ -75,7 +108,11 @@ export function AuditPanel() {
   const targetType = filter === 'all' ? undefined : filter;
   const first = useAdminQuery(() => getApi().adminListAudit({ limit: PAGE, targetType }), filter);
 
-  useEffect(() => { setOlder([]); setOlderHasMore(null); setOlderError(null); }, [filter, first.data]);
+  useEffect(() => {
+    setOlder([]);
+    setOlderHasMore(null);
+    setOlderError(null);
+  }, [filter, first.data]);
 
   const entries = [...(first.data?.entries ?? []), ...older];
   const hasMore = olderHasMore ?? first.data?.hasMore ?? false;
@@ -99,7 +136,15 @@ export function AuditPanel() {
   };
 
   let body: React.ReactNode;
-  if (first.error) body = <AdminErrorState title="Could not load the audit log" error={first.error} code={first.code} onRetry={first.refresh} />;
+  if (first.error)
+    body = (
+      <AdminErrorState
+        title="Could not load the audit log"
+        error={first.error}
+        code={first.code}
+        onRetry={first.refresh}
+      />
+    );
   else if (first.loading && !first.data) body = <LoadingRows label="Loading audit log" />;
   else if (entries.length === 0) {
     body = (
@@ -114,9 +159,17 @@ export function AuditPanel() {
     body = (
       <div className="flex flex-col gap-3">
         <AuditRows entries={entries} />
-        {olderError && <p role="alert" className="text-label text-danger-fg">{olderError}</p>}
+        {olderError && (
+          <p role="alert" className="text-label text-danger-fg">
+            {olderError}
+          </p>
+        )}
         {hasMore && (
-          <div><Button variant="secondary" onClick={() => void loadOlder()} loading={loadingOlder}>Load older entries</Button></div>
+          <div>
+            <Button variant="secondary" onClick={() => void loadOlder()} loading={loadingOlder}>
+              Load older entries
+            </Button>
+          </div>
         )}
       </div>
     );
@@ -126,8 +179,21 @@ export function AuditPanel() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <p className="mr-auto text-body text-fg-muted">Append-only record of every admin change, newest first.</p>
-        <Select aria-label="Filter audit log" value={filter} onValueChange={(v) => setFilter(v as TargetFilter)} options={FILTERS} />
-        <Button variant="secondary" size="sm" leftIcon={<RefreshCw />} loading={first.loading && !!first.data} onClick={first.refresh}>Refresh</Button>
+        <Select
+          aria-label="Filter audit log"
+          value={filter}
+          onValueChange={(v) => setFilter(v as TargetFilter)}
+          options={FILTERS}
+        />
+        <Button
+          variant="secondary"
+          size="sm"
+          leftIcon={<RefreshCw />}
+          loading={first.loading && !!first.data}
+          onClick={first.refresh}
+        >
+          Refresh
+        </Button>
       </div>
       {body}
     </div>

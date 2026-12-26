@@ -147,7 +147,10 @@ export function moduleTasks(
         const slug = slugOfRef(ref);
         if (seen.has(slug)) continue;
         seen.add(slug);
-        out.push({ ...solveTask(topic.id, mod.id, index.problems.get(ref)!, true, 'LeetCode Premium'), stream: mod.stream });
+        out.push({
+          ...solveTask(topic.id, mod.id, index.problems.get(ref)!, true, 'LeetCode Premium'),
+          stream: mod.stream,
+        });
       }
     }
     const boost = boostByTopic.get(topic.id);
@@ -156,7 +159,10 @@ export function moduleTasks(
       if (seen.has(slug)) continue;
       seen.add(slug);
       const company = boost?.companies?.[p.ref];
-      out.push({ ...solveTask(topic.id, mod.id, p, true, company ? `On ${company}'s list` : 'On a target company list'), stream: mod.stream });
+      out.push({
+        ...solveTask(topic.id, mod.id, p, true, company ? `On ${company}'s list` : 'On a target company list'),
+        stream: mod.stream,
+      });
     }
     if (topic.quiz_item_ids.length >= 2) {
       out.push({
@@ -215,7 +221,10 @@ export function customModuleTasks(rm: RoadmapModule): PlanTask[] {
  * topic tiers), problems deduped across the roadmap, a module check after each
  * DSA module, and project stages after their `after_module` (or at the end).
  */
-export function expandRoadmap(roadmap: Pick<Roadmap, 'modules' | 'projects' | 'boosts'>, index: CatalogIndex): PlanTask[] {
+export function expandRoadmap(
+  roadmap: Pick<Roadmap, 'modules' | 'projects' | 'boosts'>,
+  index: CatalogIndex
+): PlanTask[] {
   const seen = new Set<string>();
   const byModule = new Map<string, PlanTask[]>();
   for (const rm of roadmap.modules) {
@@ -246,6 +255,7 @@ export function totalMinutes(tasks: Array<Pick<PlanTask, 'minutes'>>): number {
 
 /** Minutes of one module at each emphasis (problems deduped within the module only). */
 export function moduleMinutes(index: CatalogIndex, moduleId: string): Record<Emphasis, number> {
-  const at = (emphasis: Emphasis) => totalMinutes(moduleTasks(index, { module_id: moduleId, emphasis, skip_topics: [] }));
+  const at = (emphasis: Emphasis) =>
+    totalMinutes(moduleTasks(index, { module_id: moduleId, emphasis, skip_topics: [] }));
   return { light: at('light'), standard: at('standard'), deep: at('deep') };
 }

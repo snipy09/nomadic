@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { PLANS as CONFIG_PLANS, formatPrice } from '@nomadic/config';
 import { jsonLd } from '../jsonld';
 import { PAGES, headTags, ogImageFor } from '../seo';
-import { PRIVACY } from '@nomadic/config';
+import { LINUX_DOWNLOAD, PRIVACY } from '@nomadic/config';
 import { DATA_HANDLING } from '../content';
 // @ts-expect-error plain ESM build script without type declarations
 import { cardSvg, wrap } from '../../scripts/og.mjs';
@@ -50,7 +50,17 @@ describe('download buttons say (Beta)', () => {
 
 describe('share cards and head tags', () => {
   it('points every indexable page at its own generated image', () => {
-    for (const id of ['home', 'download', 'terms', 'privacy', 'refunds', 'shipping', 'contact', 'services', 'about'] as const) {
+    for (const id of [
+      'home',
+      'download',
+      'terms',
+      'privacy',
+      'refunds',
+      'shipping',
+      'contact',
+      'services',
+      'about',
+    ] as const) {
       expect(headTags(id)).toContain(`content="${ogImageFor(id)}"`);
     }
     expect(ogImageFor('notfound')).toBe(ogImageFor('home'));
@@ -70,7 +80,9 @@ describe('share cards and head tags', () => {
 describe('privacy content', () => {
   it('has the home band and the shared policy', () => {
     expect(DATA_HANDLING.length).toBeGreaterThan(0);
-    expect(PRIVACY.sections.map((s) => s.title)).toEqual(expect.arrayContaining(['What we collect', 'Where your data is stored', 'Who we share it with', 'Your rights']));
+    expect(PRIVACY.sections.map((s) => s.title)).toEqual(
+      expect.arrayContaining(['What we collect', 'Where your data is stored', 'Who we share it with', 'Your rights'])
+    );
   });
 
   it('does not repeat claims the app contradicts', () => {
@@ -84,11 +96,14 @@ describe('privacy content', () => {
 
 describe('product claims match the app', () => {
   it('never promises unattended submission, unsupported platforms or unreleased outreach', () => {
-    const site = sourceFiles(SRC).map((f) => readFileSync(f, 'utf8')).join('\n').toLowerCase();
+    const site = sourceFiles(SRC)
+      .map((f) => readFileSync(f, 'utf8'))
+      .join('\n')
+      .toLowerCase();
     const plans = JSON.stringify(CONFIG_PLANS.map((p) => [p.name, p.summary, p.features])).toLowerCase();
     for (const text of [site, plans]) {
       expect(text).not.toMatch(/autonomous|run on its own|on its own\b|in the background for you/);
-      expect(text).not.toContain('linux');
+      if (!LINUX_DOWNLOAD.version) expect(text).not.toContain('linux');
       expect(text).not.toMatch(/recruiter contacts/);
     }
     expect(site).toContain('nothing is ever submitted without your review');
@@ -110,7 +125,12 @@ describe('payment gateway review pages', () => {
   it('routes the policy, services and about pages and prerenders each', async () => {
     const { pageForPath } = await import('../seo');
     const { render } = await import('../entry-server');
-    for (const [path, id] of [['/shipping', 'shipping'], ['/services', 'services'], ['/about', 'about'], ['/refunds', 'refunds']] as const) {
+    for (const [path, id] of [
+      ['/shipping', 'shipping'],
+      ['/services', 'services'],
+      ['/about', 'about'],
+      ['/refunds', 'refunds'],
+    ] as const) {
       expect(pageForPath(path)).toBe(id);
       expect(render(path).length).toBeGreaterThan(500);
     }

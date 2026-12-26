@@ -1,9 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import {
-  answerCustomQuestionWithGroq,
-  matchResumeWithJob,
-  generateCoverLetter,
-} from '../groq-ai.js';
+import { answerCustomQuestionWithGroq, matchResumeWithJob, generateCoverLetter } from '../groq-ai.js';
 
 // Mock fetch globally
 const mockFetch = vi.fn();
@@ -38,14 +34,18 @@ describe('Groq AI Functions', () => {
         }),
       });
 
-      const result = await answerCustomQuestionWithGroq('test-api-key', 'Describe your experience', 'Software engineer with 5 years experience');
+      const result = await answerCustomQuestionWithGroq(
+        'test-api-key',
+        'Describe your experience',
+        'Software engineer with 5 years experience'
+      );
       expect(result).toBe('AI generated answer based on profile.');
       expect(mockFetch).toHaveBeenCalledWith(
         'https://api.groq.com/openai/v1/chat/completions',
         expect.objectContaining({
           method: 'POST',
           headers: expect.objectContaining({
-            'Authorization': 'Bearer test-api-key',
+            Authorization: 'Bearer test-api-key',
             'Content-Type': 'application/json',
           }),
         })
@@ -144,11 +144,13 @@ describe('Groq AI Functions', () => {
             messages: [
               {
                 role: 'system',
-                content: 'You are an executive job candidate assistant. Answer the job application question concisely, professionally, and accurately in first-person based ONLY on candidate details provided.',
+                content:
+                  'You are an executive job candidate assistant. Answer the job application question concisely, professionally, and accurately in first-person based ONLY on candidate details provided.',
               },
               {
                 role: 'user',
-                content: 'Candidate Context:\nExperienced developer\n\nJob Application Question:\nWhy do you want this job?',
+                content:
+                  'Candidate Context:\nExperienced developer\n\nJob Application Question:\nWhy do you want this job?',
               },
             ],
             temperature: 0.2,
@@ -259,7 +261,7 @@ describe('Groq AI Functions', () => {
         expect.objectContaining({
           method: 'POST',
           headers: expect.objectContaining({
-            'Authorization': 'Bearer test-api-key',
+            Authorization: 'Bearer test-api-key',
             'Content-Type': 'application/json',
           }),
           body: JSON.stringify({
@@ -267,7 +269,8 @@ describe('Groq AI Functions', () => {
             messages: [
               {
                 role: 'system',
-                content: 'You are a senior technical recruiter. Score the candidate resume against the job description on a 0-100 scale. Respond ONLY with valid JSON: {"score": <number>, "explanation": "<one_sentence>"}',
+                content:
+                  'You are a senior technical recruiter. Score the candidate resume against the job description on a 0-100 scale. Respond ONLY with valid JSON: {"score": <number>, "explanation": "<one_sentence>"}',
               },
               {
                 role: 'user',
@@ -286,7 +289,7 @@ describe('Groq AI Functions', () => {
     it('should return fallback cover letter when API key is missing', async () => {
       const result = await generateCoverLetter('', 'Candidate context', 'Job description', 'Acme Corp');
       expect(result).toBe(
-        'Dear Hiring Manager at Acme Corp,\n\nI am excited to apply for this role. My background aligns closely with the requirements listed, and I am eager to contribute to your team\'s success.\n\nBest regards'
+        "Dear Hiring Manager at Acme Corp,\n\nI am excited to apply for this role. My background aligns closely with the requirements listed, and I am eager to contribute to your team's success.\n\nBest regards"
       );
     });
 
@@ -299,12 +302,20 @@ describe('Groq AI Functions', () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => ({
-          choices: [{ message: { content: 'Dear Hiring Manager at Acme Corp,\n\nI am writing to express my interest...\n\nBest regards' } }],
+          choices: [
+            {
+              message: {
+                content: 'Dear Hiring Manager at Acme Corp,\n\nI am writing to express my interest...\n\nBest regards',
+              },
+            },
+          ],
         }),
       });
 
       const result = await generateCoverLetter('test-api-key', 'Candidate context', 'Job description', 'Acme Corp');
-      expect(result).toBe('Dear Hiring Manager at Acme Corp,\n\nI am writing to express my interest...\n\nBest regards');
+      expect(result).toBe(
+        'Dear Hiring Manager at Acme Corp,\n\nI am writing to express my interest...\n\nBest regards'
+      );
     });
 
     it('should return fallback on HTTP error', async () => {
@@ -355,7 +366,7 @@ describe('Groq AI Functions', () => {
         expect.objectContaining({
           method: 'POST',
           headers: expect.objectContaining({
-            'Authorization': 'Bearer test-api-key',
+            Authorization: 'Bearer test-api-key',
             'Content-Type': 'application/json',
           }),
           body: JSON.stringify({
@@ -363,11 +374,13 @@ describe('Groq AI Functions', () => {
             messages: [
               {
                 role: 'system',
-                content: 'You are an expert cover letter writer. Write a concise, compelling 3-paragraph cover letter in first person. Do not use placeholder text. Return only the letter body, no subject line.',
+                content:
+                  'You are an expert cover letter writer. Write a concise, compelling 3-paragraph cover letter in first person. Do not use placeholder text. Return only the letter body, no subject line.',
               },
               {
                 role: 'user',
-                content: 'Candidate Profile:\nExperienced developer\n\nJob Description:\nJob description\n\nCompany: TechCorp',
+                content:
+                  'Candidate Profile:\nExperienced developer\n\nJob Description:\nJob description\n\nCompany: TechCorp',
               },
             ],
             temperature: 0.4,

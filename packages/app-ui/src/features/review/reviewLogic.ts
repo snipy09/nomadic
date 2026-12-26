@@ -28,7 +28,12 @@ export interface ReviewForm {
   sus: (number | null)[];
 }
 
-export const EMPTY_REVIEW: ReviewForm = { recommend: null, best: '', frustrating: '', sus: SUS_STATEMENTS.map(() => null) };
+export const EMPTY_REVIEW: ReviewForm = {
+  recommend: null,
+  best: '',
+  frustrating: '',
+  sus: SUS_STATEMENTS.map(() => null),
+};
 
 /** System Usability Scale score, 0-100: odd statements (a-1), even statements (5-a), summed, times 2.5. */
 export function susScore(answers: readonly number[]): number {

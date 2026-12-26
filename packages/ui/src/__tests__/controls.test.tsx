@@ -5,7 +5,18 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Search } from 'lucide-react';
-import { Button, Checkbox, Combobox, Field, IconButton, Input, ProgressRing, RadioGroup, Switch, TooltipProvider } from '../index';
+import {
+  Button,
+  Checkbox,
+  Combobox,
+  Field,
+  IconButton,
+  Input,
+  ProgressRing,
+  RadioGroup,
+  Switch,
+  TooltipProvider,
+} from '../index';
 
 describe('Switch', () => {
   it('toggles with click, Space and its label, reporting aria-checked', async () => {
@@ -53,7 +64,11 @@ describe('Button', () => {
   it('ignores clicks while loading and exposes aria-busy', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
-    const { rerender } = render(<Button onClick={onClick} loading>Save</Button>);
+    const { rerender } = render(
+      <Button onClick={onClick} loading>
+        Save
+      </Button>
+    );
     const btn = screen.getByRole('button', { name: 'Save' });
     expect(btn.getAttribute('aria-busy')).toBe('true');
     await user.click(btn);
@@ -80,7 +95,7 @@ describe('IconButton', () => {
     render(
       <TooltipProvider delayDuration={0}>
         <IconButton label="Search" icon={<Search />} shortcut={['Ctrl', 'K']} />
-      </TooltipProvider>,
+      </TooltipProvider>
     );
     const btn = screen.getByRole('button', { name: 'Search' });
     await user.tab();
@@ -96,7 +111,7 @@ describe('Field + Input', () => {
     const { rerender } = render(
       <Field label="Email" hint="We never share it">
         <Input type="email" />
-      </Field>,
+      </Field>
     );
     const input = screen.getByLabelText('Email');
     const hintId = input.getAttribute('aria-describedby')!;
@@ -106,7 +121,7 @@ describe('Field + Input', () => {
     rerender(
       <Field label="Email" hint="We never share it" error="Enter a valid email">
         <Input type="email" />
-      </Field>,
+      </Field>
     );
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(screen.getByRole('alert').textContent).toBe('Enter a valid email');
@@ -139,13 +154,15 @@ describe('Checkbox and RadioGroup', () => {
           { value: 'steady', label: 'Steady' },
           { value: 'intense', label: 'Intense' },
         ]}
-      />,
+      />
     );
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Steady' }));
     // Hold the key: Radix selects on the (deferred) focus while an arrow key is down.
     await user.keyboard('{ArrowDown>}');
-    await waitFor(() => expect(screen.getByRole('radio', { name: 'Intense' }).getAttribute('aria-checked')).toBe('true'));
+    await waitFor(() =>
+      expect(screen.getByRole('radio', { name: 'Intense' }).getAttribute('aria-checked')).toBe('true')
+    );
     await user.keyboard('{/ArrowDown}');
     expect(onValueChange).toHaveBeenLastCalledWith('intense');
   });

@@ -106,7 +106,9 @@ export function companyBoosts(input: {
   const perCompany = input.perCompany ?? 2;
   const perTopic = input.perTopic ?? 6;
   const names = companyNames(input.dataset);
-  const companies = [...new Set(input.companies.map(companyKey))].map((k) => names.get(k)).filter((n): n is string => !!n);
+  const companies = [...new Set(input.companies.map(companyKey))]
+    .map((k) => names.get(k))
+    .filter((n): n is string => !!n);
   if (!companies.length) return [];
   const used = new Set<string>();
   for (const id of input.topicIds) {

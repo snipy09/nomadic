@@ -6,7 +6,7 @@ export const BUILTIN_GEMINI_KEYS: string[] = [
   process.env.GEMINI_API_KEY || '',
   process.env.GEMINI_API_KEY_1 || '',
   process.env.GEMINI_API_KEY_2 || '',
-].filter(k => typeof k === 'string' && k.trim().length > 0);
+].filter((k) => typeof k === 'string' && k.trim().length > 0);
 
 const GEMINI_MODELS = ['gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-2.5-flash'];
 
@@ -24,7 +24,15 @@ export interface SemanticElement {
 }
 
 export interface AIFormActionPlan {
-  pageState: 'listing_or_homepage' | 'job_description' | 'application_form' | 'stepper_step' | 'login_required' | 'captcha_detected' | 'submission_confirmed' | 'unknown';
+  pageState:
+    | 'listing_or_homepage'
+    | 'job_description'
+    | 'application_form'
+    | 'stepper_step'
+    | 'login_required'
+    | 'captcha_detected'
+    | 'submission_confirmed'
+    | 'unknown';
   actionType?: 'click_element' | 'fill_form' | 'advance_step' | 'submit' | 'search_job' | 'done';
   clickTargetElementId?: string;
   searchQuery?: string;
@@ -52,10 +60,7 @@ export async function callGeminiFlash(
   systemInstruction?: string,
   customApiKey?: string
 ): Promise<string> {
-  const keysToTry: string[] = [
-    ...(customApiKey ? [customApiKey.trim()] : []),
-    ...BUILTIN_GEMINI_KEYS,
-  ].filter(Boolean);
+  const keysToTry: string[] = [...(customApiKey ? [customApiKey.trim()] : []), ...BUILTIN_GEMINI_KEYS].filter(Boolean);
 
   const uniqueKeys = Array.from(new Set(keysToTry));
 
@@ -69,11 +74,14 @@ export async function callGeminiFlash(
         if (systemInstruction) {
           payload.systemInstruction = { parts: [{ text: systemInstruction }] };
         }
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          }
+        );
         if (res.ok) {
           const data: any = await res.json();
           const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -96,10 +104,7 @@ export async function callGeminiVision(
   systemInstruction?: string,
   customApiKey?: string
 ): Promise<string> {
-  const keysToTry = [
-    ...(customApiKey ? [customApiKey.trim()] : []),
-    ...BUILTIN_GEMINI_KEYS,
-  ].filter(Boolean);
+  const keysToTry = [...(customApiKey ? [customApiKey.trim()] : []), ...BUILTIN_GEMINI_KEYS].filter(Boolean);
 
   const cleanBase64 = base64Image.replace(/^data:image\/[a-z]+;base64,/, '');
 
@@ -115,23 +120,26 @@ export async function callGeminiVision(
                 {
                   inlineData: {
                     mimeType: 'image/jpeg',
-                    data: cleanBase64
-                  }
-                }
-              ]
-            }
-          ]
+                    data: cleanBase64,
+                  },
+                },
+              ],
+            },
+          ],
         };
 
         if (systemInstruction) {
           payload.systemInstruction = { parts: [{ text: systemInstruction }] };
         }
 
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          }
+        );
 
         if (res.ok) {
           const data = await res.json();
@@ -150,7 +158,7 @@ export async function callGeminiVision(
 export function extractJsonFromAiResponse<T = any>(text: string): T | null {
   if (!text || typeof text !== 'string') return null;
   const clean = text.trim();
-  
+
   // Try markdown codeblock extraction
   const jsonMatch = clean.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
   if (jsonMatch && jsonMatch[1]) {
@@ -204,27 +212,27 @@ export async function generateStructuredAIContent<T = any>(
       const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${options.groqKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${options.groqKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           model: 'llama-3.1-8b-instant',
           messages: [
             {
               role: 'system',
-              content: `${systemInstruction}\nReturn strictly valid JSON only.`
+              content: `${systemInstruction}\nReturn strictly valid JSON only.`,
             },
             {
               role: 'user',
-              content: prompt
-            }
+              content: prompt,
+            },
           ],
           temperature: 0.1,
-          response_format: { type: 'json_object' }
-        })
+          response_format: { type: 'json_object' },
+        }),
       });
       if (res.ok) {
-        const data = await res.json() as { choices?: Array<{ message?: { content?: string } }> };
+        const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
         const raw = data?.choices?.[0]?.message?.content || '';
         const parsed = extractJsonFromAiResponse<T>(raw);
         if (parsed) return parsed;
@@ -318,11 +326,7 @@ ${JSON.stringify(elements.slice(0, 80), null, 2)}
 Generate the precise action plan to complete the application.`;
 
   // 1. Ultra-fast Text-First Decision (120ms - 0 MB payload)
-  const textPlan = await generateStructuredAIContent<AIFormActionPlan>(
-    prompt,
-    systemInstruction,
-    options
-  );
+  const textPlan = await generateStructuredAIContent<AIFormActionPlan>(prompt, systemInstruction, options);
 
   if (textPlan && textPlan.pageState) {
     return textPlan;
@@ -331,12 +335,7 @@ Generate the precise action plan to complete the application.`;
   // 2. Fallback to Multimodal Vision only if text is inconclusive and image is provided
   if (screenshotBase64 && screenshotBase64.length > 50) {
     try {
-      const rawAiResponse = await callGeminiVision(
-        prompt,
-        screenshotBase64,
-        systemInstruction,
-        options.geminiKey
-      );
+      const rawAiResponse = await callGeminiVision(prompt, screenshotBase64, systemInstruction, options.geminiKey);
 
       if (rawAiResponse) {
         const parsed = extractJsonFromAiResponse<AIFormActionPlan>(rawAiResponse);
@@ -398,31 +397,32 @@ export async function answerCustomQuestionWithGroq(
     const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         model: 'llama-3.1-8b-instant',
         messages: [
           {
             role: 'system',
-            content: 'You are an executive job candidate assistant. Answer the job application question concisely, professionally, and accurately in first-person based ONLY on candidate details provided.'
+            content:
+              'You are an executive job candidate assistant. Answer the job application question concisely, professionally, and accurately in first-person based ONLY on candidate details provided.',
           },
           {
             role: 'user',
-            content: `Candidate Context:\n${candidateProfileContext}\n\nJob Application Question:\n${question}`
-          }
+            content: `Candidate Context:\n${candidateProfileContext}\n\nJob Application Question:\n${question}`,
+          },
         ],
         temperature: 0.2,
-        max_tokens: 250
-      })
+        max_tokens: 250,
+      }),
     });
 
     if (!res.ok) {
       return 'Experience aligns with job description requirements.';
     }
 
-    const data = await res.json() as {
+    const data = (await res.json()) as {
       choices?: Array<{ message?: { content?: string } }>;
     };
 
@@ -460,34 +460,35 @@ export async function matchResumeWithJob(
     const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         model: 'llama-3.1-8b-instant',
         messages: [
           {
             role: 'system',
-            content: 'You are a senior technical recruiter. Score the candidate resume against the job description on a 0-100 scale. Respond ONLY with valid JSON: {"score": <number>, "explanation": "<one_sentence>"}'
+            content:
+              'You are a senior technical recruiter. Score the candidate resume against the job description on a 0-100 scale. Respond ONLY with valid JSON: {"score": <number>, "explanation": "<one_sentence>"}',
           },
           {
             role: 'user',
-            content: `Resume:\n${resumeText}\n\nJob Description:\n${jobDescription}`
-          }
+            content: `Resume:\n${resumeText}\n\nJob Description:\n${jobDescription}`,
+          },
         ],
         temperature: 0.1,
-        max_tokens: 150
-      })
+        max_tokens: 150,
+      }),
     });
 
     if (!res.ok) return { score: 70, explanation: 'Groq API unavailable.' };
 
-    const data = await res.json() as { choices?: Array<{ message?: { content?: string } }> };
+    const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
     const raw = data?.choices?.[0]?.message?.content?.trim() || '{}';
     const parsed = JSON.parse(raw) as { score?: number; explanation?: string };
     return {
       score: Number(parsed.score) || 70,
-      explanation: parsed.explanation || 'Good match.'
+      explanation: parsed.explanation || 'Good match.',
     };
   } catch {
     return { score: 70, explanation: 'Could not parse match score.' };
@@ -503,7 +504,8 @@ export async function generateCoverLetter(
 ): Promise<string> {
   if (geminiApiKey) {
     const prompt = `Candidate Profile:\n${candidateProfileContext}\n\nJob Description:\n${jobDescription}\n\nCompany: ${companyName}`;
-    const system = 'You are an expert cover letter writer. Write a concise, compelling 3-paragraph cover letter in first person. Do not use placeholder text. Return only the letter body, no subject line.';
+    const system =
+      'You are an expert cover letter writer. Write a concise, compelling 3-paragraph cover letter in first person. Do not use placeholder text. Return only the letter body, no subject line.';
     const geminiText = await callGeminiFlash(prompt, system, geminiApiKey);
     if (geminiText) return geminiText;
   }
@@ -516,29 +518,31 @@ export async function generateCoverLetter(
     const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         model: 'llama-3.1-8b-instant',
         messages: [
           {
             role: 'system',
-            content: 'You are an expert cover letter writer. Write a concise, compelling 3-paragraph cover letter in first person. Do not use placeholder text. Return only the letter body, no subject line.'
+            content:
+              'You are an expert cover letter writer. Write a concise, compelling 3-paragraph cover letter in first person. Do not use placeholder text. Return only the letter body, no subject line.',
           },
           {
             role: 'user',
-            content: `Candidate Profile:\n${candidateProfileContext}\n\nJob Description:\n${jobDescription}\n\nCompany: ${companyName}`
-          }
+            content: `Candidate Profile:\n${candidateProfileContext}\n\nJob Description:\n${jobDescription}\n\nCompany: ${companyName}`,
+          },
         ],
         temperature: 0.4,
-        max_tokens: 400
-      })
+        max_tokens: 400,
+      }),
     });
 
-    if (!res.ok) return `Dear Hiring Manager at ${companyName},\n\nI am excited to apply. My experience aligns well with this role.\n\nBest regards`;
+    if (!res.ok)
+      return `Dear Hiring Manager at ${companyName},\n\nI am excited to apply. My experience aligns well with this role.\n\nBest regards`;
 
-    const data = await res.json() as { choices?: Array<{ message?: { content?: string } }> };
+    const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
     return data?.choices?.[0]?.message?.content?.trim() || '';
   } catch {
     return `Dear Hiring Manager at ${companyName},\n\nI am excited to apply. My experience aligns well with this role.\n\nBest regards`;

@@ -13,7 +13,10 @@ import { appliesLeftLabel, applyGate, feedLimit, renewalLine } from '../features
 import { isValidUtr, normaliseUtr, qrPath, upiReviewLine } from '../features/billing/upiLogic';
 import { QueryWrapper, entitlements, freeEntitlements } from './entitlementsFixture';
 
-afterEach(() => { cleanup(); delete (window as any).api; });
+afterEach(() => {
+  cleanup();
+  delete (window as any).api;
+});
 
 function mockApi(over: Record<string, unknown> = {}) {
   const api = {
@@ -26,10 +29,26 @@ function mockApi(over: Record<string, unknown> = {}) {
   return api as typeof api & Record<string, ReturnType<typeof vi.fn>>;
 }
 
-const wrap = (ui: React.ReactNode) => render(<QueryWrapper><UIProvider>{ui}</UIProvider></QueryWrapper>);
+const wrap = (ui: React.ReactNode) =>
+  render(
+    <QueryWrapper>
+      <UIProvider>{ui}</UIProvider>
+    </QueryWrapper>
+  );
 
 const upiPayment = () => ({
-  order: { orderId: 'o-1', plan: 'pro', amountInr: 249, reference: 'NMD-7K3Q9X', utr: null, status: 'awaiting_payment', createdAt: '2026-10-17T10:00:00Z', submittedAt: null, reviewedAt: null, reviewNote: null },
+  order: {
+    orderId: 'o-1',
+    plan: 'pro',
+    amountInr: 249,
+    reference: 'NMD-7K3Q9X',
+    utr: null,
+    status: 'awaiting_payment',
+    createdAt: '2026-10-17T10:00:00Z',
+    submittedAt: null,
+    reviewedAt: null,
+    reviewNote: null,
+  },
   vpa: 'nomadic@okbank',
   payeeName: 'Nomadic',
   intentUrl: 'upi://pay?pa=nomadic%40okbank&pn=Nomadic&am=249.00&cu=INR&tn=Nomadic%20NMD-7K3Q9X',
@@ -48,16 +67,25 @@ describe('billing logic', () => {
     expect(applyGate('ready', freeEntitlements({ appliesRemaining: 0 }))).toEqual({ kind: 'limit_reached', limit: 3 });
     expect(applyGate('ready', entitlements({ accountStatus: 'suspended' })).kind).toBe('suspended');
     expect(applyGate('unknown', null, 'offline')).toEqual({ kind: 'unknown', error: 'offline' });
-    expect(applyGate('ready', entitlements({ plan: 'max', appliesRemaining: null, limits: { ...entitlements().limits, appliesPerDay: null } }))).toEqual({ kind: 'allowed', remaining: null });
+    expect(
+      applyGate(
+        'ready',
+        entitlements({ plan: 'max', appliesRemaining: null, limits: { ...entitlements().limits, appliesPerDay: null } })
+      )
+    ).toEqual({ kind: 'allowed', remaining: null });
   });
 
   it('labels remaining applies and the renewal date', () => {
     expect(appliesLeftLabel(freeEntitlements({ appliesRemaining: 2 }))).toBe('2 of 3 applications left today');
-    expect(appliesLeftLabel(entitlements({ limits: { ...entitlements().limits, appliesPerDay: null } }))).toBe('Unlimited applications');
+    expect(appliesLeftLabel(entitlements({ limits: { ...entitlements().limits, appliesPerDay: null } }))).toBe(
+      'Unlimited applications'
+    );
     const now = new Date('2026-10-03T10:00:00Z');
     expect(renewalLine(entitlements(), now)).toMatch(/^Paid until 2 Nov 2026\./);
     expect(renewalLine(entitlements({ expiresAt: '2026-10-05T10:00:00Z' }), now)).toMatch(/2 days left/);
-    expect(renewalLine(entitlements({ plan: 'free', accountStatus: 'expired', expiresAt: '2026-09-01T10:00:00Z' }), now)).toMatch(/^Pro ended on 1 Sept? 2026\. You are on the Free plan\./);
+    expect(
+      renewalLine(entitlements({ plan: 'free', accountStatus: 'expired', expiresAt: '2026-09-01T10:00:00Z' }), now)
+    ).toMatch(/^Pro ended on 1 Sept? 2026\. You are on the Free plan\./);
   });
 });
 
@@ -68,13 +96,15 @@ function HookProbe() {
       <span data-testid="status">{e.status}</span>
       <span data-testid="plan">{e.entitlements?.plan ?? '-'}</span>
       <span data-testid="error">{e.error ?? ''}</span>
-      <button type="button" onClick={() => void e.refresh()}>refresh</button>
+      <button type="button" onClick={() => void e.refresh()}>
+        refresh
+      </button>
     </div>
   );
 }
 
 describe('useEntitlements', () => {
-  it('loads the plan from the server and refreshes without main\'s cache', async () => {
+  it("loads the plan from the server and refreshes without main's cache", async () => {
     const api = mockApi();
     wrap(<HookProbe />);
     expect(screen.getByTestId('status').textContent).toBe('loading');
@@ -87,7 +117,11 @@ describe('useEntitlements', () => {
   });
 
   it('reports unknown (not a plan) when the server cannot be reached', async () => {
-    mockApi({ getEntitlements: vi.fn().mockResolvedValue({ success: false, code: 'offline', error: 'Could not reach Nomadic.' }) });
+    mockApi({
+      getEntitlements: vi
+        .fn()
+        .mockResolvedValue({ success: false, code: 'offline', error: 'Could not reach Nomadic.' }),
+    });
     wrap(<HookProbe />);
     await waitFor(() => expect(screen.getByTestId('status').textContent).toBe('unknown'));
     expect(screen.getByTestId('plan').textContent).toBe('-');
@@ -137,7 +171,9 @@ describe('UpgradeDialog', () => {
   });
 
   it('does not offer a lower plan to a paid user, and offers renewal of the current one', async () => {
-    mockApi({ getEntitlements: vi.fn().mockResolvedValue({ success: true, entitlements: entitlements({ plan: 'max' }) }) });
+    mockApi({
+      getEntitlements: vi.fn().mockResolvedValue({ success: true, entitlements: entitlements({ plan: 'max' }) }),
+    });
     wrap(<UpgradeDialogInner open onOpenChange={() => {}} />);
     await screen.findByText('Current plan');
     expect(screen.queryByRole('button', { name: /upgrade to pro/i })).toBeNull();
@@ -145,7 +181,9 @@ describe('UpgradeDialog', () => {
   });
 
   it('falls back to the manual route when checkout is not configured', async () => {
-    const api = mockApi({ startCheckout: vi.fn().mockResolvedValue({ success: false, notConfigured: true, error: 'x' }) });
+    const api = mockApi({
+      startCheckout: vi.fn().mockResolvedValue({ success: false, notConfigured: true, error: 'x' }),
+    });
     wrap(<UpgradeDialogInner open onOpenChange={() => {}} email="asha@x.in" />);
     await screen.findByText('Current plan');
     await userEvent.click(screen.getByRole('button', { name: /upgrade to max/i }));
@@ -185,9 +223,13 @@ describe('UpgradeDialog', () => {
   it('applies a coupon on the UPI route even when Razorpay is set up, and shows refusals by the field', async () => {
     const base = upiPayment();
     const api = mockApi({
-      upiCreateOrder: vi.fn()
+      upiCreateOrder: vi
+        .fn()
         .mockResolvedValueOnce({ success: false, code: 'invalid_coupon', error: 'That coupon code is not valid.' })
-        .mockResolvedValueOnce({ success: true, payment: { ...base, order: { ...base.order, amountInr: 1, couponApplied: true, listPriceInr: 249 } } }),
+        .mockResolvedValueOnce({
+          success: true,
+          payment: { ...base, order: { ...base.order, amountInr: 1, couponApplied: true, listPriceInr: 249 } },
+        }),
       upiListOrders: vi.fn().mockResolvedValue({ success: true, orders: [] }),
     });
     wrap(<UpgradeDialogInner open onOpenChange={() => {}} />);
@@ -207,7 +249,9 @@ describe('UpgradeDialog', () => {
   it('falls back to the manual route when UPI is not set up on the server', async () => {
     const api = mockApi({
       startCheckout: vi.fn().mockResolvedValue({ success: false, notConfigured: true, error: 'x' }),
-      upiCreateOrder: vi.fn().mockResolvedValue({ success: false, code: 'not_configured', error: 'UPI payments are not set up yet.' }),
+      upiCreateOrder: vi
+        .fn()
+        .mockResolvedValue({ success: false, code: 'not_configured', error: 'UPI payments are not set up yet.' }),
     });
     wrap(<UpgradeDialogInner open onOpenChange={() => {}} />);
     await screen.findByText('Current plan');
@@ -236,7 +280,9 @@ describe('UPI logic', () => {
     expect(upiReviewLine(base)).toBeNull();
     expect(upiReviewLine({ ...base, status: 'submitted' })).toMatch(/sent for review/);
     expect(upiReviewLine({ ...base, status: 'approved' })).toMatch(/plan is active/);
-    expect(upiReviewLine({ ...base, status: 'rejected', reviewNote: 'No credit found.' })).toBe('Payment not approved: No credit found. Contact support if you were charged.');
+    expect(upiReviewLine({ ...base, status: 'rejected', reviewNote: 'No credit found.' })).toBe(
+      'Payment not approved: No credit found. Contact support if you were charged.'
+    );
   });
 });
 
@@ -253,7 +299,11 @@ describe('PlanStatus', () => {
   });
 
   it('offers a retry instead of guessing a plan when offline', async () => {
-    const api = mockApi({ getEntitlements: vi.fn().mockResolvedValue({ success: false, code: 'offline', error: 'Could not reach Nomadic.' }) });
+    const api = mockApi({
+      getEntitlements: vi
+        .fn()
+        .mockResolvedValue({ success: false, code: 'offline', error: 'Could not reach Nomadic.' }),
+    });
     wrap(<PlanStatus />);
     expect(await screen.findByText('Could not reach Nomadic.')).toBeTruthy();
     api.getEntitlements.mockResolvedValue({ success: true, entitlements: freeEntitlements() });

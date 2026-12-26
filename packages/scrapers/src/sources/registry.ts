@@ -150,7 +150,9 @@ export const SOURCES: SourceDefinition[] = [
     indiaOnly: true,
     timeoutMs: 20 * 60_000,
     fetchCandidates: async () =>
-      (await scrapeInternshalaListings(undefined, { maxPages: envInt('SCRAPER_INTERNSHALA_PAGES', 5) })).map(internshalaToCandidate),
+      (await scrapeInternshalaListings(undefined, { maxPages: envInt('SCRAPER_INTERNSHALA_PAGES', 5) })).map(
+        internshalaToCandidate
+      ),
   },
   {
     id: 'careers',
@@ -159,7 +161,13 @@ export const SOURCES: SourceDefinition[] = [
     officialApi: true,
     timeoutMs: 20 * 60_000,
     fetchCandidates: (ctx) =>
-      fetchCareersJobs(ctx.fetch, { companies: feedCompanies(), maxPages: envInt('SCRAPER_MAX_PAGES', 25), now: ctx.now, warn: ctx.warn, complete: ctx.complete }),
+      fetchCareersJobs(ctx.fetch, {
+        companies: feedCompanies(),
+        maxPages: envInt('SCRAPER_MAX_PAGES', 25),
+        now: ctx.now,
+        warn: ctx.warn,
+        complete: ctx.complete,
+      }),
   },
   {
     id: 'unstop',
@@ -168,7 +176,8 @@ export const SOURCES: SourceDefinition[] = [
     officialApi: false,
     indiaOnly: true,
     timeoutMs: 15 * 60_000,
-    fetchCandidates: (ctx) => fetchUnstopJobs(ctx.fetch, { maxPages: envInt('SCRAPER_UNSTOP_PAGES', 34), now: ctx.now, warn: ctx.warn }),
+    fetchCandidates: (ctx) =>
+      fetchUnstopJobs(ctx.fetch, { maxPages: envInt('SCRAPER_UNSTOP_PAGES', 34), now: ctx.now, warn: ctx.warn }),
   },
   {
     id: 'adzuna',

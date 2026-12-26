@@ -49,7 +49,9 @@ export function closeOAuthServer(): void {
     try {
       oauthServer.close();
       oauthServer.closeAllConnections();
-    } catch { /* already closed */ }
+    } catch {
+      /* already closed */
+    }
     oauthServer = null;
   }
 }
@@ -162,10 +164,12 @@ export async function signInWithGoogleIdToken(
   if (result.success && result.user && !isOnboardingCompleted()) {
     try {
       const fullName = result.user.fullName || '';
-      const given = typeof row.given_name === 'string' && row.given_name ? row.given_name : fullName.split(' ')[0] || '';
-      const family = typeof row.family_name === 'string' && row.family_name
-        ? row.family_name
-        : fullName.split(' ').slice(1).join(' ');
+      const given =
+        typeof row.given_name === 'string' && row.given_name ? row.given_name : fullName.split(' ')[0] || '';
+      const family =
+        typeof row.family_name === 'string' && row.family_name
+          ? row.family_name
+          : fullName.split(' ').slice(1).join(' ');
       seedProfileIdentity(given, family, result.user.email);
     } catch (e: unknown) {
       log(`[Google OAuth] Profile seed note: ${e instanceof Error ? e.message : String(e)}`);
@@ -263,13 +267,19 @@ function startOAuthLoopbackServer(): Promise<boolean> {
       }
 
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-      res.end(callbackPage(
-        result.success,
-        result.success ? 'You can close this tab and return to Nomadic.' : `${result.error ?? 'Sign-in failed.'} Return to Nomadic to try again.`
-      ));
+      res.end(
+        callbackPage(
+          result.success,
+          result.success
+            ? 'You can close this tab and return to Nomadic.'
+            : `${result.error ?? 'Sign-in failed.'} Return to Nomadic to try again.`
+        )
+      );
       sendToRenderer('oauth-callback', result);
       focusMainWindow();
-      setTimeout(() => { if (oauthServer === server) closeOAuthServer(); }, 1000);
+      setTimeout(() => {
+        if (oauthServer === server) closeOAuthServer();
+      }, 1000);
     });
     oauthServer = server;
 
@@ -301,7 +311,10 @@ export async function startGoogleSignIn(
   }
 
   if (!(await startOAuthLoopbackServer())) {
-    return { success: false, error: `Could not open the local sign-in port ${OAUTH_PORT}. Close other Nomadic windows and try again.` };
+    return {
+      success: false,
+      error: `Could not open the local sign-in port ${OAUTH_PORT}. Close other Nomadic windows and try again.`,
+    };
   }
 
   const { verifier, challenge } = createPkcePair();

@@ -15,7 +15,7 @@ import Logo from './Logo';
 const DWELL = 5600;
 
 const delay = (ms: number, extra: Record<string, string | number> = {}) =>
-  ({ '--d': `${ms}ms`, ...extra } as CSSProperties);
+  ({ '--d': `${ms}ms`, ...extra }) as CSSProperties;
 
 function LearnPane() {
   return (
@@ -39,10 +39,7 @@ function LearnPane() {
               {node.status === 'active' ? `${node.progress}%` : ROADMAP_STATUS_LABEL[node.status]}
             </span>
             <div className="col-span-2 mt-1.5 h-1.5 bg-rule">
-              <div
-                className="anim-bar h-full bg-ultra"
-                style={delay(420 + i * 90, { '--to': node.progress / 100 })}
-              />
+              <div className="anim-bar h-full bg-ultra" style={delay(420 + i * 90, { '--to': node.progress / 100 })} />
             </div>
           </li>
         ))}
@@ -94,10 +91,7 @@ function ApplyPane() {
           >
             <dt className="text-xs text-ink-soft">{field.label}</dt>
             <dd className="min-w-0">
-              <span
-                className="anim-type block truncate text-[14px] font-semibold"
-                style={delay(250 + i * 520)}
-              >
+              <span className="anim-type block break-words text-[14px] font-semibold" style={delay(250 + i * 520)}>
                 {field.value}
               </span>
             </dd>
@@ -125,10 +119,7 @@ function TrackPane() {
           <li key={name} className="grid grid-cols-[6.75rem_1fr_1.5rem] items-center gap-x-3">
             <span className="text-sm font-semibold">{name}</span>
             <div className="h-6 bg-rule">
-              <div
-                className="anim-bar h-full bg-ultra"
-                style={delay(150 + i * 110, { '--to': counts[i] / max })}
-              />
+              <div className="anim-bar h-full bg-ultra" style={delay(150 + i * 110, { '--to': counts[i] / max })} />
             </div>
             <span className="nums text-right text-sm font-bold">{counts[i]}</span>
           </li>
@@ -136,7 +127,8 @@ function TrackPane() {
       </ul>
       {next && (
         <p className="anim-fade mt-5 border-t border-rule pt-3 text-sm" style={delay(900)}>
-          <span className="font-bold">Next up:</span> {next.company}, {next.note.charAt(0).toLowerCase() + next.note.slice(1)}.
+          <span className="font-bold">Next up:</span> {next.company},{' '}
+          {next.note.charAt(0).toLowerCase() + next.note.slice(1)}.
         </p>
       )}
     </div>
@@ -153,10 +145,19 @@ export default function HeroDemo() {
   const reduced = usePrefersReducedMotion();
   const [stage, setStage] = useState(0);
   const [playing, setPlaying] = useState(!reduced);
+  const [wide, setWide] = useState(false);
 
   useEffect(() => {
     if (reduced) setPlaying(false);
   }, [reduced]);
+
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1280px)');
+    const sync = () => setWide(query.matches);
+    sync();
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, []);
 
   useEffect(() => {
     if (!playing) return;
@@ -182,8 +183,11 @@ export default function HeroDemo() {
   const Pane = PANES[stage];
 
   return (
-    <div className="anim-window border-2 border-ink bg-white text-ink shadow-[8px_8px_0_0_#0A0F2C]" style={delay(900)}>
-      <div className="flex min-h-11 items-center justify-between gap-3 border-b-2 border-ink bg-fog px-3">
+    <div
+      className="anim-window overflow-hidden rounded-card border border-rule bg-white text-ink shadow-window"
+      style={delay(700)}
+    >
+      <div className="flex min-h-11 items-center justify-between gap-3 border-b border-rule bg-fog px-3">
         <Logo className="h-4 shrink-0" />
         <div className="flex items-center gap-3 text-xs sm:gap-4">
           <span className="hidden text-ink-soft min-[380px]:inline">Sample data</span>
@@ -197,13 +201,13 @@ export default function HeroDemo() {
         </div>
       </div>
 
-      <div className="grid sm:grid-cols-[8.5rem_1fr]">
+      <div className="grid xl:grid-cols-[8.5rem_1fr]">
         <div
           role="tablist"
           aria-label="What Nomadic does"
-          aria-orientation="vertical"
+          aria-orientation={wide ? 'vertical' : 'horizontal'}
           onKeyDown={onKeyDown}
-          className="grid grid-cols-[repeat(4,minmax(0,1fr))] border-b-2 border-ink bg-fog sm:grid-cols-1 sm:border-b-0 sm:border-r-2"
+          className="grid grid-cols-[repeat(4,minmax(0,1fr))] border-b border-rule bg-fog xl:grid-cols-1 xl:border-b-0 xl:border-r xl:border-rule"
         >
           {STAGES.map((item, i) => {
             const active = i === stage;
@@ -217,7 +221,7 @@ export default function HeroDemo() {
                 aria-controls="demo-panel"
                 tabIndex={active ? 0 : -1}
                 onClick={() => pick(i)}
-                className={`relative flex min-h-12 min-w-0 flex-col items-start justify-center gap-0.5 px-2 py-2 text-left text-sm font-semibold sm:min-h-0 sm:flex-row sm:items-center sm:justify-start sm:gap-2 sm:px-3 sm:py-4 sm:text-[15px] ${
+                className={`relative flex min-h-12 min-w-0 flex-col items-start justify-center gap-0.5 px-2 py-2 text-left text-sm font-semibold xl:min-h-0 xl:flex-row xl:items-center xl:justify-start xl:gap-2 xl:px-3 xl:py-4 xl:text-[15px] ${
                   active ? 'bg-marigold' : 'hover:bg-white'
                 }`}
               >

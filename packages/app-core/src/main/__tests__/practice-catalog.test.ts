@@ -12,13 +12,38 @@ import {
 import { VAULT_QUESTIONS } from '../../shared/data/resourceVault';
 
 const DATA_FILE = path.join(__dirname, '../../../data/practice/leetcode-companies.json');
-const raw = JSON.parse(readFileSync(DATA_FILE, 'utf-8')) as Record<string, { problems: Array<{ link: string; title: string }> }>;
+const raw = JSON.parse(readFileSync(DATA_FILE, 'utf-8')) as Record<
+  string,
+  { problems: Array<{ link: string; title: string }> }
+>;
 
 describe('normalizeCompanyDataset', () => {
   it('merges a problem asked at several companies and keeps their frequencies', () => {
     const { entries, companies } = normalizeCompanyDataset({
-      Acme: { company: 'Acme', problems: [{ title: 'Two Sum', difficulty: 'EASY', link: 'https://leetcode.com/problems/two-sum', frequency: '40.0', topics: ['Array'] }] },
-      Beta: { company: 'Beta', problems: [{ title: 'Two Sum', difficulty: 'EASY', link: 'https://leetcode.com/problems/two-sum/', frequency: '90.5', topics: ['Array', 'Hash Table'] }] },
+      Acme: {
+        company: 'Acme',
+        problems: [
+          {
+            title: 'Two Sum',
+            difficulty: 'EASY',
+            link: 'https://leetcode.com/problems/two-sum',
+            frequency: '40.0',
+            topics: ['Array'],
+          },
+        ],
+      },
+      Beta: {
+        company: 'Beta',
+        problems: [
+          {
+            title: 'Two Sum',
+            difficulty: 'EASY',
+            link: 'https://leetcode.com/problems/two-sum/',
+            frequency: '90.5',
+            topics: ['Array', 'Hash Table'],
+          },
+        ],
+      },
     });
     expect(entries).toHaveLength(1);
     expect(entries[0]).toMatchObject({
@@ -28,18 +53,27 @@ describe('normalizeCompanyDataset', () => {
       topics: ['Array', 'Hash Table'],
       link: 'https://leetcode.com/problems/two-sum/',
       skillId: 'dsa',
-      companies: [{ name: 'Beta', frequency: 90.5 }, { name: 'Acme', frequency: 40 }],
+      companies: [
+        { name: 'Beta', frequency: 90.5 },
+        { name: 'Acme', frequency: 40 },
+      ],
     });
-    expect(companies).toEqual([{ name: 'Acme', problemCount: 1 }, { name: 'Beta', problemCount: 1 }]);
+    expect(companies).toEqual([
+      { name: 'Acme', problemCount: 1 },
+      { name: 'Beta', problemCount: 1 },
+    ]);
   });
 
   it('drops rows whose link is not a LeetCode problem URL (never repairs or invents one)', () => {
     const { entries } = normalizeCompanyDataset({
-      X: { company: 'X', problems: [
-        { title: 'Bad', link: 'http://leetcode.com/problems/bad' },
-        { title: 'Other site', link: 'https://example.com/problems/x' },
-        { title: '', link: 'https://leetcode.com/problems/no-title' },
-      ] },
+      X: {
+        company: 'X',
+        problems: [
+          { title: 'Bad', link: 'http://leetcode.com/problems/bad' },
+          { title: 'Other site', link: 'https://example.com/problems/x' },
+          { title: '', link: 'https://leetcode.com/problems/no-title' },
+        ],
+      },
     });
     expect(entries).toEqual([]);
     expect(normalizeCompanyDataset(null)).toEqual({ entries: [], companies: [] });
@@ -57,11 +91,29 @@ describe('normalizeCompanyDataset', () => {
 describe('written questions and quiz items', () => {
   it('builds role questions with a role family from the legacy roadmap id', () => {
     const entries = buildRoleQuestionEntries([
-      { name: 'Frontend', roadmapId: 'frontend', salaryBaseIndia: 1, salaryBaseGlobal: 1, tracks: [{ name: 'T', skills: [], topics: [], interviewQuestions: ['What is the virtual DOM?'] }] },
-      { name: 'Full stack', roadmapId: 'fullstack', salaryBaseIndia: 1, salaryBaseGlobal: 1, tracks: [{ name: 'T', skills: [], topics: [], interviewQuestions: ['What is the virtual DOM?'] }] },
+      {
+        name: 'Frontend',
+        roadmapId: 'frontend',
+        salaryBaseIndia: 1,
+        salaryBaseGlobal: 1,
+        tracks: [{ name: 'T', skills: [], topics: [], interviewQuestions: ['What is the virtual DOM?'] }],
+      },
+      {
+        name: 'Full stack',
+        roadmapId: 'fullstack',
+        salaryBaseIndia: 1,
+        salaryBaseGlobal: 1,
+        tracks: [{ name: 'T', skills: [], topics: [], interviewQuestions: ['What is the virtual DOM?'] }],
+      },
     ]);
     expect(entries).toHaveLength(1);
-    expect(entries[0]).toMatchObject({ id: 'roleq:what-is-the-virtual-dom', kind: 'question', roles: ['frontend', 'fullstack'], topics: ['Frontend', 'Full stack'], link: null });
+    expect(entries[0]).toMatchObject({
+      id: 'roleq:what-is-the-virtual-dom',
+      kind: 'question',
+      roles: ['frontend', 'fullstack'],
+      topics: ['Frontend', 'Full stack'],
+      link: null,
+    });
   });
 
   it('carries no unsourced company tags or placeholder links from the question bank', () => {
@@ -75,11 +127,29 @@ describe('written questions and quiz items', () => {
   });
 
   it('shows only published, locally gradable quiz items', () => {
-    const base = { skill_id: 'sql', prompt: 'Pick one', explanation: 'Because', difficulty: 'easy', company_tags: [], ai_drafted: false, version: 1, lesson_id: null };
+    const base = {
+      skill_id: 'sql',
+      prompt: 'Pick one',
+      explanation: 'Because',
+      difficulty: 'easy',
+      company_tags: [],
+      ai_drafted: false,
+      version: 1,
+      lesson_id: null,
+    };
     const items = [
       { ...base, id: 'sql-q1', kind: 'mcq', options: ['a', 'b'], correct: [0], status: 'published' },
       { ...base, id: 'sql-q2', kind: 'mcq', options: ['a', 'b'], correct: [0], status: 'draft' },
-      { ...base, id: 'sql-q3', kind: 'code', language: 'javascript', starter_code: '', entry_point: 'f', tests: [{ args: [], expected: 1 }], status: 'published' },
+      {
+        ...base,
+        id: 'sql-q3',
+        kind: 'code',
+        language: 'javascript',
+        starter_code: '',
+        entry_point: 'f',
+        tests: [{ args: [], expected: 1 }],
+        status: 'published',
+      },
       { id: 'broken' },
     ];
     const entries = buildQuizEntries(items);

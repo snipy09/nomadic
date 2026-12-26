@@ -283,7 +283,13 @@ export const RoadmapSchema = z.object({
   streams: z.record(StreamSchema, z.number().int().min(0).max(100)),
   modules: z.array(RoadmapModuleSchema).min(1).max(80),
   projects: z
-    .array(z.object({ project_id: SlugSchema, after_module: SlugSchema.nullable().default(null), why: z.string().max(300).default('') }))
+    .array(
+      z.object({
+        project_id: SlugSchema,
+        after_module: SlugSchema.nullable().default(null),
+        why: z.string().max(300).default(''),
+      })
+    )
     .max(4)
     .default([]),
   /** Extra problems from the student's target companies, per topic. */

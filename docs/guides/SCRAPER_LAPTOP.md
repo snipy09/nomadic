@@ -11,8 +11,8 @@ no longer lists are expired, and a row per source goes to `scrape_runs` (Admin �
 2. Copy `.env.example` to `.env` and set:
    - `SUPABASE_URL=https://grqkiddfwoyicktpgdea.supabase.co`
    - `SUPABASE_SERVICE_ROLE_KEY=` the **service_role / secret** key from Supabase → Project Settings → API keys.
-   This key bypasses every security rule: keep it only in this `.env` (it is git-ignored), never in chat, a commit or
-   the app.
+     This key bypasses every security rule: keep it only in this `.env` (it is git-ignored), never in chat, a commit or
+     the app.
 3. Try a dry run first (nothing is written): `npx tsx packages/scrapers/src/cli.ts run` after `npm ci --ignore-scripts`.
 
 ## The Desktop scraper folder (all scrapers, auto schedule)
@@ -80,6 +80,7 @@ guessed emails, MX-checked) into `outreach_contacts`, which the app's Outreach d
 
 Feed (`feed --publish`, needs migration 031): the Home feed's sources (`packages/scrapers/src/feed`, plan in
 `docs/plans/HOME_FEED_PLAN.md`).
+
 - Companies: 66 famous companies (`feed/companies.ts`: big tech, Indian product, fintech, finance, semiconductors,
   IT services) plus discovered boards. Those with a public listing are read for India-open roles, full time and
   internships, into `company_openings`, plus one `company_hiring_snapshots` row per company per IST day (open,

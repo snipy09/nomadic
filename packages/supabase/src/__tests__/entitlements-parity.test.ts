@@ -8,17 +8,32 @@ import { PLANS, planLimitsSqlRows } from '@nomadic/config';
 // packages/config, the single source of limits.
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../migrations');
 const read = (f: string) => readFileSync(path.join(dir, f), 'utf8');
-const latestLimits = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().filter((f) => read(f).includes('-- BEGIN plan_limits')).pop()!;
+const latestLimits = readdirSync(dir)
+  .filter((f) => f.endsWith('.sql'))
+  .sort()
+  .filter((f) => read(f).includes('-- BEGIN plan_limits'))
+  .pop()!;
 const migration = read(latestLimits);
 const migration011 = read('011_entitlements.sql');
 
 function sqlRows(): string[] {
   const m = migration.match(/-- BEGIN plan_limits[^\n]*\n([\s\S]*?)\n\s*-- END plan_limits/);
   if (!m) throw new Error(`plan_limits markers not found in ${latestLimits}`);
-  return m[1].split('\n').map((l) => l.trim()).filter(Boolean);
+  return m[1]
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
 }
 
-type Row = { plan: string; appliesPerDay: number; feedJobs: number; learnTracks: number; practicePerDay: number; autonomousApply: boolean; resumes: number };
+type Row = {
+  plan: string;
+  appliesPerDay: number;
+  feedJobs: number;
+  learnTracks: number;
+  practicePerDay: number;
+  autonomousApply: boolean;
+  resumes: number;
+};
 
 function parseRow(line: string): Row {
   const m = line.match(/^\('(\w+)',\s*(\w+),\s*(\w+),\s*(\w+),\s*(\w+),\s*(TRUE|FALSE),\s*(\w+)\),?$/);
@@ -62,14 +77,19 @@ describe('SQL plan limits mirror packages/config', () => {
       .map((m) => m[1]);
     expect(anonGrants.sort()).toEqual(['consume_apply_quota', 'get_entitlements']);
     for (const fn of ['get_entitlements', 'consume_apply_quota']) {
-      expect(migration011).toMatch(new RegExp(`FUNCTION public\\.${fn}\\([\\s\\S]*?SECURITY DEFINER SET search_path = public, extensions`));
+      expect(migration011).toMatch(
+        new RegExp(`FUNCTION public\\.${fn}\\([\\s\\S]*?SECURITY DEFINER SET search_path = public, extensions`)
+      );
     }
   });
 });
 
 describe('SQL payment prices mirror packages/config', () => {
-  const latestPayment = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()
-    .filter((f) => read(f).includes('FUNCTION public.handle_razorpay_payment_success')).pop()!;
+  const latestPayment = readdirSync(dir)
+    .filter((f) => f.endsWith('.sql'))
+    .sort()
+    .filter((f) => read(f).includes('FUNCTION public.handle_razorpay_payment_success'))
+    .pop()!;
   const sql = read(latestPayment);
   const price = (id: 'pro' | 'max') => PLANS.find((p) => p.id === id)!.priceInr;
 
@@ -90,7 +110,9 @@ describe('025 billing_list_payments', () => {
     expect(sql).toMatch(/IF NOT public\.billing_session_ok\(p_user_id, p_session_token, p_device_fingerprint\) THEN/);
     expect(sql).not.toMatch(/raw_payload/);
     expect(sql).toMatch(/SECURITY DEFINER SET search_path = public, extensions/);
-    expect(sql).toMatch(/GRANT EXECUTE ON FUNCTION public\.billing_list_payments\(UUID, TEXT, TEXT\) TO anon, authenticated, service_role;/);
+    expect(sql).toMatch(
+      /GRANT EXECUTE ON FUNCTION public\.billing_list_payments\(UUID, TEXT, TEXT\) TO anon, authenticated, service_role;/
+    );
   });
 });
 
@@ -111,14 +133,24 @@ describe('035 UPI direct payments', () => {
 
   it('client RPCs check the device session, admin RPCs check the admin caller', () => {
     for (const name of ['billing_upi_create_order', 'billing_upi_submit_utr', 'billing_upi_list_orders']) {
-      expect(fn(name)).toMatch(/IF NOT public\.billing_session_ok\(p_user_id, p_session_token, p_device_fingerprint\) THEN/);
+      expect(fn(name)).toMatch(
+        /IF NOT public\.billing_session_ok\(p_user_id, p_session_token, p_device_fingerprint\) THEN/
+      );
     }
     for (const name of ['admin_list_upi_orders', 'admin_review_upi_order']) {
       expect(fn(name)).toContain('public.admin_check_caller(p_user_id, p_session_token, p_device_fingerprint)');
     }
-    for (const name of ['billing_upi_create_order', 'billing_upi_submit_utr', 'billing_upi_list_orders', 'admin_list_upi_orders', 'admin_review_upi_order']) {
+    for (const name of [
+      'billing_upi_create_order',
+      'billing_upi_submit_utr',
+      'billing_upi_list_orders',
+      'admin_list_upi_orders',
+      'admin_review_upi_order',
+    ]) {
       expect(fn(name)).toMatch(/SECURITY DEFINER SET search_path = public, extensions/);
-      expect(sql).toMatch(new RegExp(`GRANT EXECUTE ON FUNCTION public\\.${name}\\([A-Z, ]+\\) TO anon, authenticated, service_role;`));
+      expect(sql).toMatch(
+        new RegExp(`GRANT EXECUTE ON FUNCTION public\\.${name}\\([A-Z, ]+\\) TO anon, authenticated, service_role;`)
+      );
     }
   });
 
@@ -149,21 +181,33 @@ describe('037 first-month coupons', () => {
     const inserts = sql.split('\n').filter((l) => l.includes('INSERT INTO public.billing_coupons'));
     expect(inserts.every((l) => l.trimStart().startsWith('--'))).toBe(true);
     expect(sql).toContain('REVOKE ALL ON public.billing_coupons FROM anon, authenticated;');
-    expect(sql).toContain("REVOKE ALL ON FUNCTION public.billing_coupon_problem(UUID, TEXT, TEXT, UUID) FROM PUBLIC, anon, authenticated;");
+    expect(sql).toContain(
+      'REVOKE ALL ON FUNCTION public.billing_coupon_problem(UUID, TEXT, TEXT, UUID) FROM PUBLIC, anon, authenticated;'
+    );
   });
 
   it('re-checks the coupon on submit and on approval, and keeps the session and admin checks', () => {
-    const at = (name: string) => sql.slice(sql.indexOf(`CREATE OR REPLACE FUNCTION public.${name}(`), sql.indexOf('$$;', sql.indexOf(`CREATE OR REPLACE FUNCTION public.${name}(`)));
+    const at = (name: string) =>
+      sql.slice(
+        sql.indexOf(`CREATE OR REPLACE FUNCTION public.${name}(`),
+        sql.indexOf('$$;', sql.indexOf(`CREATE OR REPLACE FUNCTION public.${name}(`))
+      );
     for (const name of ['billing_upi_create_order', 'billing_upi_submit_utr', 'admin_review_upi_order']) {
       expect(at(name)).toContain('billing_coupon_problem(');
     }
     for (const name of ['billing_upi_create_order', 'billing_upi_submit_utr', 'billing_upi_list_orders']) {
-      expect(at(name)).toMatch(/IF NOT public\.billing_session_ok\(p_user_id, p_session_token, p_device_fingerprint\) THEN/);
+      expect(at(name)).toMatch(
+        /IF NOT public\.billing_session_ok\(p_user_id, p_session_token, p_device_fingerprint\) THEN/
+      );
     }
-    expect(at('admin_review_upi_order')).toContain('public.admin_check_caller(p_user_id, p_session_token, p_device_fingerprint)');
+    expect(at('admin_review_upi_order')).toContain(
+      'public.admin_check_caller(p_user_id, p_session_token, p_device_fingerprint)'
+    );
     expect(at('admin_review_upi_order')).toContain('handle_razorpay_payment_success');
     expect(sql).toMatch(/DROP FUNCTION IF EXISTS public\.billing_upi_create_order\(UUID, TEXT, TEXT, TEXT\);/);
-    expect(sql).toMatch(/GRANT EXECUTE ON FUNCTION public\.billing_upi_create_order\(UUID, TEXT, TEXT, TEXT, TEXT\) TO anon, authenticated, service_role;/);
+    expect(sql).toMatch(
+      /GRANT EXECUTE ON FUNCTION public\.billing_upi_create_order\(UUID, TEXT, TEXT, TEXT, TEXT\) TO anon, authenticated, service_role;/
+    );
   });
 
   it('has a paste file without blank lines', () => {

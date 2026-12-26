@@ -22,10 +22,7 @@ export default function RouteSection({ id, step, title, intro, first, children }
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="bg-fog">
       <div ref={area} className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 md:py-28">
-        <span
-          aria-hidden
-          className={`absolute bottom-0 left-[31px] w-0.5 bg-rule sm:left-[39px] ${lineTop}`}
-        />
+        <span aria-hidden className={`absolute bottom-0 left-[31px] w-0.5 bg-rule sm:left-[39px] ${lineTop}`} />
         <span
           ref={fill}
           aria-hidden

@@ -40,15 +40,32 @@ describe('phone Google sign-in', () => {
   });
 
   it('returns server and picker errors directly, without emitting', async () => {
-    const rejected = deps({ signIn: vi.fn(async () => ({ success: false, error: 'Google sign-in could not be verified.' })) });
-    expect(await phoneGoogleSignIn(rejected)).toEqual({ success: false, error: 'Google sign-in could not be verified.' });
+    const rejected = deps({
+      signIn: vi.fn(async () => ({ success: false, error: 'Google sign-in could not be verified.' })),
+    });
+    expect(await phoneGoogleSignIn(rejected)).toEqual({
+      success: false,
+      error: 'Google sign-in could not be verified.',
+    });
     expect(rejected.emit).not.toHaveBeenCalled();
 
-    const cancelled = deps({ plugin: { signIn: vi.fn(async () => { throw Object.assign(new Error('x'), { code: 'cancelled' }); }) } });
+    const cancelled = deps({
+      plugin: {
+        signIn: vi.fn(async () => {
+          throw Object.assign(new Error('x'), { code: 'cancelled' });
+        }),
+      },
+    });
     expect(await phoneGoogleSignIn(cancelled)).toEqual({ success: false, error: GOOGLE_CANCELLED });
     expect(cancelled.signIn).not.toHaveBeenCalled();
 
-    const noAccount = deps({ plugin: { signIn: vi.fn(async () => { throw Object.assign(new Error('x'), { code: 'no_account' }); }) } });
+    const noAccount = deps({
+      plugin: {
+        signIn: vi.fn(async () => {
+          throw Object.assign(new Error('x'), { code: 'no_account' });
+        }),
+      },
+    });
     expect((await phoneGoogleSignIn(noAccount)).error).toMatch(/Add a Google account/);
   });
 
@@ -58,7 +75,16 @@ describe('phone Google sign-in', () => {
     expect(off.plugin.signIn).not.toHaveBeenCalled();
 
     let release!: (v: { idToken: string }) => void;
-    const slow = deps({ plugin: { signIn: vi.fn(() => new Promise<{ idToken: string }>((r) => { release = r; })) } });
+    const slow = deps({
+      plugin: {
+        signIn: vi.fn(
+          () =>
+            new Promise<{ idToken: string }>((r) => {
+              release = r;
+            })
+        ),
+      },
+    });
     const first = phoneGoogleSignIn(slow);
     expect(await phoneGoogleSignIn(slow)).toEqual({ success: false, error: 'Google sign-in is already open.' });
     release({ idToken: 't' });

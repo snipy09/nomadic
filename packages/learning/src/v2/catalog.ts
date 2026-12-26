@@ -112,7 +112,11 @@ export function findModuleCycle(modules: LearnModule[]): string[] | null {
  * Language basics (`lang.*`) always come before every other DSA module in
  * `ids`: problems are solved in that language from the first day.
  */
-export function orderModules(index: CatalogIndex, ids: string[], extraEdges: Map<string, string[]> = new Map()): string[] {
+export function orderModules(
+  index: CatalogIndex,
+  ids: string[],
+  extraEdges: Map<string, string[]> = new Map()
+): string[] {
   const list = [...new Set(ids)];
   const rank = new Map(list.map((id, i) => [id, i]));
   const set = new Set(list);
@@ -122,7 +126,8 @@ export function orderModules(index: CatalogIndex, ids: string[], extraEdges: Map
     const p = new Set<string>();
     const mod = index.modules.get(id);
     if (mod?.stream === 'dsa' && !mod.language) for (const lang of languages) p.add(lang);
-    for (const pre of index.modules.get(id)?.prerequisites ?? []) if (set.has(pre.module_id) && pre.module_id !== id) p.add(pre.module_id);
+    for (const pre of index.modules.get(id)?.prerequisites ?? [])
+      if (set.has(pre.module_id) && pre.module_id !== id) p.add(pre.module_id);
     for (const pre of extraEdges.get(id) ?? []) if (set.has(pre) && pre !== id) p.add(pre);
     pres.set(id, p);
   }

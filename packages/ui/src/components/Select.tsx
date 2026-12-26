@@ -66,7 +66,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(function 
     contentClassName,
     ...aria
   },
-  ref,
+  ref
 ) {
   const f = useFieldProps({ id, invalid, disabled, required, 'aria-describedby': aria['aria-describedby'] });
 
@@ -79,7 +79,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(function 
       className={cn(
         'relative flex cursor-default select-none items-center gap-2 rounded-md py-1.5 pl-2 pr-8 text-body text-fg outline-none',
         'data-[highlighted]:bg-surface-hover data-[disabled]:pointer-events-none data-[disabled]:text-fg-disabled',
-        '[&_svg]:size-4',
+        '[&_svg]:size-4'
       )}
     >
       {o.icon && <span className="flex shrink-0 text-fg-subtle">{o.icon}</span>}
@@ -120,7 +120,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(function 
           f.invalid && fieldShellInvalid,
           f.invalid && 'focus-visible:border-danger focus-visible:ring-danger/20',
           f.disabled && fieldShellDisabled,
-          className,
+          className
         )}
       >
         <span className="min-w-0 truncate">
@@ -139,7 +139,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(function 
             'z-dropdown max-h-[min(320px,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden',
             'rounded-lg border border-line bg-surface-raised text-fg shadow-e2',
             'data-[state=open]:animate-nm-pop-in data-[state=closed]:animate-nm-pop-out',
-            contentClassName,
+            contentClassName
           )}
         >
           <SelectPrimitive.Viewport className="p-1">
@@ -154,7 +154,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(function 
                 </SelectPrimitive.Group>
               ) : (
                 renderItem(o)
-              ),
+              )
             )}
           </SelectPrimitive.Viewport>
         </SelectPrimitive.Content>

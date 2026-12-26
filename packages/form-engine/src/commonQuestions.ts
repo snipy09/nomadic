@@ -15,12 +15,22 @@ export const COMMON_QUESTIONS: readonly CommonQuestion[] = [
   {
     id: 'about_you',
     question: 'Tell us about yourself',
-    patterns: [/tell (us|me) (a (little|bit) )?about yourself/, /introduce yourself/, /^about (you|yourself|me)$/, /brief (summary|introduction|bio)/, /professional summary/],
+    patterns: [
+      /tell (us|me) (a (little|bit) )?about yourself/,
+      /introduce yourself/,
+      /^about (you|yourself|me)$/,
+      /brief (summary|introduction|bio)/,
+      /professional summary/,
+    ],
   },
   {
     id: 'proud_project',
     question: 'Describe a project you are proud of',
-    patterns: [/project (you are|you're|that you are) (most )?proud/, /(describe|tell us about) (a|one) (project|thing you('ve| have) built)/, /most (challenging|interesting|impressive) project/],
+    patterns: [
+      /project (you are|you're|that you are) (most )?proud/,
+      /(describe|tell us about) (a|one) (project|thing you('ve| have) built)/,
+      /most (challenging|interesting|impressive) project/,
+    ],
   },
   {
     id: 'strengths',
@@ -30,16 +40,30 @@ export const COMMON_QUESTIONS: readonly CommonQuestion[] = [
   {
     id: 'looking_for',
     question: 'What are you looking for in your next role?',
-    patterns: [/looking for in (your|a|the) (next )?(role|job|position|opportunity|internship)/, /what (kind|type) of (role|work|opportunit)/, /career goals?/, /where do you see yourself/],
+    patterns: [
+      /looking for in (your|a|the) (next )?(role|job|position|opportunity|internship)/,
+      /what (kind|type) of (role|work|opportunit)/,
+      /career goals?/,
+      /where do you see yourself/,
+    ],
   },
   {
     id: 'why_change',
     question: 'Why are you looking for a new opportunity?',
-    patterns: [/why are you (looking|leaving|seeking)/, /reason for (leaving|change|switch)/, /why (do you want to|are you) (change|switch|leave)/],
+    patterns: [
+      /why are you (looking|leaving|seeking)/,
+      /reason for (leaving|change|switch)/,
+      /why (do you want to|are you) (change|switch|leave)/,
+    ],
   },
 ];
 
-const normLabel = (s: string) => s.toLowerCase().replace(/[*:?]+/g, ' ').replace(/\s+/g, ' ').trim();
+const normLabel = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[*:?]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 /** The common question a form label asks, if any. */
 export function matchCommonQuestion(label: string): CommonQuestion | undefined {

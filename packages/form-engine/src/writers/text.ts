@@ -29,7 +29,9 @@ export async function writeTextLike(page: Page, field: FormField, value: string)
     await h.evaluate((el: Element) => (el as HTMLElement).blur()).catch(() => {});
     await sleep(40);
     actual = await readFieldValue(page, field);
-    return valuesMatch(actual, value, field.inputType) ? success(field, actual) : fail(field, 'value did not stick', actual);
+    return valuesMatch(actual, value, field.inputType)
+      ? success(field, actual)
+      : fail(field, 'value did not stick', actual);
   } finally {
     await h.dispose().catch(() => {});
   }

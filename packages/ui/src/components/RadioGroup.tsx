@@ -9,8 +9,10 @@ export interface RadioOption {
   disabled?: boolean;
 }
 
-export interface RadioGroupProps
-  extends Omit<React.ComponentPropsWithoutRef<typeof RadioPrimitive.Root>, 'children' | 'orientation'> {
+export interface RadioGroupProps extends Omit<
+  React.ComponentPropsWithoutRef<typeof RadioPrimitive.Root>,
+  'children' | 'orientation'
+> {
   options: RadioOption[];
   orientation?: 'vertical' | 'horizontal';
   /** `cards` renders each option as a bordered, selectable tile. */
@@ -20,7 +22,7 @@ export interface RadioGroupProps
 /** Radio group with roving focus: arrow keys move and select, Tab leaves the group. */
 export const RadioGroup = React.forwardRef<HTMLDivElement, RadioGroupProps>(function RadioGroup(
   { options, orientation = 'vertical', variant = 'default', className, ...rest },
-  ref,
+  ref
 ) {
   const base = React.useId().replace(/:/g, '');
   return (
@@ -31,7 +33,7 @@ export const RadioGroup = React.forwardRef<HTMLDivElement, RadioGroupProps>(func
         'flex',
         orientation === 'vertical' ? 'flex-col' : 'flex-row flex-wrap',
         variant === 'cards' ? 'gap-2' : orientation === 'vertical' ? 'gap-2.5' : 'gap-5',
-        className,
+        className
       )}
       {...rest}
     >
@@ -49,7 +51,7 @@ export const RadioGroup = React.forwardRef<HTMLDivElement, RadioGroupProps>(func
               'transition-colors duration-fast ease-standard hover:border-fg-disabled',
               'data-[state=checked]:border-accent data-[state=checked]:bg-accent',
               'disabled:cursor-not-allowed disabled:opacity-50',
-              focusRing,
+              focusRing
             )}
           >
             <RadioPrimitive.Indicator className="size-1.5 rounded-full bg-accent-fg" />
@@ -61,7 +63,7 @@ export const RadioGroup = React.forwardRef<HTMLDivElement, RadioGroupProps>(func
             className={cn(
               'flex items-start gap-2.5',
               variant === 'cards' &&
-                'relative rounded-lg border border-line bg-surface p-3 transition-colors duration-fast hover:border-line-strong has-[[data-state=checked]]:border-accent has-[[data-state=checked]]:bg-accent-subtle/40',
+                'relative rounded-lg border border-line bg-surface p-3 transition-colors duration-fast hover:border-line-strong has-[[data-state=checked]]:border-accent has-[[data-state=checked]]:bg-accent-subtle/40'
             )}
           >
             <span className="flex h-5 items-center">{item}</span>
@@ -71,7 +73,7 @@ export const RadioGroup = React.forwardRef<HTMLDivElement, RadioGroupProps>(func
                 className={cn(
                   'cursor-default select-none text-body text-fg',
                   variant === 'cards' && 'font-strong after:absolute after:inset-0 after:content-[""]',
-                  o.disabled && 'text-fg-disabled',
+                  o.disabled && 'text-fg-disabled'
                 )}
               >
                 {o.label}

@@ -80,6 +80,10 @@ export function parseJsonLoose(raw: string): unknown | null {
   } catch {
     const m = raw.match(/\{[\s\S]*\}/);
     if (!m) return null;
-    try { return JSON.parse(m[0]); } catch { return null; }
+    try {
+      return JSON.parse(m[0]);
+    } catch {
+      return null;
+    }
   }
 }

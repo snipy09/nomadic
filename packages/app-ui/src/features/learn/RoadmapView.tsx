@@ -38,7 +38,9 @@ const PROJECTS = 'projects';
 export function RoadmapView(props: RoadmapViewProps) {
   const { roadmap, progress, done } = props;
   const { toast } = useToast();
-  const [tab, setTab] = useState<string>(() => (props.startOnProjects ? PROJECTS : progress.next?.subject.id ?? roadmap.subjects[0].id));
+  const [tab, setTab] = useState<string>(() =>
+    props.startOnProjects ? PROJECTS : (progress.next?.subject.id ?? roadmap.subjects[0].id)
+  );
   const [editing, setEditing] = useState(false);
   const subject = roadmap.subjects.find((s) => s.id === tab) ?? null;
 
@@ -56,36 +58,78 @@ export function RoadmapView(props: RoadmapViewProps) {
           <span className="text-caption font-strong uppercase tracking-wider text-accent">Your roadmap</span>
           <h1 className="text-headline font-bold text-fg">{roadmap.role}</h1>
           <p className="text-caption text-fg-subtle">
-            {roadmap.subjects.length} subjects · {modules} modules · {progress.total} topics · {roadmap.projects.length} projects
+            {roadmap.subjects.length} subjects · {modules} modules · {progress.total} topics · {roadmap.projects.length}{' '}
+            projects
           </p>
         </div>
-        <Button variant={editing ? 'primary' : 'ghost'} leftIcon={editing ? <Check /> : <Pencil />} aria-pressed={editing} onClick={() => setEditing((e) => !e)}>
+        <Button
+          variant={editing ? 'primary' : 'ghost'}
+          leftIcon={editing ? <Check /> : <Pencil />}
+          aria-pressed={editing}
+          onClick={() => setEditing((e) => !e)}
+        >
           {editing ? 'Done editing' : 'Edit roadmap'}
         </Button>
-        <Button variant="ghost" leftIcon={<RefreshCw />} onClick={props.onChangeRole}>Change role</Button>
+        <Button variant="ghost" leftIcon={<RefreshCw />} onClick={props.onChangeRole}>
+          Change role
+        </Button>
       </header>
 
       <div className="flex flex-col gap-1.5">
-        <div className="h-2.5 overflow-hidden rounded-full bg-surface-sunken" role="progressbar" aria-valuenow={progress.percent} aria-valuemin={0} aria-valuemax={100} aria-label="Roadmap progress">
-          <div className="h-full rounded-full bg-success transition-[width] duration-slow" style={{ width: `${progress.percent}%` }} />
+        <div
+          className="h-2.5 overflow-hidden rounded-full bg-surface-sunken"
+          role="progressbar"
+          aria-valuenow={progress.percent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Roadmap progress"
+        >
+          <div
+            className="h-full rounded-full bg-success transition-[width] duration-slow"
+            style={{ width: `${progress.percent}%` }}
+          />
         </div>
-        <span className="text-caption tabular-nums text-fg-subtle">{progress.done} of {progress.total} topics done · {progress.percent}%</span>
+        <span className="text-caption tabular-nums text-fg-subtle">
+          {progress.done} of {progress.total} topics done · {progress.percent}%
+        </span>
       </div>
 
       {props.notice && (
-        <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface-sunken px-4 py-3 text-body text-fg-muted">
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface-sunken px-4 py-3 text-body text-fg-muted"
+        >
           <span className="mr-auto min-w-0">{props.notice}</span>
-          {props.onDismissNotice && <Button size="sm" variant="ghost" onClick={props.onDismissNotice}>Dismiss</Button>}
+          {props.onDismissNotice && (
+            <Button size="sm" variant="ghost" onClick={props.onDismissNotice}>
+              Dismiss
+            </Button>
+          )}
         </div>
       )}
 
-      {tab !== PROJECTS && <ContinueCard roadmap={roadmap} next={progress.next} hasDone={progress.done > 0} onDone={props.onToggleTopic} onProjects={() => setTab(PROJECTS)} />}
+      {tab !== PROJECTS && (
+        <ContinueCard
+          roadmap={roadmap}
+          next={progress.next}
+          hasDone={progress.done > 0}
+          onDone={props.onToggleTopic}
+          onProjects={() => setTab(PROJECTS)}
+        />
+      )}
 
       <div role="tablist" aria-label="Subjects" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {roadmap.subjects.map((s) => {
           const c = progress.bySubject.get(s.id) ?? { done: 0, total: 0 };
           return (
-            <SubjectTab key={s.id} selected={tab === s.id} onSelect={() => setTab(s.id)} title={s.title} detail={`${c.done} of ${c.total} topics`} percent={c.total ? (c.done / c.total) * 100 : 0} />
+            <SubjectTab
+              key={s.id}
+              selected={tab === s.id}
+              onSelect={() => setTab(s.id)}
+              title={s.title}
+              detail={`${c.done} of ${c.total} topics`}
+              percent={c.total ? (c.done / c.total) * 100 : 0}
+            />
           );
         })}
         <SubjectTab
@@ -93,7 +137,11 @@ export function RoadmapView(props: RoadmapViewProps) {
           onSelect={() => setTab(PROJECTS)}
           title="Projects"
           icon={<FolderKanban className="size-4" aria-hidden="true" />}
-          detail={roadmap.capstone ? `Capstone: ${progress.capstone?.done ?? 0} of ${progress.capstone?.total ?? 0} steps` : `${roadmap.projects.length} picked for this role`}
+          detail={
+            roadmap.capstone
+              ? `Capstone: ${progress.capstone?.done ?? 0} of ${progress.capstone?.total ?? 0} steps`
+              : `${roadmap.projects.length} picked for this role`
+          }
           percent={progress.capstone?.total ? (progress.capstone.done / progress.capstone.total) * 100 : 0}
         />
       </div>
@@ -109,12 +157,20 @@ export function RoadmapView(props: RoadmapViewProps) {
           done={done}
           editing={editing}
           onToggleTopic={props.onToggleTopic}
-          onRemoveTopic={(m, t, removed) => void save(setTopicRemoved(roadmap, m.id, t.id, removed), removed ? 'Topic removed' : 'Topic back')}
-          onRemoveModule={(m, removed) => void save(setModuleRemoved(roadmap, m.id, removed), removed ? 'Module removed' : 'Module back')}
+          onRemoveTopic={(m, t, removed) =>
+            void save(setTopicRemoved(roadmap, m.id, t.id, removed), removed ? 'Topic removed' : 'Topic back')
+          }
+          onRemoveModule={(m, removed) =>
+            void save(setModuleRemoved(roadmap, m.id, removed), removed ? 'Module removed' : 'Module back')
+          }
           onAddTopic={async (m, title) => {
             const next = addTopic(roadmap, m.id, title);
             if (!next) {
-              toast({ title: 'Not added', description: 'Type a topic that is not already in this module.', tone: 'neutral' });
+              toast({
+                title: 'Not added',
+                description: 'Type a topic that is not already in this module.',
+                tone: 'neutral',
+              });
               return false;
             }
             await save(next, 'Topic added');
@@ -126,7 +182,21 @@ export function RoadmapView(props: RoadmapViewProps) {
   );
 }
 
-function SubjectTab({ selected, onSelect, title, detail, percent, icon }: { selected: boolean; onSelect: () => void; title: string; detail: string; percent: number; icon?: React.ReactNode }) {
+function SubjectTab({
+  selected,
+  onSelect,
+  title,
+  detail,
+  percent,
+  icon,
+}: {
+  selected: boolean;
+  onSelect: () => void;
+  title: string;
+  detail: string;
+  percent: number;
+  icon?: React.ReactNode;
+}) {
   return (
     <button
       type="button"
@@ -139,7 +209,15 @@ function SubjectTab({ selected, onSelect, title, detail, percent, icon }: { sele
         selected ? 'border-accent ring-1 ring-inset ring-accent' : 'border-line hover:border-line-strong'
       )}
     >
-      <span className={cn('flex items-center gap-1.5 text-body font-strong', selected ? 'text-accent-subtle-fg' : 'text-fg')}>{icon}{title}</span>
+      <span
+        className={cn(
+          'flex items-center gap-1.5 text-body font-strong',
+          selected ? 'text-accent-subtle-fg' : 'text-fg'
+        )}
+      >
+        {icon}
+        {title}
+      </span>
       <span className="text-caption tabular-nums text-fg-subtle">{detail}</span>
       <span className="h-1 overflow-hidden rounded-full bg-surface-sunken" aria-hidden="true">
         <span className="block h-full rounded-full bg-success" style={{ width: `${percent}%` }} />
@@ -171,7 +249,9 @@ function ContinueCard({
           <h2 className="text-title font-strong text-fg">You have covered the whole roadmap</h2>
           <p className="text-body text-fg-muted">Show what you learned with a capstone project.</p>
         </div>
-        <Button variant="primary" onClick={onProjects}>See the projects</Button>
+        <Button variant="primary" onClick={onProjects}>
+          See the projects
+        </Button>
       </Card>
     );
   }
@@ -179,13 +259,28 @@ function ContinueCard({
   return (
     <Card padding="lg" className="grid gap-4 border-accent/40 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
       <div className="min-w-0">
-        <span className="text-caption font-strong uppercase tracking-wider text-accent">{hasDone ? 'Continue' : 'Start here'}</span>
+        <span className="text-caption font-strong uppercase tracking-wider text-accent">
+          {hasDone ? 'Continue' : 'Start here'}
+        </span>
         <h2 className="text-title font-strong text-fg">{topic.title}</h2>
-        <p className="text-caption text-fg-subtle">{subject.title} · {module.title}</p>
+        <p className="text-caption text-fg-subtle">
+          {subject.title} · {module.title}
+        </p>
         {topic.covers && <p className="mt-1.5 text-body text-fg-muted">{topic.covers}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
-        <LearnButtons name={topic.title} search={topic.search} prompt={topicPrompt({ role: roadmap.role, level: roadmap.level, subject: subject.title, module: module.title, topic })} size="md" />
+        <LearnButtons
+          name={topic.title}
+          search={topic.search}
+          prompt={topicPrompt({
+            role: roadmap.role,
+            level: roadmap.level,
+            subject: subject.title,
+            module: module.title,
+            topic,
+          })}
+          size="md"
+        />
         <Button
           size="md"
           leftIcon={<Check />}
@@ -234,7 +329,13 @@ function SubjectPanel({
     return m?.id ?? subject.modules[0]?.id;
   }, [subject]); // eslint-disable-line react-hooks/exhaustive-deps
   const [open, setOpen] = useState<Set<string>>(() => new Set(firstOpen ? [firstOpen] : []));
-  const toggle = (id: string) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const toggle = (id: string) =>
+    setOpen((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
   const shown = subject.modules.filter((m) => editing || !m.removed);
   return (
     <section aria-label={subject.title} className="flex flex-col gap-3">
@@ -246,7 +347,13 @@ function SubjectPanel({
           const isOpen = open.has(m.id);
           const panelId = `module-${m.id}`;
           return (
-            <li key={m.id} className={cn('overflow-hidden rounded-lg border bg-surface', m.removed ? 'border-dashed border-line opacity-70' : 'border-line')}>
+            <li
+              key={m.id}
+              className={cn(
+                'overflow-hidden rounded-lg border bg-surface',
+                m.removed ? 'border-dashed border-line opacity-70' : 'border-line'
+              )}
+            >
               <div className="flex items-center gap-2 pr-2">
                 <button
                   type="button"
@@ -268,30 +375,46 @@ function SubjectPanel({
                     <span className="block truncate text-body-lg font-strong text-fg">{m.title}</span>
                     {m.summary && <span className="block truncate text-caption text-fg-subtle">{m.summary}</span>}
                   </span>
-                  <span className="shrink-0 text-caption tabular-nums text-fg-subtle">{m.removed ? 'Removed' : `${c.done}/${c.total}`}</span>
-                  <ChevronDown className={cn('size-4 shrink-0 text-fg-subtle transition-transform duration-fast', isOpen && 'rotate-180')} aria-hidden="true" />
+                  <span className="shrink-0 text-caption tabular-nums text-fg-subtle">
+                    {m.removed ? 'Removed' : `${c.done}/${c.total}`}
+                  </span>
+                  <ChevronDown
+                    className={cn(
+                      'size-4 shrink-0 text-fg-subtle transition-transform duration-fast',
+                      isOpen && 'rotate-180'
+                    )}
+                    aria-hidden="true"
+                  />
                 </button>
                 {editing && (
-                  <Button size="sm" variant="ghost" leftIcon={m.removed ? <Undo2 /> : <X />} onClick={() => onRemoveModule(m, !m.removed)} aria-label={`${m.removed ? 'Bring back' : 'Remove'} the module ${m.title}`}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    leftIcon={m.removed ? <Undo2 /> : <X />}
+                    onClick={() => onRemoveModule(m, !m.removed)}
+                    aria-label={`${m.removed ? 'Bring back' : 'Remove'} the module ${m.title}`}
+                  >
                     {m.removed ? 'Bring back' : 'Remove'}
                   </Button>
                 )}
               </div>
               {isOpen && (
                 <ul id={panelId} className="divide-y divide-line border-t border-line">
-                  {m.topics.filter((t) => editing || !t.removed).map((t) => (
-                    <TopicRow
-                      key={t.id}
-                      roadmap={roadmap}
-                      subject={subject}
-                      module={m}
-                      topic={t}
-                      done={done.has(topicKey(m.id, t.id))}
-                      editing={editing}
-                      onToggle={onToggleTopic}
-                      onRemove={(removed) => onRemoveTopic(m, t, removed)}
-                    />
-                  ))}
+                  {m.topics
+                    .filter((t) => editing || !t.removed)
+                    .map((t) => (
+                      <TopicRow
+                        key={t.id}
+                        roadmap={roadmap}
+                        subject={subject}
+                        module={m}
+                        topic={t}
+                        done={done.has(topicKey(m.id, t.id))}
+                        editing={editing}
+                        onToggle={onToggleTopic}
+                        onRemove={(removed) => onRemoveTopic(m, t, removed)}
+                      />
+                    ))}
                   {editing && !m.removed && <AddTopic onAdd={(title) => onAddTopic(m, title)} moduleTitle={m.title} />}
                 </ul>
               )}
@@ -324,7 +447,12 @@ function TopicRow({
 }) {
   const { toast } = useToast();
   return (
-    <li className={cn('grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 px-4 py-3 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center', topic.removed && 'opacity-60')}>
+    <li
+      className={cn(
+        'grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 px-4 py-3 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center',
+        topic.removed && 'opacity-60'
+      )}
+    >
       <Checkbox
         className="mt-0.5 md:mt-0"
         checked={done}
@@ -344,11 +472,27 @@ function TopicRow({
       </div>
       <div className="col-start-2 md:col-start-auto">
         {editing ? (
-          <Button size="sm" variant="ghost" leftIcon={topic.removed ? <Undo2 /> : <X />} onClick={() => onRemove(!topic.removed)} aria-label={`${topic.removed ? 'Bring back' : 'Remove'} ${topic.title}`}>
+          <Button
+            size="sm"
+            variant="ghost"
+            leftIcon={topic.removed ? <Undo2 /> : <X />}
+            onClick={() => onRemove(!topic.removed)}
+            aria-label={`${topic.removed ? 'Bring back' : 'Remove'} ${topic.title}`}
+          >
             {topic.removed ? 'Bring back' : 'Remove'}
           </Button>
         ) : (
-          <LearnButtons name={topic.title} search={topic.search} prompt={topicPrompt({ role: roadmap.role, level: roadmap.level, subject: subject.title, module: module.title, topic })} />
+          <LearnButtons
+            name={topic.title}
+            search={topic.search}
+            prompt={topicPrompt({
+              role: roadmap.role,
+              level: roadmap.level,
+              subject: subject.title,
+              module: module.title,
+              topic,
+            })}
+          />
         )}
       </div>
     </li>
@@ -366,8 +510,18 @@ function AddTopic({ onAdd, moduleTitle }: { onAdd: (title: string) => Promise<bo
           if (await onAdd(title)) setTitle('');
         }}
       >
-        <Input size="sm" className="min-w-[14rem] flex-1" value={title} maxLength={120} placeholder="Add your own topic" aria-label={`New topic in ${moduleTitle}`} onChange={(e) => setTitle(e.target.value)} />
-        <Button size="sm" type="submit" leftIcon={<Plus />} disabled={!title.trim()}>Add topic</Button>
+        <Input
+          size="sm"
+          className="min-w-[14rem] flex-1"
+          value={title}
+          maxLength={120}
+          placeholder="Add your own topic"
+          aria-label={`New topic in ${moduleTitle}`}
+          onChange={(e) => setTitle(e.target.value)}
+        />
+        <Button size="sm" type="submit" leftIcon={<Plus />} disabled={!title.trim()}>
+          Add topic
+        </Button>
       </form>
     </li>
   );

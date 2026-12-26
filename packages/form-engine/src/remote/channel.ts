@@ -71,7 +71,12 @@ export class AgentChannel {
     return this.top()?.url || '';
   }
 
-  call<C extends AgentCommand>(frameId: string, cmd: C, args: AgentCommands[C]['args'], timeoutMs = TIMEOUTS[cmd] ?? DEFAULT_TIMEOUT): Promise<AgentCommands[C]['result']> {
+  call<C extends AgentCommand>(
+    frameId: string,
+    cmd: C,
+    args: AgentCommands[C]['args'],
+    timeoutMs = TIMEOUTS[cmd] ?? DEFAULT_TIMEOUT
+  ): Promise<AgentCommands[C]['result']> {
     if (!this.framesById.has(frameId)) return Promise.reject(new FrameGoneError(frameId));
     const id = this.nextId++;
     const req: AgentRequest<C> = { t: 'req', id, cmd, args };
@@ -104,7 +109,9 @@ export class AgentChannel {
         this.waiters.delete(check);
         resolve(v);
       };
-      const check = () => { if (ok()) done(true); };
+      const check = () => {
+        if (ok()) done(true);
+      };
       const timer = setTimeout(() => done(ok()), timeoutMs);
       this.waiters.add(check);
     });
@@ -112,7 +119,11 @@ export class AgentChannel {
 
   private receive(data: string): void {
     let m: AgentMessage;
-    try { m = JSON.parse(data); } catch { return; }
+    try {
+      m = JSON.parse(data);
+    } catch {
+      return;
+    }
     if (!m || typeof m !== 'object' || typeof (m as { frameId?: unknown }).frameId !== 'string') return;
     switch (m.t) {
       case 'hello':
@@ -122,7 +133,10 @@ export class AgentChannel {
         break;
       case 'state': {
         const f = this.framesById.get(m.frameId);
-        if (f) { f.url = m.url; f.readyState = m.readyState; }
+        if (f) {
+          f.url = m.url;
+          f.readyState = m.readyState;
+        }
         break;
       }
       case 'bye':

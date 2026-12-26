@@ -37,22 +37,30 @@ export function UpiPayPanel({ payment, onSubmitted, onCancel }: UpiPayPanelProps
         const res = await api.upiListOrders!();
         const found = res.success ? res.orders.find((o) => o.orderId === order.orderId) : undefined;
         if (alive && found && found.status !== order.status) setOrder(found);
-      } catch { /* next tick */ }
+      } catch {
+        /* next tick */
+      }
     };
     const id = window.setInterval(() => void tick(), REVIEW_POLL_MS);
-    return () => { alive = false; window.clearInterval(id); };
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
   }, [order.orderId, order.status]);
 
   const copy = (text: string, what: string) => {
     void navigator.clipboard?.writeText(text).then(
       () => toast({ title: `${what} copied`, tone: 'success' }),
-      () => toast({ title: `Could not copy the ${what.toLowerCase()}`, tone: 'danger' }),
+      () => toast({ title: `Could not copy the ${what.toLowerCase()}`, tone: 'danger' })
     );
   };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isValidUtr(utr)) { setError('Enter the 12-digit UTR from your payment app.'); return; }
+    if (!isValidUtr(utr)) {
+      setError('Enter the 12-digit UTR from your payment app.');
+      return;
+    }
     const api = getApi();
     if (!api.upiSubmitUtr) return;
     setBusy(true);
@@ -87,7 +95,9 @@ export function UpiPayPanel({ payment, onSubmitted, onCancel }: UpiPayPanelProps
           </svg>
         )}
         <div className="flex min-w-[14rem] flex-1 flex-col gap-2 text-body text-fg">
-          <h3 className="text-heading font-strong">Pay {formatPrice(order.amountInr)} for {plan.name} by UPI</h3>
+          <h3 className="text-heading font-strong">
+            Pay {formatPrice(order.amountInr)} for {plan.name} by UPI
+          </h3>
           {order.couponApplied && (
             <p className="text-body text-success-fg">
               Coupon applied: {formatPrice(order.amountInr)} for your first month
@@ -95,7 +105,10 @@ export function UpiPayPanel({ payment, onSubmitted, onCancel }: UpiPayPanelProps
             </p>
           )}
           {!inReview && (
-            <p className="text-fg-muted">Scan the code with any UPI app (Google Pay, PhonePe, Paytm, BHIM). The amount and reference are filled in; do not change them.</p>
+            <p className="text-fg-muted">
+              Scan the code with any UPI app (Google Pay, PhonePe, Paytm, BHIM). The amount and reference are filled in;
+              do not change them.
+            </p>
           )}
           <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1">
             <dt className="text-caption text-fg-subtle">Pay to</dt>
@@ -110,33 +123,53 @@ export function UpiPayPanel({ payment, onSubmitted, onCancel }: UpiPayPanelProps
             <dt className="text-caption text-fg-subtle">Reference</dt>
             <dd className="flex items-center gap-1">
               <span className="font-mono">{order.reference}</span>
-              <IconButton size="sm" label="Copy reference" icon={<Copy />} onClick={() => copy(order.reference, 'Reference')} />
+              <IconButton
+                size="sm"
+                label="Copy reference"
+                icon={<Copy />}
+                onClick={() => copy(order.reference, 'Reference')}
+              />
             </dd>
           </dl>
           {!inReview && (
-            <p className="text-caption text-fg-subtle">Paying by UPI ID instead? Put the reference in the payment note.</p>
+            <p className="text-caption text-fg-subtle">
+              Paying by UPI ID instead? Put the reference in the payment note.
+            </p>
           )}
         </div>
       </div>
 
       {inReview ? (
         <p role="status" className={order.status === 'rejected' ? 'text-body text-danger-fg' : 'text-body text-fg'}>
-          {review}{order.utr ? ` UTR ${order.utr}.` : ''}
+          {review}
+          {order.utr ? ` UTR ${order.utr}.` : ''}
         </p>
       ) : (
         <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => void submit(e)}>
-          <Field label="UTR (12 digits)" hint="Shown in your payment app after paying, also called UPI reference number." error={error} className="min-w-[16rem] flex-1">
+          <Field
+            label="UTR (12 digits)"
+            hint="Shown in your payment app after paying, also called UPI reference number."
+            error={error}
+            className="min-w-[16rem] flex-1"
+          >
             <Input
               value={utr}
               inputMode="numeric"
               autoComplete="off"
               maxLength={20}
               placeholder="e.g. 412345678901"
-              onChange={(e) => { setUtr(e.target.value); setError(null); }}
+              onChange={(e) => {
+                setUtr(e.target.value);
+                setError(null);
+              }}
             />
           </Field>
-          <Button type="submit" loading={busy}>I have paid</Button>
-          <Button type="button" variant="ghost" onClick={onCancel} disabled={busy}>Cancel</Button>
+          <Button type="submit" loading={busy}>
+            I have paid
+          </Button>
+          <Button type="button" variant="ghost" onClick={onCancel} disabled={busy}>
+            Cancel
+          </Button>
         </form>
       )}
     </Card>

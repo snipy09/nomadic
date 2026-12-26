@@ -19,13 +19,31 @@ describe('payment history', () => {
   it('maps rows and passes the device session', async () => {
     h.rpc.mockResolvedValue({
       data: [
-        { ok: true, payment_id: 'pay_2', plan: 'max', amount_inr: '599.00', status: 'captured', paid_at: '2026-10-02T10:00:00Z' },
-        { ok: true, payment_id: 'pay_1', plan: 'pro', amount_inr: 249, status: 'refunded', paid_at: '2026-09-01T10:00:00Z' },
+        {
+          ok: true,
+          payment_id: 'pay_2',
+          plan: 'max',
+          amount_inr: '599.00',
+          status: 'captured',
+          paid_at: '2026-10-02T10:00:00Z',
+        },
+        {
+          ok: true,
+          payment_id: 'pay_1',
+          plan: 'pro',
+          amount_inr: 249,
+          status: 'refunded',
+          paid_at: '2026-09-01T10:00:00Z',
+        },
       ],
       error: null,
     });
     const res = await getPaymentHistory();
-    expect(h.rpc).toHaveBeenCalledWith('billing_list_payments', { p_user_id: 'u-1', p_session_token: 'tok', p_device_fingerprint: 'fp' });
+    expect(h.rpc).toHaveBeenCalledWith('billing_list_payments', {
+      p_user_id: 'u-1',
+      p_session_token: 'tok',
+      p_device_fingerprint: 'fp',
+    });
     expect(res).toEqual({
       success: true,
       payments: [
@@ -51,8 +69,13 @@ describe('payment history', () => {
   });
 
   it('never invents values: unknown amount stays null, rows without an id are dropped', () => {
-    expect(mapPaymentRow({ payment_id: 'p', plan: 'weird', amount_inr: null, status: 'x', paid_at: null }))
-      .toEqual({ paymentId: 'p', plan: 'pro', amountInr: null, status: 'captured', paidAt: null });
+    expect(mapPaymentRow({ payment_id: 'p', plan: 'weird', amount_inr: null, status: 'x', paid_at: null })).toEqual({
+      paymentId: 'p',
+      plan: 'pro',
+      amountInr: null,
+      status: 'captured',
+      paidAt: null,
+    });
     expect(mapPaymentRow({ payment_id: '' })).toBeNull();
   });
 });

@@ -13,7 +13,9 @@ export const TopBarUpdateButton: React.FC = () => {
   if (!label) return null;
   return (
     <>
-      <Button variant="subtle" size="sm" leftIcon={<ArrowDownToLine />} onClick={() => setOpen(true)}>{label}</Button>
+      <Button variant="subtle" size="sm" leftIcon={<ArrowDownToLine />} onClick={() => setOpen(true)}>
+        {label}
+      </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent title="Update Nomadic">
           <UpdateStatus updater={updater} />

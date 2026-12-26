@@ -17,7 +17,10 @@ export type ProfileExtras = Partial<Record<ProfileExtraName, string>>;
 const RESERVED = new Set<string>(Object.values(PROFILE_EXTRA_KEYS));
 
 /** Splits stored answers into profile extras and the user's own question/answer pairs. */
-export function splitProfileExtras(answers: Record<string, unknown> | null | undefined): { extras: ProfileExtras; answers: Record<string, string> } {
+export function splitProfileExtras(answers: Record<string, unknown> | null | undefined): {
+  extras: ProfileExtras;
+  answers: Record<string, string>;
+} {
   const extras: ProfileExtras = {};
   const rest: Record<string, string> = {};
   for (const [k, v] of Object.entries(answers ?? {})) {

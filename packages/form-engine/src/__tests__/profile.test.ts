@@ -1,17 +1,34 @@
 import { describe, it, expect } from 'vitest';
-import { MasterProfileSchema, parseProfile, profileFullName, profileRequiresSponsorship, validateProfile } from '../profile.js';
+import {
+  MasterProfileSchema,
+  parseProfile,
+  profileFullName,
+  profileRequiresSponsorship,
+  validateProfile,
+} from '../profile.js';
 
 describe('MasterProfile schema', () => {
   const base = { firstName: 'Jordan', lastName: 'Rivera', email: 'j@example.com', phone: '+1 512 555 0142' };
 
   it('accepts a minimal profile and keeps optional fields', () => {
-    const res = validateProfile({ ...base, yearsOfExperience: 4, resumes: [{ name: 'a', targetRole: 'SWE', filePath: '/x.pdf', isDefault: true }] });
+    const res = validateProfile({
+      ...base,
+      yearsOfExperience: 4,
+      resumes: [{ name: 'a', targetRole: 'SWE', filePath: '/x.pdf', isDefault: true }],
+    });
     expect(res.success).toBe(true);
     expect(res.profile?.yearsOfExperience).toBe(4);
   });
 
   it('accepts the legacy shape used by the desktop app (empty strings, callbacks, answer maps)', () => {
-    const res = validateProfile({ ...base, email: '', linkedin: '', customAnswers: { q: 'a' }, cachedAnswers: {}, onAnswerResolved: () => {} });
+    const res = validateProfile({
+      ...base,
+      email: '',
+      linkedin: '',
+      customAnswers: { q: 'a' },
+      cachedAnswers: {},
+      onAnswerResolved: () => {},
+    });
     expect(res.success).toBe(true);
   });
 

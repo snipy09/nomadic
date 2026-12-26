@@ -48,7 +48,9 @@ function main() {
     fs.writeFileSync(path.join(dir, 'expected.json'), JSON.stringify(f.key, null, 2) + '\n');
   }
   const total = fixtures.reduce((n, f) => n + Object.keys(f.key.fields).length, 0);
-  console.log(`Wrote ${fixtures.length} fixtures (${total} answer-key fields) to ${path.relative(process.cwd(), FIXTURES_DIR)}`);
+  console.log(
+    `Wrote ${fixtures.length} fixtures (${total} answer-key fields) to ${path.relative(process.cwd(), FIXTURES_DIR)}`
+  );
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

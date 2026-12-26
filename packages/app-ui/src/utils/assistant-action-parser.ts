@@ -19,12 +19,12 @@ const EXPLOITATION_KEYWORDS = [
   /write\s+(my|this|the)?.*(college|university|school|class)?.*(essay|paper|assignment|homework)/i,
   /cheat\s+on/i,
   /submit\s+for\s+my\s+(grade|grading|class|school|college)/i,
-  /for\s+my\s+(school|college|university)\s+(class|grade|course|homework|assignment)/i
+  /for\s+my\s+(school|college|university)\s+(class|grade|course|homework|assignment)/i,
 ];
 
 export function isAcademicExploitationQuery(query: string): boolean {
   const clean = (query || '').trim();
-  return EXPLOITATION_KEYWORDS.some(rgx => rgx.test(clean));
+  return EXPLOITATION_KEYWORDS.some((rgx) => rgx.test(clean));
 }
 
 export function parseAssistantResponse(rawResponse: string): { reply: string; action?: AssistantAction } {
@@ -35,7 +35,7 @@ export function parseAssistantResponse(rawResponse: string): { reply: string; ac
     if (parsed.reply) {
       return {
         reply: parsed.reply,
-        action: parsed.action || { type: 'NONE' }
+        action: parsed.action || { type: 'NONE' },
       };
     }
   } catch {}
@@ -48,7 +48,7 @@ export function parseAssistantResponse(rawResponse: string): { reply: string; ac
       if (parsed.reply) {
         return {
           reply: parsed.reply,
-          action: parsed.action || { type: 'NONE' }
+          action: parsed.action || { type: 'NONE' },
         };
       }
     } catch {}
@@ -57,7 +57,7 @@ export function parseAssistantResponse(rawResponse: string): { reply: string; ac
   // Plain text fallback
   return {
     reply: rawResponse.replace(/```json[\s\S]*?```/gi, '').trim(),
-    action: { type: 'NONE' }
+    action: { type: 'NONE' },
   };
 }
 

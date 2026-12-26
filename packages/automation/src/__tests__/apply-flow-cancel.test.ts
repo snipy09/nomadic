@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('../stealth-evasion.js', () => ({ injectStealthScripts: vi.fn(async () => {}), handleCloudflareTurnstile: vi.fn(async () => ({ detected: false })) }));
+vi.mock('../stealth-evasion.js', () => ({
+  injectStealthScripts: vi.fn(async () => {}),
+  handleCloudflareTurnstile: vi.fn(async () => ({ detected: false })),
+}));
 vi.mock('../fast-route-interceptor.js', () => ({ enableFastRouteInterception: vi.fn(async () => {}) }));
 
 import { runFormEngineApply } from '../apply-flow';
@@ -10,8 +13,15 @@ function hangingPage() {
   let reject: (e: Error) => void = () => {};
   const page = {
     on: vi.fn(),
-    close: vi.fn(async () => { reject(new Error('Target page, context or browser has been closed')); }),
-    goto: vi.fn(() => new Promise((_res, rej) => { reject = rej; })),
+    close: vi.fn(async () => {
+      reject(new Error('Target page, context or browser has been closed'));
+    }),
+    goto: vi.fn(
+      () =>
+        new Promise((_res, rej) => {
+          reject = rej;
+        })
+    ),
   };
   return page;
 }
@@ -24,7 +34,14 @@ describe('runFormEngineApply cancel', () => {
     const ctl = new AbortController();
     ctl.abort();
     const context = { newPage: vi.fn() } as any;
-    const res = await runFormEngineApply(Engine, context, 'https://jobs.example/1', {} as any, undefined, opts(ctl.signal));
+    const res = await runFormEngineApply(
+      Engine,
+      context,
+      'https://jobs.example/1',
+      {} as any,
+      undefined,
+      opts(ctl.signal)
+    );
     expect(res).toMatchObject({ cancelled: true, submitted: false });
     expect(context.newPage).not.toHaveBeenCalled();
   });

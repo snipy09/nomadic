@@ -30,7 +30,9 @@ export class RichTextWriter implements FieldWriter {
       await sleep(30);
       const actual = await readFieldValue(page, field);
       const probe = norm(answer.value).slice(0, 40);
-      return norm(actual).includes(probe) ? success(field, actual) : fail(field, 'editor content did not stick', actual);
+      return norm(actual).includes(probe)
+        ? success(field, actual)
+        : fail(field, 'editor content did not stick', actual);
     } finally {
       await h.dispose().catch(() => {});
     }

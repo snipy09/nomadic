@@ -6,10 +6,17 @@ import type { AppUser, PersonaTrack, TabType, WorkspaceMode } from '../types';
 type OppType = 'job' | 'internship' | 'both';
 
 const read = (key: string): string | null => {
-  try { return localStorage.getItem(key); } catch { return null; }
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
 };
 const write = (key: string, value: string | null): void => {
-  try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); } catch {}
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {}
 };
 
 const K = {
@@ -36,7 +43,9 @@ export const prefs = {
     try {
       const u = JSON.parse(raw);
       return u && typeof u.email === 'string' && u.email.includes('@') ? u : null;
-    } catch { return null; }
+    } catch {
+      return null;
+    }
   },
   setUser(user: AppUser | null): void {
     if (!user) {

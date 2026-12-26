@@ -66,7 +66,7 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(functi
     maxListHeight = 264,
     ...aria
   },
-  ref,
+  ref
 ) {
   const f = useFieldProps({ id, invalid, disabled, required, 'aria-describedby': aria['aria-describedby'] });
   const reactId = React.useId().replace(/:/g, '');
@@ -90,7 +90,7 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(functi
 
   const filtered = React.useMemo(
     () => (dirty ? options.filter((o) => filter(o, query)) : options),
-    [options, query, dirty, filter],
+    [options, query, dirty, filter]
   );
 
   const firstEnabled = (from: number, dir: 1 | -1) => {
@@ -180,7 +180,7 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(functi
           fieldHeights[size],
           'pr-1',
           f.invalid && fieldShellInvalid,
-          f.disabled && fieldShellDisabled,
+          f.disabled && fieldShellDisabled
         )}
       >
         <input
@@ -243,7 +243,7 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(functi
         style={{ maxHeight: maxListHeight }}
         className={cn(
           'absolute left-0 right-0 top-full z-dropdown mt-1 overflow-auto rounded-lg border border-line bg-surface-raised p-1 shadow-e2',
-          open && 'animate-nm-pop-in',
+          open && 'animate-nm-pop-in'
         )}
       >
         {filtered.length === 0 ? (
@@ -267,12 +267,14 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(functi
                 className={cn(
                   'relative flex cursor-default select-none items-center gap-2 rounded-md py-1.5 pl-2 pr-8 text-body text-fg',
                   'data-[active]:bg-surface-hover',
-                  o.disabled && 'text-fg-disabled',
+                  o.disabled && 'text-fg-disabled'
                 )}
               >
                 <span className="truncate">{o.label}</span>
                 {o.hint && <span className="ml-auto shrink-0 text-label text-fg-subtle">{o.hint}</span>}
-                {isSelected && <Check className="absolute right-2 size-4 text-accent" aria-hidden="true" strokeWidth={2.25} />}
+                {isSelected && (
+                  <Check className="absolute right-2 size-4 text-accent" aria-hidden="true" strokeWidth={2.25} />
+                )}
               </li>
             );
           })

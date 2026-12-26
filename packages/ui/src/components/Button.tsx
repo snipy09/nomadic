@@ -7,7 +7,8 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'subtle' | 'dang
 
 export const buttonVariants: Record<ButtonVariant, string> = {
   // Apple button styles: filled (tint), gray "bordered" fill, plain, tinted, destructive.
-  primary: 'bg-accent text-accent-fg hover:bg-accent-hover active:bg-accent-active shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_1px_2px_rgb(0_0_0/0.12)]',
+  primary:
+    'bg-accent text-accent-fg hover:bg-accent-hover active:bg-accent-active shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_1px_2px_rgb(0_0_0/0.12)]',
   secondary: 'bg-fg/[0.06] text-fg hover:bg-fg/[0.09] active:bg-fg/[0.13]',
   ghost: 'text-fg-muted hover:bg-fg/[0.06] hover:text-fg active:bg-fg/[0.1]',
   subtle: 'bg-accent/10 text-accent-subtle-fg hover:bg-accent/15 active:bg-accent/20',
@@ -25,7 +26,7 @@ export const buttonBase = cn(
   'transition-[background-color,border-color,color,box-shadow,transform] duration-fast ease-standard active:scale-[0.98]',
   'disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed',
   '[&_svg]:shrink-0',
-  focusRing,
+  focusRing
 );
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -59,7 +60,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
     type,
     ...rest
   },
-  ref,
+  ref
 ) {
   const classes = cn(buttonBase, buttonVariants[variant], buttonSizes[size], fullWidth && 'w-full', className);
 

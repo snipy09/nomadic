@@ -52,15 +52,16 @@ export function setupChecklist(i: ChecklistInput): ChecklistItem[] {
       tab: 'learner-roadmaps',
       action: 'Plan roadmap',
     },
-    seek && !i.mobile && {
-      id: 'resume',
-      title: 'Add a resume',
-      description: 'Attached to applications. Only what you upload is ever sent.',
-      done: (i.resumes ?? 0) > 0,
-      tab: 'settings',
-      intent: 'resumes',
-      action: 'Add resume',
-    },
+    seek &&
+      !i.mobile && {
+        id: 'resume',
+        title: 'Add a resume',
+        description: 'Attached to applications. Only what you upload is ever sent.',
+        done: (i.resumes ?? 0) > 0,
+        tab: 'settings',
+        intent: 'resumes',
+        action: 'Add resume',
+      },
     seek && {
       id: 'answers',
       title: 'Answer common questions',

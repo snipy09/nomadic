@@ -51,9 +51,7 @@ export const DEFAULT_TOP_TECH_BOARDS: AtsBoardConfig[] = [
   { name: 'Meesho', type: 'lever', boardId: 'meesho' },
 ];
 
-export async function scrapeAtsApis(
-  companyBoards: AtsBoardConfig[] = DEFAULT_TOP_TECH_BOARDS
-): Promise<RawJob[]> {
+export async function scrapeAtsApis(companyBoards: AtsBoardConfig[] = DEFAULT_TOP_TECH_BOARDS): Promise<RawJob[]> {
   const jobs: RawJob[] = [];
 
   for (const board of companyBoards) {
@@ -123,7 +121,8 @@ export async function scrapeAtsApis(
               const applyUrl = item.jobUrl || `https://jobs.ashbyhq.com/${board.boardId}/${item.id}`;
               if (!applyUrl || typeof applyUrl !== 'string') continue;
               const hash = computeJobHash(board.name, item.title, applyUrl);
-              const loc = typeof item.location === 'string' ? item.location : (item.location?.name || 'Remote / Unspecified');
+              const loc =
+                typeof item.location === 'string' ? item.location : item.location?.name || 'Remote / Unspecified';
               const titleLower = (item.title || '').toLowerCase();
               const isIntern = titleLower.includes('intern') || titleLower.includes('trainee');
               const isRemote = String(loc).toLowerCase().includes('remote') || titleLower.includes('remote');

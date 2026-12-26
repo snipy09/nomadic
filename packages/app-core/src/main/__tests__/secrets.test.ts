@@ -35,8 +35,12 @@ beforeAll(async () => {
 
 beforeEach(() => {
   db = new SQL.Database();
-  db.run(`CREATE TABLE master_profile (id INTEGER PRIMARY KEY, email TEXT, groq_api_key TEXT, gemini_api_key TEXT, smtp_password TEXT)`);
-  db.run(`INSERT INTO master_profile (id, email, groq_api_key, smtp_password) VALUES (1, 'a@b.co', 'gsk_plain', 'smtp-plain')`);
+  db.run(
+    `CREATE TABLE master_profile (id INTEGER PRIMARY KEY, email TEXT, groq_api_key TEXT, gemini_api_key TEXT, smtp_password TEXT)`
+  );
+  db.run(
+    `INSERT INTO master_profile (id, email, groq_api_key, smtp_password) VALUES (1, 'a@b.co', 'gsk_plain', 'smtp-plain')`
+  );
 });
 
 const column = (field: string) => db.exec(`SELECT ${field} FROM master_profile WHERE id = 1`)[0].values[0][0];
@@ -70,8 +74,17 @@ describe('safeStorage secret migration', () => {
   it('overlays decrypted secrets onto the profile row with the same keys', () => {
     configureSecretStorage(fakeSafeStorage());
     migrateLegacySecrets(db, vi.fn());
-    const row = overlaySecrets({ id: 1, email: 'a@b.co', groq_api_key: null, smtp_password: null, gemini_api_key: null }, db);
-    expect(row).toEqual({ id: 1, email: 'a@b.co', groq_api_key: 'gsk_plain', smtp_password: 'smtp-plain', gemini_api_key: null });
+    const row = overlaySecrets(
+      { id: 1, email: 'a@b.co', groq_api_key: null, smtp_password: null, gemini_api_key: null },
+      db
+    );
+    expect(row).toEqual({
+      id: 1,
+      email: 'a@b.co',
+      groq_api_key: 'gsk_plain',
+      smtp_password: 'smtp-plain',
+      gemini_api_key: null,
+    });
   });
 
   it('writeSecret encrypts when available, falls back to the legacy column otherwise, and clears on null', () => {

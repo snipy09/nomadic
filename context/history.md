@@ -96,12 +96,12 @@ Last updated: 31 October 2026. What was built when, with the files involved. New
   results, shows shortcuts and has theme/sidebar/upgrade/sign-out actions. Global focus outline uses the `--nm-focus` token.
 - **v1.4.0 Apple design language** (6 Oct 2026, on `main`; built unsigned by Actions run 37414936151, artifact
   `Nomadic-1.4.0-windows-unsigned` with `Nomadic.Setup.1.4.0.exe` and portable `Nomadic.1.4.0.exe`, kept until 20 Oct 2026): new palette in `packages/ui/src/tokens.ts`
-  + `styles.css` (kept in sync by `tokens.test.ts`, contrast AA checked), Apple type ramp (15/22/26/34 px, `font-bold`
-  for large titles), preset `borderRadius` 6/8/12/16/20, Inter variable with optical sizes (`@fontsource-variable/inter`,
-  imported in `packages/app-ui/src/index.css`, served from the app so CSP `font-src 'self'` covers it), macOS source-list sidebar
-  (accent glyphs, grey selection, no indicator bar), Apple segmented control and capsule filter tabs, floating inset
-  drawers, coloured icon tiles in Settings, soft focus halo, theme follows the system by default. The website keeps
-  its own Archivo/4px brand styles (it does not use the preset).
+  - `styles.css` (kept in sync by `tokens.test.ts`, contrast AA checked), Apple type ramp (15/22/26/34 px, `font-bold`
+    for large titles), preset `borderRadius` 6/8/12/16/20, Inter variable with optical sizes (`@fontsource-variable/inter`,
+    imported in `packages/app-ui/src/index.css`, served from the app so CSP `font-src 'self'` covers it), macOS source-list sidebar
+    (accent glyphs, grey selection, no indicator bar), Apple segmented control and capsule filter tabs, floating inset
+    drawers, coloured icon tiles in Settings, soft focus halo, theme follows the system by default. The website keeps
+    its own Archivo/4px brand styles (it does not use the preset).
 - **Android apply with review** (6 Oct 2026, branch `claude/android-auto-apply`): the Android app will be Capacitor
   (reuses the React renderer); its apply path is built and tested ahead of the app shell (`apps/android` does not exist
   yet). Design, API and limits: `docs/guides/ANDROID_APPLY.md`. Checks: `npm run bench:forms -- --engine=agent` (196/196, Pixel 7,

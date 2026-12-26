@@ -17,10 +17,27 @@
 
 import type { AnswerSource, FieldKind, FillReport, FormEngineEvent } from '@job-automator/form-engine';
 import type {
-  AdminAuditPage, AdminAuditQuery, AdminChangeResult, AdminContentHistoryQuery, AdminContentList, AdminContentQuery,
-  AdminContentVersion, AdminLessonUpdate, AdminResourceStatusUpdate, AdminResult, AdminSetPlanInput, AdminSetStatusInput,
-  AdminStatusChangeResult, AdminUpiOrder, AdminUpiQuery, AdminUpiReviewInput, AdminUpiReviewResult, AdminUserQuery,
-  AdminUsersPage, AdminVersionResult, ScrapeHealth,
+  AdminAuditPage,
+  AdminAuditQuery,
+  AdminChangeResult,
+  AdminContentHistoryQuery,
+  AdminContentList,
+  AdminContentQuery,
+  AdminContentVersion,
+  AdminLessonUpdate,
+  AdminResourceStatusUpdate,
+  AdminResult,
+  AdminSetPlanInput,
+  AdminSetStatusInput,
+  AdminStatusChangeResult,
+  AdminUpiOrder,
+  AdminUpiQuery,
+  AdminUpiReviewInput,
+  AdminUpiReviewResult,
+  AdminUserQuery,
+  AdminUsersPage,
+  AdminVersionResult,
+  ScrapeHealth,
 } from './admin.js';
 
 export type { AnswerSource, FieldKind, FillReport, FormEngineEvent };
@@ -186,7 +203,12 @@ export interface NewsResult {
   success: boolean;
   items: NewsItem[];
   /** Per source: 'not_ready' when its table is not published yet (migration 035/033 not applied or never scraped). */
-  sources: { snapshots: NewsSourceState; jobs: NewsSourceState; hackathons: NewsSourceState; articles?: NewsSourceState };
+  sources: {
+    snapshots: NewsSourceState;
+    jobs: NewsSourceState;
+    hackathons: NewsSourceState;
+    articles?: NewsSourceState;
+  };
   fetchedAt: string;
   error?: string;
 }
@@ -419,8 +441,7 @@ export interface Entitlements {
 export type EntitlementsErrorCode = 'signed_out' | 'unauthorized' | 'offline';
 
 export type EntitlementsResult =
-  | { success: true; entitlements: Entitlements }
-  | { success: false; code: EntitlementsErrorCode; error: string };
+  { success: true; entitlements: Entitlements } | { success: false; code: EntitlementsErrorCode; error: string };
 
 /** One captured payment from the server (migration 025), newest first. */
 export interface PaymentRecord {
@@ -432,8 +453,7 @@ export interface PaymentRecord {
 }
 
 export type PaymentHistoryResult =
-  | { success: true; payments: PaymentRecord[] }
-  | { success: false; code: EntitlementsErrorCode; error: string };
+  { success: true; payments: PaymentRecord[] } | { success: false; code: EntitlementsErrorCode; error: string };
 
 export interface CheckoutResult extends SuccessResult {
   /** No checkout page is configured in this build; the dialog offers the manual route. */
@@ -473,13 +493,24 @@ export interface UpiPayment {
 }
 
 export type UpiErrorCode =
-  | EntitlementsErrorCode | 'not_configured' | 'invalid_plan' | 'rate_limited' | 'invalid_utr'
-  | 'not_found' | 'already_submitted' | 'utr_used' | 'server_outdated'
-  | 'invalid_coupon' | 'coupon_used' | 'coupon_not_eligible';
+  | EntitlementsErrorCode
+  | 'not_configured'
+  | 'invalid_plan'
+  | 'rate_limited'
+  | 'invalid_utr'
+  | 'not_found'
+  | 'already_submitted'
+  | 'utr_used'
+  | 'server_outdated'
+  | 'invalid_coupon'
+  | 'coupon_used'
+  | 'coupon_not_eligible';
 
-export type UpiCreateOrderResult = { success: true; payment: UpiPayment } | { success: false; code: UpiErrorCode; error: string };
+export type UpiCreateOrderResult =
+  { success: true; payment: UpiPayment } | { success: false; code: UpiErrorCode; error: string };
 export type UpiSubmitUtrResult = { success: true } | { success: false; code: UpiErrorCode; error: string };
-export type UpiListOrdersResult = { success: true; orders: UpiOrder[] } | { success: false; code: UpiErrorCode; error: string };
+export type UpiListOrdersResult =
+  { success: true; orders: UpiOrder[] } | { success: false; code: UpiErrorCode; error: string };
 
 /** Reviewed values per snapshot id, keyed by `BatchSnapshotField.fieldKey`. */
 export type BatchOverrides = Record<string, Record<string, string>>;
@@ -489,7 +520,15 @@ export type BatchOverrides = Record<string, Record<string, string>>;
 // team inboxes. Directory rows come from public pages only (migration 027); messages are
 // written locally, reviewed by the user and only then sent or opened.
 
-export const OUTREACH_CONTACT_KINDS = ['recruiter', 'hiring_manager', 'founder', 'employee', 'alumni', 'team_inbox', 'unknown'] as const;
+export const OUTREACH_CONTACT_KINDS = [
+  'recruiter',
+  'hiring_manager',
+  'founder',
+  'employee',
+  'alumni',
+  'team_inbox',
+  'unknown',
+] as const;
 export type OutreachContactKind = (typeof OUTREACH_CONTACT_KINDS)[number];
 export const OUTREACH_PURPOSES = ['referral', 'application_follow_up', 'introduction', 'follow_up'] as const;
 export type OutreachPurpose = (typeof OUTREACH_PURPOSES)[number];
@@ -688,8 +727,19 @@ export interface AssistantReply {
 // ── Learn (append-only learning events + v2 roadmap, schedule, projects) ────
 
 export const LEARNING_EVENT_TYPE_LIST = [
-  'lesson_viewed', 'quiz_passed', 'quiz_failed', 'problem_solved', 'review_done', 'skill_marked_known',
-  'task_done', 'task_skipped', 'task_moved', 'problem_attempted', 'stage_done', 'project_started', 'project_done',
+  'lesson_viewed',
+  'quiz_passed',
+  'quiz_failed',
+  'problem_solved',
+  'review_done',
+  'skill_marked_known',
+  'task_done',
+  'task_skipped',
+  'task_moved',
+  'problem_attempted',
+  'stage_done',
+  'project_started',
+  'project_done',
   'roadmap_accepted',
 ] as const;
 export type LearningEventTypeName = (typeof LEARNING_EVENT_TYPE_LIST)[number];
@@ -955,17 +1005,8 @@ export interface CuratedResource {
   createdAt: string;
 }
 
-
 export type UserTier =
-  | 'trial'
-  | 'pro'
-  | 'max'
-  | 'lifetime'
-  | 'lite'
-  | 'learner_pro'
-  | 'seeker_pro'
-  | 'seeker_max'
-  | 'free';
+  'trial' | 'pro' | 'max' | 'lifetime' | 'lite' | 'learner_pro' | 'seeker_pro' | 'seeker_max' | 'free';
 
 export interface ValidatedUser {
   id: string;
@@ -1030,8 +1071,14 @@ export interface EmailVerificationConfirmInput {
  * codes requested. `email_failed`: the email could not be sent. `network`: the server could not be reached.
  */
 export type EmailCodeErrorCode =
-  | 'not_signed_in' | 'unauthorized' | 'invalid_code' | 'invalid_password' | 'rate_limited'
-  | 'email_failed' | 'network' | 'not_configured';
+  | 'not_signed_in'
+  | 'unauthorized'
+  | 'invalid_code'
+  | 'invalid_password'
+  | 'rate_limited'
+  | 'email_failed'
+  | 'network'
+  | 'not_configured';
 
 export interface EmailCodeResult extends SuccessResult {
   code?: EmailCodeErrorCode;
@@ -1241,7 +1288,10 @@ export interface IpcChannels {
 
   // feed & saved jobs
   'run-scrapers': Channel<[], { success: boolean; jobs: FeedJob[]; error?: string }>;
-  'get-cloud-feed-page': Channel<[options?: CloudFeedPageOptions], { success: boolean; jobs: FeedJob[]; totalCount: number }>;
+  'get-cloud-feed-page': Channel<
+    [options?: CloudFeedPageOptions],
+    { success: boolean; jobs: FeedJob[]; totalCount: number }
+  >;
   'get-cloud-feed': Channel<[userId?: string], { success: boolean; jobs: FeedJob[]; error?: string }>;
   'get-saved-jobs': Channel<[], SavedJob[]>;
   'save-job': Channel<[job: SaveJobInput], SuccessResult>;
@@ -1254,14 +1304,23 @@ export interface IpcChannels {
   // applications & auto-apply
   'get-applications': Channel<[], ApplicationRecord[]>;
   'update-application-status': Channel<[data: IdStatusInput], SuccessResult & { application?: ApplicationRecord }>;
-  'update-application-notes': Channel<[data: ApplicationNotesInput], SuccessResult & { application?: ApplicationRecord }>;
-  'update-application-follow-up': Channel<[data: ApplicationFollowUpInput], SuccessResult & { application?: ApplicationRecord }>;
+  'update-application-notes': Channel<
+    [data: ApplicationNotesInput],
+    SuccessResult & { application?: ApplicationRecord }
+  >;
+  'update-application-follow-up': Channel<
+    [data: ApplicationFollowUpInput],
+    SuccessResult & { application?: ApplicationRecord }
+  >;
   'delete-application': Channel<[id: number | string], SuccessResult>;
   'save-application': Channel<[app: ApplicationInput], SuccessResult & { id?: number }>;
   'launch-semi-auto': Channel<[jobUrls: string[]], SuccessResult>;
   'launch-autonomous': Channel<[jobUrls: string[]], AutonomousApplyResult>;
   'cancel-autonomous-apply': Channel<[], { success: boolean }>;
-  'start-batch-copilot': Channel<[targets: BatchTarget[], options?: BatchStartOptions], SuccessResult & { snapshots?: BatchSnapshot[]; cancelled?: boolean }>;
+  'start-batch-copilot': Channel<
+    [targets: BatchTarget[], options?: BatchStartOptions],
+    SuccessResult & { snapshots?: BatchSnapshot[]; cancelled?: boolean }
+  >;
   /** Submits only the reviewed snapshot ids (all held forms when `ids` is omitted). */
   'submit-all-batch-copilot': Channel<[overrides?: BatchOverrides, ids?: string[]], BatchSubmitResult>;
 
@@ -1378,36 +1437,124 @@ export type ChannelResult<C extends ChannelName> = IpcChannels[C]['result'];
 
 /** Runtime list of every invoke channel (kept in sync with `IpcChannels` by the type below). */
 export const IPC_CHANNELS = [
-  'check-dependencies', 'install-dependencies', 'open-external-url', 'open-in-apply-browser',
-  'updater-get-status', 'updater-check', 'updater-download', 'updater-install', 'updater-set-channel',
-  'get-update-policy', 'whats-new-get', 'whats-new-dismiss', 'telemetry-get', 'telemetry-set', 'send-feedback',
-  'app-review-status', 'app-review-submit',
-  'get-master-profile', 'save-master-profile', 'get-resumes', 'save-resume', 'delete-resume',
-  'set-default-resume', 'pick-resume-file', 'read-document-text', 'draft-profile-answers',
-  'remembered-answers-list', 'remembered-answers-update', 'remembered-answers-clear',
-  'run-scrapers', 'get-cloud-feed-page', 'get-cloud-feed', 'get-saved-jobs', 'save-job', 'remove-saved-job', 'get-news',
-  'get-hidden-jobs', 'hide-job', 'unhide-job',
-  'get-applications', 'update-application-status', 'update-application-notes', 'update-application-follow-up', 'delete-application', 'save-application',
-  'launch-semi-auto', 'launch-autonomous', 'cancel-autonomous-apply', 'start-batch-copilot',
+  'check-dependencies',
+  'install-dependencies',
+  'open-external-url',
+  'open-in-apply-browser',
+  'updater-get-status',
+  'updater-check',
+  'updater-download',
+  'updater-install',
+  'updater-set-channel',
+  'get-update-policy',
+  'whats-new-get',
+  'whats-new-dismiss',
+  'telemetry-get',
+  'telemetry-set',
+  'send-feedback',
+  'app-review-status',
+  'app-review-submit',
+  'get-master-profile',
+  'save-master-profile',
+  'get-resumes',
+  'save-resume',
+  'delete-resume',
+  'set-default-resume',
+  'pick-resume-file',
+  'read-document-text',
+  'draft-profile-answers',
+  'remembered-answers-list',
+  'remembered-answers-update',
+  'remembered-answers-clear',
+  'run-scrapers',
+  'get-cloud-feed-page',
+  'get-cloud-feed',
+  'get-saved-jobs',
+  'save-job',
+  'remove-saved-job',
+  'get-news',
+  'get-hidden-jobs',
+  'hide-job',
+  'unhide-job',
+  'get-applications',
+  'update-application-status',
+  'update-application-notes',
+  'update-application-follow-up',
+  'delete-application',
+  'save-application',
+  'launch-semi-auto',
+  'launch-autonomous',
+  'cancel-autonomous-apply',
+  'start-batch-copilot',
   'submit-all-batch-copilot',
-  'get-entitlements', 'start-checkout', 'get-payment-history', 'upi-create-order', 'upi-submit-utr', 'upi-list-orders',
-  'outreach-list-contacts', 'outreach-report-contact', 'outreach-get-state', 'outreach-save-person',
-  'outreach-delete-person', 'outreach-save-message', 'outreach-delete-message', 'outreach-review-message',
-  'outreach-send-message', 'outreach-open-message', 'outreach-mark-message', 'outreach-draft-ai',
-  'outreach-get-smtp', 'outreach-save-smtp', 'outreach-clear-smtp',
+  'get-entitlements',
+  'start-checkout',
+  'get-payment-history',
+  'upi-create-order',
+  'upi-submit-utr',
+  'upi-list-orders',
+  'outreach-list-contacts',
+  'outreach-report-contact',
+  'outreach-get-state',
+  'outreach-save-person',
+  'outreach-delete-person',
+  'outreach-save-message',
+  'outreach-delete-message',
+  'outreach-review-message',
+  'outreach-send-message',
+  'outreach-open-message',
+  'outreach-mark-message',
+  'outreach-draft-ai',
+  'outreach-get-smtp',
+  'outreach-save-smtp',
+  'outreach-clear-smtp',
   'ask-nomadic-assistant',
-  'learning-get-state', 'learning-record-events', 'learning-sync',
-  'learn-roadmap-generate', 'learn-roadmap-adjust', 'learn-roadmap-accept', 'learn-schedule-save',
-  'learn-project-save', 'learn-problem-note-save', 'learn-project-check-repo', 'learn-project-help',
-  'learn-role-roadmap-generate', 'learn-role-roadmap-save', 'learn-capstone-generate', 'learn-capstone-help',
-  'practice-get-catalog', 'practice-get-state', 'practice-record-attempt', 'ai-rubric-feedback',
-  'auth-google', 'auth-login', 'auth-signup',
-  'auth-request-password-reset', 'auth-confirm-password-reset', 'auth-send-verification', 'auth-confirm-verification',
-  'auth-verification-status', 'start-heartbeat', 'stop-heartbeat', 'sync-cloud-data',
-  'get-device-info', 'get-data-health', 'copy-diagnostics', 'export-account-data', 'delete-account',
-  'admin-list-users', 'admin-set-user-plan', 'admin-set-user-status', 'admin-list-audit',
-  'admin-scrape-health', 'admin-list-content', 'admin-update-lesson', 'admin-set-resource-status',
-  'admin-content-history', 'admin-list-upi-orders', 'admin-review-upi-order',
+  'learning-get-state',
+  'learning-record-events',
+  'learning-sync',
+  'learn-roadmap-generate',
+  'learn-roadmap-adjust',
+  'learn-roadmap-accept',
+  'learn-schedule-save',
+  'learn-project-save',
+  'learn-problem-note-save',
+  'learn-project-check-repo',
+  'learn-project-help',
+  'learn-role-roadmap-generate',
+  'learn-role-roadmap-save',
+  'learn-capstone-generate',
+  'learn-capstone-help',
+  'practice-get-catalog',
+  'practice-get-state',
+  'practice-record-attempt',
+  'ai-rubric-feedback',
+  'auth-google',
+  'auth-login',
+  'auth-signup',
+  'auth-request-password-reset',
+  'auth-confirm-password-reset',
+  'auth-send-verification',
+  'auth-confirm-verification',
+  'auth-verification-status',
+  'start-heartbeat',
+  'stop-heartbeat',
+  'sync-cloud-data',
+  'get-device-info',
+  'get-data-health',
+  'copy-diagnostics',
+  'export-account-data',
+  'delete-account',
+  'admin-list-users',
+  'admin-set-user-plan',
+  'admin-set-user-status',
+  'admin-list-audit',
+  'admin-scrape-health',
+  'admin-list-content',
+  'admin-update-lesson',
+  'admin-set-resource-status',
+  'admin-content-history',
+  'admin-list-upi-orders',
+  'admin-review-upi-order',
 ] as const satisfies readonly ChannelName[];
 
 // Compile-time proof that IPC_CHANNELS lists every channel exactly.
@@ -1485,7 +1632,11 @@ export interface NomadicApi {
   unhideJob: Invoke<'unhide-job'>;
   checkDependencies: Invoke<'check-dependencies'>;
   installDependencies: Invoke<'install-dependencies'>;
-  startHeartbeat: (userId: string, sessionToken: string, deviceFingerprint: string) => Promise<ChannelResult<'start-heartbeat'>>;
+  startHeartbeat: (
+    userId: string,
+    sessionToken: string,
+    deviceFingerprint: string
+  ) => Promise<ChannelResult<'start-heartbeat'>>;
   stopHeartbeat: Invoke<'stop-heartbeat'>;
   syncCloudData: Invoke<'sync-cloud-data'>;
   getDeviceInfo: Invoke<'get-device-info'>;
@@ -1533,7 +1684,10 @@ export interface NomadicApi {
 
   updateApplicationStatus: (id: number | string, status: string) => Promise<ChannelResult<'update-application-status'>>;
   updateApplicationNotes: (id: number | string, notes: string) => Promise<ChannelResult<'update-application-notes'>>;
-  updateApplicationFollowUp: (id: number | string, followUpAt: string | null) => Promise<ChannelResult<'update-application-follow-up'>>;
+  updateApplicationFollowUp: (
+    id: number | string,
+    followUpAt: string | null
+  ) => Promise<ChannelResult<'update-application-follow-up'>>;
   deleteApplication: Invoke<'delete-application'>;
 
   practiceGetCatalog: Invoke<'practice-get-catalog'>;
@@ -1561,5 +1715,4 @@ export interface NomadicApi {
   adminContentHistory: Invoke<'admin-content-history'>;
   adminListUpiOrders: Invoke<'admin-list-upi-orders'>;
   adminReviewUpiOrder: Invoke<'admin-review-upi-order'>;
-
 }

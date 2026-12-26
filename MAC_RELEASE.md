@@ -6,11 +6,11 @@ notarized**, so macOS asks each user to allow it once (`MAC_INSTALL.md`). Nothin
 
 ## What gets built
 
-| File | Runs on | Size (1.4.0) |
-|---|---|---|
-| `Nomadic-<version>-mac-arm64.dmg` | Apple Silicon (M1 and later) | ~146 MB |
-| `Nomadic-<version>-mac-x64.dmg` | Intel | ~153 MB |
-| `Nomadic-<version>-mac-SHA256SUMS.txt` | | Checksums of both DMGs |
+| File                                   | Runs on                      | Size (1.4.0)           |
+| -------------------------------------- | ---------------------------- | ---------------------- |
+| `Nomadic-<version>-mac-arm64.dmg`      | Apple Silicon (M1 and later) | ~146 MB                |
+| `Nomadic-<version>-mac-x64.dmg`        | Intel                        | ~153 MB                |
+| `Nomadic-<version>-mac-SHA256SUMS.txt` |                              | Checksums of both DMGs |
 
 **Why two files, not one universal file:** a universal DMG (~225 MB) builds and passes every validation check, but in
 testing (8 Oct 2026, `release-mac.yml` on GitHub's Apple Silicon and Intel runners) the universal app hung during
@@ -122,17 +122,17 @@ copying with AirDrop or USB may not):
 
 ## Common problems
 
-| Problem | Cause and fix |
-|---|---|
-| `npm run release:mac` says it needs macOS | DMGs can only be made on macOS. Use the Release macOS workflow. |
-| "Nomadic is damaged and can't be opened" | The signature is broken or the file is incomplete. Re-download and check the SHA-256. If a fresh download still says it, the build is wrong: rebuild and make sure validation passed. Do not ask users to run Terminal commands. |
-| No Open Anyway button | It shows for about an hour after a blocked launch. Open the app again, then look again. |
-| Universal app hangs at start-up | Known (see above); ship arm64 + x64. To investigate: `--arch universal`, launch with `--remote-debugging-port`, `sample <pid>`. |
-| Validation: "links /opt/homebrew/…" | A native module was compiled against Homebrew. Rebuild it without, or bundle the library. (Today the app has no native Node modules: SQLite is sql.js/WebAssembly.) |
-| Validation: missing x86_64/arm64 in a binary | A dependency shipped a single-arch binary. Use a universal or per-arch build of it. |
-| Download page still says coming soon | `MAC_DOWNLOAD.version` is `null`, or Vercel has not deployed yet. |
-| `/downloads/...` returns 404 on GitHub | The release tag or file name does not match `mac-v<version>` / `Nomadic-<version>-mac-<arch>.dmg`, or the releases repo is private. |
-| Apple Silicon Mac downloaded the Intel file | It runs under Rosetta 2 (macOS offers to install it), slower. Send them the arm64 file. |
+| Problem                                      | Cause and fix                                                                                                                                                                                                                    |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run release:mac` says it needs macOS    | DMGs can only be made on macOS. Use the Release macOS workflow.                                                                                                                                                                  |
+| "Nomadic is damaged and can't be opened"     | The signature is broken or the file is incomplete. Re-download and check the SHA-256. If a fresh download still says it, the build is wrong: rebuild and make sure validation passed. Do not ask users to run Terminal commands. |
+| No Open Anyway button                        | It shows for about an hour after a blocked launch. Open the app again, then look again.                                                                                                                                          |
+| Universal app hangs at start-up              | Known (see above); ship arm64 + x64. To investigate: `--arch universal`, launch with `--remote-debugging-port`, `sample <pid>`.                                                                                                  |
+| Validation: "links /opt/homebrew/…"          | A native module was compiled against Homebrew. Rebuild it without, or bundle the library. (Today the app has no native Node modules: SQLite is sql.js/WebAssembly.)                                                              |
+| Validation: missing x86_64/arm64 in a binary | A dependency shipped a single-arch binary. Use a universal or per-arch build of it.                                                                                                                                              |
+| Download page still says coming soon         | `MAC_DOWNLOAD.version` is `null`, or Vercel has not deployed yet.                                                                                                                                                                |
+| `/downloads/...` returns 404 on GitHub       | The release tag or file name does not match `mac-v<version>` / `Nomadic-<version>-mac-<arch>.dmg`, or the releases repo is private.                                                                                              |
+| Apple Silicon Mac downloaded the Intel file  | It runs under Rosetta 2 (macOS offers to install it), slower. Send them the arm64 file.                                                                                                                                          |
 
 ## What not having the Apple Developer Program means
 

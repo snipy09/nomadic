@@ -8,20 +8,20 @@ destructive and needs a coordinated force-push, so the repo owner runs them.
 
 ## 1. What is in history
 
-| Path | Introduced in | Why it matters |
-|---|---|---|
-| `apps/desktop/nomadic-dev.pfx` | `cd37f63` (build(win): configure Authenticode ...) | Code-signing certificate **with its private key**. Anyone with a clone can sign binaries as "Nomadic". |
-| `apps/web/public/Nomadic-Setup-1.0.0.exe` | `69d022f` (feat(auto-apply): ...) | 92 MB installer. Not a secret, but it bloats every clone. Installers belong in GitHub Releases. |
+| Path                                      | Introduced in                                      | Why it matters                                                                                         |
+| ----------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `apps/desktop/nomadic-dev.pfx`            | `cd37f63` (build(win): configure Authenticode ...) | Code-signing certificate **with its private key**. Anyone with a clone can sign binaries as "Nomadic". |
+| `apps/web/public/Nomadic-Setup-1.0.0.exe` | `69d022f` (feat(auto-apply): ...)                  | 92 MB installer. Not a secret, but it bloats every clone. Installers belong in GitHub Releases.        |
 
 Credentials also present in tracked files (current tree and history):
 
-| Credential | Where | Severity |
-|---|---|---|
-| Google OAuth client secret (`GOCSPX-...`, split into parts) | `apps/desktop/build-main.mjs` | High: rotate |
-| Two Gemini API keys (base64-encoded `AQ.` keys) | `apps/desktop/build-main.mjs` (`GEMINI_API_KEY_1`, `GEMINI_API_KEY_2` fallbacks) | High: rotate |
-| Password of `nomadic-dev.pfx` | wherever it was shared (not found in the repo) | High: treat as known |
-| Supabase **anon** key + project URL (project `jympejesevicwleptfzq`) | `build-nomadic.ps1` / `build-jobmaxxer.ps1` (history only, removed in this step), `apps/desktop/build-main.mjs`, `apps/desktop/src/main/index.ts`, `apps/desktop/src/renderer/browserApiShim.ts`, `packages/scrapers/src/env-helper.ts`, `scripts/dev/test-query.mjs`, `packages/supabase/scripts/purge-stale-data.ts`, `apps/web/src/supabase.ts` (URL only) | Low: public by design (see below) |
-| Seeded admin password placeholder `CHANGE-ME-strong-pass` | `packages/supabase/migrations/002_secure_rls.sql` | Check the production admin password was changed |
+| Credential                                                           | Where                                                                                                                                                                                                                                                                                                                                                         | Severity                                        |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Google OAuth client secret (`GOCSPX-...`, split into parts)          | `apps/desktop/build-main.mjs`                                                                                                                                                                                                                                                                                                                                 | High: rotate                                    |
+| Two Gemini API keys (base64-encoded `AQ.` keys)                      | `apps/desktop/build-main.mjs` (`GEMINI_API_KEY_1`, `GEMINI_API_KEY_2` fallbacks)                                                                                                                                                                                                                                                                              | High: rotate                                    |
+| Password of `nomadic-dev.pfx`                                        | wherever it was shared (not found in the repo)                                                                                                                                                                                                                                                                                                                | High: treat as known                            |
+| Supabase **anon** key + project URL (project `jympejesevicwleptfzq`) | `build-nomadic.ps1` / `build-jobmaxxer.ps1` (history only, removed in this step), `apps/desktop/build-main.mjs`, `apps/desktop/src/main/index.ts`, `apps/desktop/src/renderer/browserApiShim.ts`, `packages/scrapers/src/env-helper.ts`, `scripts/dev/test-query.mjs`, `packages/supabase/scripts/purge-stale-data.ts`, `apps/web/src/supabase.ts` (URL only) | Low: public by design (see below)               |
+| Seeded admin password placeholder `CHANGE-ME-strong-pass`            | `packages/supabase/migrations/002_secure_rls.sql`                                                                                                                                                                                                                                                                                                             | Check the production admin password was changed |
 
 A scan of the full history (all branches, every patch) found **no Supabase
 `service_role` key**, no private keys other than the `.pfx`, and no Groq,

@@ -4,7 +4,13 @@ import { Button, Combobox, FilterBar, IconButton, Input, Select } from '@nomadic
 import { roles } from '@job-automator/learning/seed/bundle.json';
 import type { RoleFamilyId } from '@job-automator/learning';
 import type { PracticeCatalog } from '@nomadic/app-core/shared/ipc';
-import { EMPTY_FILTERS, isFiltered, type DifficultyFilter, type KindFilter, type PracticeFilters as Filters } from './practiceLogic';
+import {
+  EMPTY_FILTERS,
+  isFiltered,
+  type DifficultyFilter,
+  type KindFilter,
+  type PracticeFilters as Filters,
+} from './practiceLogic';
 
 interface PracticeFiltersProps {
   value: Filters;
@@ -18,13 +24,23 @@ interface PracticeFiltersProps {
 
 const ROLE_OPTIONS = [{ value: 'any', label: 'Any role' }, ...roles.map((r) => ({ value: r.id, label: r.name }))];
 
-export function PracticeFilters({ value, onChange, catalog, topics, companyLocked, onOpenUpgrade }: PracticeFiltersProps) {
+export function PracticeFilters({
+  value,
+  onChange,
+  catalog,
+  topics,
+  companyLocked,
+  onOpenUpgrade,
+}: PracticeFiltersProps) {
   const set = (patch: Partial<Filters>) => onChange({ ...value, ...patch });
   const companyOptions = useMemo(
     () => catalog.companies.map((c) => ({ value: c.name, label: c.name, hint: `${c.problemCount} problems` })),
-    [catalog.companies],
+    [catalog.companies]
   );
-  const topicOptions = useMemo(() => topics.map((t) => ({ value: t.topic, label: t.topic, hint: String(t.count) })), [topics]);
+  const topicOptions = useMemo(
+    () => topics.map((t) => ({ value: t.topic, label: t.topic, hint: String(t.count) })),
+    [topics]
+  );
 
   return (
     <div role="search" aria-label="Filter practice">
@@ -36,7 +52,18 @@ export function PracticeFilters({ value, onChange, catalog, topics, companyLocke
           onChange={(e) => set({ search: e.target.value })}
           placeholder="Search questions or topics"
           aria-label="Search practice"
-          rightSlot={value.search ? <IconButton label="Clear search" icon={<X />} size="sm" variant="ghost" tooltip={false} onClick={() => set({ search: '' })} /> : undefined}
+          rightSlot={
+            value.search ? (
+              <IconButton
+                label="Clear search"
+                icon={<X />}
+                size="sm"
+                variant="ghost"
+                tooltip={false}
+                onClick={() => set({ search: '' })}
+              />
+            ) : undefined
+          }
         />
         <Select
           aria-label="Type"
@@ -76,7 +103,12 @@ export function PracticeFilters({ value, onChange, catalog, topics, companyLocke
           emptyText="No topic matches"
         />
         {companyLocked ? (
-          <Button variant="secondary" leftIcon={<Lock />} onClick={onOpenUpgrade} aria-label="Company question sets are on Pro. Upgrade">
+          <Button
+            variant="secondary"
+            leftIcon={<Lock />}
+            onClick={onOpenUpgrade}
+            aria-label="Company question sets are on Pro. Upgrade"
+          >
             Company sets (Pro)
           </Button>
         ) : (

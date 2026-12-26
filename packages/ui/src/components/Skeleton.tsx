@@ -22,7 +22,7 @@ export function Skeleton({ width, height = 12, radius = 'sm', className, style, 
         'bg-[linear-gradient(90deg,transparent_0%,rgb(var(--nm-surface-hover))_50%,transparent_100%)] bg-[length:200%_100%] bg-no-repeat',
         'animate-nm-shimmer motion-reduce:animate-none motion-reduce:bg-none',
         radii[radius],
-        className,
+        className
       )}
       style={{ width, height, ...style }}
       {...rest}
@@ -37,7 +37,13 @@ export interface SkeletonTextProps extends React.HTMLAttributes<HTMLDivElement> 
   lineHeight?: number;
 }
 
-export function SkeletonText({ lines = 3, lastLineWidth = '60%', lineHeight = 10, className, ...rest }: SkeletonTextProps) {
+export function SkeletonText({
+  lines = 3,
+  lastLineWidth = '60%',
+  lineHeight = 10,
+  className,
+  ...rest
+}: SkeletonTextProps) {
   return (
     <div className={cn('flex flex-col gap-2', className)} aria-hidden="true" {...rest}>
       {Array.from({ length: lines }, (_, i) => (

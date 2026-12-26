@@ -77,7 +77,8 @@ export interface HackathonRow {
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const companyKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '');
-const titlesOf = (v: unknown): string[] => (Array.isArray(v) ? v.filter((t): t is string => typeof t === 'string' && t.trim() !== '') : []);
+const titlesOf = (v: unknown): string[] =>
+  Array.isArray(v) ? v.filter((t): t is string => typeof t === 'string' && t.trim() !== '') : [];
 
 /** Latest snapshot per company, newest first; companies with new roles come first. */
 export function hiringFromSnapshots(snapshots: SnapshotRow[], companies: CompanyRow[], now: Date): NewsItem[] {
@@ -115,7 +116,11 @@ export function hiringFromSnapshots(snapshots: SnapshotRow[], companies: Company
 }
 
 /** Companies that posted several roles on the job board in the last week (skipping ones covered by snapshots). */
-export function hiringFromJobs(rows: NewsJobRow[], now: Date, coveredCompanies: ReadonlySet<string> = new Set()): NewsItem[] {
+export function hiringFromJobs(
+  rows: NewsJobRow[],
+  now: Date,
+  coveredCompanies: ReadonlySet<string> = new Set()
+): NewsItem[] {
   const since = now.getTime() - NEWS_JOBS_WINDOW_DAYS * 86_400_000;
   const groups = new Map<string, { name: string; rows: NewsJobRow[]; newest: number }>();
   for (const r of rows) {
@@ -134,12 +139,17 @@ export function hiringFromJobs(rows: NewsJobRow[], now: Date, coveredCompanies: 
     if (g.rows.length < NEWS_JOBS_MIN_POSTINGS) continue;
     const interns = g.rows.filter((r) => /intern/i.test(`${r.employment_type ?? ''} ${r.title ?? ''}`)).length;
     const titles = [...new Set(g.rows.map((r) => (r.title ?? '').trim()).filter(Boolean))].slice(0, 2);
-    const newest = g.rows.reduce((a, b) => (Date.parse(b.posted_at ?? b.created_at ?? '') > Date.parse(a.posted_at ?? a.created_at ?? '') ? b : a));
+    const newest = g.rows.reduce((a, b) =>
+      Date.parse(b.posted_at ?? b.created_at ?? '') > Date.parse(a.posted_at ?? a.created_at ?? '') ? b : a
+    );
     items.push({
       id: `jobs:${key}`,
       kind: 'hiring',
       title: `${g.name} posted ${plural(g.rows.length, 'role')} this week`,
-      detail: [interns > 0 ? plural(interns, 'internship') : '', titles.length ? `e.g. ${titles.join(', ')}` : ''].filter(Boolean).join(' — ') || null,
+      detail:
+        [interns > 0 ? plural(interns, 'internship') : '', titles.length ? `e.g. ${titles.join(', ')}` : '']
+          .filter(Boolean)
+          .join(' — ') || null,
       company: g.name,
       url: String(newest.apply_url),
       sourceLabel: 'Nomadic job board',
@@ -159,7 +169,12 @@ export function updatesFromArticles(rows: ArticleRow[], now: Date): NewsItem[] {
     .filter((r) => r.url && r.title && Date.parse(r.published_at) >= since && TOPICS.includes(r.kind as NewsTopic))
     .sort((a, b) => b.published_at.localeCompare(a.published_at))
     .map((r): NewsItem => {
-      const facts = [r.period_text, r.headcount_text, (r.roles ?? []).join(', '), (r.locations ?? []).join(', ')].filter((x): x is string => Boolean(x));
+      const facts = [
+        r.period_text,
+        r.headcount_text,
+        (r.roles ?? []).join(', '),
+        (r.locations ?? []).join(', '),
+      ].filter((x): x is string => Boolean(x));
       return {
         id: `news:${r.id}`,
         kind: 'update',
@@ -209,13 +224,20 @@ export function hackathonItems(rows: HackathonRow[], now: Date): NewsItem[] {
         city: h.city,
       };
     })
-    .sort((a, b) => ((a.registrationEndsAt ?? a.startsAt ?? '9999') < (b.registrationEndsAt ?? b.startsAt ?? '9999') ? -1 : 1));
+    .sort((a, b) =>
+      (a.registrationEndsAt ?? a.startsAt ?? '9999') < (b.registrationEndsAt ?? b.startsAt ?? '9999') ? -1 : 1
+    );
 }
 
 /** A table that is not published yet (migration 031/033 not applied) is "not ready", not a failure. */
 export function sourceState(error: { code?: string; message?: string } | null): NewsSourceState {
   if (!error) return 'ok';
-  if (error.code === 'PGRST205' || error.code === '42P01' || /does not exist|could not find the table/i.test(error.message ?? '')) return 'not_ready';
+  if (
+    error.code === 'PGRST205' ||
+    error.code === '42P01' ||
+    /does not exist|could not find the table/i.test(error.message ?? '')
+  )
+    return 'not_ready';
   return 'error';
 }
 
@@ -223,14 +245,24 @@ export async function getNews(now: Date = new Date()): Promise<NewsResult> {
   const fetchedAt = now.toISOString();
   const supabase = getAnonSupabase();
   if (!supabase) {
-    return { success: false, items: [], sources: { snapshots: 'error', jobs: 'error', hackathons: 'error', articles: 'error' }, fetchedAt, error: 'Nomadic is not connected to its server.' };
+    return {
+      success: false,
+      items: [],
+      sources: { snapshots: 'error', jobs: 'error', hackathons: 'error', articles: 'error' },
+      fetchedAt,
+      error: 'Nomadic is not connected to its server.',
+    };
   }
   const since = new Date(now.getTime() - NEWS_JOBS_WINDOW_DAYS * 86_400_000).toISOString();
   const snapSince = new Date(now.getTime() - NEWS_SNAPSHOT_MAX_AGE_DAYS * 86_400_000).toISOString().slice(0, 10);
   const articleSince = new Date(now.getTime() - NEWS_ARTICLE_MAX_AGE_DAYS * 86_400_000).toISOString();
   try {
     const [snaps, companies, jobs, hacks, articles] = await Promise.all([
-      supabase.from('company_hiring_snapshots').select('company_slug, taken_on, open_total, internships, entry_level, new_openings, baseline, sample_titles').gte('taken_on', snapSince).limit(500),
+      supabase
+        .from('company_hiring_snapshots')
+        .select('company_slug, taken_on, open_total, internships, entry_level, new_openings, baseline, sample_titles')
+        .gte('taken_on', snapSince)
+        .limit(500),
       supabase.from('companies').select('slug, name, careers_url').limit(2000),
       supabase
         .from('jobs')
@@ -246,7 +278,9 @@ export async function getNews(now: Date = new Date()): Promise<NewsResult> {
         .limit(120),
       supabase
         .from('news_items')
-        .select('id, url, source_name, title, published_at, kind, company_name, roles, headcount_text, period_text, locations')
+        .select(
+          'id, url, source_name, title, published_at, kind, company_name, roles, headcount_text, period_text, locations'
+        )
         .gte('published_at', articleSince)
         .order('published_at', { ascending: false })
         .limit(150),
@@ -257,7 +291,10 @@ export async function getNews(now: Date = new Date()): Promise<NewsResult> {
       hackathons: sourceState(hacks.error),
       articles: sourceState(articles.error),
     };
-    const fromSnaps = sources.snapshots === 'ok' ? hiringFromSnapshots((snaps.data ?? []) as SnapshotRow[], (companies.data ?? []) as CompanyRow[], now) : [];
+    const fromSnaps =
+      sources.snapshots === 'ok'
+        ? hiringFromSnapshots((snaps.data ?? []) as SnapshotRow[], (companies.data ?? []) as CompanyRow[], now)
+        : [];
     const covered = new Set(fromSnaps.map((i) => companyKey(i.company ?? '')));
     const fromJobs = sources.jobs === 'ok' ? hiringFromJobs((jobs.data ?? []) as NewsJobRow[], now, covered) : [];
     const hackathons = sources.hackathons === 'ok' ? hackathonItems((hacks.data ?? []) as HackathonRow[], now) : [];
@@ -273,6 +310,12 @@ export async function getNews(now: Date = new Date()): Promise<NewsResult> {
     };
   } catch (err: unknown) {
     log(`[News] ${err instanceof Error ? err.message : String(err)}`);
-    return { success: false, items: [], sources: { snapshots: 'error', jobs: 'error', hackathons: 'error', articles: 'error' }, fetchedAt, error: 'Could not load the news. Check your connection and try again.' };
+    return {
+      success: false,
+      items: [],
+      sources: { snapshots: 'error', jobs: 'error', hackathons: 'error', articles: 'error' },
+      fetchedAt,
+      error: 'Could not load the news. Check your connection and try again.',
+    };
   }
 }

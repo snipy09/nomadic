@@ -40,14 +40,26 @@ export function registerLearnerIpc(): void {
   handle('learning-sync', () => syncLearning());
   handle('learn-roadmap-generate', learnRoadmapGenerateArgs, (intake) => generateRoadmap(currentUserId(), intake));
   handle('learn-roadmap-adjust', learnRoadmapAdjustArgs, (instruction) => adjustRoadmap(currentUserId(), instruction));
-  handle('learn-roadmap-accept', learnRoadmapAcceptArgs, (roadmap, schedule) => thenSync(acceptRoadmap(currentUserId(), roadmap, schedule)));
+  handle('learn-roadmap-accept', learnRoadmapAcceptArgs, (roadmap, schedule) =>
+    thenSync(acceptRoadmap(currentUserId(), roadmap, schedule))
+  );
   handle('learn-schedule-save', learnScheduleSaveArgs, (schedule) => thenSync(saveSchedule(currentUserId(), schedule)));
-  handle('learn-project-save', learnProjectSaveArgs, async (project) => thenSync(await saveProject(currentUserId(), project)));
-  handle('learn-problem-note-save', learnProblemNoteSaveArgs, (note) => thenSync(saveProblemNote(currentUserId(), note)));
+  handle('learn-project-save', learnProjectSaveArgs, async (project) =>
+    thenSync(await saveProject(currentUserId(), project))
+  );
+  handle('learn-problem-note-save', learnProblemNoteSaveArgs, (note) =>
+    thenSync(saveProblemNote(currentUserId(), note))
+  );
   handle('learn-project-check-repo', learnProjectCheckRepoArgs, (req) => checkProjectRepo(currentUserId(), req));
   handle('learn-project-help', learnProjectHelpArgs, (req) => askProjectHelp(req));
-  handle('learn-role-roadmap-generate', learnRoleRoadmapGenerateArgs, async (req) => thenSync(await generateRoleRoadmap(currentUserId(), req)));
-  handle('learn-role-roadmap-save', learnRoleRoadmapSaveArgs, (roadmap) => thenSync(saveRoleRoadmap(currentUserId(), roadmap)));
-  handle('learn-capstone-generate', learnCapstoneGenerateArgs, async (projectId) => thenSync(await generateCapstone(currentUserId(), projectId)));
+  handle('learn-role-roadmap-generate', learnRoleRoadmapGenerateArgs, async (req) =>
+    thenSync(await generateRoleRoadmap(currentUserId(), req))
+  );
+  handle('learn-role-roadmap-save', learnRoleRoadmapSaveArgs, (roadmap) =>
+    thenSync(saveRoleRoadmap(currentUserId(), roadmap))
+  );
+  handle('learn-capstone-generate', learnCapstoneGenerateArgs, async (projectId) =>
+    thenSync(await generateCapstone(currentUserId(), projectId))
+  );
   handle('learn-capstone-help', learnCapstoneHelpArgs, (req) => askCapstoneHelp(currentUserId(), req));
 }

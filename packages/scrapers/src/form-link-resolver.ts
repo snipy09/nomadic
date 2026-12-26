@@ -10,15 +10,16 @@ export interface ResolvedJobForm {
 }
 
 const BROWSER_HEADERS = {
-  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
-  'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  'User-Agent':
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
+  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
   'Accept-Language': 'en-US,en;q=0.9',
 };
 
 export const ERROR_404_SIGNATURES = [
   'page not found',
   'job posting you were viewing is no longer active',
-  'sorry, we couldn\'t find anything here',
+  "sorry, we couldn't find anything here",
   '404 not found',
   '404 error',
   'this job has expired',
@@ -159,11 +160,10 @@ export async function resolveDirectFormUrl(rawUrl: string, companyName?: string)
 /**
  * Batch resolves direct application forms and purges dead links across all scraped jobs in parallel.
  */
-export async function batchResolveAndFilterJobs(
-  jobs: RawJob[],
-  concurrency: number = 10
-): Promise<RawJob[]> {
-  console.log(`[Form Link Resolver] Pre-crawling and verifying direct form URLs for ${jobs.length} positions (Concurrency: ${concurrency})...`);
+export async function batchResolveAndFilterJobs(jobs: RawJob[], concurrency: number = 10): Promise<RawJob[]> {
+  console.log(
+    `[Form Link Resolver] Pre-crawling and verifying direct form URLs for ${jobs.length} positions (Concurrency: ${concurrency})...`
+  );
 
   const verifiedJobs: RawJob[] = [];
   let deadLinksFiltered = 0;
@@ -193,6 +193,8 @@ export async function batchResolveAndFilterJobs(
     }
   }
 
-  console.log(`[Form Link Resolver] Verified: ${verifiedJobs.length} active positions (+${directFormsResolved} direct form deep-links resolved, -${deadLinksFiltered} dead/404/directory links purged).`);
+  console.log(
+    `[Form Link Resolver] Verified: ${verifiedJobs.length} active positions (+${directFormsResolved} direct form deep-links resolved, -${deadLinksFiltered} dead/404/directory links purged).`
+  );
   return verifiedJobs;
 }

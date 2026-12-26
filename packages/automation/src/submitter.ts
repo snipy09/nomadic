@@ -12,7 +12,12 @@ export class FormSubmitter {
   constructor(
     private page: Page,
     private atsConfig: ATSPortal,
-    private logger?: { info: (m: string, meta?: any) => void; debug: (m: string, meta?: any) => void; warn: (m: string, meta?: any) => void; error: (m: string, meta?: any) => void }
+    private logger?: {
+      info: (m: string, meta?: any) => void;
+      debug: (m: string, meta?: any) => void;
+      warn: (m: string, meta?: any) => void;
+      error: (m: string, meta?: any) => void;
+    }
   ) {}
 
   /**
@@ -26,7 +31,7 @@ export class FormSubmitter {
         return {
           submitted: false,
           confirmed: false,
-          error: 'Submit button not found on application form'
+          error: 'Submit button not found on application form',
         };
       }
 
@@ -44,14 +49,14 @@ export class FormSubmitter {
       return {
         submitted: true,
         confirmed,
-        error: confirmed ? undefined : 'Submission triggered but pending confirmation'
+        error: confirmed ? undefined : 'Submission triggered but pending confirmation',
       };
     } catch (error) {
       this.logger?.error('Submission failed', { error });
       return {
         submitted: false,
         confirmed: false,
-        error: String(error)
+        error: String(error),
       };
     }
   }
@@ -107,9 +112,9 @@ export class FormSubmitter {
           'your application was sent',
           'applied successfully',
           'application confirmed',
-          'application complete'
+          'application complete',
         ];
-        return successPhrases.some(p => body.includes(p));
+        return successPhrases.some((p) => body.includes(p));
       });
 
       if (isConfirmed) {

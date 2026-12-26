@@ -22,6 +22,11 @@
       "source": "/downloads/Nomadic-:version(\\d+\\.\\d+\\.\\d+)-android:file(\\.apk|-SHA256SUMS\\.txt)",
       "destination": "https://github.com/snipy09/nomadic-releases/releases/download/android-v:version/Nomadic-:version-android:file",
       "permanent": false
+    },
+    {
+      "source": "/downloads/Nomadic-:version(\\d+\\.\\d+\\.\\d+)-linux:file(-x86_64\\.AppImage|-SHA256SUMS\\.txt)",
+      "destination": "https://github.com/snipy09/nomadic-releases/releases/download/linux-v:version/Nomadic-:version-linux:file",
+      "permanent": false
     }
   ],
   "headers": [

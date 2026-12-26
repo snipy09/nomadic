@@ -48,9 +48,15 @@ export function useCompanySets(): Record<string, CompanySet> {
     let live = true;
     getApi()
       .practiceGetCatalog()
-      .then((res) => { if (live && res.success) setSets(companySetsFromCatalog(res.catalog)); })
-      .catch(() => { /* the view shows its empty state */ });
-    return () => { live = false; };
+      .then((res) => {
+        if (live && res.success) setSets(companySetsFromCatalog(res.catalog));
+      })
+      .catch(() => {
+        /* the view shows its empty state */
+      });
+    return () => {
+      live = false;
+    };
   }, []);
   return sets;
 }

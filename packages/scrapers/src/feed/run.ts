@@ -149,7 +149,10 @@ export function buildSnapshot(
 
 /** More stated fields wins when two sites list the same hackathon. */
 function richness(h: Hackathon): number {
-  return [h.organiser, h.city, h.startsAt, h.endsAt, h.registrationEndsAt, h.prizeText].filter(Boolean).length + h.themes.length / 10;
+  return (
+    [h.organiser, h.city, h.startsAt, h.endsAt, h.registrationEndsAt, h.prizeText].filter(Boolean).length +
+    h.themes.length / 10
+  );
 }
 
 export function mergeHackathons(list: Hackathon[]): { unique: Hackathon[]; duplicates: number } {
@@ -179,7 +182,11 @@ export async function runFeedScrape(options: FeedRunOptions): Promise<FeedRunRep
   const started = clock();
   const startedAt = started.toISOString();
   const maxPages = options.maxPages ?? 10;
-  const http = new PoliteFetcher({ fetchImpl: options.fetchImpl, minDelayMs: options.minDelayMs, sleep: options.sleep });
+  const http = new PoliteFetcher({
+    fetchImpl: options.fetchImpl,
+    minDelayMs: options.minDelayMs,
+    sleep: options.sleep,
+  });
   const want = new Set(options.sources);
   const warnings: string[] = [];
   if (options.publish && !options.store) throw new Error('publishing needs a feed store');
@@ -216,7 +223,10 @@ export async function runFeedScrape(options: FeedRunOptions): Promise<FeedRunRep
     report.curatedOnly = picked.filter((c) => !c.careers).map((c) => c.slug);
     const readable = picked.filter((c) => c.careers);
 
-    if (options.publish) report.totals.written.companies = await options.store!.upsertCompanies(directory.map((c) => toCompanyRow(c, startedAt)));
+    if (options.publish)
+      report.totals.written.companies = await options.store!.upsertCompanies(
+        directory.map((c) => toCompanyRow(c, startedAt))
+      );
     const known = options.store ? await options.store.knownOpeningIds(readable.map((c) => c.slug)) : null;
 
     const kept = new Map<string, Opening[]>();
@@ -252,7 +262,8 @@ export async function runFeedScrape(options: FeedRunOptions): Promise<FeedRunRep
           if (parsed.ok) list.push(parsed.value);
           else {
             s.invalid++;
-            if (s.invalid <= 2) warnings.push(`${company.slug}: invalid opening "${raw.title}": ${parsed.issues.join('; ')}`);
+            if (s.invalid <= 2)
+              warnings.push(`${company.slug}: invalid opening "${raw.title}": ${parsed.issues.join('; ')}`);
           }
         }
         kept.set(company.slug, list);
@@ -265,7 +276,9 @@ export async function runFeedScrape(options: FeedRunOptions): Promise<FeedRunRep
         s.error = errorText(err);
       }
       report.companies.push(s);
-      log(`[feed] ${company.slug}: ${s.ok ? `${s.kept} India-open of ${s.fetched}${s.truncated ? ' (more not read)' : ''}` : `failed: ${s.error}`}`);
+      log(
+        `[feed] ${company.slug}: ${s.ok ? `${s.kept} India-open of ${s.fetched}${s.truncated ? ' (more not read)' : ''}` : `failed: ${s.error}`}`
+      );
     });
     report.companies.sort((a, b) => a.slug.localeCompare(b.slug));
 
@@ -278,7 +291,9 @@ export async function runFeedScrape(options: FeedRunOptions): Promise<FeedRunRep
       report.snapshots.push(snap);
       report.openings.push(...list);
       if (options.publish) {
-        report.totals.written.openings += await options.store!.upsertOpenings(list.map((o) => toOpeningRow(o, startedAt)));
+        report.totals.written.openings += await options.store!.upsertOpenings(
+          list.map((o) => toOpeningRow(o, startedAt))
+        );
         // A truncated read did not see every posting: closing the rest would close live ones.
         if (!s.truncated) report.totals.expired.openings += await options.store!.expireOpenings(s.slug, startedAt);
       }
@@ -294,7 +309,18 @@ export async function runFeedScrape(options: FeedRunOptions): Promise<FeedRunRep
     const sources = options.hackathonSources?.length ? options.hackathonSources : [...HACKATHON_SOURCES];
     const all: Hackathon[] = [];
     for (const source of sources) {
-      const s: HackathonStats = { source, ok: true, error: null, blockedByRobots: false, fetched: 0, outOfRegion: 0, ended: 0, invalid: 0, kept: 0, truncated: false };
+      const s: HackathonStats = {
+        source,
+        ok: true,
+        error: null,
+        blockedByRobots: false,
+        fetched: 0,
+        outOfRegion: 0,
+        ended: 0,
+        invalid: 0,
+        kept: 0,
+        truncated: false,
+      };
       try {
         const result = await HACKATHON_FETCHERS[source]({ http, maxPages, now: started });
         s.fetched = result.hackathons.length;
@@ -303,7 +329,8 @@ export async function runFeedScrape(options: FeedRunOptions): Promise<FeedRunRep
           const parsed = parseHackathon(candidate);
           if (!parsed.ok) {
             s.invalid++;
-            if (s.invalid <= 2) warnings.push(`${source}: invalid hackathon "${candidate.title}": ${parsed.issues.join('; ')}`);
+            if (s.invalid <= 2)
+              warnings.push(`${source}: invalid hackathon "${candidate.title}": ${parsed.issues.join('; ')}`);
             continue;
           }
           const h = parsed.value;
@@ -337,7 +364,8 @@ export async function runFeedScrape(options: FeedRunOptions): Promise<FeedRunRep
         const rows = unique.filter((h) => h.source === s.source).map((h) => toHackathonRow(h, startedAt));
         try {
           report.totals.written.hackathons += await options.store!.upsertHackathons(rows);
-          if (!s.truncated) report.totals.expired.hackathons += await options.store!.expireHackathons(s.source, startedAt);
+          if (!s.truncated)
+            report.totals.expired.hackathons += await options.store!.expireHackathons(s.source, startedAt);
         } catch (err) {
           s.ok = false;
           s.error = `publishing failed: ${errorText(err)}`;
@@ -370,7 +398,8 @@ export function formatFeedSummary(report: FeedRunReport): string {
     lines.push(
       `Openings: ${t.openings} (${t.internships} internships, ${t.entryLevel} entry level) from ${report.companies.length - failed} companies; ${failed} failed.`
     );
-    if (report.curatedOnly.length) lines.push(`No readable listing (curated in Admin): ${report.curatedOnly.join(', ')}.`);
+    if (report.curatedOnly.length)
+      lines.push(`No readable listing (curated in Admin): ${report.curatedOnly.join(', ')}.`);
   }
   if (report.hackathonSources.length) {
     lines.push('', 'Hackathons:');

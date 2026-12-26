@@ -1,4 +1,5 @@
 import { CSSProperties } from 'react';
+import { Check, Laptop, Monitor, Smartphone, Terminal } from 'lucide-react';
 import Nav from '../components/Nav';
 import Footer from '../components/Footer';
 import DownloadCta from '../components/DownloadCta';
@@ -11,54 +12,130 @@ import ApplyDemo from '../components/ApplyDemo';
 import Board from '../components/Board';
 import Faq from '../components/Faq';
 import Reveal from '../components/Reveal';
-import { scrollToId } from '../hooks';
-import { DATA_HANDLING, platformLine } from '../content';
+import { APPLY_FIELDS, APPLY_FORM_TITLE, DATA_HANDLING, JOBS, platformLine, releasedPlatforms } from '../content';
 
-const HEADLINE = ['Fast lane to', 'your first', 'tech job.'];
+const HERO_LINES = ['Fast lane to', 'your first tech job.'];
 
-const delay = (ms: number) => ({ '--d': `${ms}ms` } as CSSProperties);
+const HERO_POINTS = [
+  'Windows, Mac, Linux and Android',
+  'Practice, projects and outreach',
+  'Review every application before you send',
+];
+
+const PLATFORM_ICONS: Record<string, typeof Monitor> = {
+  Windows: Monitor,
+  macOS: Laptop,
+  Android: Smartphone,
+  Linux: Terminal,
+};
+
+const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties;
 
 function Hero() {
-  return (
-    <section className="on-dark overflow-hidden bg-ultra text-white">
-      <div className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 md:pb-24 md:pt-20">
-        <h1 className="wide text-[clamp(2.5rem,7vw,5.5rem)]">
-          {HEADLINE.map((line, i) => (
-            <span key={line} className="line-mask block">
-              <span className="anim-rise block" style={delay(i * 130)}>
-                {line}
-              </span>
-            </span>
-          ))}
-        </h1>
+  const platforms = releasedPlatforms();
+  const matches = [...JOBS].sort((a, b) => b.match - a.match).slice(0, 3);
 
-        <div className="mt-10 grid grid-cols-[minmax(0,1fr)] items-start gap-12 lg:mt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
-          <div className="anim-fade min-w-0" style={delay(560)}>
-            <p className="max-w-lg text-lg leading-relaxed text-white/90 sm:text-xl">
-              Nomadic is an AI career copilot for Indian engineering and CS freshers. It builds your roadmap for the software role
-              you want, helps you prove it with projects and practice, prepares applications for you to review and tracks every
-              result in one place.
-            </p>
-            <DownloadCta tone="dark" size="lg" className="mt-8" />
-            <p className="mt-4 max-w-md text-white/85">
-              {platformLine()}
-            </p>
-            <EmailSignup source="hero" className="mt-8" />
-            <a
-              href="#learn"
-              onClick={(event) => {
-                event.preventDefault();
-                scrollToId('learn');
-              }}
-              className="mt-3 inline-flex min-h-11 items-center font-bold underline decoration-2 underline-offset-4 hover:text-marigold"
+  return (
+    <section className="relative overflow-hidden bg-paper text-ink">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[30rem] bg-[radial-gradient(60%_70%_at_50%_100%,rgba(35,56,224,0.11),transparent_72%)]"
+      />
+      <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12 md:pb-20 md:pt-14">
+        <div className="grid gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:items-center lg:gap-x-12">
+          <div className="min-w-0">
+            <h1 className="font-display text-[clamp(2.75rem,5.5vw,4.75rem)] leading-[0.95] tracking-[-0.015em]">
+              <span className="line-mask block">
+                <span className="anim-rise block" style={delay(120)}>
+                  {HERO_LINES[0]}
+                </span>
+              </span>
+              <span className="line-mask block">
+                <span className="anim-rise block text-ink-soft" style={delay(250)}>
+                  {HERO_LINES[1]}
+                </span>
+              </span>
+            </h1>
+
+            <p
+              className="anim-fade mt-6 max-w-lg text-base leading-relaxed text-ink-soft sm:text-lg"
+              style={delay(360)}
             >
-              See how it works
-            </a>
+              Learn, practise and track every application, then reach out to real teams. One app for Windows, Mac, Linux
+              and Android.
+            </p>
+
+            <ul className="anim-fade mt-5 space-y-2" style={delay(440)}>
+              {HERO_POINTS.map((point) => (
+                <li key={point} className="flex items-start gap-2.5 text-[0.9375rem] font-semibold leading-snug">
+                  <Check aria-hidden="true" strokeWidth={3} className="mt-0.5 h-4 w-4 shrink-0 text-ultra" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="anim-fade mt-7 flex flex-wrap items-center gap-x-6 gap-y-4 md:mt-8" style={delay(520)}>
+              <DownloadCta pill size="lg" label="Download (Beta)" />
+              {platforms.length > 0 && (
+                <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+                  <span className="text-sm font-semibold text-ink-soft">Runs on</span>
+                  <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm font-bold">
+                    {platforms.map((name) => {
+                      const Icon = PLATFORM_ICONS[name];
+                      return (
+                        <li key={name} className="flex items-center gap-1.5">
+                          {Icon && <Icon aria-hidden="true" strokeWidth={2.25} className="h-4 w-4 text-ultra" />}
+                          {name}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* The wrapper takes the scroll-linked drift, so the window's own entrance animation is left alone. */}
-          <div className="hero-drift min-w-0">
-            <HeroDemo />
+          <div className="min-w-0">
+            <div className="relative z-0 mx-auto w-full min-w-0 max-w-2xl lg:max-w-none">
+              <HeroDemo />
+            </div>
+
+            <div
+              aria-hidden="true"
+              className="pointer-events-none mt-4 hidden select-none gap-3 xl:grid xl:grid-cols-2"
+            >
+              <aside className="anim-fade" style={delay(860)}>
+                <div className="h-full rounded-card border border-rule bg-white p-3.5 shadow-card">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft">Matched openings</p>
+                  <ul className="mt-2.5 divide-y divide-rule/70">
+                    {matches.map((job) => (
+                      <li key={job.id} className="py-2 first:pt-0 last:pb-0">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="truncate text-xs font-bold">{job.company}</span>
+                          <span className="nums shrink-0 text-xs font-bold text-ultra">{job.match}%</span>
+                        </div>
+                        <p className="truncate text-[11px] text-ink-soft">{job.role}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </aside>
+
+              <aside className="anim-fade" style={delay(940)}>
+                <div className="h-full rounded-card border border-rule bg-white p-3.5 shadow-card">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft">
+                    Ready for your review
+                  </p>
+                  <p className="mt-1.5 text-xs font-bold leading-snug">{APPLY_FORM_TITLE}</p>
+                  <p className="mt-2 border-t border-rule pt-2 text-[11px] leading-relaxed text-ink-soft">
+                    <span className="nums font-bold text-ink">
+                      {APPLY_FIELDS.length} of {APPLY_FIELDS.length}
+                    </span>{' '}
+                    fields filled from your profile. You check every field before it goes out.
+                  </p>
+                </div>
+              </aside>
+            </div>
           </div>
         </div>
       </div>
@@ -79,7 +156,10 @@ function DataBand() {
           </p>
         </Reveal>
 
-        <Reveal kind="rule" className="mt-12 grid grid-cols-[minmax(0,1fr)] border-t-2 border-white/40 md:grid-cols-2 lg:grid-cols-4">
+        <Reveal
+          kind="rule"
+          className="mt-12 grid grid-cols-[minmax(0,1fr)] border-t-2 border-white/40 md:grid-cols-2 lg:grid-cols-4"
+        >
           {DATA_HANDLING.map((row, i) => (
             <Reveal
               key={row.title}

@@ -33,7 +33,7 @@ export function EmptyState({
         'flex flex-col items-center justify-center text-center',
         size === 'md' ? 'gap-3 px-6 py-12' : 'gap-2 px-4 py-6',
         bordered && 'rounded-lg border border-dashed border-line-strong',
-        className,
+        className
       )}
       {...rest}
     >
@@ -42,7 +42,9 @@ export function EmptyState({
           className={cn(
             'flex items-center justify-center rounded-lg border',
             size === 'md' ? 'size-10 [&_svg]:size-5' : 'size-8 [&_svg]:size-4',
-            tone === 'danger' ? 'border-danger/20 bg-danger-subtle text-danger' : 'border-line bg-surface-sunken text-fg-subtle',
+            tone === 'danger'
+              ? 'border-danger/20 bg-danger-subtle text-danger'
+              : 'border-line bg-surface-sunken text-fg-subtle'
           )}
           aria-hidden="true"
         >
@@ -53,7 +55,9 @@ export function EmptyState({
         <h3 className={cn('font-strong text-fg', size === 'md' ? 'text-body-lg' : 'text-body')}>{title}</h3>
         {description && <p className="text-body text-fg-muted">{description}</p>}
       </div>
-      {actions && <div className={cn('flex flex-wrap items-center justify-center gap-2', size === 'md' && 'mt-1')}>{actions}</div>}
+      {actions && (
+        <div className={cn('flex flex-wrap items-center justify-center gap-2', size === 'md' && 'mt-1')}>{actions}</div>
+      )}
     </div>
   );
 }

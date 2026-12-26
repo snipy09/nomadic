@@ -6,7 +6,9 @@ const base = { startup: 'ok', migration: 'up_to_date', schemaVersion: 2, latestS
 describe('data safety logic', () => {
   it('describes each startup outcome, problems first', () => {
     expect(describeHealth(base).tone).toBe('success');
-    expect(describeHealth({ ...base, migration: 'failed', startup: 'recovered_from_backup' }).title).toBe('Database update failed');
+    expect(describeHealth({ ...base, migration: 'failed', startup: 'recovered_from_backup' }).title).toBe(
+      'Database update failed'
+    );
     expect(describeHealth({ ...base, migration: 'newer_than_app' }).tone).toBe('warning');
     expect(describeHealth({ ...base, startup: 'recovered_from_backup' }).title).toBe('Restored from backup');
     expect(describeHealth({ ...base, startup: 'reset_after_corruption' }).tone).toBe('danger');
@@ -23,8 +25,13 @@ describe('data safety logic', () => {
   });
 
   it('requires the exact account email and a password to delete', () => {
-    expect(validateDelete({ confirmEmail: '', password: '' }, 'a@b.co')).toEqual({ confirmEmail: 'Type your account email.', password: 'Enter your password.' });
-    expect(validateDelete({ confirmEmail: 'x@b.co', password: 'p' }, 'a@b.co')).toEqual({ confirmEmail: 'This does not match your account email.' });
+    expect(validateDelete({ confirmEmail: '', password: '' }, 'a@b.co')).toEqual({
+      confirmEmail: 'Type your account email.',
+      password: 'Enter your password.',
+    });
+    expect(validateDelete({ confirmEmail: 'x@b.co', password: 'p' }, 'a@b.co')).toEqual({
+      confirmEmail: 'This does not match your account email.',
+    });
     expect(validateDelete({ confirmEmail: ' A@B.co ', password: 'p' }, 'a@b.co')).toEqual({});
   });
 });

@@ -53,7 +53,18 @@ module.exports = {
         overlay: c('overlay'),
       },
       fontFamily: {
-        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', '"Inter Variable"', 'Inter', '"Segoe UI Variable Text"', '"Segoe UI"', 'system-ui', 'sans-serif'],
+        sans: [
+          '-apple-system',
+          'BlinkMacSystemFont',
+          '"SF Pro Text"',
+          '"SF Pro Display"',
+          '"Inter Variable"',
+          'Inter',
+          '"Segoe UI Variable Text"',
+          '"Segoe UI"',
+          'system-ui',
+          'sans-serif',
+        ],
         mono: ['ui-monospace', '"SF Mono"', 'SFMono-Regular', '"Cascadia Code"', 'Menlo', 'Consolas', 'monospace'],
       },
       fontSize: {
@@ -111,10 +122,22 @@ module.exports = {
           from: { opacity: '1', transform: 'none' },
           to: { opacity: '0', transform: 'scale(var(--nm-motion-scale))' },
         },
-        'nm-drawer-in-right': { from: { transform: 'translateX(var(--nm-motion-drawer))', opacity: '0' }, to: { transform: 'none', opacity: '1' } },
-        'nm-drawer-out-right': { from: { transform: 'none', opacity: '1' }, to: { transform: 'translateX(var(--nm-motion-drawer))', opacity: '0' } },
-        'nm-drawer-in-left': { from: { transform: 'translateX(calc(var(--nm-motion-drawer) * -1))', opacity: '0' }, to: { transform: 'none', opacity: '1' } },
-        'nm-drawer-out-left': { from: { transform: 'none', opacity: '1' }, to: { transform: 'translateX(calc(var(--nm-motion-drawer) * -1))', opacity: '0' } },
+        'nm-drawer-in-right': {
+          from: { transform: 'translateX(var(--nm-motion-drawer))', opacity: '0' },
+          to: { transform: 'none', opacity: '1' },
+        },
+        'nm-drawer-out-right': {
+          from: { transform: 'none', opacity: '1' },
+          to: { transform: 'translateX(var(--nm-motion-drawer))', opacity: '0' },
+        },
+        'nm-drawer-in-left': {
+          from: { transform: 'translateX(calc(var(--nm-motion-drawer) * -1))', opacity: '0' },
+          to: { transform: 'none', opacity: '1' },
+        },
+        'nm-drawer-out-left': {
+          from: { transform: 'none', opacity: '1' },
+          to: { transform: 'translateX(calc(var(--nm-motion-drawer) * -1))', opacity: '0' },
+        },
         // Bottom sheet (Android app): slides up from the bottom edge.
         'nm-sheet-in': { from: { transform: 'translateY(100%)' }, to: { transform: 'none' } },
         'nm-sheet-out': { from: { transform: 'none' }, to: { transform: 'translateY(100%)' } },

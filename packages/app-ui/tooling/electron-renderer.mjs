@@ -24,13 +24,19 @@ export function electronRendererConfig({ appDir, platform, port, contentSecurity
         name: 'nomadic-csp-meta',
         apply: 'build',
         transformIndexHtml: () => [
-          { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: contentSecurityPolicy }, injectTo: 'head-prepend' },
+          {
+            tag: 'meta',
+            attrs: { 'http-equiv': 'Content-Security-Policy', content: contentSecurityPolicy },
+            injectTo: 'head-prepend',
+          },
         ],
       },
     ],
     define: {
       'import.meta.env.VITE_PLATFORM': JSON.stringify(platform),
-      'import.meta.env.VITE_GOOGLE_SIGN_IN': JSON.stringify(env.GOOGLE_OAUTH_CLIENT_ID || env.GOOGLE_CLIENT_ID ? 'on' : 'off'),
+      'import.meta.env.VITE_GOOGLE_SIGN_IN': JSON.stringify(
+        env.GOOGLE_OAUTH_CLIENT_ID || env.GOOGLE_CLIENT_ID ? 'on' : 'off'
+      ),
     },
     css: {
       devSourcemap: true,

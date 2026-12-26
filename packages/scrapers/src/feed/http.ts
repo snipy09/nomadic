@@ -16,7 +16,11 @@ export class BlockedByRobotsError extends Error {
     readonly url: string,
     readonly reason: string | null = null
   ) {
-    super(reason ? `robots.txt could not be read (${reason}), so ${new URL(url).host} is skipped` : `robots.txt does not allow ${url}`);
+    super(
+      reason
+        ? `robots.txt could not be read (${reason}), so ${new URL(url).host} is skipped`
+        : `robots.txt does not allow ${url}`
+    );
   }
 }
 
@@ -92,7 +96,8 @@ export class PoliteFetcher {
     return async (input, init) => {
       const u = new URL(input);
       const robots = await this.robotsFor(u.origin);
-      if (!isAllowed(robots, u.pathname + u.search)) throw new BlockedByRobotsError(input, this.robotsErrors.get(u.origin) ?? null);
+      if (!isAllowed(robots, u.pathname + u.search))
+        throw new BlockedByRobotsError(input, this.robotsErrors.get(u.origin) ?? null);
       await this.wait(u.origin, robots);
       this.requests++;
       return this.fetchImpl(input, {
@@ -106,7 +111,8 @@ export class PoliteFetcher {
   async json(url: string, request: JsonRequest = {}): Promise<any> {
     const u = new URL(url);
     const robots = await this.robotsFor(u.origin);
-    if (!isAllowed(robots, u.pathname + u.search)) throw new BlockedByRobotsError(url, this.robotsErrors.get(u.origin) ?? null);
+    if (!isAllowed(robots, u.pathname + u.search))
+      throw new BlockedByRobotsError(url, this.robotsErrors.get(u.origin) ?? null);
     await this.wait(u.origin, robots);
     this.requests++;
     const method = request.method ?? 'GET';

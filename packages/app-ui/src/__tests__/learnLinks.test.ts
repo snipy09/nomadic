@@ -7,12 +7,17 @@ describe('per-topic learn links', () => {
     level: 'beginner' as const,
     subject: 'Mathematics',
     module: 'Probability',
-    topic: { title: 'Conditional probability and Bayes\' theorem', covers: 'Conditional probability, independence, Bayes rule with examples' },
+    topic: {
+      title: "Conditional probability and Bayes' theorem",
+      covers: 'Conditional probability, independence, Bayes rule with examples',
+    },
   };
 
   it('searches YouTube for exactly one topic', () => {
     const url = youtubeSearchUrl('conditional probability bayes theorem explained');
-    expect(url).toBe('https://www.youtube.com/results?search_query=conditional%20probability%20bayes%20theorem%20explained');
+    expect(url).toBe(
+      'https://www.youtube.com/results?search_query=conditional%20probability%20bayes%20theorem%20explained'
+    );
   });
 
   it('builds a ChatGPT prompt about one topic, with the role, level, module and what it covers', () => {
@@ -32,7 +37,12 @@ describe('per-topic learn links', () => {
   });
 
   it('guides a capstone step without doing it for the student', () => {
-    const p = stepPrompt({ role: 'Digital marketer', project: 'Campaign plan', milestone: 'Research', step: { title: 'List five competitors', detail: 'Use public pages', done_when: 'A table of five' } });
+    const p = stepPrompt({
+      role: 'Digital marketer',
+      project: 'Campaign plan',
+      milestone: 'Research',
+      step: { title: 'List five competitors', detail: 'Use public pages', done_when: 'A table of five' },
+    });
     expect(p).toContain('step "List five competitors"');
     expect(p).toContain('It is done when: A table of five');
     expect(p).toContain('without doing it all for me');

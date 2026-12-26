@@ -85,7 +85,11 @@ export function createBackup(dbFilePath: string, label: string, now = new Date()
 
 export function pruneBackups(dbFilePath: string, keep = BACKUPS_KEPT): void {
   for (const b of listBackups(dbFilePath).slice(keep)) {
-    try { fs.unlinkSync(b.path); } catch { /* best effort */ }
+    try {
+      fs.unlinkSync(b.path);
+    } catch {
+      /* best effort */
+    }
   }
 }
 
@@ -102,8 +106,14 @@ export function openVerified(SQL: SqlJsStatic, filePath: string): Database | nul
   try {
     db = new SQL.Database(fs.readFileSync(filePath));
     if (checkIntegrity(db).ok) return db;
-  } catch { /* unreadable */ }
-  try { db?.close(); } catch { /* ignore */ }
+  } catch {
+    /* unreadable */
+  }
+  try {
+    db?.close();
+  } catch {
+    /* ignore */
+  }
   return null;
 }
 

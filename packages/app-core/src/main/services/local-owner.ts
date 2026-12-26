@@ -40,12 +40,19 @@ export function getLocalOwner(db: Database): string | null {
 }
 
 function setLocalOwner(db: Database, userId: string): void {
-  db.run(`INSERT INTO local_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [OWNER_KEY, userId]);
+  db.run(`INSERT INTO local_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [
+    OWNER_KEY,
+    userId,
+  ]);
 }
 
 function storedProfileEmail(db: Database): string {
   const r = db.exec(`SELECT email FROM master_profile WHERE id = 1`);
-  return r.length && r[0].values.length ? String(r[0].values[0][0] ?? '').trim().toLowerCase() : '';
+  return r.length && r[0].values.length
+    ? String(r[0].values[0][0] ?? '')
+        .trim()
+        .toLowerCase()
+    : '';
 }
 
 /**

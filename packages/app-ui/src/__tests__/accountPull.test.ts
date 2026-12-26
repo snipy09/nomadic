@@ -17,7 +17,9 @@ describe('pulling saved jobs from the account (desktop + phone)', () => {
   });
 
   it('reports a failed or signed-out pull as not pulled', async () => {
-    vi.stubGlobal('window', { api: { syncCloudData: vi.fn().mockResolvedValue({ success: false, error: 'No active online session to sync.' }) } });
+    vi.stubGlobal('window', {
+      api: { syncCloudData: vi.fn().mockResolvedValue({ success: false, error: 'No active online session to sync.' }) },
+    });
     await expect(pullAccountJobs(5)).resolves.toBe(false);
     resetAccountPullThrottle();
     vi.stubGlobal('window', { api: { syncCloudData: vi.fn().mockRejectedValue(new Error('offline')) } });

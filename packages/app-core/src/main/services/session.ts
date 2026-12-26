@@ -35,11 +35,15 @@ export function getActiveSyncSession(): { userId: string; sessionToken: string; 
 
 export function resolvePublicIp(): Promise<string> {
   return new Promise((resolve, reject) => {
-    https.get('https://api.ipify.org?format=text', (res) => {
-      let data = '';
-      res.on('data', (chunk) => { data += chunk; });
-      res.on('end', () => resolve(data.trim()));
-    }).on('error', reject);
+    https
+      .get('https://api.ipify.org?format=text', (res) => {
+        let data = '';
+        res.on('data', (chunk) => {
+          data += chunk;
+        });
+        res.on('end', () => resolve(data.trim()));
+      })
+      .on('error', reject);
   });
 }
 
@@ -63,13 +67,7 @@ export function startHeartbeatLoop(userId: string, sessionToken: string, deviceF
         log('[Heartbeat] Supabase not configured — skipping single-device check.');
         return;
       }
-      const result = await sendSessionHeartbeat(
-        supabase,
-        userId,
-        sessionToken,
-        clientIp,
-        deviceFingerprint
-      );
+      const result = await sendSessionHeartbeat(supabase, userId, sessionToken, clientIp, deviceFingerprint);
 
       sendToRenderer('heartbeat-status', {
         valid: result.valid,

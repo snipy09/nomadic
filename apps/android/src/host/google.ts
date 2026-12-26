@@ -25,14 +25,17 @@ export const GOOGLE_CANCELLED = 'Google sign-in was cancelled.';
 
 function randomNonce(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(24));
-  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
 }
 
 let running = false;
 
 export async function phoneGoogleSignIn(
   deps: GoogleDeps,
-  options: { forceTakeover?: boolean } = {},
+  options: { forceTakeover?: boolean } = {}
 ): Promise<{ success: boolean; error?: string }> {
   if (!deps.clientId) return { success: false, error: 'Google sign-in is not configured for this build.' };
   if (running) return { success: false, error: 'Google sign-in is already open.' };
@@ -45,8 +48,12 @@ export async function phoneGoogleSignIn(
     } catch (err: unknown) {
       const code = (err as { code?: string } | null)?.code;
       if (code === 'cancelled') return { success: false, error: GOOGLE_CANCELLED };
-      if (code === 'no_account') return { success: false, error: 'Add a Google account to this phone in Settings, then try again.' };
-      return { success: false, error: 'Google sign-in could not start on this phone. Sign in with email and password.' };
+      if (code === 'no_account')
+        return { success: false, error: 'Add a Google account to this phone in Settings, then try again.' };
+      return {
+        success: false,
+        error: 'Google sign-in could not start on this phone. Sign in with email and password.',
+      };
     }
     if (!idToken) return { success: false, error: 'Google did not return a sign-in.' };
     const result = await deps.signIn(idToken, { nonce, forceTakeover: Boolean(options.forceTakeover) });

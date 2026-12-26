@@ -24,10 +24,30 @@ fs.mkdirSync(path.join(www, '_harness'), { recursive: true });
 fs.cpSync(path.join(bench, 'fixtures'), www, { recursive: true });
 fs.cpSync(path.join(bench, 'profiles'), path.join(www, '_profiles'), { recursive: true });
 
-const common = { bundle: true, write: true, format: 'iife', platform: 'browser', target: ['chrome90'], logLevel: 'warning', legalComments: 'none' };
-await build({ ...common, entryPoints: [path.join(here, 'harness.ts')], outfile: path.join(www, '_harness/harness.js') });
-await build({ ...common, minify: true, entryPoints: [path.join(here, 'test-agent.ts')], outfile: path.join(www, '_harness/test-agent.js') });
-fs.writeFileSync(path.join(www, '_harness/index.html'), '<!doctype html><meta charset="utf-8"><title>Nomadic apply harness</title><script src="harness.js"></script>\n');
+const common = {
+  bundle: true,
+  write: true,
+  format: 'iife',
+  platform: 'browser',
+  target: ['chrome90'],
+  logLevel: 'warning',
+  legalComments: 'none',
+};
+await build({
+  ...common,
+  entryPoints: [path.join(here, 'harness.ts')],
+  outfile: path.join(www, '_harness/harness.js'),
+});
+await build({
+  ...common,
+  minify: true,
+  entryPoints: [path.join(here, 'test-agent.ts')],
+  outfile: path.join(www, '_harness/test-agent.js'),
+});
+fs.writeFileSync(
+  path.join(www, '_harness/index.html'),
+  '<!doctype html><meta charset="utf-8"><title>Nomadic apply harness</title><script src="harness.js"></script>\n'
+);
 
 const count = fs.readdirSync(www).filter((d) => !d.startsWith('_')).length;
 console.log(`android test assets: ${count} fixtures -> ${path.relative(process.cwd(), www)}`);

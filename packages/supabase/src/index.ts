@@ -113,7 +113,7 @@ export async function registerDeviceSession(
       ok: Boolean(row?.ok),
       conflict: Boolean(row?.conflict),
       activeDevice: row?.active_device ? String(row.active_device) : undefined,
-      reason: row?.reason ? String(row.reason) : undefined
+      reason: row?.reason ? String(row.reason) : undefined,
     };
   } catch (err: any) {
     console.error('Register Device Session Exception:', err);
@@ -137,7 +137,7 @@ export async function sendSessionHeartbeat(
       p_user_id: userId,
       p_session_token: sessionToken,
       p_client_ip: clientIp,
-      p_device_fingerprint: deviceFingerprint
+      p_device_fingerprint: deviceFingerprint,
     });
 
     if (error) {
@@ -173,7 +173,7 @@ export async function syncPullUserData(
     const { data, error } = await supabase.rpc('sync_pull_user_data', {
       p_user_id: userId,
       p_session_token: sessionToken,
-      p_device_fingerprint: deviceFingerprint
+      p_device_fingerprint: deviceFingerprint,
     });
 
     if (error) {
@@ -191,8 +191,8 @@ export async function syncPullUserData(
         profile: row.profile || null,
         applications: Array.isArray(row.applications) ? row.applications : [],
         savedJobs: Array.isArray(row.saved_jobs) ? row.saved_jobs : [],
-        resumes: Array.isArray(row.resumes) ? row.resumes : []
-      }
+        resumes: Array.isArray(row.resumes) ? row.resumes : [],
+      },
     };
   } catch (err: any) {
     return { ok: false, error: String(err?.message ?? err) };
@@ -214,7 +214,7 @@ export async function syncPushUserProfile(
       p_user_id: userId,
       p_session_token: sessionToken,
       p_device_fingerprint: deviceFingerprint,
-      p_profile: profile
+      p_profile: profile,
     });
 
     if (error) return { ok: false, error: error.message };
@@ -255,7 +255,7 @@ export async function syncPushApplication(
       p_title: app.title,
       p_apply_url: app.apply_url,
       p_status: app.status || 'applied',
-      p_mode: app.mode || 'autonomous'
+      p_mode: app.mode || 'autonomous',
     };
     // Optional fields (migration 010) are only sent when set.
     if (app.notes !== undefined) params.p_notes = app.notes;
@@ -286,7 +286,7 @@ export async function syncDeleteApplication(
       p_user_id: userId,
       p_session_token: sessionToken,
       p_device_fingerprint: deviceFingerprint,
-      p_apply_url: applyUrl
+      p_apply_url: applyUrl,
     });
 
     if (error) return { ok: false, error: error.message };
@@ -328,7 +328,7 @@ export async function syncPushSavedJob(
       p_salary: job.salary || null,
       p_source: job.source || null,
       p_score: job.score || 100,
-      p_description: job.description || null
+      p_description: job.description || null,
     });
 
     if (error) return { ok: false, error: error.message };
@@ -354,7 +354,7 @@ export async function syncRemoveSavedJob(
       p_user_id: userId,
       p_session_token: sessionToken,
       p_device_fingerprint: deviceFingerprint,
-      p_apply_url: applyUrl
+      p_apply_url: applyUrl,
     });
 
     if (error) return { ok: false, error: error.message };
@@ -367,7 +367,11 @@ export async function syncRemoveSavedJob(
 
 type SessionArgs = { p_user_id: string; p_session_token: string; p_device_fingerprint: string };
 
-async function callOkRpc(supabase: any, fn: string, params: SessionArgs & Record<string, unknown>): Promise<{ ok: boolean; error?: string }> {
+async function callOkRpc(
+  supabase: any,
+  fn: string,
+  params: SessionArgs & Record<string, unknown>
+): Promise<{ ok: boolean; error?: string }> {
   try {
     const { data, error } = await supabase.rpc(fn, params);
     if (error) return { ok: false, error: error.message };
@@ -494,7 +498,7 @@ export async function syncPushResume(
       p_target_role: resume.target_role || null,
       p_file_path: resume.file_path || null,
       p_resume_text: resume.resume_text || null,
-      p_is_default: Boolean(resume.is_default)
+      p_is_default: Boolean(resume.is_default),
     });
 
     if (error) return { ok: false, error: error.message };
@@ -520,7 +524,7 @@ export async function syncDeleteResume(
       p_user_id: userId,
       p_session_token: sessionToken,
       p_device_fingerprint: deviceFingerprint,
-      p_name: resumeName
+      p_name: resumeName,
     });
 
     if (error) return { ok: false, error: error.message };
@@ -685,7 +689,9 @@ export async function appReviewStatus(
     if (error) return { ok: false, due: false, error: error.message };
     const row = Array.isArray(data) ? data[0] : data;
     if (!row) return { ok: false, due: false, error: 'No response' };
-    return row.ok ? { ok: true, due: row.due === true } : { ok: false, due: false, error: row.error ?? 'Not available' };
+    return row.ok
+      ? { ok: true, due: row.due === true }
+      : { ok: false, due: false, error: row.error ?? 'Not available' };
   } catch (err: any) {
     return { ok: false, due: false, error: String(err?.message ?? err) };
   }

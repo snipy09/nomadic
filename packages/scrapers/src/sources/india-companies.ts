@@ -372,10 +372,11 @@ export const slugify = (name: string): string =>
 
 const FEED_SLUGS = new Set(COMPANIES.map((c) => c.slug));
 
-export const INDIA_COMPANIES: IndiaCompany[] = (Object.entries(GROUPS) as [CompanyCategory, Row[]][]).flatMap(([category, rows]) =>
-  rows
-    .map(([name, aliases = [], boardHints = []]) => ({ slug: slugify(name), name, category, aliases, boardHints }))
-    .filter((c) => !FEED_SLUGS.has(c.slug))
+export const INDIA_COMPANIES: IndiaCompany[] = (Object.entries(GROUPS) as [CompanyCategory, Row[]][]).flatMap(
+  ([category, rows]) =>
+    rows
+      .map(([name, aliases = [], boardHints = []]) => ({ slug: slugify(name), name, category, aliases, boardHints }))
+      .filter((c) => !FEED_SLUGS.has(c.slug))
 );
 
 /** Board slugs worth probing for a company: hints first, then the name squashed and hyphenated. */

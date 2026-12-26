@@ -36,7 +36,7 @@ export function getCandidateEmail(): string {
 /** The persisted `onboarding_completed` flag (0 when there is no row yet). */
 function readStoredOnboardingFlag(db: ReturnType<typeof getDb>): number {
   const res = db.exec('SELECT onboarding_completed FROM master_profile WHERE id = 1');
-  return res.length && res[0].values.length ? Number(res[0].values[0][0]) === 1 ? 1 : 0 : 0;
+  return res.length && res[0].values.length ? (Number(res[0].values[0][0]) === 1 ? 1 : 0) : 0;
 }
 
 /** Onboarding counts as done only once a save persisted the flag. */
@@ -141,9 +141,16 @@ export function upsertMasterProfile(p: ProfileColumns): void {
 
 /** Business logic behind the `save-master-profile` channel. */
 export function saveMasterProfile(p: Record<string, unknown>): { success: boolean } {
-  const onboardingVal = p.onboarding_completed !== undefined
-    ? (p.onboarding_completed ? 1 : 0)
-    : (p.onboardingCompleted !== undefined ? (p.onboardingCompleted ? 1 : 0) : readStoredOnboardingFlag(getDb()));
+  const onboardingVal =
+    p.onboarding_completed !== undefined
+      ? p.onboarding_completed
+        ? 1
+        : 0
+      : p.onboardingCompleted !== undefined
+        ? p.onboardingCompleted
+          ? 1
+          : 0
+        : readStoredOnboardingFlag(getDb());
 
   upsertMasterProfile({
     first_name: (p.firstName as string) ?? (p.first_name as string) ?? null,
@@ -159,7 +166,10 @@ export function saveMasterProfile(p: Record<string, unknown>): { success: boolea
     // The SMTP password is owned by Outreach → Email account; a profile save keeps it.
     smtp_password: readSecret('smtp_password'),
     resume_text: (p.resumeText as string) ?? (p.resume_text as string) ?? null,
-    custom_answers_json: (p.customAnswersJson as string) ?? (p.custom_answers_json as string) ?? (p.customAnswers ? JSON.stringify(p.customAnswers) : null),
+    custom_answers_json:
+      (p.customAnswersJson as string) ??
+      (p.custom_answers_json as string) ??
+      (p.customAnswers ? JSON.stringify(p.customAnswers) : null),
     onboarding_completed: onboardingVal,
     desired_title: (p.desiredTitle as string) ?? (p.desired_title as string) ?? null,
     tech_stack: (p.techStack as string) ?? (p.tech_stack as string) ?? null,
@@ -172,38 +182,44 @@ export function saveMasterProfile(p: Record<string, unknown>): { success: boolea
   if (active) {
     const supabase = getAnonSupabase();
     if (supabase) {
-      const customAnswersObj = p.customAnswers || (p.custom_answers_json ? (() => {
-        try { return typeof p.custom_answers_json === 'string' ? JSON.parse(p.custom_answers_json) : p.custom_answers_json; } catch { return {}; }
-      })() : {});
+      const customAnswersObj =
+        p.customAnswers ||
+        (p.custom_answers_json
+          ? (() => {
+              try {
+                return typeof p.custom_answers_json === 'string'
+                  ? JSON.parse(p.custom_answers_json)
+                  : p.custom_answers_json;
+              } catch {
+                return {};
+              }
+            })()
+          : {});
 
-      syncPushUserProfile(
-        supabase,
-        active.userId,
-        active.sessionToken,
-        active.deviceFingerprint,
-        {
-          first_name: (p.firstName as string) ?? (p.first_name as string) ?? null,
-          last_name: (p.lastName as string) ?? (p.last_name as string) ?? null,
-          phone: (p.phone as string) ?? null,
-          linkedin: (p.linkedin as string) ?? (p.linkedin_url as string) ?? null,
-          github: (p.github as string) ?? (p.github_url as string) ?? null,
-          sponsorship: (p.sponsorship as string) ?? 'No',
-          desired_salary: (p.desiredSalary as string) ?? (p.desired_salary as string) ?? null,
-          notice_period: (p.noticePeriod as string) ?? (p.notice_period as string) ?? null,
-          // API keys and the SMTP password stay on this computer (OS keychain); they are never uploaded.
-          groq_api_key: null,
-          smtp_password: null,
-          resume_text: (p.resumeText as string) ?? (p.resume_text as string) ?? null,
-          custom_answers_json: customAnswersObj as Record<string, unknown>,
-          onboarding_completed: Boolean(onboardingVal),
-          desired_title: (p.desiredTitle as string) ?? (p.desired_title as string) ?? null,
-          tech_stack: (p.techStack as string) ?? (p.tech_stack as string) ?? null,
-        }
-      ).then((res) => {
-        if (res.ok) {
-          log('[Cloud Sync] Master profile backup synchronized to Supabase cloud ✓');
-        }
-      }).catch(() => {});
+      syncPushUserProfile(supabase, active.userId, active.sessionToken, active.deviceFingerprint, {
+        first_name: (p.firstName as string) ?? (p.first_name as string) ?? null,
+        last_name: (p.lastName as string) ?? (p.last_name as string) ?? null,
+        phone: (p.phone as string) ?? null,
+        linkedin: (p.linkedin as string) ?? (p.linkedin_url as string) ?? null,
+        github: (p.github as string) ?? (p.github_url as string) ?? null,
+        sponsorship: (p.sponsorship as string) ?? 'No',
+        desired_salary: (p.desiredSalary as string) ?? (p.desired_salary as string) ?? null,
+        notice_period: (p.noticePeriod as string) ?? (p.notice_period as string) ?? null,
+        // API keys and the SMTP password stay on this computer (OS keychain); they are never uploaded.
+        groq_api_key: null,
+        smtp_password: null,
+        resume_text: (p.resumeText as string) ?? (p.resume_text as string) ?? null,
+        custom_answers_json: customAnswersObj as Record<string, unknown>,
+        onboarding_completed: Boolean(onboardingVal),
+        desired_title: (p.desiredTitle as string) ?? (p.desired_title as string) ?? null,
+        tech_stack: (p.techStack as string) ?? (p.tech_stack as string) ?? null,
+      })
+        .then((res) => {
+          if (res.ok) {
+            log('[Cloud Sync] Master profile backup synchronized to Supabase cloud ✓');
+          }
+        })
+        .catch(() => {});
     }
   }
 
@@ -230,7 +246,7 @@ function readResumesForAutomation(): AutomationResume[] {
   let resumesList: AutomationResume[] = [];
   if (resumeResults.length) {
     const rCols = resumeResults[0].columns;
-    resumesList = resumeResults[0].values.map(r => {
+    resumesList = resumeResults[0].values.map((r) => {
       const obj = Object.fromEntries(rCols.map((c, i) => [c, r[i]]));
       return {
         name: String(obj['name'] ?? ''),
@@ -249,7 +265,7 @@ function readCachedFormAnswers(logCount: boolean): Record<string, string> {
   try {
     const ca = db.exec('SELECT question_key, answer_text FROM cached_form_answers');
     if (ca.length && ca[0].values.length) {
-      ca[0].values.forEach(v => {
+      ca[0].values.forEach((v) => {
         cachedAnswersMap[String(v[0])] = String(v[1]);
       });
     }
@@ -268,7 +284,9 @@ export function buildAutomationProfile(opts: { logCachedAnswers: boolean }): Mas
   if (!profileRaw) return null;
 
   let stored: Record<string, unknown> | null = null;
-  try { stored = JSON.parse(String(profileRaw['custom_answers_json'] ?? 'null')); } catch {}
+  try {
+    stored = JSON.parse(String(profileRaw['custom_answers_json'] ?? 'null'));
+  } catch {}
   const { extras, answers } = splitProfileExtras(stored && typeof stored === 'object' ? stored : null);
   const years = extras.yearsOfExperience !== undefined ? Number(extras.yearsOfExperience) : NaN;
   const location = extras.location ?? '';
@@ -287,20 +305,20 @@ export function buildAutomationProfile(opts: { logCachedAnswers: boolean }): Mas
     country: extras.country,
     portfolio: extras.portfolio,
     yearsOfExperience: Number.isFinite(years) && years >= 0 ? years : undefined,
-    firstName:    String(profileRaw['first_name'] ?? ''),
-    lastName:     String(profileRaw['last_name'] ?? ''),
-    email:        String(profileRaw['email'] ?? ''),
-    phone:        String(profileRaw['phone'] ?? ''),
-    linkedin:     String(profileRaw['linkedin'] ?? ''),
-    github:       String(profileRaw['github'] ?? ''),
-    sponsorship:  String(profileRaw['sponsorship'] ?? ''),
-    salary:       String(profileRaw['desired_salary'] ?? ''),
+    firstName: String(profileRaw['first_name'] ?? ''),
+    lastName: String(profileRaw['last_name'] ?? ''),
+    email: String(profileRaw['email'] ?? ''),
+    phone: String(profileRaw['phone'] ?? ''),
+    linkedin: String(profileRaw['linkedin'] ?? ''),
+    github: String(profileRaw['github'] ?? ''),
+    sponsorship: String(profileRaw['sponsorship'] ?? ''),
+    salary: String(profileRaw['desired_salary'] ?? ''),
     noticePeriod: String(profileRaw['notice_period'] ?? ''),
     // No groqApiKey: open-ended answers go through the Nomadic AI proxy (AutoApplyEngine.llm).
-    summaryText:  String(profileRaw['resume_text'] ?? ''),
+    summaryText: String(profileRaw['resume_text'] ?? ''),
     desiredTitle: String(profileRaw['desired_title'] ?? ''),
-    techStack:    String(profileRaw['tech_stack'] ?? ''),
-    resumes:      readResumesForAutomation(),
+    techStack: String(profileRaw['tech_stack'] ?? ''),
+    resumes: readResumesForAutomation(),
     customAnswers: stored ? custom : undefined,
     // Only answers the candidate wrote during review are remembered (see form-answers.ts); model-written
     // answers are company-specific and are drafted fresh for every form.

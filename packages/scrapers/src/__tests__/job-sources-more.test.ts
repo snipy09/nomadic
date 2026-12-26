@@ -7,7 +7,15 @@ import { PoliteFetcher } from '../feed/http.js';
 import { parseJob } from '../job-schema.js';
 import { runPipeline } from '../pipeline/run.js';
 import { fetchAdzuna, normalizeAdzunaJob } from '../sources/adzuna.js';
-import { discoverBoards, feedCompanies, formatDiscoverySummary, loadDiscoveredBoards, mergeBoards, probeBoard, type DiscoveredBoard } from '../sources/boards.js';
+import {
+  discoverBoards,
+  feedCompanies,
+  formatDiscoverySummary,
+  loadDiscoveredBoards,
+  mergeBoards,
+  probeBoard,
+  type DiscoveredBoard,
+} from '../sources/boards.js';
 import { fetchCareersJobs, openingToCandidate } from '../sources/careers-jobs.js';
 import { INDIA_COMPANIES, boardSlugsFor, slugify } from '../sources/india-companies.js';
 import type { SourceDefinition } from '../sources/registry.js';
@@ -24,7 +32,10 @@ function jsonFetch(routes: Record<string, (url: string) => { status?: number; bo
     const key = Object.keys(routes).find((k) => url.startsWith(k));
     if (!key) return new Response('not found', { status: 404 });
     const r = routes[key](url);
-    return new Response(JSON.stringify(r.body), { status: r.status ?? 200, headers: { 'Content-Type': 'application/json' } });
+    return new Response(JSON.stringify(r.body), {
+      status: r.status ?? 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
   };
   return { fetchImpl, calls };
 }
@@ -63,7 +74,15 @@ describe('India company list', () => {
 
 describe('discovered boards', () => {
   it('merges built-in and discovered boards once per board id', () => {
-    const merged = mergeBoards([{ name: 'Meesho', boardId: 'meesho' }], [board({ board: 'Meesho' }), board({ slug: 'cred', name: 'CRED', board: 'cred' }), board({ ats: 'ashby', board: 'zepto' })], 'lever');
+    const merged = mergeBoards(
+      [{ name: 'Meesho', boardId: 'meesho' }],
+      [
+        board({ board: 'Meesho' }),
+        board({ slug: 'cred', name: 'CRED', board: 'cred' }),
+        board({ ats: 'ashby', board: 'zepto' }),
+      ],
+      'lever'
+    );
     expect(merged).toEqual([
       { name: 'Meesho', boardId: 'meesho' },
       { name: 'CRED', boardId: 'cred' },
@@ -73,11 +92,22 @@ describe('discovered boards', () => {
   it('fills famous companies without a listing and adds new companies with their best board', () => {
     const list = feedCompanies([
       board({ slug: 'razorpay', name: 'Razorpay', category: 'fintech', ats: 'lever', board: 'razorpay', indiaJobs: 2 }),
-      board({ slug: 'razorpay', name: 'Razorpay', category: 'fintech', ats: 'greenhouse', board: 'razorpaysoftware', indiaJobs: 9 }),
+      board({
+        slug: 'razorpay',
+        name: 'Razorpay',
+        category: 'fintech',
+        ats: 'greenhouse',
+        board: 'razorpaysoftware',
+        indiaJobs: 9,
+      }),
       board({ slug: 'acme', ats: 'ashby', board: 'acme' }),
     ]);
     expect(list.find((c) => c.slug === 'razorpay')?.careers).toEqual({ kind: 'greenhouse', board: 'razorpaysoftware' });
-    expect(list.find((c) => c.slug === 'acme')).toMatchObject({ name: 'Acme', careersUrl: 'https://jobs.ashbyhq.com/acme', careers: { kind: 'ashby', board: 'acme' } });
+    expect(list.find((c) => c.slug === 'acme')).toMatchObject({
+      name: 'Acme',
+      careersUrl: 'https://jobs.ashbyhq.com/acme',
+      careers: { kind: 'ashby', board: 'acme' },
+    });
     // A famous company that already has a listing keeps it.
     expect(list.find((c) => c.slug === 'amazon')?.careers).toEqual({ kind: 'amazon' });
   });
@@ -94,10 +124,23 @@ describe('discovered boards', () => {
 
   it('probes each ATS and counts India-open jobs; SmartRecruiters must name the same company', async () => {
     const { fetchImpl } = jsonFetch({
-      'https://boards-api.greenhouse.io/v1/boards/acme/jobs': () => ({ body: { jobs: [{ location: { name: 'Bengaluru, India' } }, { location: { name: 'London' } }] } }),
-      'https://api.lever.co/v0/postings/acme': () => ({ body: [{ categories: { location: 'Remote' }, workplaceType: 'remote' }] }),
-      'https://api.ashbyhq.com/posting-api/job-board/acme': () => ({ body: { jobs: [{ location: 'Pune', isListed: true }, { location: 'Pune', isListed: false }] } }),
-      'https://api.smartrecruiters.com/v1/companies/acme/postings': () => ({ body: { totalFound: 4, content: [{ company: { identifier: 'OtherCo' } }] } }),
+      'https://boards-api.greenhouse.io/v1/boards/acme/jobs': () => ({
+        body: { jobs: [{ location: { name: 'Bengaluru, India' } }, { location: { name: 'London' } }] },
+      }),
+      'https://api.lever.co/v0/postings/acme': () => ({
+        body: [{ categories: { location: 'Remote' }, workplaceType: 'remote' }],
+      }),
+      'https://api.ashbyhq.com/posting-api/job-board/acme': () => ({
+        body: {
+          jobs: [
+            { location: 'Pune', isListed: true },
+            { location: 'Pune', isListed: false },
+          ],
+        },
+      }),
+      'https://api.smartrecruiters.com/v1/companies/acme/postings': () => ({
+        body: { totalFound: 4, content: [{ company: { identifier: 'OtherCo' } }] },
+      }),
     });
     const http = new PoliteFetcher({ fetchImpl, sleep: noSleep });
     expect(await probeBoard(http, 'greenhouse', 'acme')).toEqual({ total: 2, india: 1 });
@@ -108,9 +151,15 @@ describe('discovered boards', () => {
   });
 
   it('reads the hosted Ashby board page when the posting API cannot be read', async () => {
-    const appData = (jobBoard: unknown) => `<html><script>window.__appData = ${JSON.stringify({ jobBoard })};</script></html>`;
+    const appData = (jobBoard: unknown) =>
+      `<html><script>window.__appData = ${JSON.stringify({ jobBoard })};</script></html>`;
     const pages: Record<string, string> = {
-      gamma: appData({ jobPostings: [{ id: 'a1', title: 'SWE', locationName: 'Bengaluru', secondaryLocations: [] }, { id: 'a2', title: 'PM', locationName: 'London' }] }),
+      gamma: appData({
+        jobPostings: [
+          { id: 'a1', title: 'SWE', locationName: 'Bengaluru', secondaryLocations: [] },
+          { id: 'a2', title: 'PM', locationName: 'London' },
+        ],
+      }),
       ghost: appData(null),
     };
     const fetchImpl = async (url: string) => {
@@ -118,7 +167,9 @@ describe('discovered boards', () => {
       if (u.pathname === '/robots.txt') return new Response('', { status: 404 });
       if (u.host === 'api.ashbyhq.com') return new Response('{}', { status: 500 });
       const page = pages[u.pathname.slice(1)];
-      return page ? new Response(page, { status: 200, headers: { 'Content-Type': 'text/html' } }) : new Response('', { status: 404 });
+      return page
+        ? new Response(page, { status: 200, headers: { 'Content-Type': 'text/html' } })
+        : new Response('', { status: 404 });
     };
     const http = new PoliteFetcher({ fetchImpl, sleep: noSleep, minDelayMs: 0 });
     expect(await probeBoard(http, 'ashby', 'gamma')).toEqual({ total: 2, india: 1 });
@@ -129,7 +180,9 @@ describe('discovered boards', () => {
   it('keeps boards with India jobs, drops ones without, and keeps a known board it could not reach', async () => {
     const { fetchImpl } = jsonFetch({
       'https://api.lever.co/v0/postings/acme': () => ({ body: [{ categories: { location: 'Hyderabad' } }] }),
-      'https://boards-api.greenhouse.io/v1/boards/zeta/jobs': () => ({ body: { jobs: [{ location: { name: 'New York' } }] } }),
+      'https://boards-api.greenhouse.io/v1/boards/zeta/jobs': () => ({
+        body: { jobs: [{ location: { name: 'New York' } }] },
+      }),
       'https://api.ashbyhq.com/posting-api/job-board/beta': () => ({ status: 500, body: {} }),
       'https://jobs.ashbyhq.com/beta': () => ({ status: 500, body: {} }),
     });
@@ -156,14 +209,23 @@ describe('board discovery and robots.txt', () => {
       calls.push(url);
       const u = new URL(url);
       if (u.pathname === '/robots.txt') {
-        return new Response(u.host === 'api.smartrecruiters.com' ? 'User-agent: LinkedInBot\nAllow: /\n\nUser-agent: *\nDisallow: /\n' : '', {
-          status: u.host === 'api.smartrecruiters.com' ? 200 : 404,
-        });
+        return new Response(
+          u.host === 'api.smartrecruiters.com'
+            ? 'User-agent: LinkedInBot\nAllow: /\n\nUser-agent: *\nDisallow: /\n'
+            : '',
+          {
+            status: u.host === 'api.smartrecruiters.com' ? 200 : 404,
+          }
+        );
       }
       return new Response('not found', { status: 404 });
     };
     const http = new PoliteFetcher({ fetchImpl, sleep: noSleep, minDelayMs: 0 });
-    const candidates = ['alpha', 'bravo', 'charlie', 'delta'].map((slug) => ({ slug, name: slug, category: 'product' as const }));
+    const candidates = ['alpha', 'bravo', 'charlie', 'delta'].map((slug) => ({
+      slug,
+      name: slug,
+      category: 'product' as const,
+    }));
     const report = await discoverBoards({
       http,
       now: NOW,
@@ -209,15 +271,27 @@ describe('Unstop jobs', () => {
 
   it('marks internships and work from home', () => {
     const job = normalizeUnstopJob({ ...item, region: 'online', jobDetail: {} }, 'internships', NOW)!;
-    expect(job).toMatchObject({ employmentType: 'internship', remote: true, location: 'India (work from home)', sourceJobId: 'internships:991' });
+    expect(job).toMatchObject({
+      employmentType: 'internship',
+      remote: true,
+      location: 'India (work from home)',
+      sourceJobId: 'internships:991',
+    });
   });
 
   it('pages both kinds and skips listings whose applications closed', async () => {
     const { fetchImpl, calls } = jsonFetch({
       'https://unstop.com/api/public/opportunity/search-result?opportunity=jobs': () => ({
-        body: { data: { data: [item, { ...item, id: 992, regnRequirements: { end_regn_dt: '2026-09-01T00:00:00Z' } }], last_page: 1 } },
+        body: {
+          data: {
+            data: [item, { ...item, id: 992, regnRequirements: { end_regn_dt: '2026-09-01T00:00:00Z' } }],
+            last_page: 1,
+          },
+        },
       }),
-      'https://unstop.com/api/public/opportunity/search-result?opportunity=internships': () => ({ body: { data: { data: [], last_page: 1 } } }),
+      'https://unstop.com/api/public/opportunity/search-result?opportunity=internships': () => ({
+        body: { data: { data: [], last_page: 1 } },
+      }),
     });
     const jobs = await fetchUnstopJobs(fetchImpl, { maxPages: 3, now: NOW, warn: () => undefined });
     expect(jobs.map((j) => j.sourceJobId)).toEqual(['jobs:991']);
@@ -241,8 +315,19 @@ describe('Adzuna', () => {
   };
 
   it('keeps stated salaries and drops Adzuna estimates', () => {
-    expect(normalizeAdzunaJob(item, NOW)).toMatchObject({ title: 'Graduate Engineer Trainee', salaryMin: 300000, salaryMax: 450000, salaryCurrency: 'INR', salaryPeriod: 'year', employmentType: 'full_time' });
-    expect(normalizeAdzunaJob({ ...item, salary_is_predicted: '1' }, NOW)).toMatchObject({ salaryMin: null, salaryMax: null, salaryCurrency: null });
+    expect(normalizeAdzunaJob(item, NOW)).toMatchObject({
+      title: 'Graduate Engineer Trainee',
+      salaryMin: 300000,
+      salaryMax: 450000,
+      salaryCurrency: 'INR',
+      salaryPeriod: 'year',
+      employmentType: 'full_time',
+    });
+    expect(normalizeAdzunaJob({ ...item, salary_is_predicted: '1' }, NOW)).toMatchObject({
+      salaryMin: null,
+      salaryMax: null,
+      salaryCurrency: null,
+    });
     expect(parseJob(normalizeAdzunaJob(item, NOW)).ok).toBe(true);
   });
 
@@ -253,13 +338,33 @@ describe('Adzuna', () => {
       return new Response(JSON.stringify({ results: [item] }), { status: 200 });
     };
     const warnings: string[] = [];
-    const jobs = await fetchAdzuna(ok, { appId: 'id', appKey: 'key', maxCalls: 3, pagesPerQuery: 2, now: NOW, warn: (m) => warnings.push(m), sleep: noSleep });
+    const jobs = await fetchAdzuna(ok, {
+      appId: 'id',
+      appKey: 'key',
+      maxCalls: 3,
+      pagesPerQuery: 2,
+      now: NOW,
+      warn: (m) => warnings.push(m),
+      sleep: noSleep,
+    });
     expect(jobs).toHaveLength(1);
     expect(urls).toHaveLength(3);
-    expect(urls[0]).toMatch(/^https:\/\/api\.adzuna\.com\/v1\/api\/jobs\/in\/search\/1\?category=it-jobs&app_id=id&app_key=key/);
+    expect(urls[0]).toMatch(
+      /^https:\/\/api\.adzuna\.com\/v1\/api\/jobs\/in\/search\/1\?category=it-jobs&app_id=id&app_key=key/
+    );
     expect(warnings[0]).toMatch(/ADZUNA_MAX_CALLS/);
     const denied = async () => new Response('{}', { status: 401 });
-    await expect(fetchAdzuna(denied, { appId: 'id', appKey: 'bad', maxCalls: 5, pagesPerQuery: 1, now: NOW, warn: () => undefined, sleep: noSleep })).rejects.toThrow(/HTTP 401/);
+    await expect(
+      fetchAdzuna(denied, {
+        appId: 'id',
+        appKey: 'bad',
+        maxCalls: 5,
+        pagesPerQuery: 1,
+        now: NOW,
+        warn: () => undefined,
+        sleep: noSleep,
+      })
+    ).rejects.toThrow(/HTTP 401/);
   });
 });
 
@@ -276,19 +381,37 @@ describe('company careers on the job board', () => {
       typeHint: null,
       levelHint: null,
     });
-    expect(job).toMatchObject({ source: 'careers', sourceJobId: 'amazon:/jobs/123', company: 'Amazon', employmentType: 'internship' });
+    expect(job).toMatchObject({
+      source: 'careers',
+      sourceJobId: 'amazon:/jobs/123',
+      company: 'Amazon',
+      employmentType: 'internship',
+    });
     expect(parseJob(job).ok).toBe(true);
   });
 
   it('reads only careers kinds the ATS sources do not cover, and reports a failing site', async () => {
     const { fetchImpl } = jsonFetch({
-      'https://api.smartrecruiters.com/v1/companies/Visa/postings': () => ({ body: { totalFound: 1, content: [{ id: 'v1', name: 'Analyst', location: { city: 'Bengaluru', country: 'in' } }] } }),
+      'https://api.smartrecruiters.com/v1/companies/Visa/postings': () => ({
+        body: {
+          totalFound: 1,
+          content: [{ id: 'v1', name: 'Analyst', location: { city: 'Bengaluru', country: 'in' } }],
+        },
+      }),
     });
-    const visa = { ...COMPANIES.find((c) => c.slug === 'visa')!, careers: { kind: 'smartrecruiters' as const, company: 'Visa' } };
+    const visa = {
+      ...COMPANIES.find((c) => c.slug === 'visa')!,
+      careers: { kind: 'smartrecruiters' as const, company: 'Visa' },
+    };
     const stripe = COMPANIES.find((c) => c.slug === 'stripe')!;
     const broken = { ...visa, slug: 'broken', careers: { kind: 'smartrecruiters' as const, company: 'Broken' } };
     const warnings: string[] = [];
-    const jobs = await fetchCareersJobs(fetchImpl, { companies: [visa, stripe, broken], maxPages: 2, now: NOW, warn: (m) => warnings.push(m) });
+    const jobs = await fetchCareersJobs(fetchImpl, {
+      companies: [visa, stripe, broken],
+      maxPages: 2,
+      now: NOW,
+      warn: (m) => warnings.push(m),
+    });
     expect(jobs.map((j) => j.sourceJobId)).toEqual(['visa:v1']);
     expect(warnings.some((w) => w.startsWith('broken:'))).toBe(true);
   });
@@ -298,17 +421,41 @@ describe('company careers on the job board', () => {
     const fetchImpl = async (url: string) => {
       calls.push(url);
       const u = new URL(url);
-      if (u.pathname === '/robots.txt') return new Response(u.host === 'api.smartrecruiters.com' ? 'User-agent: *\nDisallow: /\n' : '', { status: u.host === 'api.smartrecruiters.com' ? 200 : 404 });
-      return new Response(JSON.stringify({ hits: 1, jobs: [{ id_icims: '9', title: 'SDE', job_path: '/en/jobs/9/sde', normalized_location: 'Bengaluru, KA, IND' }] }), { status: 200 });
+      if (u.pathname === '/robots.txt')
+        return new Response(u.host === 'api.smartrecruiters.com' ? 'User-agent: *\nDisallow: /\n' : '', {
+          status: u.host === 'api.smartrecruiters.com' ? 200 : 404,
+        });
+      return new Response(
+        JSON.stringify({
+          hits: 1,
+          jobs: [
+            { id_icims: '9', title: 'SDE', job_path: '/en/jobs/9/sde', normalized_location: 'Bengaluru, KA, IND' },
+          ],
+        }),
+        { status: 200 }
+      );
     };
-    const sr = (slug: string) => ({ ...COMPANIES.find((c) => c.slug === 'visa')!, slug, careers: { kind: 'smartrecruiters' as const, company: slug } });
+    const sr = (slug: string) => ({
+      ...COMPANIES.find((c) => c.slug === 'visa')!,
+      slug,
+      careers: { kind: 'smartrecruiters' as const, company: slug },
+    });
     const amazon = COMPANIES.find((c) => c.slug === 'amazon')!;
     const warnings: string[] = [];
     const complete: string[] = [];
-    await fetchCareersJobs(fetchImpl, { companies: [sr('one'), sr('two'), sr('three'), amazon], maxPages: 2, now: NOW, warn: (m) => warnings.push(m), complete: (p) => complete.push(p), concurrency: 1 });
+    await fetchCareersJobs(fetchImpl, {
+      companies: [sr('one'), sr('two'), sr('three'), amazon],
+      maxPages: 2,
+      now: NOW,
+      warn: (m) => warnings.push(m),
+      complete: (p) => complete.push(p),
+      concurrency: 1,
+    });
     expect(complete).toEqual(['amazon:']);
     expect(calls.filter((c) => c.includes('smartrecruiters'))).toEqual(['https://api.smartrecruiters.com/robots.txt']);
-    expect(warnings).toContain('smartrecruiters: robots.txt disallows its API; 2 more smartrecruiters companies skipped');
+    expect(warnings).toContain(
+      'smartrecruiters: robots.txt disallows its API; 2 more smartrecruiters companies skipped'
+    );
   });
 });
 

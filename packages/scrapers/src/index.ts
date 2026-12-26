@@ -27,7 +27,7 @@ export {
   type ScrapeRunRow,
   type RecentRunsOptions,
   type RawJob,
-  type InternshalaJob
+  type InternshalaJob,
 };
 
 export interface ScoredJob extends RawJob {
@@ -47,24 +47,65 @@ function isIndiaJob(j: RawJob): boolean {
   const comp = (j.company || '').toLowerCase();
   const title = (j.title || '').toLowerCase();
   const desc = (j.description || '').toLowerCase();
-  
+
   const indiaKeywords = [
-    'india', 'bengaluru', 'bangalore', 'hyderabad', 'pune', 'mumbai',
-    'delhi', 'ncr', 'gurgaon', 'gurugram', 'noida', 'chennai', 'kolkata',
-    'ahmedabad', 'in-remote', 'remote (india)', 'remote, india', 'india-remote',
-    'in, remote', 'remote - india', 'ind'
+    'india',
+    'bengaluru',
+    'bangalore',
+    'hyderabad',
+    'pune',
+    'mumbai',
+    'delhi',
+    'ncr',
+    'gurgaon',
+    'gurugram',
+    'noida',
+    'chennai',
+    'kolkata',
+    'ahmedabad',
+    'in-remote',
+    'remote (india)',
+    'remote, india',
+    'india-remote',
+    'in, remote',
+    'remote - india',
+    'ind',
   ];
-  
+
   const indianCompanies = [
-    'razorpay', 'swiggy', 'zomato', 'cred', 'meesho', 'groww', 'flipkart',
-    'phonepe', 'zepto', 'postman', 'inmobi', 'urban company', 'browserstack',
-    'freshworks', 'zoho', 'hasura', 'juspay', 'zeta', 'clevertap', 'paytm',
-    'ola', 'zerodha', 'khatabook', 'dream11', 'sharechat', 'angelone', 'lenskart', 'nykaa'
+    'razorpay',
+    'swiggy',
+    'zomato',
+    'cred',
+    'meesho',
+    'groww',
+    'flipkart',
+    'phonepe',
+    'zepto',
+    'postman',
+    'inmobi',
+    'urban company',
+    'browserstack',
+    'freshworks',
+    'zoho',
+    'hasura',
+    'juspay',
+    'zeta',
+    'clevertap',
+    'paytm',
+    'ola',
+    'zerodha',
+    'khatabook',
+    'dream11',
+    'sharechat',
+    'angelone',
+    'lenskart',
+    'nykaa',
   ];
 
   return (
-    indiaKeywords.some(k => loc.includes(k) || title.includes(k) || desc.includes(k)) ||
-    indianCompanies.some(c => comp.includes(c))
+    indiaKeywords.some((k) => loc.includes(k) || title.includes(k) || desc.includes(k)) ||
+    indianCompanies.some((c) => comp.includes(c))
   );
 }
 
@@ -93,18 +134,15 @@ function isInternshalaJob(j: RawJob): boolean {
   );
 }
 
-export async function runAllScrapers(
-  profile?: Record<string, unknown>
-): Promise<ScoredJob[]> {
-  console.log('[Scraper Pipeline] Starting All High-Throughput Scraper Engines (India-First, ATS, Internshala, Remote)...');
+export async function runAllScrapers(profile?: Record<string, unknown>): Promise<ScoredJob[]> {
+  console.log(
+    '[Scraper Pipeline] Starting All High-Throughput Scraper Engines (India-First, ATS, Internshala, Remote)...'
+  );
 
   const profileKeywords = extractProfileKeywords(profile);
 
   const withTimeout = <T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> => {
-    return Promise.race([
-      promise,
-      new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms))
-    ]);
+    return Promise.race([promise, new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms))]);
   };
 
   const TOP_RSS_FEEDS = [
@@ -114,9 +152,21 @@ export async function runAllScrapers(
 
   const [atsJobs, internshalaJobs, naukriJobs, indeedJobs, webJobs, nicheJobs, rssJobs] = await Promise.all([
     withTimeout(scrapeAtsApis(), 35000, []),
-    withTimeout(scrapeInternshala().catch(() => []), 15000, []),
-    withTimeout(scrapeNaukriIndia().catch(() => []), 10000, []),
-    withTimeout(scrapeIndeedIndia().catch(() => []), 10000, []),
+    withTimeout(
+      scrapeInternshala().catch(() => []),
+      15000,
+      []
+    ),
+    withTimeout(
+      scrapeNaukriIndia().catch(() => []),
+      10000,
+      []
+    ),
+    withTimeout(
+      scrapeIndeedIndia().catch(() => []),
+      10000,
+      []
+    ),
     withTimeout(scrapeWebSearchIndexes(['react', 'typescript', 'python', 'intern', 'bangalore', 'india']), 10000, []),
     withTimeout(scrapeNicheBoards(), 10000, []),
     withTimeout(scrapeAggregatorsAndRss(TOP_RSS_FEEDS), 10000, []),
@@ -131,7 +181,15 @@ export async function runAllScrapers(
   const safeRss = Array.isArray(rssJobs) ? rssJobs : [];
 
   // Exclude LinkedIn positions strictly per directive
-  const allJobs = [...safeAts, ...safeInternshala, ...safeNaukri, ...safeIndeed, ...safeWeb, ...safeNiche, ...safeRss].filter(j => {
+  const allJobs = [
+    ...safeAts,
+    ...safeInternshala,
+    ...safeNaukri,
+    ...safeIndeed,
+    ...safeWeb,
+    ...safeNiche,
+    ...safeRss,
+  ].filter((j) => {
     const src = (j.source || '').toLowerCase();
     const url = (j.applyUrl || '').toLowerCase();
     return !src.includes('linkedin') && !url.includes('linkedin.com');
@@ -194,7 +252,10 @@ export async function runAllScrapers(
     }
 
     // 4. Fill any remaining capacity from remaining pools
-    while (addedInRound < 10 && (indiaPool.length > 0 || remotePool.length > 0 || internshalaPool.length > 0 || otherPool.length > 0)) {
+    while (
+      addedInRound < 10 &&
+      (indiaPool.length > 0 || remotePool.length > 0 || internshalaPool.length > 0 || otherPool.length > 0)
+    ) {
       if (indiaPool.length > 0) orderedJobs.push(indiaPool.shift()!);
       else if (remotePool.length > 0) orderedJobs.push(remotePool.shift()!);
       else if (internshalaPool.length > 0) orderedJobs.push(internshalaPool.shift()!);
@@ -219,7 +280,7 @@ export async function runAllScrapers(
 
   console.log(
     `[Scraper Pipeline] India-First Optimization Complete: ${orderedJobs.length} positions composed ` +
-    `(India Priority + At least 4 Remote/10 + Internshala).`
+      `(India Priority + At least 4 Remote/10 + Internshala).`
   );
 
   // Auto-push scraped jobs to Supabase if connected
@@ -236,14 +297,14 @@ export async function runAllScrapers(
         job_hash: j.jobHash,
         salary_range: (j as any).salary || undefined,
         is_active: true,
-        created_at: j.createdAt || new Date().toISOString()
+        created_at: j.createdAt || new Date().toISOString(),
       }));
 
-      Promise.resolve(
-        supabase.from('jobs').upsert(rows, { onConflict: 'job_hash', ignoreDuplicates: true })
-      ).then(({ error }) => {
-        if (!error) console.log(`[Scraper Cloud Sync] Upserted ${rows.length} jobs to Supabase.`);
-      }).catch(() => {});
+      Promise.resolve(supabase.from('jobs').upsert(rows, { onConflict: 'job_hash', ignoreDuplicates: true }))
+        .then(({ error }) => {
+          if (!error) console.log(`[Scraper Cloud Sync] Upserted ${rows.length} jobs to Supabase.`);
+        })
+        .catch(() => {});
     }
   } catch {}
 
@@ -254,7 +315,7 @@ export async function syncScrapedJobsToSupabase(jobs: RawJob[]): Promise<number>
   try {
     const supabase = getScraperSupabase();
     if (!supabase || !jobs.length) return 0;
-    const rows = jobs.map(j => ({
+    const rows = jobs.map((j) => ({
       title: j.title,
       company: j.company,
       location: j.location || 'Remote',
@@ -263,7 +324,7 @@ export async function syncScrapedJobsToSupabase(jobs: RawJob[]): Promise<number>
       description: j.description || '',
       job_hash: j.jobHash,
       is_active: true,
-      created_at: new Date().toISOString()
+      created_at: new Date().toISOString(),
     }));
     const { error } = await supabase.from('jobs').upsert(rows, { onConflict: 'job_hash', ignoreDuplicates: true });
     return error ? 0 : rows.length;

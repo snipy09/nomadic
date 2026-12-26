@@ -2,7 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { dateRange, deadline, emptyReason, filterNews } from '../features/news/newsLogic';
 import type { NewsItem, NewsResult } from '../types';
 
-const item = (o: Partial<NewsItem>): NewsItem => ({ id: 'x', kind: 'hiring', title: 't', detail: null, company: null, url: 'https://x.test', sourceLabel: 's', at: null, ...o });
+const item = (o: Partial<NewsItem>): NewsItem => ({
+  id: 'x',
+  kind: 'hiring',
+  title: 't',
+  detail: null,
+  company: null,
+  url: 'https://x.test',
+  sourceLabel: 's',
+  at: null,
+  ...o,
+});
 
 describe('news helpers', () => {
   it('filters by kind', () => {
@@ -31,7 +41,10 @@ describe('news helpers', () => {
 
   it('shows a registration deadline, urgent within three days, never a past one', () => {
     const now = Date.parse('2026-11-03T00:00:00Z');
-    expect(deadline(item({ registrationEndsAt: '2026-11-05T18:29:00Z' }), now)).toEqual({ label: 'Register by 5 Nov', soon: true });
+    expect(deadline(item({ registrationEndsAt: '2026-11-05T18:29:00Z' }), now)).toEqual({
+      label: 'Register by 5 Nov',
+      soon: true,
+    });
     expect(deadline(item({ registrationEndsAt: '2026-11-20T00:00:00Z' }), now)?.soon).toBe(false);
     expect(deadline(item({ registrationEndsAt: '2026-11-01T00:00:00Z' }), now)).toBeNull();
   });
@@ -40,6 +53,8 @@ describe('news helpers', () => {
     const res = (s: NewsResult['sources']): NewsResult => ({ success: true, items: [], sources: s, fetchedAt: '' });
     expect(emptyReason(res({ snapshots: 'not_ready', jobs: 'ok', hackathons: 'not_ready' }))).toBe('not_ready');
     expect(emptyReason(res({ snapshots: 'ok', jobs: 'ok', hackathons: 'ok' }))).toBe('quiet');
-    expect(emptyReason(res({ snapshots: 'not_ready', jobs: 'ok', hackathons: 'not_ready', articles: 'ok' }))).toBe('quiet');
+    expect(emptyReason(res({ snapshots: 'not_ready', jobs: 'ok', hackathons: 'not_ready', articles: 'ok' }))).toBe(
+      'quiet'
+    );
   });
 });

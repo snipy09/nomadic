@@ -4,15 +4,15 @@ Nomadic helps job seekers in India (engineers, managers, product and project man
 practice, a job board matched to their skills, applications filled in for them to review, and a tracker for every
 application. Four apps share one codebase: **Windows**, **macOS** (test builds), **Linux** (AppImage test builds) and **Android**.
 
-| | Windows | macOS | Linux | Android |
-|---|---|---|---|---|
-| Learn: a roadmap for any role (subjects → modules → topics), YouTube / ChatGPT / Done on every topic, 5 projects and a guided capstone | ✓ | ✓ | ✓ | ✓ |
-| Job board with match %, Saved, Hidden; News | ✓ | ✓ | ✓ | ✓ (News is Home) |
-| Apply with review (fills the real form, you approve every field) | ✓ | ✓ | ✓ | "Auto apply from desktop" |
-| Tracker, Application answers, Settings, Help, Admin | ✓ | ✓ | ✓ | ✓ (Tracker opens from Jobs) |
-| Practice (~1,800 company problems, mock mode, AI feedback) | ✓ | ✓ | ✓ | – |
-| Projects page (curated projects coming; links to the Learn capstone) | ✓ | ✓ | ✓ | – |
-| Outreach (behind a feature flag, shown as "Soon") | ✓ | ✓ | ✓ | – |
+|                                                                                                                                        | Windows | macOS | Linux | Android                     |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----- | ----- | --------------------------- |
+| Learn: a roadmap for any role (subjects → modules → topics), YouTube / ChatGPT / Done on every topic, 5 projects and a guided capstone | ✓       | ✓     | ✓     | ✓                           |
+| Job board with match %, Saved, Hidden; News                                                                                            | ✓       | ✓     | ✓     | ✓ (News is Home)            |
+| Apply with review (fills the real form, you approve every field)                                                                       | ✓       | ✓     | ✓     | "Auto apply from desktop"   |
+| Tracker, Application answers, Settings, Help, Admin                                                                                    | ✓       | ✓     | ✓     | ✓ (Tracker opens from Jobs) |
+| Practice (~1,800 company problems, mock mode, AI feedback)                                                                             | ✓       | ✓     | ✓     | –                           |
+| Projects page (curated projects coming; links to the Learn capstone)                                                                   | ✓       | ✓     | ✓     | –                           |
+| Outreach (behind a feature flag, shown as "Soon")                                                                                      | ✓       | ✓     | ✓     | –                           |
 
 Nothing is ever submitted without the user's review. Plans: Free, Pro ₹249/month, Max ₹599/month; limits are enforced
 on the server.

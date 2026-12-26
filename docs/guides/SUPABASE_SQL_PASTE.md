@@ -2,15 +2,16 @@
 
 Project: `nomadic` (ref `grqkiddfwoyicktpgdea`). Open **Supabase dashboard → SQL Editor → New query**, paste one block, press **Run**, check the result, then do the next one. Do them in this order.
 
-| # | What | Where | Why |
-|---|------|-------|-----|
-| 1 | Migration 028 | block below (same as `packages/supabase/baseline/apply_028.sql`) | Learn v2 state table, sync RPCs, new event types |
-| 2 | Migration 029 | block below (same as `packages/supabase/baseline/apply_029.sql`) | AI roadmap daily limits; **drops and recreates** `ai_limits` |
-| 3 | Redeploy `ai-proxy` | terminal command below | the live function does not know `roadmap_plan` / `roadmap_adjust` yet |
-| 4 | Content seed | whole file `packages/supabase/baseline/content_seed.sql` (278 KB, too big to copy here) | 7 new skills, lessons, 95 quiz items, 26 resources |
-| 5 | Check | queries at the bottom | confirms all of the above |
+| #   | What                | Where                                                                                   | Why                                                                   |
+| --- | ------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| 1   | Migration 028       | block below (same as `packages/supabase/baseline/apply_028.sql`)                        | Learn v2 state table, sync RPCs, new event types                      |
+| 2   | Migration 029       | block below (same as `packages/supabase/baseline/apply_029.sql`)                        | AI roadmap daily limits; **drops and recreates** `ai_limits`          |
+| 3   | Redeploy `ai-proxy` | terminal command below                                                                  | the live function does not know `roadmap_plan` / `roadmap_adjust` yet |
+| 4   | Content seed        | whole file `packages/supabase/baseline/content_seed.sql` (278 KB, too big to copy here) | 7 new skills, lessons, 95 quiz items, 26 resources                    |
+| 5   | Check               | queries at the bottom                                                                   | confirms all of the above                                             |
 
 Notes:
+
 - Each file is one transaction (`BEGIN … COMMIT`): if anything fails, nothing is changed. Read the error and stop.
 - Each records itself in `schema_migrations` with `ON CONFLICT DO NOTHING`, so running one twice is harmless.
 - The files have no blank lines on purpose (the SQL editor splits on them). Paste them exactly as they are.

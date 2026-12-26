@@ -37,7 +37,13 @@ export interface UpdaterDeps {
 /** GitHub release notes arrive as HTML (or a list for multi-version jumps); show plain text. */
 export function releaseNotesToText(notes: unknown): string {
   const html = Array.isArray(notes)
-    ? notes.map((n) => (n && typeof n === 'object' ? `${(n as { version?: string }).version ?? ''}\n${(n as { note?: string }).note ?? ''}` : '')).join('\n\n')
+    ? notes
+        .map((n) =>
+          n && typeof n === 'object'
+            ? `${(n as { version?: string }).version ?? ''}\n${(n as { note?: string }).note ?? ''}`
+            : ''
+        )
+        .join('\n\n')
     : typeof notes === 'string'
       ? notes
       : '';
@@ -46,7 +52,11 @@ export function releaseNotesToText(notes: unknown): string {
     .replace(/<\/(p|li|h[1-6]|div)>/gi, '\n')
     .replace(/<li[^>]*>/gi, '• ')
     .replace(/<[^>]+>/g, '')
-    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
     .replace(/\n{3,}/g, '\n\n')
     .trim()
     .slice(0, 20_000);
@@ -57,7 +67,11 @@ export function createUpdaterController(deps: UpdaterDeps) {
   const supported = deps.isPackaged && !deps.unsupportedReason;
   let status: UpdaterStatus = supported
     ? { state: 'idle', currentVersion: deps.currentVersion }
-    : { state: 'unsupported', currentVersion: deps.currentVersion, message: deps.unsupportedReason ?? 'Updates work only in the installed app.' };
+    : {
+        state: 'unsupported',
+        currentVersion: deps.currentVersion,
+        message: deps.unsupportedReason ?? 'Updates work only in the installed app.',
+      };
   let channel: UpdateChannel = 'stable';
 
   const set = (next: Omit<UpdaterStatus, 'currentVersion'>) => {
@@ -71,17 +85,24 @@ export function createUpdaterController(deps: UpdaterDeps) {
 
   updater.on('checking-for-update', () => set({ state: 'checking' }));
   updater.on('update-available', (info: { version?: string; releaseNotes?: unknown }) =>
-    set({ state: 'available', version: info?.version, releaseNotes: releaseNotesToText(info?.releaseNotes) }));
+    set({ state: 'available', version: info?.version, releaseNotes: releaseNotesToText(info?.releaseNotes) })
+  );
   updater.on('update-not-available', () => set({ state: 'up_to_date' }));
   updater.on('download-progress', (p: { percent?: number }) =>
-    set({ state: 'downloading', version: status.version, percent: Math.max(0, Math.min(100, Math.round(p?.percent ?? 0))) }));
+    set({
+      state: 'downloading',
+      version: status.version,
+      percent: Math.max(0, Math.min(100, Math.round(p?.percent ?? 0))),
+    })
+  );
   updater.on('update-downloaded', (info: { version?: string; releaseNotes?: unknown }) => {
     const notes = releaseNotesToText(info?.releaseNotes);
     if (info?.version) deps.onDownloaded?.(info.version, notes);
     set({ state: 'downloaded', version: info?.version, releaseNotes: notes });
   });
   updater.on('error', (err: unknown) =>
-    set({ state: 'error', version: status.version, message: err instanceof Error ? err.message : 'The update failed.' }));
+    set({ state: 'error', version: status.version, message: err instanceof Error ? err.message : 'The update failed.' })
+  );
 
   return {
     getStatus: (): UpdaterStatus => status,
@@ -106,7 +127,11 @@ export function createUpdaterController(deps: UpdaterDeps) {
         set({ state: 'downloading', version: status.version, percent: 0 });
         await updater.downloadUpdate();
       } catch (err: unknown) {
-        set({ state: 'error', version: status.version, message: err instanceof Error ? err.message : 'The download failed.' });
+        set({
+          state: 'error',
+          version: status.version,
+          message: err instanceof Error ? err.message : 'The download failed.',
+        });
       }
       return status;
     },

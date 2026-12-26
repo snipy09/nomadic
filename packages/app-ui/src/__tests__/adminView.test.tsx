@@ -7,20 +7,83 @@ import userEvent from '@testing-library/user-event';
 import { UIProvider } from '@nomadic/ui';
 import { AdminView } from '../features/admin/AdminView';
 
-afterEach(() => { cleanup(); delete (window as any).api; });
+afterEach(() => {
+  cleanup();
+  delete (window as any).api;
+});
 
-const ADMIN = { id: '00000000-0000-0000-0000-00000000000a', email: 'admin@x.co', fullName: 'Admin', role: 'admin', tier: 'max', status: 'active', appsCount: 0, createdAt: '' } as any;
+const ADMIN = {
+  id: '00000000-0000-0000-0000-00000000000a',
+  email: 'admin@x.co',
+  fullName: 'Admin',
+  role: 'admin',
+  tier: 'max',
+  status: 'active',
+  appsCount: 0,
+  createdAt: '',
+} as any;
 const TARGET = '00000000-0000-0000-0000-00000000000c';
 
 const users = () => [
-  { id: TARGET, email: 'target@x.co', fullName: 'Target User', tier: 'pro', role: 'user', status: 'active', expiresAt: null, createdAt: '2026-09-01T00:00:00Z', lastLogin: '2026-10-02T00:00:00Z', appsCount: 3, activeSessions: 1 },
-  { id: ADMIN.id, email: 'admin@x.co', fullName: 'Admin', tier: 'max', role: 'admin', status: 'active', expiresAt: null, createdAt: '2026-08-01T00:00:00Z', lastLogin: null, appsCount: 0, activeSessions: 1 },
+  {
+    id: TARGET,
+    email: 'target@x.co',
+    fullName: 'Target User',
+    tier: 'pro',
+    role: 'user',
+    status: 'active',
+    expiresAt: null,
+    createdAt: '2026-09-01T00:00:00Z',
+    lastLogin: '2026-10-02T00:00:00Z',
+    appsCount: 3,
+    activeSessions: 1,
+  },
+  {
+    id: ADMIN.id,
+    email: 'admin@x.co',
+    fullName: 'Admin',
+    tier: 'max',
+    role: 'admin',
+    status: 'active',
+    expiresAt: null,
+    createdAt: '2026-08-01T00:00:00Z',
+    lastLogin: null,
+    appsCount: 0,
+    activeSessions: 1,
+  },
 ];
 
-const lesson = { id: 'arrays-intro', skillId: 'arrays', title: 'Intro to arrays', status: 'draft', version: 2, aiDrafted: false, isCore: true, estimatedMinutes: 10, summaryMd: 'Arrays hold items.', keyPoints: ['Index from 0'], resourceIds: [], updatedAt: null };
+const lesson = {
+  id: 'arrays-intro',
+  skillId: 'arrays',
+  title: 'Intro to arrays',
+  status: 'draft',
+  version: 2,
+  aiDrafted: false,
+  isCore: true,
+  estimatedMinutes: 10,
+  summaryMd: 'Arrays hold items.',
+  keyPoints: ['Index from 0'],
+  resourceIds: [],
+  updatedAt: null,
+};
 
 const UPI_ORDER = '00000000-0000-0000-0000-0000000000f1';
-const upiOrder = () => ({ orderId: UPI_ORDER, userId: TARGET, email: 'target@x.co', fullName: 'Target User', plan: 'pro', amountInr: 249, reference: 'NMD-7K3Q9X', utr: '412345678901', status: 'submitted', createdAt: '2026-10-17T10:00:00Z', submittedAt: '2026-10-17T10:05:00Z', reviewedAt: null, reviewNote: null });
+const upiOrder = () => ({
+  orderId: UPI_ORDER,
+  userId: TARGET,
+  email: 'target@x.co',
+  fullName: 'Target User',
+  plan: 'pro',
+  amountInr: 249,
+  reference: 'NMD-7K3Q9X',
+  utr: '412345678901',
+  status: 'submitted',
+  createdAt: '2026-10-17T10:00:00Z',
+  submittedAt: '2026-10-17T10:05:00Z',
+  reviewedAt: null,
+  reviewNote: null,
+});
 
 function mockApi(over: Record<string, unknown> = {}) {
   const api = {
@@ -28,20 +91,31 @@ function mockApi(over: Record<string, unknown> = {}) {
     adminSetUserPlan: vi.fn().mockResolvedValue({ ok: true, data: { auditId: 1 } }),
     adminSetUserStatus: vi.fn().mockResolvedValue({ ok: true, data: { auditId: 2, sessionsEnded: 1 } }),
     adminListAudit: vi.fn().mockResolvedValue({ ok: true, data: { entries: [], hasMore: false } }),
-    adminScrapeHealth: vi.fn().mockResolvedValue({ ok: true, data: { since: '2026-09-26T00:00:00Z', runs: [], sources: [], activeJobsBySource: {} } }),
+    adminScrapeHealth: vi.fn().mockResolvedValue({
+      ok: true,
+      data: { since: '2026-09-26T00:00:00Z', runs: [], sources: [], activeJobsBySource: {} },
+    }),
     adminListContent: vi.fn().mockResolvedValue({ ok: true, data: { kind: 'lessons', items: [lesson] } }),
     adminUpdateLesson: vi.fn().mockResolvedValue({ ok: true, data: { auditId: 3, version: 3 } }),
     adminSetResourceStatus: vi.fn(),
     adminContentHistory: vi.fn().mockResolvedValue({ ok: true, data: [] }),
     adminListUpiOrders: vi.fn().mockResolvedValue({ ok: true, data: [upiOrder()] }),
-    adminReviewUpiOrder: vi.fn().mockResolvedValue({ ok: true, data: { auditId: 4, status: 'approved', tier: 'pro', expiresAt: '2026-11-17T00:00:00Z' } }),
+    adminReviewUpiOrder: vi.fn().mockResolvedValue({
+      ok: true,
+      data: { auditId: 4, status: 'approved', tier: 'pro', expiresAt: '2026-11-17T00:00:00Z' },
+    }),
     ...over,
   };
   (window as any).api = api;
   return api;
 }
 
-const renderAdmin = (user: any = ADMIN) => render(<UIProvider><AdminView currentUser={user} /></UIProvider>);
+const renderAdmin = (user: any = ADMIN) =>
+  render(
+    <UIProvider>
+      <AdminView currentUser={user} />
+    </UIProvider>
+  );
 
 describe('AdminView', () => {
   it('shows nothing admin-related to a non-admin and makes no calls', () => {
@@ -55,13 +129,25 @@ describe('AdminView', () => {
     const api = mockApi();
     renderAdmin();
     expect(await screen.findByText('Target User')).toBeTruthy();
-    expect(api.adminListUsers).toHaveBeenLastCalledWith({ query: undefined, status: undefined, tier: undefined, limit: 50, offset: 0 });
+    expect(api.adminListUsers).toHaveBeenLastCalledWith({
+      query: undefined,
+      status: undefined,
+      tier: undefined,
+      limit: 50,
+      offset: 0,
+    });
     await userEvent.type(screen.getByRole('textbox', { name: /search users/i }), 'target{Enter}');
-    await waitFor(() => expect(api.adminListUsers).toHaveBeenLastCalledWith(expect.objectContaining({ query: 'target', offset: 0 })));
+    await waitFor(() =>
+      expect(api.adminListUsers).toHaveBeenLastCalledWith(expect.objectContaining({ query: 'target', offset: 0 }))
+    );
   });
 
   it('shows the server refusal with a retry', async () => {
-    const api = mockApi({ adminListUsers: vi.fn().mockResolvedValue({ ok: false, code: 'forbidden', error: 'This account does not have admin access.' }) });
+    const api = mockApi({
+      adminListUsers: vi
+        .fn()
+        .mockResolvedValue({ ok: false, code: 'forbidden', error: 'This account does not have admin access.' }),
+    });
     renderAdmin();
     expect(await screen.findByText(/does not have admin access/i)).toBeTruthy();
     api.adminListUsers.mockResolvedValue({ ok: true, data: { users: users(), total: 2 } });
@@ -81,12 +167,22 @@ describe('AdminView', () => {
     expect(api.adminSetUserStatus).not.toHaveBeenCalled();
     await userEvent.type(within(dialog).getByRole('textbox', { name: /reason/i }), 'Chargeback, ticket 7');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Suspend account' }));
-    await waitFor(() => expect(api.adminSetUserStatus).toHaveBeenCalledWith({ targetId: TARGET, status: 'suspended', reason: 'Chargeback, ticket 7' }));
+    await waitFor(() =>
+      expect(api.adminSetUserStatus).toHaveBeenCalledWith({
+        targetId: TARGET,
+        status: 'suspended',
+        reason: 'Chargeback, ticket 7',
+      })
+    );
     await waitFor(() => expect(api.adminListUsers).toHaveBeenCalledTimes(2));
   });
 
   it('keeps the dialog open and shows the server error when a change is refused', async () => {
-    mockApi({ adminSetUserStatus: vi.fn().mockResolvedValue({ ok: false, code: 'cannot_change_self', error: 'You cannot change your own account.' }) });
+    mockApi({
+      adminSetUserStatus: vi
+        .fn()
+        .mockResolvedValue({ ok: false, code: 'cannot_change_self', error: 'You cannot change your own account.' }),
+    });
     renderAdmin();
     await userEvent.click(await screen.findByRole('button', { name: 'Manage target@x.co' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Suspend account' }));
@@ -96,7 +192,7 @@ describe('AdminView', () => {
     expect(await within(dialog).findByText('You cannot change your own account.')).toBeTruthy();
   });
 
-  it('does not offer changes on the admin\'s own account', async () => {
+  it("does not offer changes on the admin's own account", async () => {
     mockApi();
     renderAdmin();
     await userEvent.click(await screen.findByRole('button', { name: 'Manage admin@x.co' }));
@@ -109,7 +205,21 @@ describe('AdminView', () => {
       adminListAudit: vi.fn().mockResolvedValue({
         ok: true,
         data: {
-          entries: [{ id: 9, actorId: ADMIN.id, actorEmail: 'admin@x.co', action: 'user.plan_changed', targetType: 'user', targetId: TARGET, targetLabel: 'target@x.co', reason: 'Paid by transfer', before: { tier: 'trial', expires_at: null }, after: { tier: 'pro', expires_at: null }, createdAt: new Date().toISOString() }],
+          entries: [
+            {
+              id: 9,
+              actorId: ADMIN.id,
+              actorEmail: 'admin@x.co',
+              action: 'user.plan_changed',
+              targetType: 'user',
+              targetId: TARGET,
+              targetLabel: 'target@x.co',
+              reason: 'Paid by transfer',
+              before: { tier: 'trial', expires_at: null },
+              after: { tier: 'pro', expires_at: null },
+              createdAt: new Date().toISOString(),
+            },
+          ],
           hasMore: false,
         },
       }),
@@ -132,7 +242,13 @@ describe('AdminView', () => {
     expect(within(dialog).getByText('NMD-7K3Q9X')).toBeTruthy();
     await userEvent.type(within(dialog).getByRole('textbox', { name: /reason/i }), 'UTR on HDFC statement');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Approve and activate plan' }));
-    await waitFor(() => expect(api.adminReviewUpiOrder).toHaveBeenCalledWith({ orderId: UPI_ORDER, decision: 'approve', reason: 'UTR on HDFC statement' }));
+    await waitFor(() =>
+      expect(api.adminReviewUpiOrder).toHaveBeenCalledWith({
+        orderId: UPI_ORDER,
+        decision: 'approve',
+        reason: 'UTR on HDFC statement',
+      })
+    );
     await waitFor(() => expect(api.adminListUpiOrders).toHaveBeenCalledTimes(2));
   });
 
@@ -149,10 +265,55 @@ describe('AdminView', () => {
         ok: true,
         data: {
           since: '2026-09-26T00:00:00Z',
-          runs: [{ id: 'r1', runId: 'x', source: 'internshala', tier: 1, status: 'error', startedAt: '2026-10-03T10:00:00Z', finishedAt: '2026-10-03T10:00:01Z', durationMs: 500, fetched: 0, valid: 0, invalid: 0, duplicates: 0, linkFailed: 0, upserted: 0, expired: 0, error: 'HTTP 503', alert: null, published: true }],
+          runs: [
+            {
+              id: 'r1',
+              runId: 'x',
+              source: 'internshala',
+              tier: 1,
+              status: 'error',
+              startedAt: '2026-10-03T10:00:00Z',
+              finishedAt: '2026-10-03T10:00:01Z',
+              durationMs: 500,
+              fetched: 0,
+              valid: 0,
+              invalid: 0,
+              duplicates: 0,
+              linkFailed: 0,
+              upserted: 0,
+              expired: 0,
+              error: 'HTTP 503',
+              alert: null,
+              published: true,
+            },
+          ],
           sources: [
-            { source: 'naukri', runs: 3, failures: 0, lastRunAt: '2026-10-03T09:00:00Z', lastStatus: 'ok', lastOkAt: '2026-10-03T09:00:00Z', lastError: null, fetched: 90, upserted: 80, linkFailed: 0, avgDurationMs: 1000 },
-            { source: 'internshala', runs: 2, failures: 1, lastRunAt: '2026-10-03T10:00:00Z', lastStatus: 'error', lastOkAt: '2026-10-02T10:00:00Z', lastError: 'HTTP 503', fetched: 50, upserted: 40, linkFailed: 1, avgDurationMs: 800 },
+            {
+              source: 'naukri',
+              runs: 3,
+              failures: 0,
+              lastRunAt: '2026-10-03T09:00:00Z',
+              lastStatus: 'ok',
+              lastOkAt: '2026-10-03T09:00:00Z',
+              lastError: null,
+              fetched: 90,
+              upserted: 80,
+              linkFailed: 0,
+              avgDurationMs: 1000,
+            },
+            {
+              source: 'internshala',
+              runs: 2,
+              failures: 1,
+              lastRunAt: '2026-10-03T10:00:00Z',
+              lastStatus: 'error',
+              lastOkAt: '2026-10-02T10:00:00Z',
+              lastError: 'HTTP 503',
+              fetched: 50,
+              upserted: 40,
+              linkFailed: 1,
+              avgDurationMs: 800,
+            },
           ],
           activeJobsBySource: { naukri: 120, internshala: 30 },
         },
@@ -166,7 +327,10 @@ describe('AdminView', () => {
     expect(within(rows[1]).getByText('Failing')).toBeTruthy();
     expect(within(rows[2]).getByText('Healthy')).toBeTruthy();
 
-    api.adminScrapeHealth.mockResolvedValue({ ok: true, data: { since: 'x', runs: [], sources: [], activeJobsBySource: {} } });
+    api.adminScrapeHealth.mockResolvedValue({
+      ok: true,
+      data: { since: 'x', runs: [], sources: [], activeJobsBySource: {} },
+    });
     await userEvent.click(screen.getByRole('button', { name: /refresh/i }));
     expect(await screen.findByText(/no scraper runs in this window/i)).toBeTruthy();
   });
@@ -189,17 +353,48 @@ describe('AdminView', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Save lesson' });
     await userEvent.type(within(dialog).getByRole('textbox', { name: /reason/i }), 'Clearer wording');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save as version 3' }));
-    await waitFor(() => expect(api.adminUpdateLesson).toHaveBeenCalledWith({
-      id: 'arrays-intro', expectedVersion: 2, title: 'Intro to arrays', summaryMd: 'Arrays store items in order.',
-      keyPoints: ['Index from 0'], status: 'draft', reason: 'Clearer wording',
-    }));
+    await waitFor(() =>
+      expect(api.adminUpdateLesson).toHaveBeenCalledWith({
+        id: 'arrays-intro',
+        expectedVersion: 2,
+        title: 'Intro to arrays',
+        summaryMd: 'Arrays store items in order.',
+        keyPoints: ['Index from 0'],
+        status: 'draft',
+        reason: 'Clearer wording',
+      })
+    );
   });
 
   it('never offers to add or generate resources', async () => {
     mockApi({
-      adminListContent: vi.fn().mockImplementation(async (q: any) => q.kind === 'resources'
-        ? { ok: true, data: { kind: 'resources', items: [{ id: 'r1', title: 'MDN Arrays', url: 'https://developer.mozilla.org/x', provider: 'MDN', type: 'doc', status: 'broken', version: 1, skillIds: ['arrays'], lastChecked: '2026-10-01T00:00:00Z', httpStatus: 404, failCount: 2, source: 'seed', updatedAt: null }] } }
-        : { ok: true, data: { kind: q.kind, items: [] } }),
+      adminListContent: vi.fn().mockImplementation(async (q: any) =>
+        q.kind === 'resources'
+          ? {
+              ok: true,
+              data: {
+                kind: 'resources',
+                items: [
+                  {
+                    id: 'r1',
+                    title: 'MDN Arrays',
+                    url: 'https://developer.mozilla.org/x',
+                    provider: 'MDN',
+                    type: 'doc',
+                    status: 'broken',
+                    version: 1,
+                    skillIds: ['arrays'],
+                    lastChecked: '2026-10-01T00:00:00Z',
+                    httpStatus: 404,
+                    failCount: 2,
+                    source: 'seed',
+                    updatedAt: null,
+                  },
+                ],
+              },
+            }
+          : { ok: true, data: { kind: q.kind, items: [] } }
+      ),
     });
     renderAdmin();
     await userEvent.click(screen.getByRole('tab', { name: /content/i }));

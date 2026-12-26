@@ -65,9 +65,19 @@ export function runLocalMigrations(
       applied.push(m.name);
       current = m.version;
     } catch (err: unknown) {
-      try { db.run('ROLLBACK'); } catch { /* no open transaction */ }
+      try {
+        db.run('ROLLBACK');
+      } catch {
+        /* no open transaction */
+      }
       const msg = err instanceof Error ? err.message : String(err);
-      return { status: 'failed', from, to: current, applied, error: `Migration ${m.version} (${m.name}) failed: ${msg}` };
+      return {
+        status: 'failed',
+        from,
+        to: current,
+        applied,
+        error: `Migration ${m.version} (${m.name}) failed: ${msg}`,
+      };
     }
   }
   return { status: 'migrated', from, to: current, applied };

@@ -14,7 +14,16 @@ afterEach(() => {
   localStorage.clear();
 });
 
-const user = { id: 'u1', email: 'asha@example.com', fullName: 'Asha Rao', role: 'user', tier: 'trial', status: 'active', appsCount: 0, createdAt: '' };
+const user = {
+  id: 'u1',
+  email: 'asha@example.com',
+  fullName: 'Asha Rao',
+  role: 'user',
+  tier: 'trial',
+  status: 'active',
+  appsCount: 0,
+  createdAt: '',
+};
 
 function setup(api: Record<string, unknown> = {}) {
   let oauthCb: ((data: unknown) => void) | null = null;
@@ -22,11 +31,20 @@ function setup(api: Record<string, unknown> = {}) {
     authLogin: vi.fn().mockResolvedValue({ success: true, user }),
     authSignup: vi.fn().mockResolvedValue({ success: true, user }),
     authGoogle: vi.fn().mockResolvedValue({ success: true }),
-    onOauthCallback: (cb: (data: unknown) => void) => { oauthCb = cb; return () => { oauthCb = null; }; },
+    onOauthCallback: (cb: (data: unknown) => void) => {
+      oauthCb = cb;
+      return () => {
+        oauthCb = null;
+      };
+    },
     ...api,
   };
   const onLoginSuccess = vi.fn();
-  render(<UIProvider><AuthScreen onLoginSuccess={onLoginSuccess} /></UIProvider>);
+  render(
+    <UIProvider>
+      <AuthScreen onLoginSuccess={onLoginSuccess} />
+    </UIProvider>
+  );
   return { onLoginSuccess, api: (window as any).api, emitOAuth: (d: unknown) => act(() => oauthCb?.(d)) };
 }
 
@@ -51,13 +69,19 @@ describe('AuthScreen', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: /terms of service/i }));
     await userEvent.click(screen.getByRole('button', { name: /^sign in$/i }));
     await waitFor(() => expect(onLoginSuccess).toHaveBeenCalledWith(user));
-    expect(api.authLogin).toHaveBeenCalledWith({ email: 'asha@example.com', password: 'secret12', forceTakeover: false });
+    expect(api.authLogin).toHaveBeenCalledWith({
+      email: 'asha@example.com',
+      password: 'secret12',
+      forceTakeover: false,
+    });
     expect(localStorage.getItem('nomadic_terms_accepted')).toBe(LEGAL_VERSION);
   });
 
   it('shows one generic message for bad credentials, whatever the server said', async () => {
     localStorage.setItem('nomadic_terms_accepted', LEGAL_VERSION);
-    const { onLoginSuccess } = setup({ authLogin: vi.fn().mockResolvedValue({ success: false, error: 'Incorrect password.' }) });
+    const { onLoginSuccess } = setup({
+      authLogin: vi.fn().mockResolvedValue({ success: false, error: 'Incorrect password.' }),
+    });
     await fillSignIn();
     await userEvent.click(screen.getByRole('button', { name: /^sign in$/i }));
     const alert = await screen.findByText('Incorrect email or password.');
@@ -68,7 +92,8 @@ describe('AuthScreen', () => {
 
   it('asks before taking over a session on another computer', async () => {
     localStorage.setItem('nomadic_terms_accepted', LEGAL_VERSION);
-    const authLogin = vi.fn()
+    const authLogin = vi
+      .fn()
       .mockResolvedValueOnce({ success: false, conflict: true, activeDevice: 'HP Pavilion' })
       .mockResolvedValueOnce({ success: true, user });
     const { onLoginSuccess } = setup({ authLogin });
@@ -94,12 +119,20 @@ describe('AuthScreen', () => {
     await userEvent.type(screen.getByLabelText(/^password/i), '456');
     await userEvent.click(screen.getByRole('button', { name: /^create account$/i }));
     await waitFor(() => expect(onLoginSuccess).toHaveBeenCalledWith(user));
-    expect(api.authSignup).toHaveBeenCalledWith({ email: 'asha@example.com', password: '123456', fullName: 'Asha Rao' });
+    expect(api.authSignup).toHaveBeenCalledWith({
+      email: 'asha@example.com',
+      password: '123456',
+      fullName: 'Asha Rao',
+    });
   });
 
   it('shows the server reason when sign-up is refused', async () => {
     localStorage.setItem('nomadic_terms_accepted', LEGAL_VERSION);
-    setup({ authSignup: vi.fn().mockResolvedValue({ success: false, error: 'Too many sign-up attempts. Try again in 15 minutes.' }) });
+    setup({
+      authSignup: vi
+        .fn()
+        .mockResolvedValue({ success: false, error: 'Too many sign-up attempts. Try again in 15 minutes.' }),
+    });
     await userEvent.click(screen.getByRole('tab', { name: /create account/i }));
     await userEvent.type(await screen.findByLabelText(/full name/i), 'Asha');
     await fillSignIn('asha@example.com', 'secret12');

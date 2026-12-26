@@ -5,7 +5,17 @@ import { z } from 'zod';
  * hackathons. Every value comes from the source; unknown stays null / 'unknown'.
  */
 
-export const OPENING_SOURCES = ['greenhouse', 'lever', 'ashby', 'workday', 'smartrecruiters', 'eightfold', 'oracle', 'amazon', 'google'] as const;
+export const OPENING_SOURCES = [
+  'greenhouse',
+  'lever',
+  'ashby',
+  'workday',
+  'smartrecruiters',
+  'eightfold',
+  'oracle',
+  'amazon',
+  'google',
+] as const;
 export type OpeningSource = (typeof OPENING_SOURCES)[number];
 
 export const OPENING_KINDS = ['internship', 'full_time', 'other', 'unknown'] as const;
@@ -14,10 +24,29 @@ export type OpeningKind = (typeof OPENING_KINDS)[number];
 export const LEVELS = ['entry', 'experienced', 'unknown'] as const;
 export type Level = (typeof LEVELS)[number];
 
-export const ROLE_FAMILIES = ['software', 'data', 'ml', 'devops', 'security', 'qa', 'design', 'product', 'hardware', 'other'] as const;
+export const ROLE_FAMILIES = [
+  'software',
+  'data',
+  'ml',
+  'devops',
+  'security',
+  'qa',
+  'design',
+  'product',
+  'hardware',
+  'other',
+] as const;
 export type RoleFamily = (typeof ROLE_FAMILIES)[number];
 
-export const HACKATHON_SOURCES = ['devfolio', 'unstop', 'devpost', 'hackerearth', 'hack2skill', 'mlh', 'codeforces'] as const;
+export const HACKATHON_SOURCES = [
+  'devfolio',
+  'unstop',
+  'devpost',
+  'hackerearth',
+  'hack2skill',
+  'mlh',
+  'codeforces',
+] as const;
 export type HackathonSource = (typeof HACKATHON_SOURCES)[number];
 
 /** Hackathons, and coding contests (Codeforces) shown alongside them. */
@@ -139,7 +168,10 @@ export function classifyLevel(title: string, levelHint?: string | null): Level {
 }
 
 const FAMILY_RULES: [RoleFamily, RegExp][] = [
-  ['ml', /\b(machine learning|ml|ai|artificial intelligence|deep learning|nlp|computer vision|llm|genai|applied scientist|research scientist)\b/i],
+  [
+    'ml',
+    /\b(machine learning|ml|ai|artificial intelligence|deep learning|nlp|computer vision|llm|genai|applied scientist|research scientist)\b/i,
+  ],
   ['data', /\b(data|analytics|analyst|business intelligence|bi|statistic\w*)\b/i],
   ['security', /\b(security|infosec|appsec|cyber\w*|penetration)\b/i],
   ['devops', /\b(devops|sre|site reliability|cloud|infrastructure|platform engineer|kubernetes|network engineer)\b/i],
@@ -147,7 +179,10 @@ const FAMILY_RULES: [RoleFamily, RegExp][] = [
   ['hardware', /\b(hardware|asic|vlsi|rtl|silicon|soc|fpga|embedded|firmware|analog|circuit|physical design|dft)\b/i],
   ['design', /\b(designer|design|ux|ui|user research\w*)\b/i],
   ['product', /\b(product manager|product management|program manager|tpm|product owner)\b/i],
-  ['software', /\b(software|developer|sde|swe|programmer|engineer|engineering|frontend|front-end|backend|back-end|full[\s-]?stack|android|ios|mobile|web)\b/i],
+  [
+    'software',
+    /\b(software|developer|sde|swe|programmer|engineer|engineering|frontend|front-end|backend|back-end|full[\s-]?stack|android|ios|mobile|web)\b/i,
+  ],
 ];
 
 export function classifyRoleFamily(title: string): RoleFamily {

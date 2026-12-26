@@ -73,7 +73,9 @@ export async function checkDependencies(): Promise<DependencyStatus> {
     internetOk = true; // Allow offline local execution
   }
 
-  log(`[Dependencies] Diagnostics: SQLite=${sqliteReady}, Browser=${browser ? browser.name : 'not found'}, Internet=${internetOk}`);
+  log(
+    `[Dependencies] Diagnostics: SQLite=${sqliteReady}, Browser=${browser ? browser.name : 'not found'}, Internet=${internetOk}`
+  );
   return {
     sqliteReady,
     playwrightInstalled,
@@ -92,4 +94,3 @@ export async function installDependencies(): Promise<{ success: boolean; error?:
     return { success: false, error: err?.message };
   }
 }
-

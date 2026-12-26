@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { JobCandidate, SourceId } from '../job-schema.js';
-import { SUMMARY_CSV_HEADER, formatBenchMarkdown, formatRunSummary, formatRunTable, formatSummaryCsvRow } from '../pipeline/report.js';
+import {
+  SUMMARY_CSV_HEADER,
+  formatBenchMarkdown,
+  formatRunSummary,
+  formatRunTable,
+  formatSummaryCsvRow,
+} from '../pipeline/report.js';
 import { computeAlert, expirySkipReason, runPipeline } from '../pipeline/run.js';
 import { MemoryJobStore } from '../pipeline/store.js';
 import type { SourceDefinition } from '../sources/registry.js';
@@ -222,8 +228,15 @@ describe('runPipeline', () => {
     partial = true;
     const report = await runPipeline({ sources: [source], publish: true, store, fetch: noNetwork, now });
     expect(report.sources[0].expired).toBe(1);
-    expect(store.activeJobs().map((j) => j.source_id).sort()).toEqual(['acme:1', 'big:1', 'big:2']);
-    expect(report.sources[0].warnings.some((w) => w.startsWith('expired unseen jobs only for the 1 companies'))).toBe(true);
+    expect(
+      store
+        .activeJobs()
+        .map((j) => j.source_id)
+        .sort()
+    ).toEqual(['acme:1', 'big:1', 'big:2']);
+    expect(report.sources[0].warnings.some((w) => w.startsWith('expired unseen jobs only for the 1 companies'))).toBe(
+      true
+    );
   });
 
   it('does not expire unseen jobs after a partial fetch or a truncated run', async () => {
@@ -384,9 +397,22 @@ describe('runPipeline: new-job cap and duplicates against the store', () => {
   it('skips a job another source already published (same company, title and location)', async () => {
     const store = new MemoryJobStore();
     const now = clock();
-    await runPipeline({ sources: [fakeSource('lever', 1, () => [candidate('lever', 'x', { title: 'Data Engineer' })])], store, publish: true, fetch: noNetwork, now });
+    await runPipeline({
+      sources: [fakeSource('lever', 1, () => [candidate('lever', 'x', { title: 'Data Engineer' })])],
+      store,
+      publish: true,
+      fetch: noNetwork,
+      now,
+    });
     const report = await runPipeline({
-      sources: [fakeSource('greenhouse', 1, () => [candidate('greenhouse', 'y', { title: 'Data Engineer', applyUrl: 'https://boards.greenhouse.io/acme/jobs/9' })])],
+      sources: [
+        fakeSource('greenhouse', 1, () => [
+          candidate('greenhouse', 'y', {
+            title: 'Data Engineer',
+            applyUrl: 'https://boards.greenhouse.io/acme/jobs/9',
+          }),
+        ]),
+      ],
       store,
       publish: true,
       fetch: noNetwork,
@@ -398,7 +424,14 @@ describe('runPipeline: new-job cap and duplicates against the store', () => {
 
   it('formats a summary with the new jobs listed', async () => {
     const store = new MemoryJobStore();
-    const report = await runPipeline({ sources: [fakeSource('lever', 1, () => [candidate('lever', 's1')])], store, publish: true, fetch: noNetwork, now: clock(), maxNew: 100 });
+    const report = await runPipeline({
+      sources: [fakeSource('lever', 1, () => [candidate('lever', 's1')])],
+      store,
+      publish: true,
+      fetch: noNetwork,
+      now: clock(),
+      maxNew: 100,
+    });
     const text = formatRunSummary(report, { maxNew: 100, region: 'india' });
     expect(text).toContain('New jobs added:        1 (limit 100 per run)');
     expect(text).toContain('https://jobs.lever.co/acme/s1');

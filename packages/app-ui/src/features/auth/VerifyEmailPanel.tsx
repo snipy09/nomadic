@@ -15,7 +15,13 @@ interface VerifyEmailPanelProps {
 }
 
 /** Sends a 6-digit code to the signed-in account's email and confirms it. */
-export const VerifyEmailPanel: React.FC<VerifyEmailPanelProps> = ({ email, autoSend = false, onVerified, onSkip, skipLabel = 'Skip for now' }) => {
+export const VerifyEmailPanel: React.FC<VerifyEmailPanelProps> = ({
+  email,
+  autoSend = false,
+  onVerified,
+  onSkip,
+  skipLabel = 'Skip for now',
+}) => {
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState('');
   const [showErrors, setShowErrors] = useState(false);
@@ -88,7 +94,10 @@ export const VerifyEmailPanel: React.FC<VerifyEmailPanelProps> = ({ email, autoS
       const res = await api.authConfirmVerification({ code: normalizeCode(code) });
       if (!res?.success) {
         setError(res?.error || RESET_FALLBACK_ERROR);
-        if (res?.code === 'invalid_code') { setCode(''); setShowErrors(false); }
+        if (res?.code === 'invalid_code') {
+          setCode('');
+          setShowErrors(false);
+        }
         return;
       }
       onVerified();
@@ -106,19 +115,29 @@ export const VerifyEmailPanel: React.FC<VerifyEmailPanelProps> = ({ email, autoS
       noValidate
       aria-label="Verify your email"
       className="flex flex-col gap-4"
-      onSubmit={(e) => { e.preventDefault(); void confirm(); }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        void confirm();
+      }}
     >
       <p className="text-body text-fg-muted">
         Verifying {email ? <span className="font-strong text-fg">{email}</span> : 'your email'} makes sure you can reset
         your password if you forget it. Everything in Nomadic works while you decide.
       </p>
-      {notice && <p role="status" className="text-body text-fg">{notice}</p>}
+      {notice && (
+        <p role="status" className="text-body text-fg">
+          {notice}
+        </p>
+      )}
       {sent && (
         <Field label="Code" required error={codeError} id="verify-code">
           <Input
             ref={codeRef}
             value={code}
-            onChange={(e) => { setCode(normalizeCode(e.target.value)); setError(null); }}
+            onChange={(e) => {
+              setCode(normalizeCode(e.target.value));
+              setError(null);
+            }}
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={CODE_LENGTH + 2}
@@ -138,20 +157,44 @@ export const VerifyEmailPanel: React.FC<VerifyEmailPanelProps> = ({ email, autoS
         </div>
       )}
       {sent ? (
-        <Button type="submit" variant="primary" fullWidth loading={busy === 'confirm'} loadingText="Verifying…" disabled={busy === 'send'}>
+        <Button
+          type="submit"
+          variant="primary"
+          fullWidth
+          loading={busy === 'confirm'}
+          loadingText="Verifying…"
+          disabled={busy === 'send'}
+        >
           Verify email
         </Button>
       ) : (
-        <Button variant="primary" fullWidth loading={busy === 'send'} loadingText="Sending code…" onClick={() => void send()}>
+        <Button
+          variant="primary"
+          fullWidth
+          loading={busy === 'send'}
+          loadingText="Sending code…"
+          onClick={() => void send()}
+        >
           Send code
         </Button>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         {onSkip ? (
-          <Button variant="ghost" size="sm" onClick={onSkip} disabled={busy !== null}>{skipLabel}</Button>
-        ) : <span />}
+          <Button variant="ghost" size="sm" onClick={onSkip} disabled={busy !== null}>
+            {skipLabel}
+          </Button>
+        ) : (
+          <span />
+        )}
         {sent && (
-          <Button variant="ghost" size="sm" onClick={() => void send()} loading={busy === 'send'} loadingText="Sending…" disabled={busy === 'confirm'}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => void send()}
+            loading={busy === 'send'}
+            loadingText="Sending…"
+            disabled={busy === 'confirm'}
+          >
             Send a new code
           </Button>
         )}

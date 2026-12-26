@@ -17,7 +17,7 @@ const paddings = { none: '', sm: 'p-3', md: 'p-4', lg: 'p-6' };
 
 export const Card = React.forwardRef<HTMLDivElement, CardProps>(function Card(
   { variant = 'outline', interactive, selected, padding = 'none', asChild, className, ...rest },
-  ref,
+  ref
 ) {
   const Comp = asChild ? Slot : 'div';
   return (
@@ -30,10 +30,13 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(function Card(
         variant === 'raised' && 'border-line/70 bg-surface shadow-e2',
         variant === 'sunken' && 'border-line bg-surface-sunken',
         interactive &&
-          cn('cursor-default transition-[border-color,background-color,box-shadow] duration-fast ease-standard hover:border-line-strong hover:bg-surface-hover/50', focusRing),
+          cn(
+            'cursor-default transition-[border-color,background-color,box-shadow] duration-fast ease-standard hover:border-line-strong hover:bg-surface-hover/50',
+            focusRing
+          ),
         selected && 'border-accent ring-1 ring-inset ring-accent',
         paddings[padding],
-        className,
+        className
       )}
       {...rest}
     />

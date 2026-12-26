@@ -7,7 +7,10 @@ const base = (): ContentBundle => {
   return {
     ...b,
     modules: [mod('x.a', { skill_ids: ['dsa'] }), mod('x.b', { prerequisites: [{ module_id: 'x.a', kind: 'hard' }] })],
-    topics: [topic('x.a.t', 'x.a', { problems: { must: ['lc:two-sum'], good: [], stretch: [] } }), topic('x.b.t', 'x.b')],
+    topics: [
+      topic('x.a.t', 'x.a', { problems: { must: ['lc:two-sum'], good: [], stretch: [] } }),
+      topic('x.b.t', 'x.b'),
+    ],
     problems: [prob('two-sum', 'easy')],
     projects: [],
   };

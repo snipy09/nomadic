@@ -14,10 +14,20 @@ declare const __APP_VERSION__: string | undefined;
 
 // Local tables in the export, and the columns never written to it (credentials and keys).
 const EXPORTED_TABLES = [
-  'master_profile', 'resumes', 'local_applications', 'application_status_history', 'saved_jobs',
-  'learner_progress', 'custom_roadmaps', 'cached_form_answers', 'user_activity_log', 'outreach_contacts',
-  'learning_events', 'learn_state',
-  'outreach_people', 'outreach_messages',
+  'master_profile',
+  'resumes',
+  'local_applications',
+  'application_status_history',
+  'saved_jobs',
+  'learner_progress',
+  'custom_roadmaps',
+  'cached_form_answers',
+  'user_activity_log',
+  'outreach_contacts',
+  'learning_events',
+  'learn_state',
+  'outreach_people',
+  'outreach_messages',
 ] as const;
 const SECRET_COLUMNS = new Set(['groq_api_key', 'gemini_api_key', 'smtp_password', 'password_hash']);
 
@@ -103,7 +113,11 @@ export async function exportAccountData(): Promise<AccountExportResult> {
 export async function deleteAccount(input: DeleteAccountInput): Promise<SuccessResult> {
   const supabase = getAnonSupabase();
   if (!supabase) return { success: false, error: 'Deleting an account needs the server, which is not configured.' };
-  const s = { userId: session.userId, sessionToken: session.sessionToken, deviceFingerprint: session.deviceFingerprint };
+  const s = {
+    userId: session.userId,
+    sessionToken: session.sessionToken,
+    deviceFingerprint: session.deviceFingerprint,
+  };
   if (!s.userId || !s.sessionToken || !s.deviceFingerprint) {
     return { success: false, error: 'Sign in online to delete your account.' };
   }
@@ -114,7 +128,8 @@ export async function deleteAccount(input: DeleteAccountInput): Promise<SuccessR
     if (auth.error) throw auth.error;
     const row = (Array.isArray(auth.data) ? auth.data[0] : auth.data) as Record<string, unknown> | undefined;
     if (!row?.['ok']) return { success: false, error: String(row?.['reason'] || 'Incorrect email or password.') };
-    if (String(row['id']) !== s.userId) return { success: false, error: 'Type the email of the account you are signed in with.' };
+    if (String(row['id']) !== s.userId)
+      return { success: false, error: 'Type the email of the account you are signed in with.' };
 
     const del = await supabase.rpc('account_delete', {
       p_user_id: s.userId,
@@ -139,7 +154,10 @@ export async function deleteAccount(input: DeleteAccountInput): Promise<SuccessR
     await wipeLocalData();
   } catch (err: unknown) {
     log(`[Account] Local wipe note: ${err instanceof Error ? err.message : String(err)}`);
-    return { success: true, error: 'Your account was deleted, but some local files could not be removed. Uninstall Nomadic to remove them.' };
+    return {
+      success: true,
+      error: 'Your account was deleted, but some local files could not be removed. Uninstall Nomadic to remove them.',
+    };
   }
   log('[Account] Account deleted on the server and all local data removed.');
   return { success: true };

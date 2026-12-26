@@ -16,10 +16,19 @@ export interface LearnLimits {
 
 function limitsFor(id: PlanId): LearnLimits {
   const l = getPlan(id).limits;
-  return { activeTracks: l.learnTracks, practicePerDay: l.practicePerDay, companySets: l.companyQuestionSets, aiFeedback: l.aiFeedback };
+  return {
+    activeTracks: l.learnTracks,
+    practicePerDay: l.practicePerDay,
+    companySets: l.companyQuestionSets,
+    aiFeedback: l.aiFeedback,
+  };
 }
 
-export const LEARN_LIMITS: Record<LearnTier, LearnLimits> = { free: limitsFor('free'), pro: limitsFor('pro'), max: limitsFor('max') };
+export const LEARN_LIMITS: Record<LearnTier, LearnLimits> = {
+  free: limitsFor('free'),
+  pro: limitsFor('pro'),
+  max: limitsFor('max'),
+};
 
 /** users_profile.subscription_tier -> Learn tier ('trial' and unknown are free). */
 export function learnTierFor(subscriptionTier: string | null | undefined): LearnTier {

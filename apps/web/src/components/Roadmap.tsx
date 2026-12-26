@@ -24,9 +24,7 @@ export default function Roadmap() {
               >
                 <span>
                   <span className="block text-lg font-bold leading-tight">{item.title}</span>
-                  <span className={`block text-sm ${active ? 'text-white/85' : 'text-ink-soft'}`}>
-                    {item.level}
-                  </span>
+                  <span className={`block text-sm ${active ? 'text-white/85' : 'text-ink-soft'}`}>{item.level}</span>
                 </span>
                 <span className="nums text-sm font-bold">
                   {item.status === 'active' ? `${item.progress}%` : ROADMAP_STATUS_LABEL[item.status]}
@@ -61,7 +59,10 @@ export default function Roadmap() {
           {node.status === 'done' && 'Finished. Every topic was learned from its own YouTube search or ChatGPT prompt.'}
           {node.status === 'active' && `${node.progress}% of its topics done. Tick a topic when you have learned it.`}
           {node.status === 'next' && 'Up next in the roadmap.'}
-          {node.status === 'later' && (node.id === 'projects' ? 'The roadmap ends here: pick one project as your guided capstone.' : 'Later in the roadmap.')}
+          {node.status === 'later' &&
+            (node.id === 'projects'
+              ? 'The roadmap ends here: pick one project as your guided capstone.'
+              : 'Later in the roadmap.')}
         </p>
       </div>
     </div>

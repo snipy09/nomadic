@@ -52,7 +52,9 @@ export function loadDiscoveredBoards(path: string | undefined = process.env.SCRA
 export function mergeBoards(builtIn: BoardConfig[], discovered: DiscoveredBoard[], ats: DiscoveryAts): BoardConfig[] {
   const out = new Map<string, BoardConfig>();
   for (const b of builtIn) out.set(b.boardId.toLowerCase(), b);
-  for (const d of discovered) if (d.ats === ats && !out.has(d.board.toLowerCase())) out.set(d.board.toLowerCase(), { name: d.name, boardId: d.board });
+  for (const d of discovered)
+    if (d.ats === ats && !out.has(d.board.toLowerCase()))
+      out.set(d.board.toLowerCase(), { name: d.name, boardId: d.board });
   return [...out.values()];
 }
 
@@ -90,7 +92,14 @@ export function feedCompanies(discovered: DiscoveredBoard[] = loadDiscoveredBoar
   const known = new Set(out.map((c) => c.slug));
   for (const d of best.values()) {
     if (known.has(d.slug)) continue;
-    out.push({ slug: d.slug, name: d.name, domain: '', careersUrl: boardUrl(d.ats, d.board), category: d.category, careers: adapterFor(d) });
+    out.push({
+      slug: d.slug,
+      name: d.name,
+      domain: '',
+      careersUrl: boardUrl(d.ats, d.board),
+      category: d.category,
+      careers: adapterFor(d),
+    });
   }
   return out;
 }
@@ -138,7 +147,12 @@ export async function probeBoard(http: PoliteFetcher, ats: DiscoveryAts, board: 
     if (ats === 'greenhouse') {
       const data = await getJson(http, `https://boards-api.greenhouse.io/v1/boards/${b}/jobs`);
       const jobs: any[] = Array.isArray(data?.jobs) ? data.jobs : [];
-      return count(jobs.map((j) => ({ location: cleanText(j?.location?.name), remote: /remote/i.test(String(j?.location?.name ?? '')) })));
+      return count(
+        jobs.map((j) => ({
+          location: cleanText(j?.location?.name),
+          remote: /remote/i.test(String(j?.location?.name ?? '')),
+        }))
+      );
     }
     if (ats === 'lever') {
       const data = await getJson(http, `https://api.lever.co/v0/postings/${b}?mode=json`);
@@ -161,16 +175,28 @@ export async function probeBoard(http: PoliteFetcher, ats: DiscoveryAts, board: 
         if (!postings) return null;
         return count(
           postings.map((p) => {
-            const places = [p?.locationName, ...(Array.isArray(p?.secondaryLocations) ? p.secondaryLocations.map((s: any) => s?.locationName) : [])];
-            return { location: cleanText(places.filter((x) => typeof x === 'string').join(', ')), remote: /remote/i.test(String(p?.workplaceType ?? '')) };
+            const places = [
+              p?.locationName,
+              ...(Array.isArray(p?.secondaryLocations) ? p.secondaryLocations.map((s: any) => s?.locationName) : []),
+            ];
+            return {
+              location: cleanText(places.filter((x) => typeof x === 'string').join(', ')),
+              remote: /remote/i.test(String(p?.workplaceType ?? '')),
+            };
           })
         );
       }
       const jobs: any[] = (Array.isArray(data?.jobs) ? data.jobs : []).filter((j: any) => j?.isListed !== false);
       return count(
         jobs.map((j) => {
-          const places = [j?.location, ...(Array.isArray(j?.secondaryLocations) ? j.secondaryLocations.map((s: any) => s?.location) : [])];
-          return { location: cleanText(places.filter((p) => typeof p === 'string').join(', ')), remote: j?.isRemote === true };
+          const places = [
+            j?.location,
+            ...(Array.isArray(j?.secondaryLocations) ? j.secondaryLocations.map((s: any) => s?.location) : []),
+          ];
+          return {
+            location: cleanText(places.filter((p) => typeof p === 'string').join(', ')),
+            remote: j?.isRemote === true,
+          };
         })
       );
     }
@@ -227,18 +253,29 @@ export async function discoverBoards(options: DiscoveryOptions): Promise<Discove
             const r = await probeBoard(options.http, ats, board);
             if (!r) continue;
             if (r.india > 0) {
-              boards.push({ slug: c.slug, name: c.name, category: c.category, ats, board, indiaJobs: r.india, totalJobs: r.total, checkedAt: at });
+              boards.push({
+                slug: c.slug,
+                name: c.name,
+                category: c.category,
+                ats,
+                board,
+                indiaJobs: r.india,
+                totalJobs: r.total,
+                checkedAt: at,
+              });
               log(`[discover] ${c.name}: ${ats}/${board} — ${r.india} India-open of ${r.total}`);
             }
             break;
           } catch (err) {
             if (err instanceof BlockedByRobotsError && err.reason === null) {
-              if (!blocked.has(ats)) log(`[discover] ${ats}: robots.txt disallows its API; skipped for the rest of this run`);
+              if (!blocked.has(ats))
+                log(`[discover] ${ats}: robots.txt disallows its API; skipped for the rest of this run`);
               blocked.add(ats);
               break;
             }
             failed.add(`${c.slug}|${ats}`);
-            if (errors.length < 50) errors.push(`${c.name} ${ats}/${board}: ${err instanceof Error ? err.message : String(err)}`);
+            if (errors.length < 50)
+              errors.push(`${c.name} ${ats}/${board}: ${err instanceof Error ? err.message : String(err)}`);
             break;
           }
         }
@@ -249,7 +286,12 @@ export async function discoverBoards(options: DiscoveryOptions): Promise<Discove
   // A board we found before but could not reach now stays; one that answered without India jobs is dropped, and so
   // is one on a platform whose robots.txt now disallows it (the job sources could not read it either).
   for (const p of options.previous ?? []) {
-    if (failed.has(`${p.slug}|${p.ats}`) && !blocked.has(p.ats) && !boards.some((b) => b.slug === p.slug && b.ats === p.ats)) boards.push(p);
+    if (
+      failed.has(`${p.slug}|${p.ats}`) &&
+      !blocked.has(p.ats) &&
+      !boards.some((b) => b.slug === p.slug && b.ats === p.ats)
+    )
+      boards.push(p);
   }
   boards.sort((a, b) => a.name.localeCompare(b.name) || a.ats.localeCompare(b.ats));
   return { file: { version: 1, generatedAt: at, boards }, probed, found: boards.length, errors, blocked: [...blocked] };
@@ -261,9 +303,12 @@ export function formatDiscoverySummary(report: DiscoveryReport): string {
     `Nomadic board discovery — ${report.file.generatedAt}`,
     `Boards with India-open jobs: ${report.found} (${byAts}) from ${report.probed} probes.`,
     '',
-    ...report.file.boards.map((b) => `  ${b.name.padEnd(34)} ${b.ats.padEnd(16)} ${b.board.padEnd(24)} ${b.indiaJobs} India of ${b.totalJobs}`),
+    ...report.file.boards.map(
+      (b) => `  ${b.name.padEnd(34)} ${b.ats.padEnd(16)} ${b.board.padEnd(24)} ${b.indiaJobs} India of ${b.totalJobs}`
+    ),
   ];
   if (report.blocked.length) lines.push('', `Skipped (robots.txt disallows the API): ${report.blocked.join(', ')}.`);
-  if (report.errors.length) lines.push('', 'Could not check (kept from the last run if found before):', ...report.errors.map((e) => `  ${e}`));
+  if (report.errors.length)
+    lines.push('', 'Could not check (kept from the last run if found before):', ...report.errors.map((e) => `  ${e}`));
   return lines.join('\n') + '\n';
 }

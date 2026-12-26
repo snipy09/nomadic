@@ -22,7 +22,8 @@ export function invalidateEntitlements(): void {
   cache = null;
 }
 
-const num = (v: unknown): number | null => (v === null || v === undefined || v === '' ? null : Number.isFinite(Number(v)) ? Number(v) : null);
+const num = (v: unknown): number | null =>
+  v === null || v === undefined || v === '' ? null : Number.isFinite(Number(v)) ? Number(v) : null;
 const iso = (v: unknown): string | null => {
   if (v === null || v === undefined || v === '') return null;
   const d = new Date(String(v));
@@ -38,7 +39,8 @@ export function mapEntitlementsRow(row: Record<string, unknown>, now: Date = new
   return {
     plan: betaMax ? 'max' : plan,
     storedTier: row['stored_tier'] == null ? null : String(row['stored_tier']),
-    accountStatus: status === 'suspended' ? 'suspended' : betaMax ? 'active' : status === 'expired' ? 'expired' : 'active',
+    accountStatus:
+      status === 'suspended' ? 'suspended' : betaMax ? 'active' : status === 'expired' ? 'expired' : 'active',
     expiresAt: betaMax ? null : iso(row['expires_at']),
     limits: betaMax
       ? {
@@ -100,7 +102,11 @@ export async function getEntitlements(options: { fresh?: boolean } = {}): Promis
     return { success: true, entitlements: value };
   } catch (err: unknown) {
     log(`[Billing] get_entitlements failed: ${err instanceof Error ? err.message : String(err)}`);
-    return { success: false, code: 'offline', error: 'Could not reach Nomadic to check your plan. Check your connection and try again.' };
+    return {
+      success: false,
+      code: 'offline',
+      error: 'Could not reach Nomadic to check your plan. Check your connection and try again.',
+    };
   }
 }
 
@@ -133,7 +139,11 @@ export function quotaRefusal(code: string, limit: number | null | undefined, use
     case 'bad_request':
       return { ok: false, error: 'Too many applications in one request.' };
     default:
-      return { ok: false, error: 'Could not reach Nomadic to check your apply limit. Nothing was submitted. Check your connection and try again.' };
+      return {
+        ok: false,
+        error:
+          'Could not reach Nomadic to check your apply limit. Nothing was submitted. Check your connection and try again.',
+      };
   }
 }
 

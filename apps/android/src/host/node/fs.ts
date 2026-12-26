@@ -23,4 +23,16 @@ export const promises = {
     throw new Error('Files are not available in the Nomadic app for Android.');
   },
 };
-export default { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, statSync, renameSync, copyFileSync, unlinkSync, promises };
+export default {
+  existsSync,
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  renameSync,
+  copyFileSync,
+  unlinkSync,
+  promises,
+};

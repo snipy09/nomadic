@@ -3,7 +3,17 @@ import './setup';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Button, Dialog, DialogClose, DialogContent, DialogTrigger, Drawer, DrawerContent, DrawerTrigger, Input } from '../index';
+import {
+  Button,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTrigger,
+  Drawer,
+  DrawerContent,
+  DrawerTrigger,
+  Input,
+} from '../index';
 
 function Example({ onOpenChange }: { onOpenChange?: (open: boolean) => void }) {
   return (
@@ -96,7 +106,7 @@ describe('Drawer', () => {
         <DrawerContent title="Application review">
           <Button>Approve</Button>
         </DrawerContent>
-      </Drawer>,
+      </Drawer>
     );
     await user.click(screen.getByRole('button', { name: 'Review' }));
     const drawer = await screen.findByRole('dialog', { name: 'Application review' });

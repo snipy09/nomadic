@@ -28,7 +28,11 @@ export const ROLE_LIMITS = {
   stepsPerMilestone: 6,
 } as const;
 
-const Id = z.string().min(1).max(60).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+const Id = z
+  .string()
+  .min(1)
+  .max(60)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
 export const RoleTopicSchema = z.object({
   id: Id,
@@ -143,7 +147,8 @@ const text = (v: unknown, max: number) => {
   return PLACEHOLDER.test(s) ? '' : s;
 };
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+const obj = (v: unknown): Record<string, unknown> =>
+  v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 
 function projectLevel(v: unknown): ProjectLevelV3 {
   const s = String(v ?? '').toLowerCase();
@@ -211,7 +216,13 @@ export function normaliseRoleRoadmap(
     const p = obj(rp);
     const title = text(p.title, 120);
     if (!title || projects.some((x) => x.title.toLowerCase() === title.toLowerCase())) continue;
-    const uses = [...new Set(arr(p.uses).map((u) => moduleByTitle.get(String(u).trim().toLowerCase()) ?? (moduleIds.has(String(u)) ? String(u) : '')).filter(Boolean))].slice(0, 8);
+    const uses = [
+      ...new Set(
+        arr(p.uses)
+          .map((u) => moduleByTitle.get(String(u).trim().toLowerCase()) ?? (moduleIds.has(String(u)) ? String(u) : ''))
+          .filter(Boolean)
+      ),
+    ].slice(0, 8);
     const hours = Math.round(Number(p.hours));
     projects.push({
       id: uniqueSlug(title, projectIds, 'project'),
@@ -243,7 +254,12 @@ export function normaliseRoleRoadmap(
 }
 
 /** The AI's capstone plan for one project, cleaned the same way. Null when nothing usable is left. */
-export function normaliseCapstone(raw: unknown, projectId: string, now: Date, source: 'ai' | 'curated' = 'ai'): Capstone | null {
+export function normaliseCapstone(
+  raw: unknown,
+  projectId: string,
+  now: Date,
+  source: 'ai' | 'curated' = 'ai'
+): Capstone | null {
   const o = obj(raw);
   const mIds = new Set<string>();
   const stepIds = new Set<string>();
@@ -286,7 +302,11 @@ export function roadmapTopics(r: Pick<RoleRoadmap, 'subjects'>): TopicRef[] {
   return r.subjects.flatMap((subject) =>
     subject.modules
       .filter((m) => !m.removed)
-      .flatMap((module) => module.topics.filter((t) => !t.removed).map((topic) => ({ subject, module, topic, key: topicKey(module.id, topic.id) })))
+      .flatMap((module) =>
+        module.topics
+          .filter((t) => !t.removed)
+          .map((topic) => ({ subject, module, topic, key: topicKey(module.id, topic.id) }))
+      )
   );
 }
 
@@ -314,7 +334,10 @@ export function roleProgress(r: RoleRoadmap, done: Set<string>): RoleProgress {
     const isDone = done.has(ref.key);
     if (isDone) doneCount++;
     else if (!next) next = ref;
-    for (const [map, id] of [[bySubject, ref.subject.id], [byModule, ref.module.id]] as const) {
+    for (const [map, id] of [
+      [bySubject, ref.subject.id],
+      [byModule, ref.module.id],
+    ] as const) {
       const c = map.get(id) ?? { done: 0, total: 0 };
       c.total++;
       if (isDone) c.done++;
@@ -324,7 +347,10 @@ export function roleProgress(r: RoleRoadmap, done: Set<string>): RoleProgress {
   let capstone: Count | null = null;
   if (r.capstone) {
     const steps = r.capstone.milestones.flatMap((m) => m.steps);
-    capstone = { total: steps.length, done: steps.filter((s) => done.has(capstoneStepKey(r.capstone!.project_id, s.id))).length };
+    capstone = {
+      total: steps.length,
+      done: steps.filter((s) => done.has(capstoneStepKey(r.capstone!.project_id, s.id))).length,
+    };
   }
   return {
     done: doneCount,
@@ -359,7 +385,9 @@ export function setTopicRemoved(r: RoleRoadmap, moduleId: string, topicId: strin
     subjects: r.subjects.map((s) => ({
       ...s,
       modules: s.modules.map((m) =>
-        m.id !== moduleId ? m : { ...m, topics: m.topics.map((t) => (t.id === topicId ? { ...t, removed: removed || undefined } : t)) }
+        m.id !== moduleId
+          ? m
+          : { ...m, topics: m.topics.map((t) => (t.id === topicId ? { ...t, removed: removed || undefined } : t)) }
       ),
     })),
   };
@@ -368,7 +396,10 @@ export function setTopicRemoved(r: RoleRoadmap, moduleId: string, topicId: strin
 export function setModuleRemoved(r: RoleRoadmap, moduleId: string, removed: boolean): RoleRoadmap {
   return {
     ...r,
-    subjects: r.subjects.map((s) => ({ ...s, modules: s.modules.map((m) => (m.id === moduleId ? { ...m, removed: removed || undefined } : m)) })),
+    subjects: r.subjects.map((s) => ({
+      ...s,
+      modules: s.modules.map((m) => (m.id === moduleId ? { ...m, removed: removed || undefined } : m)),
+    })),
   };
 }
 

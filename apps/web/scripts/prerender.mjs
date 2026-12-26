@@ -60,13 +60,13 @@ const urls = Object.entries(server.PAGES)
   .filter(([, page]) => page.index)
   .map(
     ([, page]) =>
-      `  <url>\n    <loc>https://nomadicai.vercel.app${page.path}</loc>\n    <lastmod>${page.updated}</lastmod>\n    <priority>${page.priority}</priority>\n  </url>`,
+      `  <url>\n    <loc>https://nomadicai.vercel.app${page.path}</loc>\n    <lastmod>${page.updated}</lastmod>\n    <priority>${page.priority}</priority>\n  </url>`
   )
   .join('\n');
 
 await writeFile(
   resolve(dist, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
 );
 console.log('wrote sitemap.xml');
 

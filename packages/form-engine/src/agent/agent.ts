@@ -9,7 +9,15 @@ import { splitHasText } from '../adapters.js';
 import { sameValue } from '../values.js';
 import { fieldErrorInPage, findButtonInPage, isConfirmationInPage, pageErrorsInPage, wallsInPage } from './inpage.js';
 import { userClick } from './input.js';
-import { AGENT_VERSION, type AgentCommand, type AgentCommands, type AgentMessage, type AgentRequest, type BridgeObject, type VerifyItem } from './protocol.js';
+import {
+  AGENT_VERSION,
+  type AgentCommand,
+  type AgentCommands,
+  type AgentMessage,
+  type AgentRequest,
+  type BridgeObject,
+  type VerifyItem,
+} from './protocol.js';
 import { scanFrame } from './scan.js';
 import { fileAttached, readField, resolveField, writeField } from './writers.js';
 
@@ -25,10 +33,16 @@ function isVisible(el: Element): boolean {
 function queryAll(selector: string): Element[] {
   const { css, text } = splitHasText(selector);
   let els: Element[];
-  try { els = Array.from(document.querySelectorAll(css)); } catch { return []; }
+  try {
+    els = Array.from(document.querySelectorAll(css));
+  } catch {
+    return [];
+  }
   if (text == null) return els;
   const want = text.toLowerCase();
-  return els.filter((e) => ((e as HTMLElement).innerText || e.textContent || '').replace(/\s+/g, ' ').toLowerCase().includes(want));
+  return els.filter((e) =>
+    ((e as HTMLElement).innerText || e.textContent || '').replace(/\s+/g, ' ').toLowerCase().includes(want)
+  );
 }
 
 function firstVisible(selectors: string[]): Element | null {
@@ -43,11 +57,16 @@ function verify(items: VerifyItem[]): VerifyIssue[] {
   const issues: VerifyIssue[] = [];
   for (const { field: f, status, expected, fileName } of items) {
     if (status === 'filled' && f.kind === 'file') {
-      if (!fileAttached(f, fileName || '')) issues.push({ fieldId: f.id, kind: 'value_mismatch', message: 'file is no longer attached' });
+      if (!fileAttached(f, fileName || ''))
+        issues.push({ fieldId: f.id, kind: 'value_mismatch', message: 'file is no longer attached' });
     } else if (status === 'filled') {
       const actual = readField(f);
       if (!sameValue(f, actual, expected)) {
-        issues.push({ fieldId: f.id, kind: 'value_mismatch', message: `expected "${expected.slice(0, 60)}", found "${actual.slice(0, 60)}"` });
+        issues.push({
+          fieldId: f.id,
+          kind: 'value_mismatch',
+          message: `expected "${expected.slice(0, 60)}", found "${actual.slice(0, 60)}"`,
+        });
         continue;
       }
       const el = resolveField(f);
@@ -55,16 +74,26 @@ function verify(items: VerifyItem[]): VerifyIssue[] {
       if (err) issues.push({ fieldId: f.id, kind: 'validation_error', message: err });
     } else if (f.required && status !== 'skipped') {
       const actual = readField(f);
-      if (!actual || actual === 'false') issues.push({ fieldId: f.id, kind: 'required_empty', message: 'required field is empty' });
+      if (!actual || actual === 'false')
+        issues.push({ fieldId: f.id, kind: 'required_empty', message: 'required field is empty' });
     }
   }
   return issues;
 }
 
-type Handlers = { [C in AgentCommand]: (args: AgentCommands[C]['args']) => AgentCommands[C]['result'] | Promise<AgentCommands[C]['result']> };
+type Handlers = {
+  [C in AgentCommand]: (
+    args: AgentCommands[C]['args']
+  ) => AgentCommands[C]['result'] | Promise<AgentCommands[C]['result']>;
+};
 
 const handlers: Handlers = {
-  ping: () => ({ url: location.href, readyState: document.readyState, top: window.top === window, version: AGENT_VERSION }),
+  ping: () => ({
+    url: location.href,
+    readyState: document.readyState,
+    top: window.top === window,
+    version: AGENT_VERSION,
+  }),
   scan: ({ includeHidden }) => scanFrame({ includeHidden: !!includeHidden }),
   read: ({ field }) => readField(field),
   write: ({ field, answer, file }) => writeField(field, answer, file),
@@ -92,7 +121,8 @@ export type ExtraHandlers = Record<string, (args: never) => unknown>;
 let extraHandlers: ExtraHandlers = {};
 
 export async function handleRequest(req: AgentRequest): Promise<unknown> {
-  const h = (Object.prototype.hasOwnProperty.call(handlers, req.cmd) ? handlers[req.cmd] : extraHandlers[req.cmd]) as ((args: unknown) => unknown) | undefined;
+  const h = (Object.prototype.hasOwnProperty.call(handlers, req.cmd) ? handlers[req.cmd] : extraHandlers[req.cmd]) as
+    ((args: unknown) => unknown) | undefined;
   if (!h) throw new Error(`unknown command ${String(req.cmd)}`);
   return h(req.args || {});
 }
@@ -109,17 +139,34 @@ export interface InstalledAgent {
 }
 
 function connect(bridge: BridgeObject, frameId: string): void {
-  const post = (m: AgentMessage) => { try { bridge.postMessage(JSON.stringify(m)); } catch { /* frame going away */ } };
+  const post = (m: AgentMessage) => {
+    try {
+      bridge.postMessage(JSON.stringify(m));
+    } catch {
+      /* frame going away */
+    }
+  };
   bridge.onmessage = (event) => {
     let req: AgentRequest;
-    try { req = JSON.parse(String(event.data)); } catch { return; }
+    try {
+      req = JSON.parse(String(event.data));
+    } catch {
+      return;
+    }
     if (!req || req.t !== 'req' || typeof req.id !== 'number') return;
     handleRequest(req).then(
       (result) => post({ t: 'res', frameId, id: req.id, ok: true, result }),
-      (err) => post({ t: 'res', frameId, id: req.id, ok: false, error: (err && (err as Error).message) || String(err) }),
+      (err) => post({ t: 'res', frameId, id: req.id, ok: false, error: (err && (err as Error).message) || String(err) })
     );
   };
-  post({ t: 'hello', frameId, url: location.href, top: window.top === window, readyState: document.readyState, version: AGENT_VERSION });
+  post({
+    t: 'hello',
+    frameId,
+    url: location.href,
+    top: window.top === window,
+    readyState: document.readyState,
+    version: AGENT_VERSION,
+  });
   const state = () => post({ t: 'state', frameId, url: location.href, readyState: document.readyState });
   document.addEventListener('readystatechange', state);
   window.addEventListener('pagehide', () => post({ t: 'bye', frameId }));
@@ -132,7 +179,12 @@ export function install(extra: ExtraHandlers = {}): InstalledAgent {
   extraHandlers = extra;
   const frameId = randomId();
   const agent: InstalledAgent = { frameId, handle: handleRequest };
-  Object.defineProperty(window, '__nomadicAgent', { value: agent, configurable: false, enumerable: false, writable: false });
+  Object.defineProperty(window, '__nomadicAgent', {
+    value: agent,
+    configurable: false,
+    enumerable: false,
+    writable: false,
+  });
 
   // The WebView normally defines nomadicBridge before document-start scripts run; if it shows up a
   // little later, connect then (checked every 50 ms for 10 s).
@@ -140,8 +192,10 @@ export function install(extra: ExtraHandlers = {}): InstalledAgent {
   else {
     const started = Date.now();
     const timer = setInterval(() => {
-      if (w.nomadicBridge) { clearInterval(timer); connect(w.nomadicBridge, frameId); }
-      else if (Date.now() - started > 10_000) clearInterval(timer);
+      if (w.nomadicBridge) {
+        clearInterval(timer);
+        connect(w.nomadicBridge, frameId);
+      } else if (Date.now() - started > 10_000) clearInterval(timer);
     }, 50);
   }
   return agent;

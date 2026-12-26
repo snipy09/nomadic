@@ -62,10 +62,7 @@ export async function getCloudFeedPage(
     const supabase = getAnonSupabase();
     if (!supabase) return { success: false, jobs: [], totalCount: 0 };
 
-    let query = supabase
-      .from('jobs')
-      .select('*', { count: 'exact' })
-      .eq('is_active', true);
+    let query = supabase.from('jobs').select('*', { count: 'exact' }).eq('is_active', true);
 
     if (opts?.filterTab === 'internships') {
       query = query.or('employment_type.ilike.%intern%,title.ilike.%intern%,source.ilike.%internshala%');
@@ -86,7 +83,11 @@ export async function getCloudFeedPage(
       query = query.eq('source', opts.source);
     }
 
-    const { data: dbJobs, count, error } = await query
+    const {
+      data: dbJobs,
+      count,
+      error,
+    } = await query
       .order('posted_at', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false })
       .range(from, to);
@@ -125,7 +126,9 @@ export async function getCloudFeed(): Promise<{ success: boolean; jobs: FeedJob[
         if (!error && dbJobs && Array.isArray(dbJobs) && dbJobs.length > 0) {
           const profileKeywords = extractProfileKeywords(profileData);
           cloudJobs = dbJobs.map((j) => mapCloudJob(j, profileKeywords));
-          log(`[Cloud Sync] Loaded ${cloudJobs.length} active opportunities from Supabase (scored against candidate profile).`);
+          log(
+            `[Cloud Sync] Loaded ${cloudJobs.length} active opportunities from Supabase (scored against candidate profile).`
+          );
         }
       }
     } catch (err: any) {
@@ -138,7 +141,7 @@ export async function getCloudFeed(): Promise<{ success: boolean; jobs: FeedJob[
       try {
         const scraped = await runAllScrapers(profileData);
         if (scraped && scraped.length > 0) {
-          cloudJobs = scraped.map(s => ({
+          cloudJobs = scraped.map((s) => ({
             ...s,
             applyUrl: s.applyUrl,
           }));
@@ -177,7 +180,7 @@ export function getSavedJobs(): SavedJob[] {
     const results = db.exec('SELECT * FROM saved_jobs ORDER BY saved_at DESC');
     if (!results.length) return [];
     const cols = results[0].columns;
-    return results[0].values.map(row => {
+    return results[0].values.map((row) => {
       const obj = Object.fromEntries(cols.map((c, i) => [c, row[i]]));
       return {
         title: String(obj['title'] ?? ''),

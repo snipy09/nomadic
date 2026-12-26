@@ -2,7 +2,11 @@ import { sha256 } from './sha256';
 
 /** Node `crypto` subset used by the reused main-process code: randomUUID, randomBytes, createHash('sha256'). */
 const toHex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
-const toBase64Url = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const toBase64Url = (b: Uint8Array) =>
+  btoa(String.fromCharCode(...b))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
 
 export function randomUUID(): string {
   return globalThis.crypto.randomUUID();

@@ -53,10 +53,12 @@ describe('design tokens', () => {
 
   it('accent text has AA contrast on surfaces in both themes', () => {
     const lum = (hex: string) => {
-      const [r, g, b] = hexToChannels(hex).split(' ').map((n) => {
-        const c = Number(n) / 255;
-        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-      });
+      const [r, g, b] = hexToChannels(hex)
+        .split(' ')
+        .map((n) => {
+          const c = Number(n) / 255;
+          return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
     const ratio = (a: string, b: string) => {

@@ -1,4 +1,11 @@
-import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF, LEGAL_NAME, REGISTERED_ADDRESS, TRADE_NAME } from '@nomadic/config';
+import {
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  CONTACT_PHONE_HREF,
+  LEGAL_NAME,
+  REGISTERED_ADDRESS,
+  TRADE_NAME,
+} from '@nomadic/config';
 import Nav from '../components/Nav';
 import Footer from '../components/Footer';
 
@@ -32,7 +39,7 @@ const SERVICES: { title: string; text: string }[] = [
 ];
 
 const STEPS = [
-  'Download the Nomadic beta for Windows, macOS or Android from the Download page.',
+  'Download the Nomadic beta for Windows, macOS, Android or Linux from the Download page.',
   'Open the app and create your account.',
   'Every feature is unlocked for every account while the open beta runs.',
   'When the beta ends, we will tell you in the app before anything changes.',
@@ -47,12 +54,14 @@ export default function Services() {
       <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
         <h1 className="wide max-w-4xl text-[clamp(2rem,5.5vw,4rem)]">Services</h1>
         <p className="mt-5 max-w-2xl text-lg text-ink-soft">
-          Nomadic is an AI career copilot for Indian engineering and CS freshers. It is software you download and use on Windows,
-          macOS and Android.
+          Nomadic is an AI career copilot for Indian engineering and CS freshers. It is software you download and use on
+          Windows, macOS, Android and Linux.
         </p>
 
         <section aria-labelledby="what" className="mt-14">
-          <h2 id="what" className="text-2xl font-bold">What the service includes</h2>
+          <h2 id="what" className="text-2xl font-bold">
+            What the service includes
+          </h2>
           <dl className="mt-6 border-t-2 border-ink">
             {SERVICES.map((s) => (
               <div key={s.title} className="grid gap-x-6 gap-y-1 border-b border-rule py-5 sm:grid-cols-[14rem_1fr]">
@@ -64,10 +73,12 @@ export default function Services() {
         </section>
 
         <section aria-labelledby="beta" className="mt-16">
-          <h2 id="beta" className="text-2xl font-bold">The open beta</h2>
+          <h2 id="beta" className="text-2xl font-bold">
+            The open beta
+          </h2>
           <p className="mt-2 max-w-2xl text-ink-soft">
-            The first cohort has 300 seats. Every feature is unlocked for every account while the beta runs, with no card
-            details needed to get started.
+            The first cohort has 300 seats. Every feature is unlocked for every account while the beta runs, with no
+            card details needed to get started.
           </p>
           <ol className="mt-5 max-w-3xl border-t-2 border-ink">
             {STEPS.map((step, i) => (
@@ -80,23 +91,57 @@ export default function Services() {
         </section>
 
         <section aria-labelledby="policies" className="mt-16 max-w-3xl">
-          <h2 id="policies" className="text-2xl font-bold">Policies</h2>
+          <h2 id="policies" className="text-2xl font-bold">
+            Policies
+          </h2>
           <ul className="mt-4 list-disc space-y-1 pl-5 text-ink-soft">
-            <li><a href="/terms" className={LINK}>Terms and Conditions</a></li>
-            <li><a href="/privacy" className={LINK}>Privacy Policy</a></li>
-            <li><a href="/refunds" className={LINK}>Refund and Cancellation Policy</a></li>
-            <li><a href="/shipping" className={LINK}>Shipping and Delivery Policy</a>: digital delivery</li>
+            <li>
+              <a href="/terms" className={LINK}>
+                Terms and Conditions
+              </a>
+            </li>
+            <li>
+              <a href="/privacy" className={LINK}>
+                Privacy Policy
+              </a>
+            </li>
+            <li>
+              <a href="/refunds" className={LINK}>
+                Refund and Cancellation Policy
+              </a>
+            </li>
+            <li>
+              <a href="/shipping" className={LINK}>
+                Shipping and Delivery Policy
+              </a>
+              : digital delivery
+            </li>
           </ul>
         </section>
 
         <section aria-labelledby="who" className="mt-16 max-w-3xl">
-          <h2 id="who" className="text-2xl font-bold">Who runs this</h2>
+          <h2 id="who" className="text-2xl font-bold">
+            Who runs this
+          </h2>
           <p className="mt-2 text-ink-soft">
             This website is operated by <strong className="text-ink">{LEGAL_NAME}</strong>, trading as {TRADE_NAME}.
             {REGISTERED_ADDRESS ? ` Registered address: ${REGISTERED_ADDRESS}.` : ''} Email{' '}
-            <a href={`mailto:${CONTACT_EMAIL}`} className={`${LINK} break-all`}>{CONTACT_EMAIL}</a>, phone{' '}
-            <a href={CONTACT_PHONE_HREF} className={LINK}>{CONTACT_PHONE}</a>. See{' '}
-            <a href="/contact" className={LINK}>Contact</a> and <a href="/about" className={LINK}>About</a>.
+            <a href={`mailto:${CONTACT_EMAIL}`} className={`${LINK} break-all`}>
+              {CONTACT_EMAIL}
+            </a>
+            , phone{' '}
+            <a href={CONTACT_PHONE_HREF} className={LINK}>
+              {CONTACT_PHONE}
+            </a>
+            . See{' '}
+            <a href="/contact" className={LINK}>
+              Contact
+            </a>{' '}
+            and{' '}
+            <a href="/about" className={LINK}>
+              About
+            </a>
+            .
           </p>
         </section>
       </main>

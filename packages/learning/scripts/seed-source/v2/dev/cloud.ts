@@ -26,18 +26,33 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Layers: each image layer is shared and cached; docker history <image> shows them and their sizes',
       ],
       tasks: [
-        { key: 'practice-run-containers', kind: 'practice', title: 'Run nginx on port 8080, edit its index page with docker exec, read the logs, then stop and remove it', minutes: 30 },
+        {
+          key: 'practice-run-containers',
+          kind: 'practice',
+          title: 'Run nginx on port 8080, edit its index page with docker exec, read the logs, then stop and remove it',
+          minutes: 30,
+        },
       ],
       quiz: [
         {
           q: 'You run a container, create a file inside it, then run docker rm on the container. What happens to the file?',
-          options: ['It is saved into the image', 'It is deleted with the container’s writable layer', 'It moves to a volume automatically', 'It stays in a stopped state forever'],
+          options: [
+            'It is saved into the image',
+            'It is deleted with the container’s writable layer',
+            'It moves to a volume automatically',
+            'It stays in a stopped state forever',
+          ],
           answer: 1,
           why: 'Changes live in the container’s writable layer, which is removed with the container. Use volumes for data that must survive.',
         },
         {
           q: 'Which command lets your browser reach a web server listening on port 80 inside the container at localhost:8080?',
-          options: ['docker run -p 80:8080 nginx', 'docker run --expose 8080 nginx', 'docker run -p 8080:80 nginx', 'docker run --network host:8080 nginx'],
+          options: [
+            'docker run -p 80:8080 nginx',
+            'docker run --expose 8080 nginx',
+            'docker run -p 8080:80 nginx',
+            'docker run --network host:8080 nginx',
+          ],
           answer: 2,
           why: 'The -p flag is HOST:CONTAINER, so -p 8080:80 maps host port 8080 to container port 80.',
         },
@@ -65,8 +80,20 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Image hygiene: pin base image versions, combine apt-get update and install in one RUN, add USER',
       ],
       tasks: [
-        { key: 'build-node-image', kind: 'build', title: 'Write a Dockerfile for a small Node or Python API, then reorder it so a code change rebuilds in seconds', minutes: 40 },
-        { key: 'build-multi-stage', kind: 'build', title: 'Convert it to a multi-stage, non-root build and compare image sizes with docker images', minutes: 30, optional: true },
+        {
+          key: 'build-node-image',
+          kind: 'build',
+          title:
+            'Write a Dockerfile for a small Node or Python API, then reorder it so a code change rebuilds in seconds',
+          minutes: 40,
+        },
+        {
+          key: 'build-multi-stage',
+          kind: 'build',
+          title: 'Convert it to a multi-stage, non-root build and compare image sizes with docker images',
+          minutes: 30,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -114,7 +141,13 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'The top-level version key is obsolete; current Compose reads compose.yaml without it',
       ],
       tasks: [
-        { key: 'build-compose-stack', kind: 'build', title: 'Write a compose.yaml for an API plus PostgreSQL with a named volume and a healthcheck; prove data survives down and up', minutes: 45 },
+        {
+          key: 'build-compose-stack',
+          kind: 'build',
+          title:
+            'Write a compose.yaml for an API plus PostgreSQL with a named volume and a healthcheck; prove data survives down and up',
+          minutes: 45,
+        },
       ],
       quiz: [
         {
@@ -154,7 +187,13 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Declarative vs imperative: keep YAML in git and apply it rather than editing live objects by hand',
       ],
       tasks: [
-        { key: 'practice-kind-pod', kind: 'practice', title: 'Create a kind or minikube cluster, apply a pod manifest for nginx, then inspect it with describe, logs and exec', minutes: 40 },
+        {
+          key: 'practice-kind-pod',
+          kind: 'practice',
+          title:
+            'Create a kind or minikube cluster, apply a pod manifest for nginx, then inspect it with describe, logs and exec',
+          minutes: 40,
+        },
       ],
       quiz: [
         {
@@ -165,7 +204,12 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'Two containers in the same pod need to talk. How can one reach the other?',
-          options: ['Through localhost, because they share a network namespace', 'Only through a Service', 'Only through a shared volume', 'They cannot talk to each other'],
+          options: [
+            'Through localhost, because they share a network namespace',
+            'Only through a Service',
+            'Only through a shared volume',
+            'They cannot talk to each other',
+          ],
           answer: 0,
           why: 'Containers in a pod share one IP address and network namespace, so localhost works between them.',
         },
@@ -192,12 +236,23 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Pod status: Pending, Running, CrashLoopBackOff, ImagePullBackOff; describe shows the reason',
       ],
       tasks: [
-        { key: 'practice-rolling-update', kind: 'practice', title: 'Deploy 3 replicas, roll to a new image, then roll to a non-existent tag and recover with kubectl rollout undo', minutes: 40 },
+        {
+          key: 'practice-rolling-update',
+          kind: 'practice',
+          title:
+            'Deploy 3 replicas, roll to a new image, then roll to a non-existent tag and recover with kubectl rollout undo',
+          minutes: 40,
+        },
       ],
       quiz: [
         {
           q: 'A rollout to a new image is stuck with pods in ImagePullBackOff. What is the quickest safe recovery?',
-          options: ['Delete the namespace', 'kubectl rollout undo deployment/web', 'Restart the kubelet', 'Scale the Deployment to zero and leave it'],
+          options: [
+            'Delete the namespace',
+            'kubectl rollout undo deployment/web',
+            'Restart the kubelet',
+            'Scale the Deployment to zero and leave it',
+          ],
           answer: 1,
           why: 'Undo moves the Deployment back to the previous working ReplicaSet; then fix the image tag and roll forward.',
         },
@@ -230,13 +285,30 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Gateway API: newer, role-oriented successor to Ingress with Gateway and HTTPRoute objects',
       ],
       tasks: [
-        { key: 'practice-service-dns', kind: 'practice', title: 'Expose a Deployment with a ClusterIP Service, curl it by DNS name from a temporary pod, then break the selector and debug it', minutes: 35 },
-        { key: 'build-ingress-routes', kind: 'build', title: 'Install an ingress or Gateway API controller in kind and route /api and / to two different Services', minutes: 45, optional: true },
+        {
+          key: 'practice-service-dns',
+          kind: 'practice',
+          title:
+            'Expose a Deployment with a ClusterIP Service, curl it by DNS name from a temporary pod, then break the selector and debug it',
+          minutes: 35,
+        },
+        {
+          key: 'build-ingress-routes',
+          kind: 'build',
+          title: 'Install an ingress or Gateway API controller in kind and route /api and / to two different Services',
+          minutes: 45,
+          optional: true,
+        },
       ],
       quiz: [
         {
           q: 'A Service exists but requests to it time out, and its EndpointSlice lists no addresses. What is the most likely cause?',
-          options: ['The Service selector does not match the pods’ labels', 'Cluster DNS is down', 'The Service type should be NodePort', 'The pods have too much memory'],
+          options: [
+            'The Service selector does not match the pods’ labels',
+            'Cluster DNS is down',
+            'The Service type should be NodePort',
+            'The pods have too much memory',
+          ],
           answer: 0,
           why: 'No endpoints means no ready pods match the selector; compare the labels with kubectl get pods --show-labels.',
         },
@@ -268,8 +340,19 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'StatefulSet: stable pod names (db-0, db-1) and one PVC per replica via volumeClaimTemplates',
       ],
       tasks: [
-        { key: 'practice-configmap-secret', kind: 'practice', title: 'Move an app’s settings into a ConfigMap and its password into a Secret, then change a value and roll the Deployment', minutes: 30 },
-        { key: 'build-postgres-pvc', kind: 'build', title: 'Run PostgreSQL with a PVC, insert a row, delete the pod and confirm the row is still there', minutes: 35 },
+        {
+          key: 'practice-configmap-secret',
+          kind: 'practice',
+          title:
+            'Move an app’s settings into a ConfigMap and its password into a Secret, then change a value and roll the Deployment',
+          minutes: 30,
+        },
+        {
+          key: 'build-postgres-pvc',
+          kind: 'build',
+          title: 'Run PostgreSQL with a PVC, insert a row, delete the pod and confirm the row is still there',
+          minutes: 35,
+        },
       ],
       quiz: [
         {
@@ -313,13 +396,31 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'HPA: needs metrics-server; autoscaling/v2 with min, max replicas and a target such as 70% CPU',
       ],
       tasks: [
-        { key: 'practice-probes-limits', kind: 'practice', title: 'Add readiness and liveness probes plus requests and limits to a Deployment, then trigger an OOMKilled pod on purpose', minutes: 40 },
-        { key: 'build-hpa-load', kind: 'build', title: 'Install metrics-server in kind, create an HPA at 50% CPU and watch it scale under a busybox load loop', minutes: 40, optional: true },
+        {
+          key: 'practice-probes-limits',
+          kind: 'practice',
+          title:
+            'Add readiness and liveness probes plus requests and limits to a Deployment, then trigger an OOMKilled pod on purpose',
+          minutes: 40,
+        },
+        {
+          key: 'build-hpa-load',
+          kind: 'build',
+          title:
+            'Install metrics-server in kind, create an HPA at 50% CPU and watch it scale under a busybox load loop',
+          minutes: 40,
+          optional: true,
+        },
       ],
       quiz: [
         {
           q: 'A container keeps getting killed with reason OOMKilled. What is happening?',
-          options: ['Its CPU limit is too low', 'Its readiness probe is failing', 'It exceeded its memory limit', 'The node has no free ports'],
+          options: [
+            'Its CPU limit is too low',
+            'Its readiness probe is failing',
+            'It exceeded its memory limit',
+            'The node has no free ports',
+          ],
           answer: 2,
           why: 'Exceeding the memory limit makes the kernel kill the process. CPU over the limit is only throttled.',
         },
@@ -352,13 +453,31 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Kustomize: a base plus overlays per environment; kubectl apply -k overlays/prod',
       ],
       tasks: [
-        { key: 'practice-rbac-readonly', kind: 'practice', title: 'Create a service account that can only read pods in one namespace and prove it with kubectl auth can-i', minutes: 30 },
-        { key: 'build-helm-chart', kind: 'build', title: 'Package your app as a Helm chart with replicas and image tag in values.yaml; upgrade it, then roll back', minutes: 45, optional: true },
+        {
+          key: 'practice-rbac-readonly',
+          kind: 'practice',
+          title:
+            'Create a service account that can only read pods in one namespace and prove it with kubectl auth can-i',
+          minutes: 30,
+        },
+        {
+          key: 'build-helm-chart',
+          kind: 'build',
+          title:
+            'Package your app as a Helm chart with replicas and image tag in values.yaml; upgrade it, then roll back',
+          minutes: 45,
+          optional: true,
+        },
       ],
       quiz: [
         {
           q: 'Which pair grants a service account read access to pods in only one namespace?',
-          options: ['ClusterRole + ClusterRoleBinding', 'NetworkPolicy + Service', 'ResourceQuota + LimitRange', 'Role + RoleBinding in that namespace'],
+          options: [
+            'ClusterRole + ClusterRoleBinding',
+            'NetworkPolicy + Service',
+            'ResourceQuota + LimitRange',
+            'Role + RoleBinding in that namespace',
+          ],
           answer: 3,
           why: 'A Role and RoleBinding are namespaced, so the permission applies only in that namespace.',
         },
@@ -399,13 +518,30 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Branch protection: require pull requests and passing status checks before merging into main',
       ],
       tasks: [
-        { key: 'build-ci-workflow', kind: 'build', title: 'Add a GitHub Actions workflow that lints, tests and builds your project on every pull request, with dependency caching', minutes: 40 },
-        { key: 'practice-required-check', kind: 'practice', title: 'Make the CI job a required check on main, open a PR with a failing test and confirm merging is blocked', minutes: 20 },
+        {
+          key: 'build-ci-workflow',
+          kind: 'build',
+          title:
+            'Add a GitHub Actions workflow that lints, tests and builds your project on every pull request, with dependency caching',
+          minutes: 40,
+        },
+        {
+          key: 'practice-required-check',
+          kind: 'practice',
+          title:
+            'Make the CI job a required check on main, open a PR with a failing test and confirm merging is blocked',
+          minutes: 20,
+        },
       ],
       quiz: [
         {
           q: 'Two jobs in a workflow, test and deploy, must run in order. What makes deploy wait for test?',
-          options: ['Put them in the same file', 'Add needs: test to the deploy job', 'Use runs-on: sequential', 'Name them alphabetically'],
+          options: [
+            'Put them in the same file',
+            'Add needs: test to the deploy job',
+            'Use runs-on: sequential',
+            'Name them alphabetically',
+          ],
           answer: 1,
           why: 'Jobs run in parallel by default; needs declares a dependency so deploy starts only after test succeeds.',
         },
@@ -443,8 +579,20 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Rollback: redeploy the previous known-good artefact; keep database migrations backwards compatible',
       ],
       tasks: [
-        { key: 'build-image-pipeline', kind: 'build', title: 'Extend your workflow to build a Docker image tagged with the commit SHA and push it to GitHub Container Registry on merge to main', minutes: 45 },
-        { key: 'practice-environment-gate', kind: 'practice', title: 'Add a production environment with a required reviewer and a deploy job that waits for approval', minutes: 25, optional: true },
+        {
+          key: 'build-image-pipeline',
+          kind: 'build',
+          title:
+            'Extend your workflow to build a Docker image tagged with the commit SHA and push it to GitHub Container Registry on merge to main',
+          minutes: 45,
+        },
+        {
+          key: 'practice-environment-gate',
+          kind: 'practice',
+          title: 'Add a production environment with a required reviewer and a deploy job that waits for approval',
+          minutes: 25,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -494,8 +642,20 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Flux CD: the other main GitOps tool, built from GitRepository and Kustomization controllers',
       ],
       tasks: [
-        { key: 'build-argocd-app', kind: 'build', title: 'Install Argo CD in kind, point an Application at a folder of manifests in your GitHub repo and enable automated sync', minutes: 45 },
-        { key: 'practice-drift-selfheal', kind: 'practice', title: 'Scale the app by hand with kubectl, watch Argo CD report OutOfSync, then turn on selfHeal and watch it revert', minutes: 25 },
+        {
+          key: 'build-argocd-app',
+          kind: 'build',
+          title:
+            'Install Argo CD in kind, point an Application at a folder of manifests in your GitHub repo and enable automated sync',
+          minutes: 45,
+        },
+        {
+          key: 'practice-drift-selfheal',
+          kind: 'practice',
+          title:
+            'Scale the app by hand with kubectl, watch Argo CD report OutOfSync, then turn on selfHeal and watch it revert',
+          minutes: 25,
+        },
       ],
       quiz: [
         {
@@ -542,7 +702,13 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Secrets options: Sealed Secrets (encrypted in git), SOPS, or External Secrets Operator reading a vault',
       ],
       tasks: [
-        { key: 'build-env-overlays', kind: 'build', title: 'Restructure your manifests into a Kustomize base with dev and prod overlays and create one Argo CD Application per overlay', minutes: 45 },
+        {
+          key: 'build-env-overlays',
+          kind: 'build',
+          title:
+            'Restructure your manifests into a Kustomize base with dev and prod overlays and create one Argo CD Application per overlay',
+          minutes: 45,
+        },
       ],
       quiz: [
         {
@@ -589,12 +755,23 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Interfaces: the web console for exploring, the CLI (aws, gcloud, az) and SDKs for anything repeatable',
       ],
       tasks: [
-        { key: 'practice-account-setup', kind: 'practice', title: 'On a free-tier or credit account, enable root MFA, create an admin identity for daily use and set a small monthly budget alert', minutes: 30 },
+        {
+          key: 'practice-account-setup',
+          kind: 'practice',
+          title:
+            'On a free-tier or credit account, enable root MFA, create an admin identity for daily use and set a small monthly budget alert',
+          minutes: 30,
+        },
       ],
       quiz: [
         {
           q: 'Under the shared responsibility model, who is responsible for an S3 bucket accidentally made public?',
-          options: ['The cloud provider', 'You, the customer', 'The internet service provider', 'Nobody; buckets cannot be public'],
+          options: [
+            'The cloud provider',
+            'You, the customer',
+            'The internet service provider',
+            'Nobody; buckets cannot be public',
+          ],
           answer: 1,
           why: 'The provider secures the infrastructure; configuration such as access policies is the customer’s responsibility.',
         },
@@ -631,12 +808,23 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Resource policies: bucket policies and similar grant access from the resource side, including cross-account',
       ],
       tasks: [
-        { key: 'practice-least-privilege', kind: 'practice', title: 'Write a policy allowing read-only access to one bucket prefix, attach it to a role, and test allowed and denied calls with the CLI', minutes: 40 },
+        {
+          key: 'practice-least-privilege',
+          kind: 'practice',
+          title:
+            'Write a policy allowing read-only access to one bucket prefix, attach it to a role, and test allowed and denied calls with the CLI',
+          minutes: 40,
+        },
       ],
       quiz: [
         {
           q: 'One policy allows s3:* on a bucket and another explicitly denies s3:DeleteObject. Can the user delete objects?',
-          options: ['No, the explicit deny wins', 'Yes, s3:* includes delete', 'Only from the console', 'It depends on which policy was attached first'],
+          options: [
+            'No, the explicit deny wins',
+            'Yes, s3:* includes delete',
+            'Only from the console',
+            'It depends on which policy was attached first',
+          ],
           answer: 0,
           why: 'In IAM evaluation an explicit Deny overrides any Allow, whatever the order.',
         },
@@ -674,19 +862,42 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Functions: event triggers (HTTP, queue, file upload), maximum run time, cold starts, pay per request',
       ],
       tasks: [
-        { key: 'build-vm-web', kind: 'build', title: 'Launch a small Linux VM with a user-data script that starts a web server, reach it in a browser, then terminate it', minutes: 40 },
-        { key: 'build-serverless-api', kind: 'build', title: 'Deploy your Docker image to a managed container service or a function behind an HTTP endpoint on the free tier', minutes: 45, optional: true },
+        {
+          key: 'build-vm-web',
+          kind: 'build',
+          title:
+            'Launch a small Linux VM with a user-data script that starts a web server, reach it in a browser, then terminate it',
+          minutes: 40,
+        },
+        {
+          key: 'build-serverless-api',
+          kind: 'build',
+          title:
+            'Deploy your Docker image to a managed container service or a function behind an HTTP endpoint on the free tier',
+          minutes: 45,
+          optional: true,
+        },
       ],
       quiz: [
         {
           q: 'A job runs for two hours on each trigger. Which compute option is the worst fit?',
-          options: ['A VM', 'A container task', 'A serverless function with a short maximum run time', 'A Kubernetes Job'],
+          options: [
+            'A VM',
+            'A container task',
+            'A serverless function with a short maximum run time',
+            'A Kubernetes Job',
+          ],
           answer: 2,
           why: 'Functions have maximum execution times measured in minutes; long batch work suits containers or VMs.',
         },
         {
           q: 'What does an Auto Scaling group do when a health check marks an instance as unhealthy?',
-          options: ['Emails the owner and waits', 'Terminates it and launches a replacement', 'Reboots the whole region', 'Moves it to another account'],
+          options: [
+            'Emails the owner and waits',
+            'Terminates it and launches a replacement',
+            'Reboots the whole region',
+            'Moves it to another account',
+          ],
           answer: 1,
           why: 'Auto Scaling groups keep the desired count of healthy instances by replacing failed ones.',
         },
@@ -712,18 +923,34 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Managed NoSQL: DynamoDB, Firestore, Cosmos DB for key-value or document access at scale',
       ],
       tasks: [
-        { key: 'practice-bucket-presign', kind: 'practice', title: 'Create a private bucket with versioning, upload a file with the CLI and share it through a presigned URL that expires in 10 minutes', minutes: 30 },
+        {
+          key: 'practice-bucket-presign',
+          kind: 'practice',
+          title:
+            'Create a private bucket with versioning, upload a file with the CLI and share it through a presigned URL that expires in 10 minutes',
+          minutes: 30,
+        },
       ],
       quiz: [
         {
           q: 'Users must upload profile photos directly from the browser without the bucket being public. What should you use?',
-          options: ['Make the bucket public for writes', 'Attach an EBS volume to every user', 'Store photos in a ConfigMap', 'Presigned upload URLs generated by your backend'],
+          options: [
+            'Make the bucket public for writes',
+            'Attach an EBS volume to every user',
+            'Store photos in a ConfigMap',
+            'Presigned upload URLs generated by your backend',
+          ],
           answer: 3,
           why: 'A presigned URL grants one time-limited operation on one object, signed with your backend’s credentials.',
         },
         {
           q: 'What does a Multi-AZ deployment of a managed database mainly give you?',
-          options: ['Automatic failover to a standby in another zone', 'Faster writes', 'Free storage', 'Cross-region global tables'],
+          options: [
+            'Automatic failover to a standby in another zone',
+            'Faster writes',
+            'Free storage',
+            'Cross-region global tables',
+          ],
           answer: 0,
           why: 'Multi-AZ keeps a synchronous standby in another zone and fails over to it if the primary fails.',
         },
@@ -751,12 +978,23 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Private endpoints: reach S3 or other services from private subnets without going through NAT',
       ],
       tasks: [
-        { key: 'build-two-tier-vpc', kind: 'build', title: 'Draw and then build a VPC with public and private subnets in two zones, a load balancer in front and the app in private subnets', minutes: 60 },
+        {
+          key: 'build-two-tier-vpc',
+          kind: 'build',
+          title:
+            'Draw and then build a VPC with public and private subnets in two zones, a load balancer in front and the app in private subnets',
+          minutes: 60,
+        },
       ],
       quiz: [
         {
           q: 'An app server in a private subnet must download OS updates but must not accept connections from the internet. What does it need?',
-          options: ['A public IP address', 'A route to a NAT gateway', 'A network load balancer', 'A security group allowing 0.0.0.0/0 inbound'],
+          options: [
+            'A public IP address',
+            'A route to a NAT gateway',
+            'A network load balancer',
+            'A security group allowing 0.0.0.0/0 inbound',
+          ],
           answer: 1,
           why: 'A NAT gateway allows outbound connections from private subnets while blocking inbound ones from the internet.',
         },
@@ -794,7 +1032,13 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Clean-up habit: delete idle load balancers, NAT gateways, unattached volumes and old snapshots',
       ],
       tasks: [
-        { key: 'build-architecture-diagram', kind: 'build', title: 'Draw a highly available design for a student marketplace app and annotate each part with its failure mode and monthly cost driver', minutes: 40 },
+        {
+          key: 'build-architecture-diagram',
+          kind: 'build',
+          title:
+            'Draw a highly available design for a student marketplace app and annotate each part with its failure mode and monthly cost driver',
+          minutes: 40,
+        },
       ],
       quiz: [
         {
@@ -838,7 +1082,13 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'OpenTofu: community fork of Terraform with the same HCL; tofu replaces terraform in commands',
       ],
       tasks: [
-        { key: 'build-docker-provider', kind: 'build', title: 'Use the Docker provider to create an nginx image and container with Terraform, change the port, read the plan, then destroy', minutes: 40 },
+        {
+          key: 'build-docker-provider',
+          kind: 'build',
+          title:
+            'Use the Docker provider to create an nginx image and container with Terraform, change the port, read the plan, then destroy',
+          minutes: 40,
+        },
       ],
       quiz: [
         {
@@ -849,7 +1099,12 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'A plan shows -/+ next to a database resource. What does that mean?',
-          options: ['It will be updated in place', 'It will be imported', 'It will be read but not managed', 'It will be destroyed and recreated'],
+          options: [
+            'It will be updated in place',
+            'It will be imported',
+            'It will be read but not managed',
+            'It will be destroyed and recreated',
+          ],
           answer: 3,
           why: '-/+ marks replacement; for a database that can mean data loss, so find which attribute forces it.',
         },
@@ -876,8 +1131,21 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Importing: an import block brings an existing resource under management without recreating it',
       ],
       tasks: [
-        { key: 'practice-vars-outputs', kind: 'practice', title: 'Parameterise your Docker stack with variables for port and image tag, add outputs, and apply it with two different tfvars files', minutes: 35 },
-        { key: 'practice-drift-import', kind: 'practice', title: 'Change a managed container by hand to cause drift, find it with a refresh-only plan, then import an unmanaged one', minutes: 30, optional: true },
+        {
+          key: 'practice-vars-outputs',
+          kind: 'practice',
+          title:
+            'Parameterise your Docker stack with variables for port and image tag, add outputs, and apply it with two different tfvars files',
+          minutes: 35,
+        },
+        {
+          key: 'practice-drift-import',
+          kind: 'practice',
+          title:
+            'Change a managed container by hand to cause drift, find it with a refresh-only plan, then import an unmanaged one',
+          minutes: 30,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -893,7 +1161,12 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'What is the purpose of state locking in a remote backend?',
-          options: ['Encrypting the state file', 'Speeding up plans', 'Stopping two applies from writing state at the same time', 'Hiding outputs from other users'],
+          options: [
+            'Encrypting the state file',
+            'Speeding up plans',
+            'Stopping two applies from writing state at the same time',
+            'Hiding outputs from other users',
+          ],
           answer: 2,
           why: 'Locking ensures only one operation modifies state at once, preventing corruption and conflicting changes.',
         },
@@ -920,7 +1193,13 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Policy and security checks: scan configurations for open security groups or public buckets before apply',
       ],
       tasks: [
-        { key: 'build-tf-module', kind: 'build', title: 'Extract your container setup into a module, call it twice with for_each for two apps, and run fmt, validate and plan in GitHub Actions', minutes: 50 },
+        {
+          key: 'build-tf-module',
+          kind: 'build',
+          title:
+            'Extract your container setup into a module, call it twice with for_each for two apps, and run fmt, validate and plan in GitHub Actions',
+          minutes: 50,
+        },
       ],
       quiz: [
         {
@@ -936,7 +1215,12 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'In a team pipeline, when should terraform apply usually run?',
-          options: ['On every commit to any branch', 'After the pull request with the reviewed plan is merged', 'Before terraform plan', 'Only from a developer laptop'],
+          options: [
+            'On every commit to any branch',
+            'After the pull request with the reviewed plan is merged',
+            'Before terraform plan',
+            'Only from a developer laptop',
+          ],
           answer: 1,
           why: 'The plan is reviewed on the PR; applying after merge keeps main as the record of what is deployed.',
         },
@@ -964,7 +1248,13 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Percentiles: p50, p95, p99 latency; averages hide the slow tail that users notice',
       ],
       tasks: [
-        { key: 'practice-structured-logs', kind: 'practice', title: 'Switch an API to structured JSON logs with a request ID per request, and log status code and duration for every call', minutes: 35 },
+        {
+          key: 'practice-structured-logs',
+          kind: 'practice',
+          title:
+            'Switch an API to structured JSON logs with a request ID per request, and log status code and duration for every call',
+          minutes: 35,
+        },
       ],
       quiz: [
         {
@@ -1002,8 +1292,20 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Alerting: rules with expr and for:, labels for severity; Alertmanager groups, routes and silences',
       ],
       tasks: [
-        { key: 'build-prom-grafana', kind: 'build', title: 'Run Prometheus and Grafana with Docker Compose, instrument your API, and build a request rate, error rate and p95 latency dashboard', minutes: 55 },
-        { key: 'practice-alert-rule', kind: 'practice', title: 'Write an alert rule for error rate above 5% for 5 minutes and trigger it with a failing endpoint', minutes: 30, optional: true },
+        {
+          key: 'build-prom-grafana',
+          kind: 'build',
+          title:
+            'Run Prometheus and Grafana with Docker Compose, instrument your API, and build a request rate, error rate and p95 latency dashboard',
+          minutes: 55,
+        },
+        {
+          key: 'practice-alert-rule',
+          kind: 'practice',
+          title: 'Write an alert rule for error rate above 5% for 5 minutes and trigger it with a failing endpoint',
+          minutes: 30,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -1046,12 +1348,23 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Correlation: add trace_id to structured logs and use exemplars to link metrics to traces',
       ],
       tasks: [
-        { key: 'build-otel-tracing', kind: 'build', title: 'Add OpenTelemetry to two small services that call each other, send traces through a Collector to Jaeger, and find a slow span', minutes: 55 },
+        {
+          key: 'build-otel-tracing',
+          kind: 'build',
+          title:
+            'Add OpenTelemetry to two small services that call each other, send traces through a Collector to Jaeger, and find a slow span',
+          minutes: 55,
+        },
       ],
       quiz: [
         {
           q: 'Service A calls service B, but their spans appear as two separate traces. What is most likely missing?',
-          options: ['A Grafana dashboard', 'Trace context propagation in the request headers', 'A higher log level', 'A Prometheus scrape config'],
+          options: [
+            'A Grafana dashboard',
+            'Trace context propagation in the request headers',
+            'A higher log level',
+            'A Prometheus scrape config',
+          ],
           answer: 1,
           why: 'Without the traceparent header B starts a new trace instead of continuing A’s.',
         },
@@ -1089,7 +1402,13 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Burn rate: how fast the budget is spent; alert on fast burn (page) and slow burn (ticket)',
       ],
       tasks: [
-        { key: 'practice-define-slos', kind: 'practice', title: 'Write two SLIs and SLOs for a food-delivery checkout API and calculate the monthly error budget in minutes and in requests', minutes: 30 },
+        {
+          key: 'practice-define-slos',
+          kind: 'practice',
+          title:
+            'Write two SLIs and SLOs for a food-delivery checkout API and calculate the monthly error budget in minutes and in requests',
+          minutes: 30,
+        },
       ],
       quiz: [
         {
@@ -1131,8 +1450,20 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Healthy on-call: rotations with handover notes, escalation paths, follow-up time after heavy shifts',
       ],
       tasks: [
-        { key: 'practice-incident-drill', kind: 'practice', title: 'Run a tabletop drill with friends: break your demo app, take the commander role, mitigate and keep a timestamped timeline', minutes: 45 },
-        { key: 'build-runbook', kind: 'build', title: 'Write a runbook for your high error rate alert: dashboards to open, checks to run and safe mitigations', minutes: 25 },
+        {
+          key: 'practice-incident-drill',
+          kind: 'practice',
+          title:
+            'Run a tabletop drill with friends: break your demo app, take the commander role, mitigate and keep a timestamped timeline',
+          minutes: 45,
+        },
+        {
+          key: 'build-runbook',
+          kind: 'build',
+          title:
+            'Write a runbook for your high error rate alert: dashboards to open, checks to run and safe mitigations',
+          minutes: 25,
+        },
       ],
       quiz: [
         {
@@ -1148,7 +1479,12 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'What is the incident commander’s main job?',
-          options: ['Writing the fix personally', 'Choosing who to blame', 'Updating the dashboards', 'Coordinating responders, decisions and communication'],
+          options: [
+            'Writing the fix personally',
+            'Choosing who to blame',
+            'Updating the dashboards',
+            'Coordinating responders, decisions and communication',
+          ],
           answer: 3,
           why: 'The commander keeps the response organised; hands-on debugging is delegated so coordination is not lost.',
         },
@@ -1175,8 +1511,21 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Game days: planned team exercises that rehearse failures and test runbooks and alerts',
       ],
       tasks: [
-        { key: 'build-postmortem', kind: 'build', title: 'Write a blameless postmortem for your drill or a past outage of your own project, with a timeline and three owned action items', minutes: 35 },
-        { key: 'practice-chaos-pod-kill', kind: 'practice', title: 'With a load loop running, delete random pods of your kind Deployment and check whether error rate and latency stay within SLO', minutes: 30, optional: true },
+        {
+          key: 'build-postmortem',
+          kind: 'build',
+          title:
+            'Write a blameless postmortem for your drill or a past outage of your own project, with a timeline and three owned action items',
+          minutes: 35,
+        },
+        {
+          key: 'practice-chaos-pod-kill',
+          kind: 'practice',
+          title:
+            'With a load loop running, delete random pods of your kind Deployment and check whether error rate and latency stay within SLO',
+          minutes: 30,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -1225,7 +1574,13 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'CVSS severity and triage: fix, upgrade, or suppress with a reason and an expiry date',
       ],
       tasks: [
-        { key: 'build-security-pipeline', kind: 'build', title: 'Add Trivy image and config scans plus a secret scan to your GitHub Actions workflow, failing on critical and high findings', minutes: 45 },
+        {
+          key: 'build-security-pipeline',
+          kind: 'build',
+          title:
+            'Add Trivy image and config scans plus a secret scan to your GitHub Actions workflow, failing on critical and high findings',
+          minutes: 45,
+        },
       ],
       quiz: [
         {
@@ -1269,8 +1624,21 @@ export const CLOUD_SYLLABUS: DevSyllabus = {
         'Network and detection: NetworkPolicies limit pod traffic; Falco alerts on suspicious runtime behaviour',
       ],
       tasks: [
-        { key: 'build-sign-sbom', kind: 'build', title: 'In CI, generate an SBOM for your image and sign the image with cosign keyless signing, then verify it locally', minutes: 45 },
-        { key: 'practice-harden-pod', kind: 'practice', title: 'Harden a Deployment with a restrictive securityContext and label its namespace with Pod Security restricted enforcement', minutes: 30, optional: true },
+        {
+          key: 'build-sign-sbom',
+          kind: 'build',
+          title:
+            'In CI, generate an SBOM for your image and sign the image with cosign keyless signing, then verify it locally',
+          minutes: 45,
+        },
+        {
+          key: 'practice-harden-pod',
+          kind: 'practice',
+          title:
+            'Harden a Deployment with a restrictive securityContext and label its namespace with Pod Security restricted enforcement',
+          minutes: 30,
+          optional: true,
+        },
       ],
       quiz: [
         {

@@ -19,11 +19,11 @@ changing. Keep facts in `context/` (update the right file and `context/history.m
 
 ## Where a change goes
 
-| Change for… | Edit | Affects |
-|---|---|---|
-| Windows only | `apps/desktop/` | Windows |
-| macOS only | `apps/mac/` | Mac |
-| Android only | `apps/android/` | Android |
+| Change for…                            | Edit                                   | Affects                   |
+| -------------------------------------- | -------------------------------------- | ------------------------- |
+| Windows only                           | `apps/desktop/`                        | Windows                   |
+| macOS only                             | `apps/mac/`                            | Mac                       |
+| Android only                           | `apps/android/`                        | Android                   |
 | Every app (screens, services, IPC, DB) | `packages/app-ui`, `packages/app-core` | all three (CI builds all) |
 
 Never import one app from another; `packages/app-core` never imports `packages/app-ui`.

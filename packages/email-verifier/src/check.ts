@@ -17,7 +17,8 @@ export interface EmailCheck {
   note: string;
 }
 
-const SYNTAX_RE = /^[a-z0-9](?:[a-z0-9._%+-]{0,62}[a-z0-9_%+-])?@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/i;
+const SYNTAX_RE =
+  /^[a-z0-9](?:[a-z0-9._%+-]{0,62}[a-z0-9_%+-])?@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/i;
 
 export function isValidEmailSyntax(email: string): boolean {
   const e = email.trim();
@@ -34,7 +35,15 @@ export const VERDICT_NOTES: Record<EmailVerdict, string> = {
 export async function checkEmail(raw: string, opts: MxOptions = {}): Promise<EmailCheck> {
   const email = raw.trim().toLowerCase();
   if (!isValidEmailSyntax(email)) {
-    return { email, syntaxOk: false, addressType: null, freeMail: false, mx: null, verdict: 'invalid', note: VERDICT_NOTES.invalid };
+    return {
+      email,
+      syntaxOk: false,
+      addressType: null,
+      freeMail: false,
+      mx: null,
+      verdict: 'invalid',
+      note: VERDICT_NOTES.invalid,
+    };
   }
   const domain = emailDomain(email);
   const mx = await checkMx(domain, opts);

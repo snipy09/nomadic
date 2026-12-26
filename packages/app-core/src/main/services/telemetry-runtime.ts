@@ -8,12 +8,20 @@ import { log } from './app-context.js';
 const SENTRY_DSN = process.env.SENTRY_DSN || '';
 
 export function getTelemetryState(): TelemetryState {
-  return { crashReports: getAppSettings().crashReports, available: Boolean(SENTRY_DSN), active: isCrashReportingActive() };
+  return {
+    crashReports: getAppSettings().crashReports,
+    available: Boolean(SENTRY_DSN),
+    active: isCrashReportingActive(),
+  };
 }
 
 /** Called before the app is ready; starts reporting only with consent. */
 export function initCrashReporting(): Promise<boolean> {
-  return startCrashReporting({ consent: () => getAppSettings().crashReports, dsn: SENTRY_DSN, release: `nomadic@${currentAppVersion()}` });
+  return startCrashReporting({
+    consent: () => getAppSettings().crashReports,
+    dsn: SENTRY_DSN,
+    release: `nomadic@${currentAppVersion()}`,
+  });
 }
 
 export async function setTelemetry(enabled: boolean): Promise<TelemetryState> {

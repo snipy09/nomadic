@@ -1,6 +1,11 @@
 import type { Page } from 'playwright';
 import type { MasterProfile } from '../../../form-engine/src/profile.js';
-import { applyWithAdapter, internshalaAdapter, type BotApplyOptions, type SpecializedBotResult } from './portal-adapter.js';
+import {
+  applyWithAdapter,
+  internshalaAdapter,
+  type BotApplyOptions,
+  type SpecializedBotResult,
+} from './portal-adapter.js';
 
 export type { SpecializedBotResult };
 

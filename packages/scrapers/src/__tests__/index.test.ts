@@ -7,12 +7,12 @@ const mockFetch = vi.fn();
 global.fetch = mockFetch;
 
 vi.mock('../internshala-scraper.js', () => ({
-  scrapeInternshala: vi.fn().mockResolvedValue([])
+  scrapeInternshala: vi.fn().mockResolvedValue([]),
 }));
 
 vi.mock('../indian-portals-scraper.js', () => ({
   scrapeNaukriIndia: vi.fn().mockResolvedValue([]),
-  scrapeIndeedIndia: vi.fn().mockResolvedValue([])
+  scrapeIndeedIndia: vi.fn().mockResolvedValue([]),
 }));
 
 describe('computeRelevanceScore', () => {
@@ -23,7 +23,7 @@ describe('computeRelevanceScore', () => {
     description: 'We are looking for a React developer with TypeScript experience. Must know Node.js and PostgreSQL.',
     applyUrl: 'https://example.com/job/123',
     source: 'Test Source',
-    jobHash: 'hash123'
+    jobHash: 'hash123',
   };
 
   it('returns 50 for empty keywords array', () => {
@@ -84,7 +84,7 @@ describe('computeRelevanceScore', () => {
     const emptyJob: RawJob = {
       ...mockJob,
       title: '',
-      description: ''
+      description: '',
     };
     const score = computeRelevanceScore(emptyJob, ['react']);
     expect(score).toBe(0);
@@ -100,7 +100,7 @@ describe('extractProfileKeywords', () => {
 
   it('extracts explicit keywords array', () => {
     const profile = {
-      keywords: ['react', 'typescript', 'node.js']
+      keywords: ['react', 'typescript', 'node.js'],
     };
     const result = extractProfileKeywords(profile);
     expect(result).toContain('react');
@@ -110,7 +110,7 @@ describe('extractProfileKeywords', () => {
 
   it('handles singular desiredTitle string', () => {
     const profile = {
-      desiredTitle: 'Senior Software Engineer'
+      desiredTitle: 'Senior Software Engineer',
     };
     const result = extractProfileKeywords(profile);
     expect(result).toContain('senior software engineer');
@@ -118,7 +118,7 @@ describe('extractProfileKeywords', () => {
 
   it('handles desiredTitle with separators', () => {
     const profile = {
-      desiredTitle: 'Frontend Developer,Backend Developer,Full Stack'
+      desiredTitle: 'Frontend Developer,Backend Developer,Full Stack',
     };
     const result = extractProfileKeywords(profile);
     expect(result).toContain('frontend developer');
@@ -128,7 +128,7 @@ describe('extractProfileKeywords', () => {
 
   it('handles desiredTitle as array', () => {
     const profile = {
-      desiredTitle: ['Frontend Developer', 'Backend Developer']
+      desiredTitle: ['Frontend Developer', 'Backend Developer'],
     };
     const result = extractProfileKeywords(profile);
     expect(result).toContain('frontend developer');
@@ -137,7 +137,7 @@ describe('extractProfileKeywords', () => {
 
   it('handles desired_title snake_case', () => {
     const profile = {
-      desired_title: 'Full Stack Engineer'
+      desired_title: 'Full Stack Engineer',
     };
     const result = extractProfileKeywords(profile);
     expect(result).toContain('full stack engineer');
@@ -145,7 +145,7 @@ describe('extractProfileKeywords', () => {
 
   it('extracts techStack as string', () => {
     const profile = {
-      techStack: 'React, TypeScript, Node.js, PostgreSQL'
+      techStack: 'React, TypeScript, Node.js, PostgreSQL',
     };
     const result = extractProfileKeywords(profile);
     expect(result).toContain('react');
@@ -156,7 +156,7 @@ describe('extractProfileKeywords', () => {
 
   it('extracts techStack as array', () => {
     const profile = {
-      techStack: ['React', 'TypeScript', 'Node.js']
+      techStack: ['React', 'TypeScript', 'Node.js'],
     };
     const result = extractProfileKeywords(profile);
     expect(result).toContain('react');
@@ -166,7 +166,7 @@ describe('extractProfileKeywords', () => {
 
   it('handles tech_stack snake_case', () => {
     const profile = {
-      tech_stack: 'Python, Django, AWS'
+      tech_stack: 'Python, Django, AWS',
     };
     const result = extractProfileKeywords(profile);
     expect(result).toContain('python');
@@ -177,7 +177,7 @@ describe('extractProfileKeywords', () => {
   it('deduplicates keywords', () => {
     const profile = {
       keywords: ['react', 'React', 'REACT', 'typescript'],
-      techStack: 'react, typescript'
+      techStack: 'react, typescript',
     };
     const result = extractProfileKeywords(profile);
     const reactCount = result.filter((k: string) => k === 'react').length;
@@ -188,7 +188,7 @@ describe('extractProfileKeywords', () => {
 
   it('filters out keywords shorter than 2 characters', () => {
     const profile = {
-      keywords: ['a', 'ab', 'abc', 'js', 'ts', 'go']
+      keywords: ['a', 'ab', 'abc', 'js', 'ts', 'go'],
     };
     const result = extractProfileKeywords(profile);
     expect(result).not.toContain('a');
@@ -203,7 +203,7 @@ describe('extractProfileKeywords', () => {
     const profile = {
       keywords: ['react', 'typescript'],
       desiredTitle: 'React Developer',
-      techStack: 'react, node.js'
+      techStack: 'react, node.js',
     };
     const result = extractProfileKeywords(profile);
     expect(result).toContain('react');
@@ -233,20 +233,20 @@ describe('runAllScrapers', () => {
     mockFetch
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ jobs: [] })
+        json: async () => ({ jobs: [] }),
       })
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => []
+        json: async () => [],
       })
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ data: [] })
+        json: async () => ({ data: [] }),
       });
 
     const profile = {
       keywords: ['react', 'typescript'],
-      desiredTitle: 'Senior React Developer'
+      desiredTitle: 'Senior React Developer',
     };
 
     const result = await runAllScrapers(profile);
@@ -261,12 +261,14 @@ describe('runAllScrapers', () => {
         status: 200,
         text: async () => '<html><body><form id="application-form"></form></body></html>',
         json: async () => ({
-          jobs: [{
-            title: 'React Developer',
-            location: 'Remote',
-            jobUrl: 'https://jobs.ashbyhq.com/sample/123/application',
-            id: '123'
-          }]
+          jobs: [
+            {
+              title: 'React Developer',
+              location: 'Remote',
+              jobUrl: 'https://jobs.ashbyhq.com/sample/123/application',
+              id: '123',
+            },
+          ],
         }),
       };
     });
@@ -282,19 +284,23 @@ describe('runAllScrapers', () => {
         status: 200,
         text: async () => '<html><body><form id="application-form"></form></body></html>',
         json: async () => ({
-          jobs: [{
-            title: 'Senior React Developer',
-            location: 'Remote',
-            jobUrl: 'https://jobs.ashbyhq.com/sample/1/application',
-            id: '1'
-          }]
+          jobs: [
+            {
+              title: 'Senior React Developer',
+              location: 'Remote',
+              jobUrl: 'https://jobs.ashbyhq.com/sample/1/application',
+              id: '1',
+            },
+          ],
         }),
       };
     });
 
     const result = await runAllScrapers({ keywords: ['react', 'typescript'] });
     expect(result.length).toBeGreaterThanOrEqual(1);
-    if (result.length > 1) { expect(result[0].score).toBeGreaterThanOrEqual(result[1].score); }
+    if (result.length > 1) {
+      expect(result[0].score).toBeGreaterThanOrEqual(result[1].score);
+    }
   });
 
   it('handles API errors gracefully', async () => {
@@ -302,11 +308,11 @@ describe('runAllScrapers', () => {
       .mockRejectedValueOnce(new Error('Network error'))
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => []
+        json: async () => [],
       })
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ data: [] })
+        json: async () => ({ data: [] }),
       });
 
     const result = await runAllScrapers({ keywords: ['react'] });
@@ -318,15 +324,15 @@ describe('runAllScrapers', () => {
       .mockResolvedValueOnce({
         ok: false,
         status: 404,
-        json: async () => ({ jobs: [] })
+        json: async () => ({ jobs: [] }),
       })
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => []
+        json: async () => [],
       })
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ data: [] })
+        json: async () => ({ data: [] }),
       });
 
     const result = await runAllScrapers({ keywords: ['react'] });
@@ -337,15 +343,15 @@ describe('runAllScrapers', () => {
     mockFetch
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ jobs: [] })
+        json: async () => ({ jobs: [] }),
       })
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => []
+        json: async () => [],
       })
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ data: [] })
+        json: async () => ({ data: [] }),
       });
 
     const result = await runAllScrapers({ keywords: ['react'] });

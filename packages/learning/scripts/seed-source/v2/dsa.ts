@@ -96,7 +96,8 @@ export const DSA_MODULES: ModuleDef[] = [
   {
     id: 'dsa.arrays',
     title: 'Arrays',
-    summary: 'In-place updates, prefix sums, Kadane’s algorithm, matrices and intervals: the most asked array patterns.',
+    summary:
+      'In-place updates, prefix sums, Kadane’s algorithm, matrices and intervals: the most asked array patterns.',
     stream: 'dsa',
     level: 1,
     order: 1,
@@ -337,7 +338,7 @@ export const DSA_MODULES: ModuleDef[] = [
         ],
         learn: [
           'Immutability: Java and Python strings cannot change; collect pieces in a StringBuilder or list and join once at the end',
-          'Character arithmetic: ch - \'a\' gives 0..25 for count arrays; know isdigit, isalnum and lower-case conversion',
+          "Character arithmetic: ch - 'a' gives 0..25 for count arrays; know isdigit, isalnum and lower-case conversion",
           'Reverse words: split on spaces, drop empty pieces, reverse the list and join with single spaces',
           'String to integer: skip leading spaces, read one sign, read digits, clamp to the 32-bit range before it overflows',
           'Add strings or binary: walk both from the right with a carry, append digits, reverse at the end',
@@ -787,7 +788,7 @@ export const DSA_MODULES: ModuleDef[] = [
         sum: 'Adding numbers stored as lists carries digit by digit. Copying a list with random pointers needs a map from old to new nodes or interleaving. The LRU cache pairs a hash map with a doubly linked list so get and put are O(1).',
         pts: [
           'LRU: map key -> node; move a node to the front on every access; evict from the tail.',
-          'Interleave copies (A -> A\' -> B) to copy random pointers in O(1) extra space.',
+          "Interleave copies (A -> A' -> B) to copy random pointers in O(1) extra space.",
           'Sort a list with merge sort: split at the middle, sort halves, merge.',
         ],
         learn: [
@@ -1469,7 +1470,8 @@ export const DSA_MODULES: ModuleDef[] = [
         ],
         must: 'longest-increasing-subsequence best-time-to-buy-and-sell-stock-with-cooldown',
         good: 'longest-string-chain maximum-profit-in-job-scheduling',
-        stretch: 'russian-doll-envelopes best-time-to-buy-and-sell-stock-iii best-time-to-buy-and-sell-stock-iv burst-balloons',
+        stretch:
+          'russian-doll-envelopes best-time-to-buy-and-sell-stock-iii best-time-to-buy-and-sell-stock-iv burst-balloons',
         tags: ['Dynamic Programming'],
       },
     ],
@@ -1614,8 +1616,23 @@ export const LANGUAGE_MODULES: ModuleDef[] = [
           'Limits: INT_MAX, INT_MIN and LLONG_MAX from <climits>; adding to INT_MAX as infinity overflows',
         ],
         quiz: [
-          { q: 'Which type safely stores the sum of 10^5 values each up to 10^9?', options: ['int', 'long long', 'short', 'char'], answer: 1, why: 'The sum can reach 10^14, beyond the 32-bit int range.' },
-          { q: 'Why pass a vector as const vector<int>& to a function?', options: ['It makes the function faster to compile', 'It avoids copying the vector and prevents changes', 'It sorts the vector', 'It is required by the compiler'], answer: 1, why: 'A reference avoids an O(n) copy; const stops accidental edits.' },
+          {
+            q: 'Which type safely stores the sum of 10^5 values each up to 10^9?',
+            options: ['int', 'long long', 'short', 'char'],
+            answer: 1,
+            why: 'The sum can reach 10^14, beyond the 32-bit int range.',
+          },
+          {
+            q: 'Why pass a vector as const vector<int>& to a function?',
+            options: [
+              'It makes the function faster to compile',
+              'It avoids copying the vector and prevents changes',
+              'It sorts the vector',
+              'It is required by the compiler',
+            ],
+            answer: 1,
+            why: 'A reference avoids an O(n) copy; const stops accidental edits.',
+          },
         ],
       },
       {
@@ -1639,8 +1656,18 @@ export const LANGUAGE_MODULES: ModuleDef[] = [
           'Pair keys: map<pair<int,int>, int> works directly; unordered_map needs a custom hash for pairs',
         ],
         quiz: [
-          { q: 'Which container gives keys in sorted order?', options: ['unordered_map', 'map', 'vector', 'stack'], answer: 1, why: 'std::map is a balanced binary search tree.' },
-          { q: 'What does m[key] do when key is missing from a std::map?', options: ['Throws an exception', 'Returns null', 'Inserts a default value', 'Does nothing'], answer: 2, why: 'operator[] inserts a value-initialised element; use find or count to check without inserting.' },
+          {
+            q: 'Which container gives keys in sorted order?',
+            options: ['unordered_map', 'map', 'vector', 'stack'],
+            answer: 1,
+            why: 'std::map is a balanced binary search tree.',
+          },
+          {
+            q: 'What does m[key] do when key is missing from a std::map?',
+            options: ['Throws an exception', 'Returns null', 'Inserts a default value', 'Does nothing'],
+            answer: 2,
+            why: 'operator[] inserts a value-initialised element; use find or count to check without inserting.',
+          },
         ],
       },
       {
@@ -1664,8 +1691,23 @@ export const LANGUAGE_MODULES: ModuleDef[] = [
           'Lambdas: [&] captures by reference, [=] by value; a recursive lambda needs std::function or an auto self parameter',
         ],
         quiz: [
-          { q: 'On a sorted vector, lower_bound(v.begin(), v.end(), x) returns…', options: ['The first element greater than x', 'The first element not less than x', 'The last element equal to x', 'The position of the minimum'], answer: 1, why: 'lower_bound finds the first position where x could be inserted keeping order.' },
-          { q: 'Why write accumulate(v.begin(), v.end(), 0LL)?', options: ['To start from 1', 'So the sum is computed as long long', 'To sort first', 'It is faster'], answer: 1, why: 'The type of the initial value sets the type of the running sum.' },
+          {
+            q: 'On a sorted vector, lower_bound(v.begin(), v.end(), x) returns…',
+            options: [
+              'The first element greater than x',
+              'The first element not less than x',
+              'The last element equal to x',
+              'The position of the minimum',
+            ],
+            answer: 1,
+            why: 'lower_bound finds the first position where x could be inserted keeping order.',
+          },
+          {
+            q: 'Why write accumulate(v.begin(), v.end(), 0LL)?',
+            options: ['To start from 1', 'So the sum is computed as long long', 'To sort first', 'It is faster'],
+            answer: 1,
+            why: 'The type of the initial value sets the type of the running sum.',
+          },
         ],
       },
       {
@@ -1690,8 +1732,23 @@ export const LANGUAGE_MODULES: ModuleDef[] = [
           'Recursion depth: deep DFS on 10^5 or more nodes can overflow the stack; switch to an iterative version',
         ],
         quiz: [
-          { q: 'For an empty vector v, what is (int)v.size() - 1 compared with v.size() - 1?', options: ['Both are -1', '-1 and a huge unsigned number', 'Both are 0', 'A compile error'], answer: 1, why: 'size() is unsigned; subtracting 1 from 0 wraps around unless you cast first.' },
-          { q: 'What happens to an iterator after erasing its element from a vector?', options: ['It still points to the next element', 'It becomes invalid', 'It points to the first element', 'Nothing changes'], answer: 1, why: 'Use the iterator returned by erase to continue safely.' },
+          {
+            q: 'For an empty vector v, what is (int)v.size() - 1 compared with v.size() - 1?',
+            options: ['Both are -1', '-1 and a huge unsigned number', 'Both are 0', 'A compile error'],
+            answer: 1,
+            why: 'size() is unsigned; subtracting 1 from 0 wraps around unless you cast first.',
+          },
+          {
+            q: 'What happens to an iterator after erasing its element from a vector?',
+            options: [
+              'It still points to the next element',
+              'It becomes invalid',
+              'It points to the first element',
+              'Nothing changes',
+            ],
+            answer: 1,
+            why: 'Use the iterator returned by erase to continue safely.',
+          },
         ],
       },
     ],
@@ -1720,13 +1777,28 @@ export const LANGUAGE_MODULES: ModuleDef[] = [
           'Arrays: new int[n] is zero-filled, new int[m][n] for a grid; length is a field, not a method',
           'String methods: length(), charAt(i), substring(a, b) with b exclusive, toCharArray(), split, String.valueOf',
           'StringBuilder methods: append, insert, reverse, setCharAt, deleteCharAt, toString',
-          'Char arithmetic: c - \'a\' gives an int index; (char) (\'a\' + i) converts back',
+          "Char arithmetic: c - 'a' gives an int index; (char) ('a' + i) converts back",
           'Maths: Math.max, Math.min, Math.abs; Math.pow returns a double, so avoid it for integer powers',
           'Fast input: BufferedReader with StringTokenizer, and PrintWriter for output, beat Scanner on large input',
         ],
         quiz: [
-          { q: 'How should two String values be compared for equal text?', options: ['a == b', 'a.equals(b)', 'a.compareTo(b) > 0', 'a.hashCode() == b'], answer: 1, why: '== compares references; equals compares content.' },
-          { q: 'Why use StringBuilder in a loop?', options: ['Strings are immutable, so concatenation copies each time', 'It sorts characters', 'It is thread-safe', 'It uses less syntax'], answer: 0, why: 'Each + creates a new String; StringBuilder appends in place.' },
+          {
+            q: 'How should two String values be compared for equal text?',
+            options: ['a == b', 'a.equals(b)', 'a.compareTo(b) > 0', 'a.hashCode() == b'],
+            answer: 1,
+            why: '== compares references; equals compares content.',
+          },
+          {
+            q: 'Why use StringBuilder in a loop?',
+            options: [
+              'Strings are immutable, so concatenation copies each time',
+              'It sorts characters',
+              'It is thread-safe',
+              'It uses less syntax',
+            ],
+            answer: 0,
+            why: 'Each + creates a new String; StringBuilder appends in place.',
+          },
         ],
       },
       {
@@ -1750,8 +1822,18 @@ export const LANGUAGE_MODULES: ModuleDef[] = [
           'Iteration order: HashMap has none, LinkedHashMap keeps insertion order, TreeMap keeps sorted order',
         ],
         quiz: [
-          { q: 'Which class gives the greatest key less than or equal to x in O(log n)?', options: ['HashMap', 'TreeMap', 'ArrayList', 'LinkedHashMap'], answer: 1, why: 'TreeMap.floorKey(x) does this.' },
-          { q: 'new PriorityQueue<Integer>() orders elements as a…', options: ['Max-heap', 'Min-heap', 'FIFO queue', 'Sorted list'], answer: 1, why: 'The natural ordering puts the smallest element at the head.' },
+          {
+            q: 'Which class gives the greatest key less than or equal to x in O(log n)?',
+            options: ['HashMap', 'TreeMap', 'ArrayList', 'LinkedHashMap'],
+            answer: 1,
+            why: 'TreeMap.floorKey(x) does this.',
+          },
+          {
+            q: 'new PriorityQueue<Integer>() orders elements as a…',
+            options: ['Max-heap', 'Min-heap', 'FIFO queue', 'Sorted list'],
+            answer: 1,
+            why: 'The natural ordering puts the smallest element at the head.',
+          },
         ],
       },
       {
@@ -1775,8 +1857,23 @@ export const LANGUAGE_MODULES: ModuleDef[] = [
           'Comparator rules: consistent and transitive, and equal elements must return 0',
         ],
         quiz: [
-          { q: 'Why prefer Integer.compare(a, b) over a - b in a comparator?', options: ['It is shorter', 'a - b can overflow for large values', 'It sorts descending', 'It is required for lists'], answer: 1, why: 'Subtracting large values of opposite sign overflows int.' },
-          { q: 'Is Arrays.sort on an Integer[] array stable?', options: ['Yes', 'No'], answer: 0, why: 'Object arrays use a stable merge sort (TimSort).' },
+          {
+            q: 'Why prefer Integer.compare(a, b) over a - b in a comparator?',
+            options: [
+              'It is shorter',
+              'a - b can overflow for large values',
+              'It sorts descending',
+              'It is required for lists',
+            ],
+            answer: 1,
+            why: 'Subtracting large values of opposite sign overflows int.',
+          },
+          {
+            q: 'Is Arrays.sort on an Integer[] array stable?',
+            options: ['Yes', 'No'],
+            answer: 0,
+            why: 'Object arrays use a stable merge sort (TimSort).',
+          },
         ],
       },
       {
@@ -1801,8 +1898,18 @@ export const LANGUAGE_MODULES: ModuleDef[] = [
           'Custom keys: override both hashCode and equals before using an object in a HashMap or HashSet',
         ],
         quiz: [
-          { q: 'Integer a = 1000, b = 1000; what does a == b usually give?', options: ['true', 'false', 'A compile error', 'An exception'], answer: 1, why: 'Only -128..127 are cached; larger values are different objects.' },
-          { q: 'What happens when you remove from an ArrayList inside a for-each loop over it?', options: ['It works', 'ConcurrentModificationException', 'The list is sorted', 'Nothing is removed'], answer: 1, why: 'Use an Iterator and its remove method instead.' },
+          {
+            q: 'Integer a = 1000, b = 1000; what does a == b usually give?',
+            options: ['true', 'false', 'A compile error', 'An exception'],
+            answer: 1,
+            why: 'Only -128..127 are cached; larger values are different objects.',
+          },
+          {
+            q: 'What happens when you remove from an ArrayList inside a for-each loop over it?',
+            options: ['It works', 'ConcurrentModificationException', 'The list is sorted', 'Nothing is removed'],
+            answer: 1,
+            why: 'Use an Iterator and its remove method instead.',
+          },
         ],
       },
     ],
@@ -1836,8 +1943,23 @@ export const LANGUAGE_MODULES: ModuleDef[] = [
           'Fast input: sys.stdin.readline, or read every token at once with sys.stdin.read().split()',
         ],
         quiz: [
-          { q: 'What is wrong with grid = [[0] * 3] * 3?', options: ['Nothing', 'All three rows are the same list object', 'It creates a 3 × 1 grid', 'It raises an error'], answer: 1, why: 'Multiplying the outer list repeats the reference; changing one row changes all.' },
-          { q: 'Do Python integers overflow at 2^63?', options: ['Yes', 'No, they grow as needed'], answer: 1, why: 'Python ints are arbitrary precision.' },
+          {
+            q: 'What is wrong with grid = [[0] * 3] * 3?',
+            options: [
+              'Nothing',
+              'All three rows are the same list object',
+              'It creates a 3 × 1 grid',
+              'It raises an error',
+            ],
+            answer: 1,
+            why: 'Multiplying the outer list repeats the reference; changing one row changes all.',
+          },
+          {
+            q: 'Do Python integers overflow at 2^63?',
+            options: ['Yes', 'No, they grow as needed'],
+            answer: 1,
+            why: 'Python ints are arbitrary precision.',
+          },
         ],
       },
       {
@@ -1861,8 +1983,18 @@ export const LANGUAGE_MODULES: ModuleDef[] = [
           'Stack: a plain list with append and pop; test emptiness with "if stack:"',
         ],
         quiz: [
-          { q: 'Which structure should a BFS queue use in Python?', options: ['list with pop(0)', 'collections.deque with popleft()', 'set', 'dict'], answer: 1, why: 'deque.popleft is O(1); list.pop(0) shifts every element.' },
-          { q: 'What does defaultdict(int)["x"] return for a new key?', options: ['None', '0', 'KeyError', '"x"'], answer: 1, why: 'int() returns 0, so missing keys start at 0.' },
+          {
+            q: 'Which structure should a BFS queue use in Python?',
+            options: ['list with pop(0)', 'collections.deque with popleft()', 'set', 'dict'],
+            answer: 1,
+            why: 'deque.popleft is O(1); list.pop(0) shifts every element.',
+          },
+          {
+            q: 'What does defaultdict(int)["x"] return for a new key?',
+            options: ['None', '0', 'KeyError', '"x"'],
+            answer: 1,
+            why: 'int() returns 0, so missing keys start at 0.',
+          },
         ],
       },
       {
@@ -1886,8 +2018,18 @@ export const LANGUAGE_MODULES: ModuleDef[] = [
           'Custom order: functools.cmp_to_key(cmp) when a key function cannot express the rule (largest number)',
         ],
         quiz: [
-          { q: 'heapq in Python implements a…', options: ['Max-heap', 'Min-heap', 'Balanced tree', 'Hash table'], answer: 1, why: 'The smallest item is always at index 0.' },
-          { q: 'bisect_left([1, 3, 3, 5], 3) returns…', options: ['1', '2', '3', '0'], answer: 0, why: 'It is the leftmost position where 3 could be inserted.' },
+          {
+            q: 'heapq in Python implements a…',
+            options: ['Max-heap', 'Min-heap', 'Balanced tree', 'Hash table'],
+            answer: 1,
+            why: 'The smallest item is always at index 0.',
+          },
+          {
+            q: 'bisect_left([1, 3, 3, 5], 3) returns…',
+            options: ['1', '2', '3', '0'],
+            answer: 0,
+            why: 'It is the leftmost position where 3 could be inserted.',
+          },
         ],
       },
       {
@@ -1912,8 +2054,23 @@ export const LANGUAGE_MODULES: ModuleDef[] = [
           'Division: / always returns a float; use // for integers and avoid floats for very large numbers',
         ],
         quiz: [
-          { q: 'Why avoid def f(x, acc=[])?', options: ['It is slow', 'The same list is reused across calls', 'Lists cannot be defaults', 'It raises an error'], answer: 1, why: 'Default values are created once, when the function is defined.' },
-          { q: 'Membership test "x in s" is O(1) on average when s is a…', options: ['list', 'tuple', 'set', 'string'], answer: 2, why: 'Sets are hash tables.' },
+          {
+            q: 'Why avoid def f(x, acc=[])?',
+            options: [
+              'It is slow',
+              'The same list is reused across calls',
+              'Lists cannot be defaults',
+              'It raises an error',
+            ],
+            answer: 1,
+            why: 'Default values are created once, when the function is defined.',
+          },
+          {
+            q: 'Membership test "x in s" is O(1) on average when s is a…',
+            options: ['list', 'tuple', 'set', 'string'],
+            answer: 2,
+            why: 'Sets are hash tables.',
+          },
         ],
       },
     ],

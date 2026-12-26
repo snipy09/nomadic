@@ -14,7 +14,6 @@ export interface SecurityOptions {
   devServerUrl?: string;
 }
 
-
 /** True for URLs that belong to the app's own renderer (packaged file:// or the dev server). */
 export function isAppUrl(url: string, devServerUrl?: string): boolean {
   if (!url) return false;
@@ -27,7 +26,6 @@ export function isAppUrl(url: string, devServerUrl?: string): boolean {
     return false;
   }
 }
-
 
 /** Attaches the CSP header to the app's own top-level documents. */
 export function installContentSecurityPolicy(ses: Session, opts: SecurityOptions): void {
@@ -87,7 +85,8 @@ export function hardenWebContents(contents: WebContents, opts: SecurityOptions):
 export function blockDevtoolsShortcuts(win: BrowserWindow): void {
   win.webContents.on('before-input-event', (event, input) => {
     const isF12 = input.key === 'F12';
-    const isDevToolsCombo = (input.control || input.meta) && input.shift && ['I', 'i', 'J', 'j', 'C', 'c'].includes(input.key);
+    const isDevToolsCombo =
+      (input.control || input.meta) && input.shift && ['I', 'i', 'J', 'j', 'C', 'c'].includes(input.key);
     const isViewSourceCombo = (input.control || input.meta) && ['U', 'u'].includes(input.key);
     if (isF12 || isDevToolsCombo || isViewSourceCombo) {
       event.preventDefault();

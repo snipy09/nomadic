@@ -85,12 +85,14 @@ describe('AutoApplyEngine', () => {
       expect(mockChromium.launchPersistentContext).not.toHaveBeenCalled();
     });
 
-    it('opens the user\'s own browser with a persistent Nomadic profile, sandbox on', async () => {
+    it("opens the user's own browser with a persistent Nomadic profile, sandbox on", async () => {
       await AutoApplyEngine.prefillParallelTabs(['https://example.com/job/1'], mockProfile, 1);
       expect(mockChromium.launchPersistentContext).toHaveBeenCalledTimes(1);
       const [userDataDir, options] = mockChromium.launchPersistentContext.mock.calls[0];
       expect(userDataDir).toMatch(/Nomadic[\\/]browser_session$/);
-      expect(options).toEqual(expect.objectContaining({ headless: false, chromiumSandbox: true, executablePath: 'C:\\Chrome\\chrome.exe' }));
+      expect(options).toEqual(
+        expect.objectContaining({ headless: false, chromiumSandbox: true, executablePath: 'C:\\Chrome\\chrome.exe' })
+      );
       expect(options.args).not.toContain('--no-sandbox');
       expect(mockContext.newPage).toHaveBeenCalled();
     });
@@ -106,7 +108,10 @@ describe('AutoApplyEngine', () => {
     it('opens a sign-in page in the same window and reports which browser', async () => {
       const res = await AutoApplyEngine.openInBrowser('https://internshala.com/login/user');
       expect(res).toEqual({ browser: 'Google Chrome' });
-      expect(mockPage.goto).toHaveBeenCalledWith('https://internshala.com/login/user', expect.objectContaining({ waitUntil: 'domcontentloaded' }));
+      expect(mockPage.goto).toHaveBeenCalledWith(
+        'https://internshala.com/login/user',
+        expect.objectContaining({ waitUntil: 'domcontentloaded' })
+      );
       expect(mockPage.bringToFront).toHaveBeenCalled();
     });
 

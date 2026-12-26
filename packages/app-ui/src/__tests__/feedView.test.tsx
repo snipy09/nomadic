@@ -8,13 +8,42 @@ import { FeedView } from '../features/feed/FeedView';
 import type { Entitlements } from '@nomadic/app-core/shared/ipc';
 import { QueryWrapper, entitlements, freeEntitlements } from './entitlementsFixture';
 
-afterEach(() => { cleanup(); delete (window as any).api; });
+afterEach(() => {
+  cleanup();
+  delete (window as any).api;
+});
 
 const jobs = [
-  { title: 'Frontend Developer', company: 'Acme', applyUrl: 'https://acme.co/1', description: 'React and TypeScript', location: 'Bengaluru' },
-  { title: 'Data Analyst', company: 'Beta', applyUrl: 'https://beta.co/2', description: 'SQL and Excel', location: 'Remote' },
+  {
+    title: 'Frontend Developer',
+    company: 'Acme',
+    applyUrl: 'https://acme.co/1',
+    description: 'React and TypeScript',
+    location: 'Bengaluru',
+  },
+  {
+    title: 'Data Analyst',
+    company: 'Beta',
+    applyUrl: 'https://beta.co/2',
+    description: 'SQL and Excel',
+    location: 'Remote',
+  },
 ];
-const profile = { firstName: 'A', lastName: '', email: '', phone: '9876543210', linkedin: '', github: '', sponsorship: 'No', desiredSalary: '', noticePeriod: '', resumeText: '', customAnswers: {}, techStack: 'React, TypeScript', desiredTitle: 'Frontend Developer' } as any;
+const profile = {
+  firstName: 'A',
+  lastName: '',
+  email: '',
+  phone: '9876543210',
+  linkedin: '',
+  github: '',
+  sponsorship: 'No',
+  desiredSalary: '',
+  noticePeriod: '',
+  resumeText: '',
+  customAnswers: {},
+  techStack: 'React, TypeScript',
+  desiredTitle: 'Frontend Developer',
+} as any;
 
 function mockApi(over: Record<string, unknown> = {}) {
   const api = {
@@ -32,10 +61,26 @@ function mockApi(over: Record<string, unknown> = {}) {
   return api;
 }
 
-const renderFeed = (user: any = { tier: 'pro' }, seed: Entitlements | null = entitlements(), onOpenUpgrade?: (f?: string) => void) =>
-  render(<QueryWrapper seed={seed ?? undefined}><UIProvider><FeedView profile={profile} onLog={() => {}} currentUser={user} onOpenUpgrade={onOpenUpgrade} /></UIProvider></QueryWrapper>);
+const renderFeed = (
+  user: any = { tier: 'pro' },
+  seed: Entitlements | null = entitlements(),
+  onOpenUpgrade?: (f?: string) => void
+) =>
+  render(
+    <QueryWrapper seed={seed ?? undefined}>
+      <UIProvider>
+        <FeedView profile={profile} onLog={() => {}} currentUser={user} onOpenUpgrade={onOpenUpgrade} />
+      </UIProvider>
+    </QueryWrapper>
+  );
 
-const manyJobs = Array.from({ length: 12 }, (_, i) => ({ title: `Role ${i + 1}`, company: `Co ${i + 1}`, applyUrl: `https://co${i + 1}.example/job`, description: 'React', location: 'Remote' }));
+const manyJobs = Array.from({ length: 12 }, (_, i) => ({
+  title: `Role ${i + 1}`,
+  company: `Co ${i + 1}`,
+  applyUrl: `https://co${i + 1}.example/job`,
+  description: 'React',
+  location: 'Remote',
+}));
 
 describe('FeedView', () => {
   it('shows jobs with a skill-based match', async () => {
@@ -75,7 +120,11 @@ describe('FeedView', () => {
   it('shows every listing during the beta without an upgrade prompt', async () => {
     mockApi({ getCloudFeedPage: vi.fn().mockResolvedValue({ success: true, jobs: manyJobs, totalCount: 12 }) });
     const onOpenUpgrade = vi.fn();
-    renderFeed({ tier: 'pro' }, freeEntitlements({ limits: { ...freeEntitlements().limits, feedJobs: 4 } }), onOpenUpgrade);
+    renderFeed(
+      { tier: 'pro' },
+      freeEntitlements({ limits: { ...freeEntitlements().limits, feedJobs: 4 } }),
+      onOpenUpgrade
+    );
     await screen.findByText('Role 12');
     expect(screen.getAllByRole('listitem').filter((li) => li.closest('[aria-label="Jobs"]'))).toHaveLength(12);
     expect(screen.queryByText(/more openings on this page/)).toBeNull();
@@ -94,7 +143,9 @@ describe('FeedView', () => {
     mockApi({
       getCloudFeedPage: vi.fn().mockResolvedValue({ success: true, jobs: manyJobs, totalCount: 12 }),
       getSavedJobs: vi.fn().mockResolvedValue(saved),
-      getEntitlements: vi.fn().mockResolvedValue({ success: false, code: 'offline', error: 'Could not reach Nomadic.' }),
+      getEntitlements: vi
+        .fn()
+        .mockResolvedValue({ success: false, code: 'offline', error: 'Could not reach Nomadic.' }),
     });
     renderFeed({ tier: 'max' }, null);
     await screen.findByText('Role 12');
@@ -104,10 +155,14 @@ describe('FeedView', () => {
     expect(await screen.findByText('Role 12')).toBeTruthy();
   });
 
-  it('does not start an apply run when today\'s applies are used up', async () => {
+  it("does not start an apply run when today's applies are used up", async () => {
     const api = mockApi();
     const onOpenUpgrade = vi.fn();
-    renderFeed({ tier: 'pro' }, freeEntitlements({ appliesRemaining: 0, usage: { appliesToday: 3, learnTracksActive: 0 } }), onOpenUpgrade);
+    renderFeed(
+      { tier: 'pro' },
+      freeEntitlements({ appliesRemaining: 0, usage: { appliesToday: 3, learnTracksActive: 0 } }),
+      onOpenUpgrade
+    );
     await screen.findByText('Frontend Developer');
     await userEvent.click(screen.getAllByRole('button', { name: /^apply$/i })[0]);
     expect(onOpenUpgrade).toHaveBeenCalledWith('More applications per day');
@@ -117,13 +172,25 @@ describe('FeedView', () => {
   it('hides a job ("Not interested"), lists it under Hidden and shows it again', async () => {
     // Stateful like the real local store: the Hidden tab reloads the list.
     let stored: Array<{ applyUrl: string; title: string; company: string; hiddenAt: string }> = [];
-    const hideJob = vi.fn(async (j: { applyUrl: string; title: string; company: string }) => { stored = [{ ...j, hiddenAt: '2026-10-04T00:00:00Z' }]; return { success: true }; });
-    const unhideJob = vi.fn(async (_url: string) => { stored = []; return { success: true }; });
+    const hideJob = vi.fn(async (j: { applyUrl: string; title: string; company: string }) => {
+      stored = [{ ...j, hiddenAt: '2026-10-04T00:00:00Z' }];
+      return { success: true };
+    });
+    const unhideJob = vi.fn(async (_url: string) => {
+      stored = [];
+      return { success: true };
+    });
     mockApi({ getHiddenJobs: vi.fn(async () => stored), hideJob, unhideJob });
     renderFeed();
     await screen.findByText('Frontend Developer');
     await userEvent.click(screen.getAllByRole('button', { name: /not interested/i })[0]);
-    await waitFor(() => expect(hideJob).toHaveBeenCalledWith({ applyUrl: 'https://acme.co/1', title: 'Frontend Developer', company: 'Acme' }));
+    await waitFor(() =>
+      expect(hideJob).toHaveBeenCalledWith({
+        applyUrl: 'https://acme.co/1',
+        title: 'Frontend Developer',
+        company: 'Acme',
+      })
+    );
     await waitFor(() => expect(screen.queryByText('Frontend Developer')).toBeNull());
     expect(screen.getByText('Data Analyst')).toBeTruthy();
 
@@ -135,7 +202,10 @@ describe('FeedView', () => {
   });
 
   it('keeps the job visible and reports an error when hiding fails', async () => {
-    mockApi({ getHiddenJobs: vi.fn().mockResolvedValue([]), hideJob: vi.fn().mockResolvedValue({ success: false, error: 'disk' }) });
+    mockApi({
+      getHiddenJobs: vi.fn().mockResolvedValue([]),
+      hideJob: vi.fn().mockResolvedValue({ success: false, error: 'disk' }),
+    });
     renderFeed();
     await screen.findByText('Frontend Developer');
     await userEvent.click(screen.getAllByRole('button', { name: /not interested/i })[0]);
@@ -145,10 +215,22 @@ describe('FeedView', () => {
 
   it('uses Learn progress for the match when the profile lists no skills', async () => {
     const events = [
-      { id: 'e1', type: 'skill_marked_known', skill_id: 'react', payload: { source: 'placement', mastery: 0.9 }, created_at: '2026-10-01T00:00:00Z' },
+      {
+        id: 'e1',
+        type: 'skill_marked_known',
+        skill_id: 'react',
+        payload: { source: 'placement', mastery: 0.9 },
+        created_at: '2026-10-01T00:00:00Z',
+      },
     ];
     mockApi({ learningGetState: vi.fn().mockResolvedValue({ goal: null, events, pendingSync: 0 }) });
-    render(<QueryWrapper seed={entitlements()}><UIProvider><FeedView profile={{ ...profile, techStack: '' }} onLog={() => {}} currentUser={{ tier: 'pro' } as any} /></UIProvider></QueryWrapper>);
+    render(
+      <QueryWrapper seed={entitlements()}>
+        <UIProvider>
+          <FeedView profile={{ ...profile, techStack: '' }} onLog={() => {}} currentUser={{ tier: 'pro' } as any} />
+        </UIProvider>
+      </QueryWrapper>
+    );
     await screen.findByText('Frontend Developer');
     await waitFor(() => expect(screen.queryByText(/add skills to your profile/i)).toBeNull());
     expect(screen.getAllByRole('progressbar', { name: /% match/ }).length).toBeGreaterThan(0);

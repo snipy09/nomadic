@@ -26,19 +26,41 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Teardown: for any app, note who it serves, its core loop, what works, what frustrates and one improvement',
       ],
       tasks: [
-        { key: 'practice-design-question', kind: 'practice', title: 'Answer "design a product to help first-time UPI users in small towns" aloud in 20 minutes, then write it up', minutes: 40 },
-        { key: 'practice-teardown', kind: 'practice', title: 'Write a one-page teardown of a food delivery app: users, core loop, three pains and one improvement', minutes: 30, optional: true },
+        {
+          key: 'practice-design-question',
+          kind: 'practice',
+          title:
+            'Answer "design a product to help first-time UPI users in small towns" aloud in 20 minutes, then write it up',
+          minutes: 40,
+        },
+        {
+          key: 'practice-teardown',
+          kind: 'practice',
+          title: 'Write a one-page teardown of a food delivery app: users, core loop, three pains and one improvement',
+          minutes: 30,
+          optional: true,
+        },
       ],
       quiz: [
         {
           q: 'In a product design question, what should you do right after clarifying the goal?',
-          options: ['Brainstorm as many features as possible', 'Choose a user segment to focus on', 'Set the launch date', 'Pick the technology stack'],
+          options: [
+            'Brainstorm as many features as possible',
+            'Choose a user segment to focus on',
+            'Set the launch date',
+            'Pick the technology stack',
+          ],
           answer: 1,
           why: 'Solutions only make sense for a specific user; picking a segment first keeps pains and metrics focused.',
         },
         {
           q: 'How should you rank pain points for the chosen segment?',
-          options: ['By how easy they are to build', 'Alphabetically', 'By frequency and severity for that user', 'By what competitors have built'],
+          options: [
+            'By how easy they are to build',
+            'Alphabetically',
+            'By frequency and severity for that user',
+            'By what competitors have built',
+          ],
           answer: 2,
           why: 'A pain that happens often and hurts a lot is the most valuable to solve; build effort matters later, when comparing solutions.',
         },
@@ -66,19 +88,39 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'External causes: seasonality, festivals and holidays, competitor launches, outages and policy changes',
       ],
       tasks: [
-        { key: 'practice-metric-drop', kind: 'practice', title: 'Write a step-by-step diagnosis for "weekly orders on a food delivery app fell 15% this week"', minutes: 30 },
-        { key: 'practice-north-star', kind: 'practice', title: 'Define a North Star, three input metrics and two guardrails for a ride-hailing app', minutes: 25 },
+        {
+          key: 'practice-metric-drop',
+          kind: 'practice',
+          title: 'Write a step-by-step diagnosis for "weekly orders on a food delivery app fell 15% this week"',
+          minutes: 30,
+        },
+        {
+          key: 'practice-north-star',
+          kind: 'practice',
+          title: 'Define a North Star, three input metrics and two guardrails for a ride-hailing app',
+          minutes: 25,
+        },
       ],
       quiz: [
         {
           q: 'Daily active users fell sharply overnight. What should you check first?',
-          options: ['Whether tracking or the data pipeline broke', 'Whether a competitor cut prices', 'Whether users dislike the new logo', 'Whether the market is shrinking'],
+          options: [
+            'Whether tracking or the data pipeline broke',
+            'Whether a competitor cut prices',
+            'Whether users dislike the new logo',
+            'Whether the market is shrinking',
+          ],
           answer: 0,
           why: 'Sudden overnight drops are often logging or pipeline bugs; rule those out before looking for product or market causes.',
         },
         {
           q: 'Which is the best guardrail metric when optimising checkout conversion?',
-          options: ['Number of app installs', 'Payment failure and refund rate', 'Time spent on the home screen', 'Number of push notifications sent'],
+          options: [
+            'Number of app installs',
+            'Payment failure and refund rate',
+            'Time spent on the home screen',
+            'Number of push notifications sent',
+          ],
           answer: 1,
           why: 'A guardrail catches harm caused by the change; pushing conversion should not raise failed payments or refunds.',
         },
@@ -109,19 +151,41 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Ethics: get consent to record, explain how notes are used and never pressure people',
       ],
       tasks: [
-        { key: 'practice-interview-guide', kind: 'practice', title: 'Write a 10-question guide on how college students split shared expenses, using only past-behaviour questions', minutes: 30 },
-        { key: 'practice-interviews', kind: 'practice', title: 'Interview two classmates with your guide and write up quotes, workarounds and surprises', minutes: 60, optional: true },
+        {
+          key: 'practice-interview-guide',
+          kind: 'practice',
+          title:
+            'Write a 10-question guide on how college students split shared expenses, using only past-behaviour questions',
+          minutes: 30,
+        },
+        {
+          key: 'practice-interviews',
+          kind: 'practice',
+          title: 'Interview two classmates with your guide and write up quotes, workarounds and surprises',
+          minutes: 60,
+          optional: true,
+        },
       ],
       quiz: [
         {
           q: 'Which interview question gives the most reliable evidence?',
-          options: ['Would you pay for an app that does this?', 'Do you think this idea is useful?', 'How much would you like this feature?', 'Tell me about the last time you split a bill with friends.'],
+          options: [
+            'Would you pay for an app that does this?',
+            'Do you think this idea is useful?',
+            'How much would you like this feature?',
+            'Tell me about the last time you split a bill with friends.',
+          ],
           answer: 3,
           why: 'Questions about a specific past event reveal real behaviour; opinion and hypothetical questions invite polite guesses.',
         },
         {
           q: 'A user says your idea is "amazing" and they would definitely use it. How should you treat this?',
-          options: ['As weak evidence until backed by past behaviour or commitment', 'As proof of demand', 'As a reason to stop interviewing', 'As a request to add more features'],
+          options: [
+            'As weak evidence until backed by past behaviour or commitment',
+            'As proof of demand',
+            'As a reason to stop interviewing',
+            'As a request to add more features',
+          ],
           answer: 0,
           why: 'Compliments cost nothing; evidence comes from what people have done, spent or will commit to.',
         },
@@ -148,18 +212,33 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Opportunity solution tree: outcome at the top, opportunities below, solutions and tests under each',
       ],
       tasks: [
-        { key: 'practice-affinity-map', kind: 'practice', title: 'Affinity-map 30 interview notes (yours or a sample) into themes and write three job statements', minutes: 45 },
+        {
+          key: 'practice-affinity-map',
+          kind: 'practice',
+          title: 'Affinity-map 30 interview notes (yours or a sample) into themes and write three job statements',
+          minutes: 45,
+        },
       ],
       quiz: [
         {
           q: 'Which is a well-formed job statement?',
-          options: ['Users want a dark mode button', 'When my monthly stipend arrives, I want to set money aside for fees, so I can avoid borrowing', 'Our app needs better onboarding', 'Students aged 18–22 in metro cities'],
+          options: [
+            'Users want a dark mode button',
+            'When my monthly stipend arrives, I want to set money aside for fees, so I can avoid borrowing',
+            'Our app needs better onboarding',
+            'Students aged 18–22 in metro cities',
+          ],
           answer: 1,
           why: 'A job statement describes situation, motivation and outcome without naming a feature or a demographic.',
         },
         {
           q: 'What should a persona be based on?',
-          options: ['Stock photos and a catchy name', 'The founders\' assumptions', 'Behaviour patterns observed in research', 'The largest age group in the census'],
+          options: [
+            'Stock photos and a catchy name',
+            "The founders' assumptions",
+            'Behaviour patterns observed in research',
+            'The largest age group in the census',
+          ],
           answer: 2,
           why: 'Useful personas summarise real goals and behaviours seen in research; invented details mislead the team.',
         },
@@ -187,18 +266,33 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'A/B tests: need enough traffic and one primary metric; low-traffic products should use qualitative tests',
       ],
       tasks: [
-        { key: 'practice-assumption-map', kind: 'practice', title: 'List ten assumptions behind a hostel food subscription idea and design tests for the riskiest two', minutes: 40 },
+        {
+          key: 'practice-assumption-map',
+          kind: 'practice',
+          title: 'List ten assumptions behind a hostel food subscription idea and design tests for the riskiest two',
+          minutes: 40,
+        },
       ],
       quiz: [
         {
           q: 'In a concierge MVP, how is the service delivered?',
-          options: ['Fully automated from day one', 'Only as a landing page', 'Manually by the team for a few users', 'Through a paid ad campaign'],
+          options: [
+            'Fully automated from day one',
+            'Only as a landing page',
+            'Manually by the team for a few users',
+            'Through a paid ad campaign',
+          ],
           answer: 2,
           why: 'A concierge MVP has the team do the work by hand, so you learn what users value before writing software.',
         },
         {
           q: 'Why set the success threshold before running an experiment?',
-          options: ['So results cannot be reinterpreted to fit what you hoped', 'Because testing tools require it', 'To make the experiment run faster', 'So you can skip analysing the data'],
+          options: [
+            'So results cannot be reinterpreted to fit what you hoped',
+            'Because testing tools require it',
+            'To make the experiment run faster',
+            'So you can skip analysing the data',
+          ],
           answer: 0,
           why: 'Committing to a threshold in advance stops the team from moving the goalposts once results arrive.',
         },
@@ -227,18 +321,34 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Rounding: use round numbers (India has roughly 1.4 billion people) and say they are approximations',
       ],
       tasks: [
-        { key: 'practice-guesstimate', kind: 'practice', title: 'Estimate the yearly market for second-hand engineering textbooks in India bottom-up, writing every assumption', minutes: 40 },
+        {
+          key: 'practice-guesstimate',
+          kind: 'practice',
+          title:
+            'Estimate the yearly market for second-hand engineering textbooks in India bottom-up, writing every assumption',
+          minutes: 40,
+        },
       ],
       quiz: [
         {
           q: 'A bottom-up market size for a tiffin service is best built as:',
-          options: ['Total food market × 1%', 'Target customers × meals per year × price per meal', 'Competitor revenue × 2', 'Number of restaurants in the city'],
+          options: [
+            'Total food market × 1%',
+            'Target customers × meals per year × price per meal',
+            'Competitor revenue × 2',
+            'Number of restaurants in the city',
+          ],
           answer: 1,
           why: 'Bottom-up sizing multiplies real customer counts by usage and price, so every assumption can be checked.',
         },
         {
           q: 'Which describes SOM?',
-          options: ['Everyone who could ever use the category', 'The segment your product and channels can serve', 'Your competitor\'s market share', 'The share of the served market you can realistically win soon'],
+          options: [
+            'Everyone who could ever use the category',
+            'The segment your product and channels can serve',
+            "Your competitor's market share",
+            'The share of the served market you can realistically win soon',
+          ],
           answer: 3,
           why: 'SOM is the obtainable slice of SAM, limited by competition, distribution and time.',
         },
@@ -265,18 +375,33 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Public signals: app reviews, pricing pages, release notes and job posts reveal priorities and weaknesses',
       ],
       tasks: [
-        { key: 'practice-competitor-matrix', kind: 'practice', title: 'Build a feature matrix and a two-axis positioning map for three quick-commerce grocery apps', minutes: 45 },
+        {
+          key: 'practice-competitor-matrix',
+          kind: 'practice',
+          title: 'Build a feature matrix and a two-axis positioning map for three quick-commerce grocery apps',
+          minutes: 45,
+        },
       ],
       quiz: [
         {
           q: 'In a SWOT analysis, which item is a threat?',
-          options: ['Your team ships quickly', 'Your app has a weak onboarding flow', 'Your brand is trusted by students', 'A large rival plans to enter your market'],
+          options: [
+            'Your team ships quickly',
+            'Your app has a weak onboarding flow',
+            'Your brand is trusted by students',
+            'A large rival plans to enter your market',
+          ],
           answer: 3,
           why: 'Threats are external factors outside your control; the other options are internal strengths or weaknesses.',
         },
         {
           q: 'For a budgeting app, which counts as a substitute rather than a direct competitor?',
-          options: ['A spreadsheet the user keeps', 'Another budgeting app', 'A budgeting app with a lower price', 'A budgeting app with more features'],
+          options: [
+            'A spreadsheet the user keeps',
+            'Another budgeting app',
+            'A budgeting app with a lower price',
+            'A budgeting app with more features',
+          ],
           answer: 0,
           why: 'Substitutes do the same job differently; a spreadsheet meets the same need without being a similar app.',
         },
@@ -306,18 +431,34 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'One-pager: for small features, a single page with problem, goal, scope and metric is enough',
       ],
       tasks: [
-        { key: 'build-prd', kind: 'build', title: 'Write a two-page PRD for "split bill" in a UPI payments app: problem, goals, metrics, scope, non-goals, risks', minutes: 60 },
+        {
+          key: 'build-prd',
+          kind: 'build',
+          title:
+            'Write a two-page PRD for "split bill" in a UPI payments app: problem, goals, metrics, scope, non-goals, risks',
+          minutes: 60,
+        },
       ],
       quiz: [
         {
           q: 'What is the main purpose of a non-goals section?',
-          options: ['To list features competitors lack', 'To record people who are not involved', 'To make clear what this release will not do, preventing scope creep', 'To list bugs that will not be fixed'],
+          options: [
+            'To list features competitors lack',
+            'To record people who are not involved',
+            'To make clear what this release will not do, preventing scope creep',
+            'To list bugs that will not be fixed',
+          ],
           answer: 2,
           why: 'Stating what is out of scope stops new requests from quietly expanding the work and sets expectations.',
         },
         {
           q: 'Which belongs in a PRD rather than in a technical design document?',
-          options: ['The user problem and success metrics', 'The database schema', 'The class hierarchy', 'The caching strategy'],
+          options: [
+            'The user problem and success metrics',
+            'The database schema',
+            'The class hierarchy',
+            'The caching strategy',
+          ],
           answer: 0,
           why: 'The PRD covers why and what; engineers decide how in their own design documents.',
         },
@@ -345,13 +486,29 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Definition of done: a shared checklist such as tested, reviewed, accessible, tracked and documented',
       ],
       tasks: [
-        { key: 'practice-stories', kind: 'practice', title: 'Write six user stories with Given/When/Then criteria for booking a seat in a college library app', minutes: 40 },
-        { key: 'practice-edge-cases', kind: 'practice', title: 'List every edge case for a UPI payment that times out after the user enters their PIN', minutes: 20, optional: true },
+        {
+          key: 'practice-stories',
+          kind: 'practice',
+          title: 'Write six user stories with Given/When/Then criteria for booking a seat in a college library app',
+          minutes: 40,
+        },
+        {
+          key: 'practice-edge-cases',
+          kind: 'practice',
+          title: 'List every edge case for a UPI payment that times out after the user enters their PIN',
+          minutes: 20,
+          optional: true,
+        },
       ],
       quiz: [
         {
           q: 'Which acceptance criterion is testable?',
-          options: ['The page should be fast', 'Given items in the cart, when payment fails, then the cart is kept and a retry button appears', 'Users should love the checkout', 'Checkout should be intuitive'],
+          options: [
+            'The page should be fast',
+            'Given items in the cart, when payment fails, then the cart is kept and a retry button appears',
+            'Users should love the checkout',
+            'Checkout should be intuitive',
+          ],
           answer: 1,
           why: 'It states a context, an action and an observable outcome a tester can check; the others are vague.',
         },
@@ -388,7 +545,13 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Pitfalls: inflated impact, ignored dependencies, and treating a score as more precise than its inputs',
       ],
       tasks: [
-        { key: 'practice-rice', kind: 'practice', title: 'Score eight feature ideas for a campus marketplace app with RICE in a table and explain the top three', minutes: 40 },
+        {
+          key: 'practice-rice',
+          kind: 'practice',
+          title:
+            'Score eight feature ideas for a campus marketplace app with RICE in a table and explain the top three',
+          minutes: 40,
+        },
       ],
       quiz: [
         {
@@ -399,7 +562,12 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'In a value vs effort grid, what should you usually do with low-value, high-effort items?',
-          options: ['Do them first', 'Split them across all sprints', 'Drop or deprioritise them', 'Give them to new joiners'],
+          options: [
+            'Do them first',
+            'Split them across all sprints',
+            'Drop or deprioritise them',
+            'Give them to new joiners',
+          ],
           answer: 2,
           why: 'They cost a lot and return little; they are often called money pits or time sinks.',
         },
@@ -410,24 +578,30 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
       title: 'Scoping releases with MoSCoW, Kano and MVPs',
       depth: 'standard',
       min: 30,
-      sum: 'Once you know what matters, you must decide how much of it ships. **MoSCoW** sorts scope into Must, Should, Could and Won\'t for a given release; the **Kano model** separates basic expectations from performance features and delighters; and an **MVP** is the smallest release that tests your riskiest assumption. Saying no clearly, with reasons, is part of the job.',
+      sum: "Once you know what matters, you must decide how much of it ships. **MoSCoW** sorts scope into Must, Should, Could and Won't for a given release; the **Kano model** separates basic expectations from performance features and delighters; and an **MVP** is the smallest release that tests your riskiest assumption. Saying no clearly, with reasons, is part of the job.",
       pts: [
         'Must-haves are only what the release cannot launch without.',
         'Missing basics cause anger; having them causes little delight.',
         'An MVP tests learning, not a cut-down version of everything.',
       ],
       learn: [
-        'MoSCoW: Must (launch blocker), Should (important, not vital), Could (nice to have), Won\'t (not this time)',
+        "MoSCoW: Must (launch blocker), Should (important, not vital), Could (nice to have), Won't (not this time)",
         'Must test: ask "would we delay the launch without this?"; if not, it is not a Must',
         'Kano basic needs: expected features (e.g. payment receipts) that anger users when missing',
         'Kano performance and delighters: more is better (faster delivery); delighters are unexpected and pleasing',
-        'Kano drift: delighters become expected over time, so today\'s delighter is tomorrow\'s basic need',
+        "Kano drift: delighters become expected over time, so today's delighter is tomorrow's basic need",
         'MVP: the smallest product that tests the riskiest assumption with real users',
         'Saying no: explain the trade-off, point to the goal, and say when it could be reconsidered',
         'Opportunity cost: every yes delays something else; name what gets pushed out',
       ],
       tasks: [
-        { key: 'practice-moscow', kind: 'practice', title: 'Sort 15 requested features for the first release of a hostel mess feedback app into MoSCoW and justify each Must', minutes: 35 },
+        {
+          key: 'practice-moscow',
+          kind: 'practice',
+          title:
+            'Sort 15 requested features for the first release of a hostel mess feedback app into MoSCoW and justify each Must',
+          minutes: 35,
+        },
       ],
       quiz: [
         {
@@ -438,7 +612,12 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'Which question best decides whether an item is a Must in MoSCoW?',
-          options: ['Did a senior leader ask for it?', 'Is it easy to build?', 'Do competitors have it?', 'Would we delay the launch without it?'],
+          options: [
+            'Did a senior leader ask for it?',
+            'Is it easy to build?',
+            'Do competitors have it?',
+            'Would we delay the launch without it?',
+          ],
           answer: 3,
           why: 'Musts are launch blockers; anything the release can ship without belongs in Should or Could.',
         },
@@ -465,10 +644,16 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Backlog refinement: break down, clarify and estimate upcoming items so planning stays quick',
         'Story points: relative estimates of effort and uncertainty, often on a Fibonacci-like scale',
         'Planning poker: everyone reveals an estimate at once, then the highest and lowest explain their reasoning',
-        'Velocity: points finished per sprint; useful for a team\'s own forecasting, never for comparing teams',
+        "Velocity: points finished per sprint; useful for a team's own forecasting, never for comparing teams",
       ],
       tasks: [
-        { key: 'practice-sprint-plan', kind: 'practice', title: 'Plan a two-week sprint for a college fest ticketing app: sprint goal, ten backlog items, estimates, Definition of Done', minutes: 45 },
+        {
+          key: 'practice-sprint-plan',
+          kind: 'practice',
+          title:
+            'Plan a two-week sprint for a college fest ticketing app: sprint goal, ten backlog items, estimates, Definition of Done',
+          minutes: 45,
+        },
       ],
       quiz: [
         {
@@ -479,7 +664,12 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'What is the main purpose of the sprint retrospective?',
-          options: ['To demo features to stakeholders', 'To estimate the next sprint', 'To improve how the team works', 'To assign blame for missed work'],
+          options: [
+            'To demo features to stakeholders',
+            'To estimate the next sprint',
+            'To improve how the team works',
+            'To assign blame for missed work',
+          ],
           answer: 2,
           why: 'The retrospective inspects people, process and tools and picks improvements; work is shown in the review.',
         },
@@ -501,24 +691,35 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'WIP limits: cap items per column; when a column is full, help finish work instead of starting more',
         'Cycle time vs lead time: cycle time starts when work begins; lead time starts when the request is made',
         'Throughput: items finished per week; forecast from throughput history rather than from estimates',
-        'Little\'s law: average WIP = throughput × average cycle time, so less WIP means faster delivery',
+        "Little's law: average WIP = throughput × average cycle time, so less WIP means faster delivery",
         'Scrum vs Kanban: sprints and set roles vs continuous flow; many teams mix the two',
         'Feature flags and staged rollout: release to a small share of users, watch metrics, expand or roll back',
         'Release notes: say what changed for users in plain words and what they need to do, if anything',
       ],
       tasks: [
-        { key: 'practice-kanban-board', kind: 'practice', title: 'Design a Kanban board with WIP limits for a three-person team supporting a student app, and explain each limit', minutes: 30 },
+        {
+          key: 'practice-kanban-board',
+          kind: 'practice',
+          title:
+            'Design a Kanban board with WIP limits for a three-person team supporting a student app, and explain each limit',
+          minutes: 30,
+        },
       ],
       quiz: [
         {
           q: 'A team has an average WIP of 10 items and finishes 5 items per week. What is the average cycle time?',
           options: ['2 weeks', '0.5 weeks', '5 weeks', '50 weeks'],
           answer: 0,
-          why: 'By Little\'s law, cycle time = WIP ÷ throughput = 10 ÷ 5 = 2 weeks.',
+          why: "By Little's law, cycle time = WIP ÷ throughput = 10 ÷ 5 = 2 weeks.",
         },
         {
           q: 'What does a feature flag let a team do?',
-          options: ['Skip testing', 'Remove the need for code review', 'Increase story points', 'Deploy code without exposing the feature to all users'],
+          options: [
+            'Skip testing',
+            'Remove the need for code review',
+            'Increase story points',
+            'Deploy code without exposing the feature to all users',
+          ],
           answer: 3,
           why: 'Flags decouple deploying from releasing, which enables staged rollouts and quick switch-offs.',
         },
@@ -547,12 +748,23 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Trade-offs: write down the segments and features you are explicitly not pursuing, and why',
       ],
       tasks: [
-        { key: 'practice-strategy-memo', kind: 'practice', title: 'Write a one-page strategy for a job app for tier-2 city graduates: diagnosis, where to play, how to win, what not to do', minutes: 50 },
+        {
+          key: 'practice-strategy-memo',
+          kind: 'practice',
+          title:
+            'Write a one-page strategy for a job app for tier-2 city graduates: diagnosis, where to play, how to win, what not to do',
+          minutes: 50,
+        },
       ],
       quiz: [
         {
           q: 'Which is the best sign of a real strategy?',
-          options: ['It lists every feature the team wants', 'It repeats the company values', 'It names target users and what the team will not do', 'It sets a revenue target only'],
+          options: [
+            'It lists every feature the team wants',
+            'It repeats the company values',
+            'It names target users and what the team will not do',
+            'It sets a revenue target only',
+          ],
           answer: 2,
           why: 'Strategy is about choices; naming the focus and the exclusions shows real trade-offs were made.',
         },
@@ -584,18 +796,33 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Audiences: leadership wants goals and trade-offs, engineering wants sequence, sales wants timing',
       ],
       tasks: [
-        { key: 'practice-okrs', kind: 'practice', title: 'Write one quarter\'s OKRs and a Now, Next, Later roadmap for a college placement-prep app', minutes: 45 },
+        {
+          key: 'practice-okrs',
+          kind: 'practice',
+          title: "Write one quarter's OKRs and a Now, Next, Later roadmap for a college placement-prep app",
+          minutes: 45,
+        },
       ],
       quiz: [
         {
           q: 'Which is a well-written key result?',
-          options: ['Launch the referral feature', 'Hold weekly growth meetings', 'Redesign the home screen', 'Increase week-4 retention of new users from 20% to 28%'],
+          options: [
+            'Launch the referral feature',
+            'Hold weekly growth meetings',
+            'Redesign the home screen',
+            'Increase week-4 retention of new users from 20% to 28%',
+          ],
           answer: 3,
           why: 'It measures an outcome with a baseline and a target; the others are tasks or outputs.',
         },
         {
           q: 'Why do many teams use a Now, Next, Later roadmap instead of a dated feature list?',
-          options: ['It hides priorities from stakeholders', 'It removes the need for goals', 'It avoids false precision about solutions and dates further out', 'It guarantees faster delivery'],
+          options: [
+            'It hides priorities from stakeholders',
+            'It removes the need for goals',
+            'It avoids false precision about solutions and dates further out',
+            'It guarantees faster delivery',
+          ],
           answer: 2,
           why: 'Later work is uncertain; framing it as problems rather than dated features keeps the team free to learn.',
         },
@@ -622,7 +849,13 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Payback period: months of margin needed to recover CAC; shorter payback means less cash needed to grow',
       ],
       tasks: [
-        { key: 'practice-unit-economics', kind: 'practice', title: 'Build a unit economics sheet for one grocery delivery order: revenue, costs, contribution margin, CAC, payback', minutes: 45 },
+        {
+          key: 'practice-unit-economics',
+          kind: 'practice',
+          title:
+            'Build a unit economics sheet for one grocery delivery order: revenue, costs, contribution margin, CAC, payback',
+          minutes: 45,
+        },
       ],
       quiz: [
         {
@@ -662,8 +895,21 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Pre-wiring: talk to key people one-on-one before a big meeting so there are no surprises in the room',
       ],
       tasks: [
-        { key: 'practice-stakeholder-map', kind: 'practice', title: 'Map stakeholders on a power-interest grid for launching cash on delivery in a food app, and write a RACI', minutes: 35 },
-        { key: 'practice-weekly-update', kind: 'practice', title: 'Write a 200-word weekly update for a delayed feature that states the risk, its cause and the decision needed', minutes: 20, optional: true },
+        {
+          key: 'practice-stakeholder-map',
+          kind: 'practice',
+          title:
+            'Map stakeholders on a power-interest grid for launching cash on delivery in a food app, and write a RACI',
+          minutes: 35,
+        },
+        {
+          key: 'practice-weekly-update',
+          kind: 'practice',
+          title:
+            'Write a 200-word weekly update for a delayed feature that states the risk, its cause and the decision needed',
+          minutes: 20,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -674,7 +920,12 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'A stakeholder has high power but low interest in your project. How should you manage them?',
-          options: ['Ignore them', 'Keep them satisfied with concise updates', 'Involve them in every daily meeting', 'Ask them to approve each story'],
+          options: [
+            'Ignore them',
+            'Keep them satisfied with concise updates',
+            'Involve them in every daily meeting',
+            'Ask them to approve each story',
+          ],
           answer: 1,
           why: 'High-power, low-interest stakeholders need enough information to stay satisfied without heavy involvement.',
         },
@@ -701,18 +952,34 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Engineers and designers: bring problems and constraints, and let them shape the solutions',
       ],
       tasks: [
-        { key: 'practice-say-no', kind: 'practice', title: 'Script saying no to a sales lead who wants a custom feature for one large client this sprint, then role-play it', minutes: 30 },
+        {
+          key: 'practice-say-no',
+          kind: 'practice',
+          title:
+            'Script saying no to a sales lead who wants a custom feature for one large client this sprint, then role-play it',
+          minutes: 30,
+        },
       ],
       quiz: [
         {
           q: 'Sales demands a feature "by Friday". What is the best first step?',
-          options: ['Refuse immediately', 'Ask what customer problem it solves and what happens if it waits', 'Agree to avoid conflict', 'Escalate to the CEO'],
+          options: [
+            'Refuse immediately',
+            'Ask what customer problem it solves and what happens if it waits',
+            'Agree to avoid conflict',
+            'Escalate to the CEO',
+          ],
           answer: 1,
           why: 'Understanding the interest behind the request lets you find options and judge urgency fairly.',
         },
         {
           q: 'What does "disagree and commit" mean?',
-          options: ['Keep arguing until you win', 'Commit only if you agree', 'Escalate every disagreement', 'Support a decision fully after voicing disagreement'],
+          options: [
+            'Keep arguing until you win',
+            'Commit only if you agree',
+            'Escalate every disagreement',
+            'Support a decision fully after voicing disagreement',
+          ],
           answer: 3,
           why: 'You argue your case openly, then back the decision so the team can move fast together.',
         },
@@ -743,7 +1010,12 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'De-emphasis: make secondary text lighter or smaller instead of making primary text louder',
       ],
       tasks: [
-        { key: 'practice-hierarchy-redesign', kind: 'practice', title: 'Redesign a cluttered product card from a shopping app using only size, weight, colour and spacing', minutes: 40 },
+        {
+          key: 'practice-hierarchy-redesign',
+          kind: 'practice',
+          title: 'Redesign a cluttered product card from a shopping app using only size, weight, colour and spacing',
+          minutes: 40,
+        },
       ],
       quiz: [
         {
@@ -754,7 +1026,12 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'What does the squint test check?',
-          options: ['Whether colours pass contrast rules', 'Whether the visual hierarchy is clear', 'Whether text is spelled correctly', 'Whether the grid has 12 columns'],
+          options: [
+            'Whether colours pass contrast rules',
+            'Whether the visual hierarchy is clear',
+            'Whether text is spelled correctly',
+            'Whether the grid has 12 columns',
+          ],
           answer: 1,
           why: 'Blurring removes detail, so only hierarchy remains; the key element should still be the most visible.',
         },
@@ -777,12 +1054,18 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Contrast: make differences big enough to notice; small differences look like mistakes',
         'Repetition: reuse the same styles for the same roles, so all secondary buttons look alike',
         'Consistency: internal (within your product) and external (platform conventions such as back gestures)',
-        'Jakob\'s law: users expect your app to work like the apps they already use; follow common conventions',
+        "Jakob's law: users expect your app to work like the apps they already use; follow common conventions",
         'Balance: distribute visual weight so screens do not feel lopsided; symmetry is optional',
         'Critique: describe what you see, link it to a user goal, then suggest a specific change',
       ],
       tasks: [
-        { key: 'practice-design-critique', kind: 'practice', title: 'Critique two screens of a banking app for alignment, whitespace, contrast and consistency, with three fixes each', minutes: 35 },
+        {
+          key: 'practice-design-critique',
+          kind: 'practice',
+          title:
+            'Critique two screens of a banking app for alignment, whitespace, contrast and consistency, with three fixes each',
+          minutes: 35,
+        },
       ],
       quiz: [
         {
@@ -793,7 +1076,12 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'Which spacing choice best shows grouping?',
-          options: ['Equal spacing everywhere', 'More space inside a group than between groups', 'Less space inside a group than between groups', 'No spacing, only borders'],
+          options: [
+            'Equal spacing everywhere',
+            'More space inside a group than between groups',
+            'Less space inside a group than between groups',
+            'No spacing, only borders',
+          ],
           answer: 2,
           why: 'Tighter spacing within a group and wider spacing between groups makes the structure visible.',
         },
@@ -820,10 +1108,15 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Line length: 45–75 characters per line; set a maximum width on text containers',
         'Weights: two or three (regular, medium or semibold, bold) are usually enough',
         'Letter spacing: tighten large headings slightly; add tracking to small all-caps labels',
-        'Units: use rem in code so text respects the user\'s browser font size setting',
+        "Units: use rem in code so text respects the user's browser font size setting",
       ],
       tasks: [
-        { key: 'practice-type-scale', kind: 'practice', title: 'Build a 1.25 type scale and use it to set an article page and a settings screen in Figma', minutes: 40 },
+        {
+          key: 'practice-type-scale',
+          kind: 'practice',
+          title: 'Build a 1.25 type scale and use it to set an article page and a settings screen in Figma',
+          minutes: 40,
+        },
       ],
       quiz: [
         {
@@ -834,7 +1127,12 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'What is a comfortable line length for body text?',
-          options: ['About 45–75 characters', 'About 10–20 characters', 'About 120–150 characters', 'Line length does not matter'],
+          options: [
+            'About 45–75 characters',
+            'About 10–20 characters',
+            'About 120–150 characters',
+            'Line length does not matter',
+          ],
           answer: 0,
           why: 'Very long lines make it hard to find the next line; very short ones break the reading rhythm.',
         },
@@ -862,18 +1160,34 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Licensing: check that the font licence allows app embedding and web use before shipping',
       ],
       tasks: [
-        { key: 'practice-type-pairing', kind: 'practice', title: 'Create three heading and body font pairings for a news app with English and Hindi text, and pick one with reasons', minutes: 40 },
+        {
+          key: 'practice-type-pairing',
+          kind: 'practice',
+          title:
+            'Create three heading and body font pairings for a news app with English and Hindi text, and pick one with reasons',
+          minutes: 40,
+        },
       ],
       quiz: [
         {
           q: 'Why are tabular figures useful in a transaction list?',
-          options: ['They look more decorative', 'Every digit has the same width, so columns of numbers line up', 'They make numbers bold', 'They reduce file size'],
+          options: [
+            'They look more decorative',
+            'Every digit has the same width, so columns of numbers line up',
+            'They make numbers bold',
+            'They reduce file size',
+          ],
           answer: 1,
           why: 'Equal-width digits keep amounts aligned, which makes them easier to compare.',
         },
         {
           q: 'Which pairing usually works best for an app?',
-          options: ['Two decorative script fonts', 'Two almost identical sans serifs', 'Four different families for variety', 'A serif for headings and a sans serif for body text'],
+          options: [
+            'Two decorative script fonts',
+            'Two almost identical sans serifs',
+            'Four different families for variety',
+            'A serif for headings and a sans serif for body text',
+          ],
           answer: 3,
           why: 'Clear structural contrast between two families creates hierarchy; near-identical faces just look like a mistake.',
         },
@@ -903,12 +1217,23 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Brand vs UI: a bright brand colour may fail contrast as text; use a darker shade for text and links',
       ],
       tasks: [
-        { key: 'practice-palette', kind: 'practice', title: 'Create a palette for a student finance app: primary, neutral and four semantic colours, each with five shades', minutes: 40 },
+        {
+          key: 'practice-palette',
+          kind: 'practice',
+          title:
+            'Create a palette for a student finance app: primary, neutral and four semantic colours, each with five shades',
+          minutes: 40,
+        },
       ],
       quiz: [
         {
           q: 'Why do many designers prefer OKLCH over HSL for building shade scales?',
-          options: ['It has more hues', 'Its lightness steps look perceptually even', 'It only works in Figma', 'It removes the need for contrast checks'],
+          options: [
+            'It has more hues',
+            'Its lightness steps look perceptually even',
+            'It only works in Figma',
+            'It removes the need for contrast checks',
+          ],
           answer: 1,
           why: 'OKLCH is designed around human perception, so equal lightness steps look evenly spaced.',
         },
@@ -942,7 +1267,13 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Tokens: map each role (text, surface, primary) to a light and a dark value so themes switch together',
       ],
       tasks: [
-        { key: 'practice-contrast-audit', kind: 'practice', title: 'Audit a sign-up screen for contrast and colour-only signals, then make a dark mode version from the same roles', minutes: 45 },
+        {
+          key: 'practice-contrast-audit',
+          kind: 'practice',
+          title:
+            'Audit a sign-up screen for contrast and colour-only signals, then make a dark mode version from the same roles',
+          minutes: 45,
+        },
       ],
       quiz: [
         {
@@ -953,7 +1284,12 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'An error state uses only a red border. What is the best fix?',
-          options: ['Make the red brighter', 'Add an error icon and a text message', 'Make the border thicker', 'Use orange instead of red'],
+          options: [
+            'Make the red brighter',
+            'Add an error icon and a text message',
+            'Make the border thicker',
+            'Use orange instead of red',
+          ],
           answer: 1,
           why: 'Colour alone fails people who cannot see the difference; an icon and text carry the meaning for everyone.',
         },
@@ -982,7 +1318,12 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Spacing in code: map the scale to CSS variables or utility classes so design and code match',
       ],
       tasks: [
-        { key: 'practice-spacing-audit', kind: 'practice', title: 'Re-space a settings screen so every gap comes from an 8-point scale, noting each value you used', minutes: 35 },
+        {
+          key: 'practice-spacing-audit',
+          kind: 'practice',
+          title: 'Re-space a settings screen so every gap comes from an 8-point scale, noting each value you used',
+          minutes: 35,
+        },
       ],
       quiz: [
         {
@@ -993,7 +1334,12 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'Padding inside a card should usually be:',
-          options: ['Smaller than or equal to the space between cards', 'Always much larger than the space between cards', 'Different on every card for variety', 'Zero'],
+          options: [
+            'Smaller than or equal to the space between cards',
+            'Always much larger than the space between cards',
+            'Different on every card for variety',
+            'Zero',
+          ],
           answer: 0,
           why: 'Content inside a card must read as one group, so inner spacing should not exceed the gap between cards.',
         },
@@ -1020,7 +1366,12 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Code mapping: CSS grid-template-columns: repeat(12, 1fr) with a gap matches a 12-column design grid',
       ],
       tasks: [
-        { key: 'practice-responsive-grid', kind: 'practice', title: 'Lay out a job listings page on a 12-column desktop grid and a 4-column mobile grid in Figma', minutes: 45 },
+        {
+          key: 'practice-responsive-grid',
+          kind: 'practice',
+          title: 'Lay out a job listings page on a 12-column desktop grid and a 4-column mobile grid in Figma',
+          minutes: 45,
+        },
       ],
       quiz: [
         {
@@ -1062,12 +1413,22 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Images and export: place images with fill modes; export as PNG, JPG, SVG or PDF at 1x or 2x',
       ],
       tasks: [
-        { key: 'build-figma-screen', kind: 'build', title: 'Recreate the home screen of a food delivery app in Figma with named layers and sensible constraints', minutes: 60 },
+        {
+          key: 'build-figma-screen',
+          kind: 'build',
+          title: 'Recreate the home screen of a food delivery app in Figma with named layers and sensible constraints',
+          minutes: 60,
+        },
       ],
       quiz: [
         {
           q: 'Which is a key advantage of a frame over a group in Figma?',
-          options: ['Frames can have constraints, fills and layout grids', 'Groups export faster', 'Frames cannot contain text', 'Only groups support auto layout'],
+          options: [
+            'Frames can have constraints, fills and layout grids',
+            'Groups export faster',
+            'Frames cannot contain text',
+            'Only groups support auto layout',
+          ],
           answer: 0,
           why: 'Frames are real containers with their own properties; groups only bundle layers together.',
         },
@@ -1101,18 +1462,33 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Handoff notes: annotate interactions, states and edge cases next to frames marked ready for development',
       ],
       tasks: [
-        { key: 'practice-figma-styles', kind: 'practice', title: 'Turn every colour and text setting in your food app screen into styles and add handoff annotations', minutes: 40 },
+        {
+          key: 'practice-figma-styles',
+          kind: 'practice',
+          title: 'Turn every colour and text setting in your food app screen into styles and add handoff annotations',
+          minutes: 40,
+        },
       ],
       quiz: [
         {
           q: 'What happens when you edit a colour style used across a Figma file?',
-          options: ['Only new layers change', 'Every layer using that style updates', 'Nothing changes until you export', 'The style is duplicated'],
+          options: [
+            'Only new layers change',
+            'Every layer using that style updates',
+            'Nothing changes until you export',
+            'The style is duplicated',
+          ],
           answer: 1,
           why: 'Layers reference the style, so one edit updates every place it is used.',
         },
         {
           q: 'What is Dev Mode in Figma mainly used for?',
-          options: ['Writing backend code', 'Hosting websites', 'Developers inspecting designs and exporting assets', 'Running usability tests'],
+          options: [
+            'Writing backend code',
+            'Hosting websites',
+            'Developers inspecting designs and exporting assets',
+            'Running usability tests',
+          ],
           answer: 2,
           why: 'Dev Mode gives developers measurements, styles, code snippets and exports for handoff.',
         },
@@ -1142,7 +1518,13 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Text: set text layers to fill width with auto height so long strings wrap instead of overflowing',
       ],
       tasks: [
-        { key: 'build-auto-layout-card', kind: 'build', title: 'Build a job listing card with nested auto layout that copes with long titles, many tags and a missing logo', minutes: 45 },
+        {
+          key: 'build-auto-layout-card',
+          kind: 'build',
+          title:
+            'Build a job listing card with nested auto layout that copes with long titles, many tags and a missing logo',
+          minutes: 45,
+        },
       ],
       quiz: [
         {
@@ -1181,7 +1563,12 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Naming: slash naming (Button/Primary) and property names that match the names used in code',
       ],
       tasks: [
-        { key: 'build-button-component', kind: 'build', title: 'Build a button component with variants for type, size and state, plus icon and label properties', minutes: 50 },
+        {
+          key: 'build-button-component',
+          kind: 'build',
+          title: 'Build a button component with variants for type, size and state, plus icon and label properties',
+          minutes: 50,
+        },
       ],
       quiz: [
         {
@@ -1192,7 +1579,12 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'Why should you avoid detaching instances?',
-          options: ['Detached layers cannot be exported', 'They stop receiving updates from the main component', 'Detaching deletes the main component', 'Detached layers lose their colours'],
+          options: [
+            'Detached layers cannot be exported',
+            'They stop receiving updates from the main component',
+            'Detaching deletes the main component',
+            'Detached layers lose their colours',
+          ],
           answer: 1,
           why: 'A detached instance becomes a plain frame, so fixes to the main component no longer reach it.',
         },
@@ -1221,7 +1613,13 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Coverage: colour, typography, spacing, radius, elevation, motion duration and breakpoints',
       ],
       tasks: [
-        { key: 'build-token-set', kind: 'build', title: 'Create primitive and semantic colour and spacing variables with light and dark modes for a college events app', minutes: 50 },
+        {
+          key: 'build-token-set',
+          kind: 'build',
+          title:
+            'Create primitive and semantic colour and spacing variables with light and dark modes for a college events app',
+          minutes: 50,
+        },
       ],
       quiz: [
         {
@@ -1232,7 +1630,12 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'Why do components reference semantic tokens instead of primitives?',
-          options: ['Primitives render more slowly', 'Semantic tokens use less memory', 'Figma does not allow primitives', 'Themes can change values without editing components'],
+          options: [
+            'Primitives render more slowly',
+            'Semantic tokens use less memory',
+            'Figma does not allow primitives',
+            'Themes can change values without editing components',
+          ],
           answer: 3,
           why: 'Swapping the values behind semantic tokens retheme every component at once.',
         },
@@ -1245,7 +1648,7 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
       sum: 'Components turn tokens into reusable UI: buttons, inputs, selects, cards, dialogs and navigation. Each needs every state designed, accessibility built in and clear usage guidelines, so others use it correctly without asking. Start from the components your product repeats most, and document when to use each one and when not to.',
       pts: [
         'Build the most-used components first; do not design for imaginary needs.',
-        'Document states, variants, do and don\'t examples, and accessibility for each component.',
+        "Document states, variants, do and don't examples, and accessibility for each component.",
         'Prefer composing small parts over one giant configurable component.',
       ],
       learn: [
@@ -1253,17 +1656,27 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Composition: small parts (icons, labels) build components, which build patterns such as forms',
         'States: default, hover, focus, pressed, disabled, loading, error and selected where relevant',
         'Accessibility: visible focus rings, 3:1 non-text contrast, labels for icon buttons, keyboard behaviour',
-        'Documentation: purpose, anatomy, variants, states, spacing, do and don\'t examples and content rules',
+        "Documentation: purpose, anatomy, variants, states, spacing, do and don't examples and content rules",
         'Patterns: document combinations such as forms, empty states and confirmation flows, not just pieces',
         'Flexible content areas: let cards and dialogs hold any content instead of adding endless variants',
       ],
       tasks: [
-        { key: 'build-input-component', kind: 'build', title: 'Design a text input component with all its states and write a one-page usage guideline for it', minutes: 55 },
+        {
+          key: 'build-input-component',
+          kind: 'build',
+          title: 'Design a text input component with all its states and write a one-page usage guideline for it',
+          minutes: 55,
+        },
       ],
       quiz: [
         {
           q: 'What is the best first step when creating a design system for an existing product?',
-          options: ['Design every possible component from scratch', 'Choose a brand-new font', 'Inventory the UI and group repeated elements', 'Write all the code first'],
+          options: [
+            'Design every possible component from scratch',
+            'Choose a brand-new font',
+            'Inventory the UI and group repeated elements',
+            'Write all the code first',
+          ],
           answer: 2,
           why: 'An inventory shows what the product actually repeats and where inconsistencies are worst.',
         },
@@ -1296,8 +1709,19 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Adoption signals: share of screens built from system components and the number of detached instances',
       ],
       tasks: [
-        { key: 'practice-token-json', kind: 'practice', title: 'Write your colour and spacing tokens as JSON and map them by hand to CSS custom properties', minutes: 40 },
-        { key: 'practice-contribution-guide', kind: 'practice', title: 'Draft a one-page contribution process for proposing a new component', minutes: 25, optional: true },
+        {
+          key: 'practice-token-json',
+          kind: 'practice',
+          title: 'Write your colour and spacing tokens as JSON and map them by hand to CSS custom properties',
+          minutes: 40,
+        },
+        {
+          key: 'practice-contribution-guide',
+          kind: 'practice',
+          title: 'Draft a one-page contribution process for proposing a new component',
+          minutes: 25,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -1308,7 +1732,12 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'What does a token pipeline do?',
-          options: ['Turns one token source into platform formats such as CSS variables', 'Deletes unused components', 'Runs usability tests', 'Uploads screenshots for review'],
+          options: [
+            'Turns one token source into platform formats such as CSS variables',
+            'Deletes unused components',
+            'Runs usability tests',
+            'Uploads screenshots for review',
+          ],
           answer: 0,
           why: 'It transforms a single token source into code for each platform, keeping them in sync.',
         },
@@ -1338,13 +1767,30 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Annotations: note behaviour, rules and data sources next to the wireframe',
       ],
       tasks: [
-        { key: 'practice-user-flow', kind: 'practice', title: 'Draw the user flow for booking a doctor\'s appointment in a health app, including payment failure and rescheduling', minutes: 35 },
-        { key: 'practice-crazy-eights', kind: 'practice', title: 'Sketch eight layout ideas for the doctor list screen in eight minutes, then wireframe the best one', minutes: 30, optional: true },
+        {
+          key: 'practice-user-flow',
+          kind: 'practice',
+          title:
+            "Draw the user flow for booking a doctor's appointment in a health app, including payment failure and rescheduling",
+          minutes: 35,
+        },
+        {
+          key: 'practice-crazy-eights',
+          kind: 'practice',
+          title: 'Sketch eight layout ideas for the doctor list screen in eight minutes, then wireframe the best one',
+          minutes: 30,
+          optional: true,
+        },
       ],
       quiz: [
         {
           q: 'Why are wireframes kept low-fidelity?',
-          options: ['They load faster in the browser', 'To keep feedback on structure, not colours and fonts', 'Developers prefer grey screens', 'Low-fidelity designs never need changes'],
+          options: [
+            'They load faster in the browser',
+            'To keep feedback on structure, not colours and fonts',
+            'Developers prefer grey screens',
+            'Low-fidelity designs never need changes',
+          ],
           answer: 1,
           why: 'Without visual polish, reviewers comment on layout and flow, and ideas are cheap to discard.',
         },
@@ -1377,7 +1823,13 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'States: wireframe the empty, loading, error and full states of each key screen, not just the happy path',
       ],
       tasks: [
-        { key: 'practice-wireframe-set', kind: 'practice', title: 'Wireframe five mobile screens for a second-hand book marketplace: home, search results, detail, chat, sell form', minutes: 60 },
+        {
+          key: 'practice-wireframe-set',
+          kind: 'practice',
+          title:
+            'Wireframe five mobile screens for a second-hand book marketplace: home, search results, detail, chat, sell form',
+          minutes: 60,
+        },
       ],
       quiz: [
         {
@@ -1388,7 +1840,12 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'Which form layout is generally easiest to complete?',
-          options: ['A single column with labels above fields', 'Three columns of fields', 'Labels shown only as placeholders inside fields', 'Fields in random order'],
+          options: [
+            'A single column with labels above fields',
+            'Three columns of fields',
+            'Labels shown only as placeholders inside fields',
+            'Fields in random order',
+          ],
           answer: 0,
           why: 'A single column gives one clear path, and visible labels stay readable while typing.',
         },
@@ -1417,12 +1874,23 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Presenting: use present mode with the right device frame, or the Figma mobile app on a real phone',
       ],
       tasks: [
-        { key: 'build-clickable-prototype', kind: 'build', title: 'Prototype the doctor booking flow from your wireframes: list, detail, slot choice, payment and confirmation', minutes: 55 },
+        {
+          key: 'build-clickable-prototype',
+          kind: 'build',
+          title:
+            'Prototype the doctor booking flow from your wireframes: list, detail, slot choice, payment and confirmation',
+          minutes: 55,
+        },
       ],
       quiz: [
         {
           q: 'What should decide the fidelity of a prototype?',
-          options: ['The question the prototype needs to answer', 'How much free time the designer has', 'The number of screens in the app', 'The colour palette'],
+          options: [
+            'The question the prototype needs to answer',
+            'How much free time the designer has',
+            'The number of screens in the app',
+            'The colour palette',
+          ],
           answer: 0,
           why: 'Flow questions need only rough screens; visual or interaction questions need high fidelity.',
         },
@@ -1455,7 +1923,13 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Prototype hygiene: name flows, delete unused links and click through every path before a session',
       ],
       tasks: [
-        { key: 'build-cart-prototype', kind: 'build', title: 'Prototype an add-to-cart flow with a quantity stepper and a cart badge using variables and smart animate', minutes: 55 },
+        {
+          key: 'build-cart-prototype',
+          kind: 'build',
+          title:
+            'Prototype an add-to-cart flow with a quantity stepper and a cart badge using variables and smart animate',
+          minutes: 55,
+        },
       ],
       quiz: [
         {
@@ -1490,13 +1964,18 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Feedback: pressed states, spinners, toasts and inline messages confirm that an action happened',
         'Component states: default, hover, focus, pressed, disabled, loading, error, success and selected',
         'Target size: at least 24×24 CSS px under WCAG 2.2 AA; 44–48px is the usual mobile guideline',
-        'Fitts\'s law: bigger and closer targets are faster to hit; place key actions near the user\'s focus',
-        'Hick\'s law: more choices take longer to decide; reduce or group options for frequent decisions',
+        "Fitts's law: bigger and closer targets are faster to hit; place key actions near the user's focus",
+        "Hick's law: more choices take longer to decide; reduce or group options for frequent decisions",
         'Error prevention and recovery: constrain input, confirm destructive actions and offer undo',
         'Keyboard: logical tab order, visible focus, Enter or Space to activate and Esc to close',
       ],
       tasks: [
-        { key: 'practice-state-matrix', kind: 'practice', title: 'Design every state of a "Pay ₹499" button and a UPI ID input, including loading, error and success', minutes: 40 },
+        {
+          key: 'practice-state-matrix',
+          kind: 'practice',
+          title: 'Design every state of a "Pay ₹499" button and a UPI ID input, including loading, error and success',
+          minutes: 40,
+        },
       ],
       quiz: [
         {
@@ -1507,7 +1986,12 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'A user deletes a message by mistake. Which design best supports recovery?',
-          options: ['A confirmation dialog for every message', 'Hiding the delete button', 'A toast with an Undo action', 'An error sound'],
+          options: [
+            'A confirmation dialog for every message',
+            'Hiding the delete button',
+            'A toast with an Undo action',
+            'An error sound',
+          ],
           answer: 2,
           why: 'Undo fixes the mistake without slowing down every deliberate delete with a dialog.',
         },
@@ -1518,7 +2002,7 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
       title: 'Motion, loading states and response times',
       depth: 'standard',
       min: 30,
-      sum: 'Timing shapes how fast and trustworthy a product feels. About **0.1 s** feels instant, about **1 s** keeps the user\'s flow of thought, and beyond about **10 s** attention drifts, so match the loading pattern to the wait. Use motion to explain changes (where something came from or went), keep it short, and respect the reduced-motion setting.',
+      sum: "Timing shapes how fast and trustworthy a product feels. About **0.1 s** feels instant, about **1 s** keeps the user's flow of thought, and beyond about **10 s** attention drifts, so match the loading pattern to the wait. Use motion to explain changes (where something came from or went), keep it short, and respect the reduced-motion setting.",
       pts: [
         'Under about 1 s: no spinner needed; 1–10 s: an indicator; longer: progress and an estimate.',
         'Motion should explain, not decorate.',
@@ -1534,19 +2018,40 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Reduced motion: respect the OS setting (prefers-reduced-motion) and avoid large parallax and zooms',
       ],
       tasks: [
-        { key: 'practice-loading-states', kind: 'practice', title: 'Design loading, empty, error and success states for a train ticket search results screen', minutes: 40 },
-        { key: 'build-micro-interaction', kind: 'build', title: 'Prototype a like-button micro-interaction with smart animate, plus a reduced-motion version', minutes: 30, optional: true },
+        {
+          key: 'practice-loading-states',
+          kind: 'practice',
+          title: 'Design loading, empty, error and success states for a train ticket search results screen',
+          minutes: 40,
+        },
+        {
+          key: 'build-micro-interaction',
+          kind: 'build',
+          title: 'Prototype a like-button micro-interaction with smart animate, plus a reduced-motion version',
+          minutes: 30,
+          optional: true,
+        },
       ],
       quiz: [
         {
           q: 'Which pattern best suits a feed of cards that takes about two seconds to load?',
-          options: ['A skeleton screen', 'No feedback at all', 'A full-screen error', 'A progress bar with a time estimate'],
+          options: [
+            'A skeleton screen',
+            'No feedback at all',
+            'A full-screen error',
+            'A progress bar with a time estimate',
+          ],
           answer: 0,
           why: 'Skeletons show the shape of coming content during short waits; long tasks need progress estimates.',
         },
         {
           q: 'What is optimistic UI?',
-          options: ['Showing success messages on every screen', 'Using bright, cheerful colours', 'Updating the interface at once and rolling back if the request fails', 'Hiding errors from users'],
+          options: [
+            'Showing success messages on every screen',
+            'Using bright, cheerful colours',
+            'Updating the interface at once and rolling back if the request fails',
+            'Hiding errors from users',
+          ],
           answer: 2,
           why: 'The UI assumes success for fast feedback, then corrects itself and explains if the server says no.',
         },
@@ -1576,19 +2081,40 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Pilot: run the full session once with a colleague to fix confusing tasks and broken links',
       ],
       tasks: [
-        { key: 'practice-test-plan', kind: 'practice', title: 'Write a usability test plan with five task scenarios for your doctor booking prototype', minutes: 35 },
-        { key: 'practice-run-tests', kind: 'practice', title: 'Run the test with three people and record where each one hesitated or failed', minutes: 60, optional: true },
+        {
+          key: 'practice-test-plan',
+          kind: 'practice',
+          title: 'Write a usability test plan with five task scenarios for your doctor booking prototype',
+          minutes: 35,
+        },
+        {
+          key: 'practice-run-tests',
+          kind: 'practice',
+          title: 'Run the test with three people and record where each one hesitated or failed',
+          minutes: 60,
+          optional: true,
+        },
       ],
       quiz: [
         {
           q: 'Which task scenario is best for a usability test?',
-          options: ['Click the Book button on the home screen', 'Do you like the booking page?', 'Find the green button', 'You have a fever; book the earliest appointment with a doctor near you'],
+          options: [
+            'Click the Book button on the home screen',
+            'Do you like the booking page?',
+            'Find the green button',
+            'You have a fever; book the earliest appointment with a doctor near you',
+          ],
           answer: 3,
           why: 'It gives a realistic goal without naming interface elements, so you see how people actually navigate.',
         },
         {
           q: 'A participant asks "Should I tap here?" What should the moderator say?',
-          options: ['"Yes, tap there."', '"What would you expect to happen if you did?"', '"No, try the menu."', '"That is wrong."'],
+          options: [
+            '"Yes, tap there."',
+            '"What would you expect to happen if you did?"',
+            '"No, try the menu."',
+            '"That is wrong."',
+          ],
           answer: 1,
           why: 'Returning the question keeps the moderator neutral and reveals what the participant expects.',
         },
@@ -1615,18 +2141,34 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Report: top issues first with evidence and a concrete recommendation; note what worked well too',
       ],
       tasks: [
-        { key: 'practice-heuristic-review', kind: 'practice', title: 'Run a heuristic evaluation of a railway ticket booking app and rate each issue on the 0–4 severity scale', minutes: 45 },
+        {
+          key: 'practice-heuristic-review',
+          kind: 'practice',
+          title:
+            'Run a heuristic evaluation of a railway ticket booking app and rate each issue on the 0–4 severity scale',
+          minutes: 45,
+        },
       ],
       quiz: [
         {
           q: 'Which heuristic is broken when users must remember a code from a previous screen?',
-          options: ['Recognition rather than recall', 'Aesthetic and minimalist design', 'Help and documentation', 'Flexibility and efficiency of use'],
+          options: [
+            'Recognition rather than recall',
+            'Aesthetic and minimalist design',
+            'Help and documentation',
+            'Flexibility and efficiency of use',
+          ],
           answer: 0,
           why: 'Interfaces should show needed information rather than make people hold it in memory.',
         },
         {
           q: 'What makes a usability finding most actionable?',
-          options: ['A general statement that the app is confusing', 'Evidence, a severity rating and a specific recommended fix', 'A list of every opinion participants shared', 'A redesign of the whole app'],
+          options: [
+            'A general statement that the app is confusing',
+            'Evidence, a severity rating and a specific recommended fix',
+            'A list of every opinion participants shared',
+            'A redesign of the whole app',
+          ],
           answer: 1,
           why: 'Teams act on findings they can verify, prioritise and turn into a concrete change.',
         },
@@ -1639,7 +2181,7 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
       key: 'information-architecture',
       title: 'Organising content: card sorting and sitemaps',
       min: 30,
-      sum: '**Information architecture** (IA) decides how content is grouped, labelled and connected so people can find things. Learn how your users think about the content with **card sorting**, choose an organisation scheme that matches their tasks, and record the structure in a **sitemap**. Labels should use the users\' words, not internal team jargon.',
+      sum: "**Information architecture** (IA) decides how content is grouped, labelled and connected so people can find things. Learn how your users think about the content with **card sorting**, choose an organisation scheme that matches their tasks, and record the structure in a **sitemap**. Labels should use the users' words, not internal team jargon.",
       pts: [
         'Organise around user tasks and mental models, not the org chart.',
         'Open card sorts discover groups; closed sorts test existing ones.',
@@ -1655,7 +2197,12 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Breadth vs depth: a few levels with clear groups is usually easier than a deep, narrow tree',
       ],
       tasks: [
-        { key: 'practice-card-sort', kind: 'practice', title: 'Run an open card sort with 25 cards for a college app with three classmates, then draw a sitemap', minutes: 50 },
+        {
+          key: 'practice-card-sort',
+          kind: 'practice',
+          title: 'Run an open card sort with 25 cards for a college app with three classmates, then draw a sitemap',
+          minutes: 50,
+        },
       ],
       quiz: [
         {
@@ -1665,8 +2212,13 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
           why: 'In an open sort participants form and name groups, which shows how they think about the content.',
         },
         {
-          q: 'Why should navigation labels use users\' words?',
-          options: ['Internal names are confidential', 'Users find content faster when labels match how they think', 'It improves page load speed', 'Design tools require it'],
+          q: "Why should navigation labels use users' words?",
+          options: [
+            'Internal names are confidential',
+            'Users find content faster when labels match how they think',
+            'It improves page load speed',
+            'Design tools require it',
+          ],
           answer: 1,
           why: 'People scan for words they expect; internal jargon makes them guess.',
         },
@@ -1693,12 +2245,23 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Labelling: short, specific, parallel labels; avoid vague ones such as "Resources" or "More" where possible',
       ],
       tasks: [
-        { key: 'practice-tree-test', kind: 'practice', title: 'Design and run a tree test with six find-it tasks on your college app sitemap, then revise the structure', minutes: 45 },
+        {
+          key: 'practice-tree-test',
+          kind: 'practice',
+          title:
+            'Design and run a tree test with six find-it tasks on your college app sitemap, then revise the structure',
+          minutes: 45,
+        },
       ],
       quiz: [
         {
           q: 'What does a tree test measure?',
-          options: ['Visual appeal', 'Page load time', 'Colour contrast', 'Whether users can find items in a text-only structure'],
+          options: [
+            'Visual appeal',
+            'Page load time',
+            'Colour contrast',
+            'Whether users can find items in a text-only structure',
+          ],
           answer: 3,
           why: 'Removing visual design isolates the structure and labels, so you see whether people can find things.',
         },
@@ -1733,12 +2296,22 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Confirmation dialogs: the title names the action and buttons repeat it ("Delete file" and "Cancel")',
       ],
       tasks: [
-        { key: 'practice-rewrite-errors', kind: 'practice', title: 'Rewrite ten vague buttons and error messages from apps you use, showing before, after and why', minutes: 30 },
+        {
+          key: 'practice-rewrite-errors',
+          kind: 'practice',
+          title: 'Rewrite ten vague buttons and error messages from apps you use, showing before, after and why',
+          minutes: 30,
+        },
       ],
       quiz: [
         {
           q: 'Which error message is best?',
-          options: ['Error 403', 'Invalid input', 'Enter the 6-digit OTP from the SMS we sent to your number', 'Oops! Something happened'],
+          options: [
+            'Error 403',
+            'Invalid input',
+            'Enter the 6-digit OTP from the SMS we sent to your number',
+            'Oops! Something happened',
+          ],
           answer: 2,
           why: 'It says exactly what is needed and where to find it; the others give no way forward.',
         },
@@ -1772,19 +2345,41 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Formats: write ₹ amounts, dates and phone numbers in the formats Indian users expect',
       ],
       tasks: [
-        { key: 'practice-empty-states', kind: 'practice', title: 'Write empty-state copy for no saved jobs, no search results and no internet in a job app, each with a next step', minutes: 30 },
-        { key: 'practice-voice-chart', kind: 'practice', title: 'Write a voice chart with three traits and do and don\'t examples for a student finance app', minutes: 25, optional: true },
+        {
+          key: 'practice-empty-states',
+          kind: 'practice',
+          title:
+            'Write empty-state copy for no saved jobs, no search results and no internet in a job app, each with a next step',
+          minutes: 30,
+        },
+        {
+          key: 'practice-voice-chart',
+          kind: 'practice',
+          title: "Write a voice chart with three traits and do and don't examples for a student finance app",
+          minutes: 25,
+          optional: true,
+        },
       ],
       quiz: [
         {
           q: 'What is the difference between voice and tone?',
-          options: ['They are the same thing', 'Voice stays consistent; tone adapts to the situation', 'Voice is for buttons, tone is for errors', 'Tone never changes'],
+          options: [
+            'They are the same thing',
+            'Voice stays consistent; tone adapts to the situation',
+            'Voice is for buttons, tone is for errors',
+            'Tone never changes',
+          ],
           answer: 1,
-          why: 'Voice is the product\'s stable personality; tone shifts with context, such as a failed payment.',
+          why: "Voice is the product's stable personality; tone shifts with context, such as a failed payment.",
         },
         {
           q: 'What should a good empty state include?',
-          options: ['A clear explanation and a next action', 'Only an illustration', 'A list of all app features', 'An error code'],
+          options: [
+            'A clear explanation and a next action',
+            'Only an illustration',
+            'A list of all app features',
+            'An error code',
+          ],
           answer: 0,
           why: 'People need to know why the screen is empty and what to do to fill it.',
         },
@@ -1814,7 +2409,12 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Confidentiality: remove client data and anything under NDA, and describe it at a higher level instead',
       ],
       tasks: [
-        { key: 'practice-case-outline', kind: 'practice', title: 'Pick your two strongest projects and outline each as a case study using the eight-part arc', minutes: 40 },
+        {
+          key: 'practice-case-outline',
+          kind: 'practice',
+          title: 'Pick your two strongest projects and outline each as a case study using the eight-part arc',
+          minutes: 40,
+        },
       ],
       quiz: [
         {
@@ -1825,7 +2425,12 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'You have no measured outcome for a student project. What should you show?',
-          options: ['Plausible made-up numbers', 'Nothing about the outcome', 'Test findings and how you would measure success', 'Only the final screens'],
+          options: [
+            'Plausible made-up numbers',
+            'Nothing about the outcome',
+            'Test findings and how you would measure success',
+            'Only the final screens',
+          ],
           answer: 2,
           why: 'Honest evidence and a measurement plan show judgement; invented numbers destroy trust.',
         },
@@ -1851,18 +2456,34 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Reflection: what you learnt and what you would do differently next time',
       ],
       tasks: [
-        { key: 'build-case-study', kind: 'build', title: 'Write a full case study draft for one project with a summary block, three decision points and captioned images', minutes: 60 },
+        {
+          key: 'build-case-study',
+          kind: 'build',
+          title:
+            'Write a full case study draft for one project with a summary block, three decision points and captioned images',
+          minutes: 60,
+        },
       ],
       quiz: [
         {
           q: 'What best shows design judgement in a case study?',
-          options: ['Many polished final screens', 'A long list of tools used', 'Mood boards only', 'Explaining alternatives and why one was chosen'],
+          options: [
+            'Many polished final screens',
+            'A long list of tools used',
+            'Mood boards only',
+            'Explaining alternatives and why one was chosen',
+          ],
           answer: 3,
           why: 'Reviewers hire for decision-making; trade-offs and reasons show it far better than final screens.',
         },
         {
           q: 'What should appear at the very top of a case study?',
-          options: ['A short summary of the problem, your role and the outcome', 'Your full CV', 'Every research note', 'A list of the fonts used'],
+          options: [
+            'A short summary of the problem, your role and the outcome',
+            'Your full CV',
+            'Every research note',
+            'A list of the fonts used',
+          ],
           answer: 0,
           why: 'A summary lets a busy reviewer understand the project in seconds and decide to read on.',
         },
@@ -1889,19 +2510,41 @@ export const PRODUCT_DESIGN_SYLLABUS: DevSyllabus = {
         'Feedback loop: get reviews from working designers and peers, and revise before applying widely',
       ],
       tasks: [
-        { key: 'practice-portfolio-talk', kind: 'practice', title: 'Record yourself presenting one case study in 15 minutes and list three things to tighten', minutes: 40 },
-        { key: 'practice-app-critique', kind: 'practice', title: 'Give a 10-minute spoken critique of a train booking app\'s search flow and write down your main points', minutes: 25, optional: true },
+        {
+          key: 'practice-portfolio-talk',
+          kind: 'practice',
+          title: 'Record yourself presenting one case study in 15 minutes and list three things to tighten',
+          minutes: 40,
+        },
+        {
+          key: 'practice-app-critique',
+          kind: 'practice',
+          title:
+            "Give a 10-minute spoken critique of a train booking app's search flow and write down your main points",
+          minutes: 25,
+          optional: true,
+        },
       ],
       quiz: [
         {
           q: 'In a whiteboard design exercise, what should you do first?',
-          options: ['Start drawing the final screen', 'Pick a colour palette', 'Ask clarifying questions about users, goals and constraints', 'Ask how the exercise is scored'],
+          options: [
+            'Start drawing the final screen',
+            'Pick a colour palette',
+            'Ask clarifying questions about users, goals and constraints',
+            'Ask how the exercise is scored',
+          ],
           answer: 2,
           why: 'Interviewers assess how you frame the problem; clarifying first shows structured thinking.',
         },
         {
           q: 'Why does the portfolio site itself matter in design hiring?',
-          options: ['Reviewers ignore it', 'Only its domain name matters', 'It must use lots of animation', 'It is a sample of your design skill and attention to detail'],
+          options: [
+            'Reviewers ignore it',
+            'Only its domain name matters',
+            'It must use lots of animation',
+            'It is a sample of your design skill and attention to detail',
+          ],
           answer: 3,
           why: 'A slow or hard-to-read portfolio undermines the case studies inside it.',
         },

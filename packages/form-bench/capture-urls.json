@@ -6,7 +6,16 @@
     { "id": "live-greenhouse-1", "ats": "greenhouse", "url": "https://boards.greenhouse.io/<org>/jobs/<id>" },
     { "id": "live-greenhouse-2", "ats": "greenhouse", "url": "https://job-boards.greenhouse.io/<org>/jobs/<id>" },
     { "id": "live-lever-1", "ats": "lever", "url": "https://jobs.lever.co/<org>/<posting-uuid>/apply" },
-    { "id": "live-internshala-1", "ats": "internshala", "url": "https://internshala.com/internship/detail/<slug>", "clickBeforeCapture": "#easy_apply_button" },
-    { "id": "live-workday-1", "ats": "workday", "url": "https://<tenant>.wd5.myworkdayjobs.com/<site>/job/<location>/<title>_<id>/apply/applyManually" }
+    {
+      "id": "live-internshala-1",
+      "ats": "internshala",
+      "url": "https://internshala.com/internship/detail/<slug>",
+      "clickBeforeCapture": "#easy_apply_button"
+    },
+    {
+      "id": "live-workday-1",
+      "ats": "workday",
+      "url": "https://<tenant>.wd5.myworkdayjobs.com/<site>/job/<location>/<title>_<id>/apply/applyManually"
+    }
   ]
 }

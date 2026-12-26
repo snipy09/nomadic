@@ -65,7 +65,12 @@ let counter = 0;
  * Toast region (Radix). Toasts are announced politely (assertively for danger),
  * pause on hover/focus, can be swiped right, and F8 moves focus to the region.
  */
-export function ToastProvider({ children, limit = 3, duration = 5000, label = 'Notifications ({hotkey})' }: ToastProviderProps) {
+export function ToastProvider({
+  children,
+  limit = 3,
+  duration = 5000,
+  label = 'Notifications ({hotkey})',
+}: ToastProviderProps) {
   const [items, setItems] = React.useState<ToastItem[]>([]);
   const timers = React.useRef(new Map<string, ReturnType<typeof setTimeout>>());
 
@@ -78,7 +83,7 @@ export function ToastProvider({ children, limit = 3, duration = 5000, label = 'N
           setTimeout(() => {
             timers.current.delete(t.id);
             setItems((list) => list.filter((x) => x.id !== t.id || x.open));
-          }, 240),
+          }, 240)
         );
       }
     }
@@ -109,7 +114,7 @@ export function ToastProvider({ children, limit = 3, duration = 5000, label = 'N
       });
       return id;
     },
-    [limit],
+    [limit]
   );
 
   React.useEffect(() => {
@@ -139,14 +144,16 @@ export function ToastProvider({ children, limit = 3, duration = 5000, label = 'N
                 'group pointer-events-auto relative flex w-full items-start gap-3 rounded-lg border border-line bg-surface-raised p-3 pr-9 text-fg shadow-e2',
                 'data-[state=open]:animate-nm-toast-in data-[state=closed]:animate-nm-toast-out',
                 'data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=cancel]:translate-x-0 data-[swipe=cancel]:transition-transform',
-                'data-[swipe=end]:animate-nm-fade-out',
+                'data-[swipe=end]:animate-nm-fade-out'
               )}
             >
               <span className="flex h-5 shrink-0 items-center">{icons[tone]}</span>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <ToastPrimitive.Title className="text-body font-strong text-fg">{t.title}</ToastPrimitive.Title>
                 {t.description && (
-                  <ToastPrimitive.Description className="text-body text-fg-muted">{t.description}</ToastPrimitive.Description>
+                  <ToastPrimitive.Description className="text-body text-fg-muted">
+                    {t.description}
+                  </ToastPrimitive.Description>
                 )}
                 {t.action && (
                   <ToastPrimitive.Action
@@ -155,7 +162,7 @@ export function ToastProvider({ children, limit = 3, duration = 5000, label = 'N
                     className={cn(
                       'mt-1.5 inline-flex h-ctl-sm w-fit items-center rounded-md border border-line-strong bg-surface px-2.5 text-label font-strong text-fg',
                       'transition-colors duration-fast hover:bg-surface-hover',
-                      focusRing,
+                      focusRing
                     )}
                   >
                     {t.action.label}
@@ -167,7 +174,7 @@ export function ToastProvider({ children, limit = 3, duration = 5000, label = 'N
                 className={cn(
                   'absolute right-2 top-2 inline-flex size-6 items-center justify-center rounded text-fg-subtle',
                   'transition-colors duration-fast hover:bg-surface-hover hover:text-fg',
-                  focusRing,
+                  focusRing
                 )}
               >
                 <X className="size-3.5" aria-hidden="true" />

@@ -5,17 +5,17 @@ does not cover: the quality bar, the missing SaaS pillars, the order, and how we
 
 ## 1. Where we are
 
-| Area | State |
-|---|---|
-| Form engine, benchmark, scraper pipeline, CI, release workflow, RLS hardening (008) | Done |
-| Design system `@nomadic/ui`, main-process split, typed IPC | Done |
-| State layer (Zustand store + single preferences module) | Done (3.3) |
-| Screens on the design system (shell, Feed, Applications, Profile, Onboarding, apply run view) | **Not started** (3.4) |
-| Learning: data model, 007 migration, `packages/learning` core | Core only; no planner, lessons, practice, UI |
-| Auth: server-side account creation | Done; login-ticket enforcement still open |
-| Billing: Razorpay webhook + server-derived plan | Done server side; no in-app billing UX |
-| Auto-update, crash reporting, telemetry, support | Workflow exists; unverified end to end |
-| Landing page | Redesigned; Lighthouse and single-config pricing unverified |
+| Area                                                                                          | State                                                       |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Form engine, benchmark, scraper pipeline, CI, release workflow, RLS hardening (008)           | Done                                                        |
+| Design system `@nomadic/ui`, main-process split, typed IPC                                    | Done                                                        |
+| State layer (Zustand store + single preferences module)                                       | Done (3.3)                                                  |
+| Screens on the design system (shell, Feed, Applications, Profile, Onboarding, apply run view) | **Not started** (3.4)                                       |
+| Learning: data model, 007 migration, `packages/learning` core                                 | Core only; no planner, lessons, practice, UI                |
+| Auth: server-side account creation                                                            | Done; login-ticket enforcement still open                   |
+| Billing: Razorpay webhook + server-derived plan                                               | Done server side; no in-app billing UX                      |
+| Auto-update, crash reporting, telemetry, support                                              | Workflow exists; unverified end to end                      |
+| Landing page                                                                                  | Redesigned; Lighthouse and single-config pricing unverified |
 
 ## 2. The quality bar ("flawless" made measurable)
 
@@ -32,7 +32,9 @@ A release is shippable only if every line is true. These become CI gates where p
 ## 3. Workstreams
 
 ### A. Product core (finish the revamp)
+
 Order matters; each item is one PR.
+
 1. **3.4 Shell and screens:** Sidebar, TopBar, CommandPalette, then Onboarding, Feed, Applications kanban, Profile and Settings, apply run view. Break `FeedView` (1352), `ProfileView` (1186), `AdminView` (1944), `LearnerView` (1379) into feature folders. Add TanStack Query hooks (`useJobs`, `useApplications`, `useProfile`) over the typed IPC. Feature-flag Outreach and Opportunity Board off. Delete old components when replaced.
 2. **3B.2 Skill graph and resources:** seed 8 role families, link checker job, move datasets (incl. 1.2 MB LeetCode JSON) to the backend with local cache.
 3. **3B.3 Planner and My Path:** deterministic planner; LLM only explains and adjusts, zod-validated, never emits URLs.
@@ -42,6 +44,7 @@ Order matters; each item is one PR.
 7. **3B.7 Sync, offline, admin tools:** event sync by ID, offline lessons, admin editing with versioning, delete legacy learner code (`LearnerView` localStorage, old tables). This also finishes Step 3.3's last `localStorage` use.
 
 ### B. SaaS plumbing (not in the revamp plan; required for "SaaS grade")
+
 1. **Accounts and sessions:** enforce `login_ticket` (set `require_login_ticket = true`), refresh and expiry handling, device list with remote sign-out, password reset and email verification flows, account deletion and data export (GDPR/DPDP).
 2. **Billing UX:** single pricing config (already in `packages/config`) drives the upgrade modal, landing and admin; Razorpay checkout in-app, receipt and invoice list, plan status refreshed from server, grace period on failure, cancel and downgrade path. Free vs paid limits enforced server side only.
 3. **Entitlements service:** one `getEntitlements()` RPC that the app caches; feature flags and limits from the server (kill switch per feature, staged rollout by percentage).
@@ -52,6 +55,7 @@ Order matters; each item is one PR.
 8. **Admin:** role-gated admin with audit log, content versioning, user lookup (support only), scraper health dashboard fed by `scrape_runs`.
 
 ### C. Quality engineering
+
 1. **Test pyramid:** unit (existing 524), IPC contract tests, component tests per screen, Playwright-for-Electron smoke e2e (onboard, lesson, match, apply with mock ATS), visual regression on the showcase.
 2. **Gates in CI:** typecheck, lint with zero warnings budget trending down, tests, form-benchmark floor, bundle-size budget, `npm audit`, secret scan, Lighthouse for web.
 3. **Fixture-driven AI evals:** profile generation, answerer and rubric feedback each get a golden set; failures block release (the model must quote and score, never invent).
@@ -59,19 +63,20 @@ Order matters; each item is one PR.
 5. **Accessibility and i18n readiness:** audit with axe, focus management in dialogs, all strings through one catalogue (English now, structure ready for Hindi).
 
 ### D. Go-to-market surface
+
 1. Landing rebuild (4.1) after pricing is final; privacy page matches data flows; docs site with getting started and ATS support matrix.
 2. Onboarding to first value in < 3 minutes: sign up, pick role, see matches and a first lesson.
 3. Closed alpha to private beta with waitlist, referral, and a feedback cadence; define pricing experiment (INR 99 alpha vs 249/599 tiers).
 
 ## 4. Sequencing
 
-| Stage | Contents | Exit gate |
-|---|---|---|
-| S1 Foundations (1-2 wks) | B7 migrations/backups, B1 login-ticket, C2 CI gates, C4 debt, 3.3 leftovers prep | Gates green; `require_login_ticket` on |
-| S2 Core screens (3-4 wks) | A1 (3.4) + B3 entitlements + B6 help/feedback | Every screen at quality bar 5; old components deleted |
-| S3 Learning product (5-6 wks) | A2 to A7, C3 evals | New user finishes first lesson < 3 min; sync identical after reinstall |
-| S4 Money and ops (2 wks, overlaps S3) | B2 billing UX, B4 updater, B5 observability, B8 admin | Tagged release builds, signs, publishes, updates a real install |
-| S5 Launch (2 wks) | D, Final check, `docs/REVAMP_RESULTS.md`, beta | All of section 2 true on release candidate |
+| Stage                                 | Contents                                                                         | Exit gate                                                              |
+| ------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| S1 Foundations (1-2 wks)              | B7 migrations/backups, B1 login-ticket, C2 CI gates, C4 debt, 3.3 leftovers prep | Gates green; `require_login_ticket` on                                 |
+| S2 Core screens (3-4 wks)             | A1 (3.4) + B3 entitlements + B6 help/feedback                                    | Every screen at quality bar 5; old components deleted                  |
+| S3 Learning product (5-6 wks)         | A2 to A7, C3 evals                                                               | New user finishes first lesson < 3 min; sync identical after reinstall |
+| S4 Money and ops (2 wks, overlaps S3) | B2 billing UX, B4 updater, B5 observability, B8 admin                            | Tagged release builds, signs, publishes, updates a real install        |
+| S5 Launch (2 wks)                     | D, Final check, `docs/REVAMP_RESULTS.md`, beta                                   | All of section 2 true on release candidate                             |
 
 Total is roughly 13-17 weeks of focused work; S3 and S4 can run in parallel.
 

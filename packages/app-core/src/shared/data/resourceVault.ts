@@ -1,7 +1,12 @@
 export interface VaultQuestion {
   id: string;
   title: string;
-  category: 'Frontend & JS' | 'Backend & System Design' | 'Data Structures & Algorithms' | 'Databases & SQL' | 'Product & Behavioral';
+  category:
+    | 'Frontend & JS'
+    | 'Backend & System Design'
+    | 'Data Structures & Algorithms'
+    | 'Databases & SQL'
+    | 'Product & Behavioral';
   difficulty: 'Easy' | 'Medium' | 'Hard';
   companyTags: string[];
   isPaid: boolean;
@@ -21,7 +26,12 @@ export interface VaultTextbook {
   id: string;
   title: string;
   author: string;
-  category: 'System Architecture' | 'Software Craftsmanship' | 'Frontend Engineering' | 'Product Management' | 'Databases & Performance';
+  category:
+    | 'System Architecture'
+    | 'Software Craftsmanship'
+    | 'Frontend Engineering'
+    | 'Product Management'
+    | 'Databases & Performance';
   isPaid: boolean;
   rating: number;
   coverImage?: string;
@@ -54,23 +64,24 @@ export const VAULT_QUESTIONS: VaultQuestion[] = [
     companyTags: ['Google', 'Meta', 'Uber', 'Stripe'],
     isPaid: false,
     frequency: 'Very High',
-    prompt: 'Write a function `customPromiseAll(promises)` that returns a single Promise that resolves to an array of the results of the input promises. If any promise rejects, it rejects immediately with that error.',
+    prompt:
+      'Write a function `customPromiseAll(promises)` that returns a single Promise that resolves to an array of the results of the input promises. If any promise rejects, it rejects immediately with that error.',
     examples: [
       {
         input: 'customPromiseAll([Promise.resolve(1), Promise.resolve(2), 3])',
         output: '[1, 2, 3]',
-        explanation: 'Non-promise values are treated as resolved promises.'
+        explanation: 'Non-promise values are treated as resolved promises.',
       },
       {
         input: 'customPromiseAll([Promise.resolve(1), Promise.reject("Error"), 3])',
         output: 'Rejects with "Error"',
-        explanation: 'Fails fast on the first rejected promise.'
-      }
+        explanation: 'Fails fast on the first rejected promise.',
+      },
     ],
     constraints: [
       'Must preserve the exact order of resolved values matching input array.',
       'Must handle empty arrays by resolving to `[]` immediately.',
-      'Must not rely on native `Promise.all`.'
+      'Must not rely on native `Promise.all`.',
     ],
     starterCode: `function customPromiseAll(promises) {
   return new Promise((resolve, reject) => {
@@ -105,8 +116,9 @@ export const VAULT_QUESTIONS: VaultQuestion[] = [
 }`,
     timeComplexity: 'O(N) where N is the number of promises',
     spaceComplexity: 'O(N) to store the results array',
-    detailedExplanation: 'We wrap each item in `Promise.resolve()` to safely handle primitive values. An index pointer ensures results stay ordered even if later promises resolve earlier. A counter tracks completion to avoid premature resolution.',
-    videoWalkthroughUrl: 'https://youtube.com'
+    detailedExplanation:
+      'We wrap each item in `Promise.resolve()` to safely handle primitive values. An index pointer ensures results stay ordered even if later promises resolve earlier. A counter tracks completion to avoid premature resolution.',
+    videoWalkthroughUrl: 'https://youtube.com',
   },
   {
     id: 'q-sys-rate-limiter',
@@ -116,18 +128,19 @@ export const VAULT_QUESTIONS: VaultQuestion[] = [
     companyTags: ['Stripe', 'Cloudflare', 'Netflix', 'Amazon'],
     isPaid: true,
     frequency: 'Very High',
-    prompt: 'Design a high-throughput, distributed rate-limiting service capable of handling 50,000 requests/sec across multi-region server clusters using Redis and Lua scripting.',
+    prompt:
+      'Design a high-throughput, distributed rate-limiting service capable of handling 50,000 requests/sec across multi-region server clusters using Redis and Lua scripting.',
     examples: [
       {
         input: 'User requests 15 tokens in 1 second with 10 max bucket capacity',
         output: 'First 10 return 200 OK, remaining 5 return 429 Too Many Requests',
-        explanation: 'Refill rate determines tokens replenished over time.'
-      }
+        explanation: 'Refill rate determines tokens replenished over time.',
+      },
     ],
     constraints: [
       'Latency overhead < 2ms per request.',
       'Zero race conditions across distributed worker instances.',
-      'Sliding window accuracy.'
+      'Sliding window accuracy.',
     ],
     starterCode: `// Redis Lua Script for Atomic Token Bucket
 local key = KEYS[1]
@@ -158,8 +171,9 @@ else
 end`,
     timeComplexity: 'O(1) in-memory Redis execution',
     spaceComplexity: 'O(U) where U is active concurrent users',
-    detailedExplanation: 'Executing the token bucket calculation inside a single Redis Lua script guarantees atomicity, eliminating distributed race conditions without expensive locking protocols.',
-    videoWalkthroughUrl: 'https://youtube.com'
+    detailedExplanation:
+      'Executing the token bucket calculation inside a single Redis Lua script guarantees atomicity, eliminating distributed race conditions without expensive locking protocols.',
+    videoWalkthroughUrl: 'https://youtube.com',
   },
   {
     id: 'q-react-virtualized-list',
@@ -169,17 +183,18 @@ end`,
     companyTags: ['Meta', 'Twitter / X', 'LinkedIn'],
     isPaid: true,
     frequency: 'High',
-    prompt: 'Implement a React virtualized scroll container that renders only the items visible in the viewport plus an overscan buffer of 3 items, rendering 100,000 items at 60 FPS.',
+    prompt:
+      'Implement a React virtualized scroll container that renders only the items visible in the viewport plus an overscan buffer of 3 items, rendering 100,000 items at 60 FPS.',
     examples: [
       {
         input: '100,000 items in a 500px container with 50px row height',
         output: 'DOM tree contains exactly 16 rendered rows instead of 100,000',
-        explanation: 'Uses translateY absolute positioning based on scrollTop.'
-      }
+        explanation: 'Uses translateY absolute positioning based on scrollTop.',
+      },
     ],
     constraints: [
       'Must not lag on fast scrolling.',
-      'Must compute dynamic startIndex and endIndex from container scrollTop.'
+      'Must compute dynamic startIndex and endIndex from container scrollTop.',
     ],
     starterCode: `export function VirtualList({ items, itemHeight, containerHeight, renderItem }) {
   // TODO: implement virtual scroll calculation
@@ -224,8 +239,9 @@ export function VirtualList({ items, itemHeight, containerHeight, renderItem }) 
 }`,
     timeComplexity: 'O(1) render complexity independent of dataset size',
     spaceComplexity: 'O(V) where V is the visible viewport row count',
-    detailedExplanation: 'By maintaining an outer scroll spacer with `totalHeight` and absolutely positioning only the visible subset (`startIndex` to `endIndex`), we prevent DOM memory bloat.',
-    videoWalkthroughUrl: 'https://youtube.com'
+    detailedExplanation:
+      'By maintaining an outer scroll spacer with `totalHeight` and absolutely positioning only the visible subset (`startIndex` to `endIndex`), we prevent DOM memory bloat.',
+    videoWalkthroughUrl: 'https://youtube.com',
   },
   {
     id: 'q-sql-optimizing-joins',
@@ -235,17 +251,15 @@ export function VirtualList({ items, itemHeight, containerHeight, renderItem }) 
     companyTags: ['Postman', 'Razorpay', 'Swiggy', 'Amazon'],
     isPaid: true,
     frequency: 'High',
-    prompt: 'A query calculating monthly revenue per customer over 50,000,000 transactions takes 42 seconds. Write the optimized query and recommend the appropriate composite index.',
+    prompt:
+      'A query calculating monthly revenue per customer over 50,000,000 transactions takes 42 seconds. Write the optimized query and recommend the appropriate composite index.',
     examples: [
       {
         input: 'SELECT customer_id, SUM(amount) FROM orders WHERE created_at >= "2026-01-01" GROUP BY customer_id;',
-        output: 'Reduced execution time from 42,000ms to 18ms via Index-Only Scan.'
-      }
+        output: 'Reduced execution time from 42,000ms to 18ms via Index-Only Scan.',
+      },
     ],
-    constraints: [
-      'Must avoid sequential table scans.',
-      'Must provide the exact CREATE INDEX statement.'
-    ],
+    constraints: ['Must avoid sequential table scans.', 'Must provide the exact CREATE INDEX statement.'],
     starterCode: `-- Write optimized index and query
 CREATE INDEX idx_orders_optimization ON orders (...);`,
     solutionCode: `-- Step 1: Create covering composite index
@@ -260,8 +274,9 @@ WHERE created_at >= '2026-01-01 00:00:00'
 GROUP BY customer_id;`,
     timeComplexity: 'O(log N + M) where M is matching date rows',
     spaceComplexity: 'B-Tree index storage in RAM',
-    detailedExplanation: 'Using the PostgreSQL `INCLUDE (amount)` clause creates an Index-Only Scan, allowing the engine to calculate sums directly from the index pages without touching the heap table on disk.',
-    videoWalkthroughUrl: 'https://youtube.com'
+    detailedExplanation:
+      'Using the PostgreSQL `INCLUDE (amount)` clause creates an Index-Only Scan, allowing the engine to calculate sums directly from the index pages without touching the heap table on disk.',
+    videoWalkthroughUrl: 'https://youtube.com',
   },
   {
     id: 'q-dsa-lru-cache',
@@ -271,18 +286,16 @@ GROUP BY customer_id;`,
     companyTags: ['Google', 'Microsoft', 'Apple', 'Uber'],
     isPaid: false,
     frequency: 'Very High',
-    prompt: 'Design a data structure that follows the constraints of a Least Recently Used (LRU) cache. Implement `get(key)` and `put(key, value)` with average O(1) time complexity.',
+    prompt:
+      'Design a data structure that follows the constraints of a Least Recently Used (LRU) cache. Implement `get(key)` and `put(key, value)` with average O(1) time complexity.',
     examples: [
       {
         input: 'LRUCache(2); put(1,1); put(2,2); get(1); put(3,3); get(2);',
         output: '[null, null, null, 1, null, -1]',
-        explanation: 'Key 2 was evicted because Key 1 was accessed before Key 3 was inserted.'
-      }
+        explanation: 'Key 2 was evicted because Key 1 was accessed before Key 3 was inserted.',
+      },
     ],
-    constraints: [
-      'Capacity >= 1',
-      'Both get and put operations must run in O(1) time complexity.'
-    ],
+    constraints: ['Capacity >= 1', 'Both get and put operations must run in O(1) time complexity.'],
     starterCode: `class LRUCache {
   constructor(capacity) {
     this.capacity = capacity;
@@ -346,8 +359,9 @@ class LRUCache {
 }`,
     timeComplexity: 'O(1) for both get() and put()',
     spaceComplexity: 'O(C) where C is capacity',
-    detailedExplanation: 'Combining a Hash Map (for O(1) key lookups) with a Doubly Linked List (for O(1) node removals and insertions at the head) gives perfect O(1) LRU eviction.',
-    videoWalkthroughUrl: 'https://youtube.com'
+    detailedExplanation:
+      'Combining a Hash Map (for O(1) key lookups) with a Doubly Linked List (for O(1) node removals and insertions at the head) gives perfect O(1) LRU eviction.',
+    videoWalkthroughUrl: 'https://youtube.com',
   },
   {
     id: 'q-pm-metric-drop',
@@ -357,16 +371,18 @@ class LRUCache {
     companyTags: ['Airbnb', 'Uber', 'Swiggy', 'Zomato'],
     isPaid: true,
     frequency: 'High',
-    prompt: 'You are the PM for checkout. On Monday morning, analytics shows that checkout conversion dropped by 15% over the weekend. Walk through your systematic diagnostic framework.',
+    prompt:
+      'You are the PM for checkout. On Monday morning, analytics shows that checkout conversion dropped by 15% over the weekend. Walk through your systematic diagnostic framework.',
     examples: [
       {
         input: 'Diagnose conversion decline step-by-step',
-        output: 'Structured framework: Data Integrity -> Segmentation -> Funnel Step -> External Factors -> Release Audit'
-      }
+        output:
+          'Structured framework: Data Integrity -> Segmentation -> Funnel Step -> External Factors -> Release Audit',
+      },
     ],
     constraints: [
       'Must identify potential data tracking outages before concluding real drop.',
-      'Must slice metrics by dimension (Platform, Geo, Payment Gateway, App Version).'
+      'Must slice metrics by dimension (Platform, Geo, Payment Gateway, App Version).',
     ],
     starterCode: `// Framework outline:
 1. Clarify & Validate Data
@@ -387,9 +403,10 @@ class LRUCache {
    - External: Banking server outages, holidays, competitor campaigns
 5. Immediate Containment & Communication:
    - Roll back suspect deployment / disable failing payment gateway variant.`,
-    detailedExplanation: 'Structured problem solving separates high-level PM candidates. Always rule out telemetry failures first, isolate the exact funnel step second, and communicate containment steps clearly.',
-    videoWalkthroughUrl: 'https://youtube.com'
-  }
+    detailedExplanation:
+      'Structured problem solving separates high-level PM candidates. Always rule out telemetry failures first, isolate the exact funnel step second, and communicate containment steps clearly.',
+    videoWalkthroughUrl: 'https://youtube.com',
+  },
 ];
 
 export const VAULT_TEXTBOOKS: VaultTextbook[] = [
@@ -400,12 +417,13 @@ export const VAULT_TEXTBOOKS: VaultTextbook[] = [
     category: 'System Architecture',
     isPaid: true,
     rating: 4.9,
-    summary: 'The definitive bible of distributed systems, replication, partitioning, transactions, consensus, and batch/stream processing architectures.',
+    summary:
+      'The definitive bible of distributed systems, replication, partitioning, transactions, consensus, and batch/stream processing architectures.',
     keyTakeaways: [
       'Trade-offs between Single-Leader, Multi-Leader, and Leaderless replication',
       'ACID vs BASE isolation levels and read-skew/write-skew anomalies',
       'LSM-Trees vs B-Trees for write-heavy vs read-heavy database engines',
-      'Raft & Paxos distributed consensus algorithms'
+      'Raft & Paxos distributed consensus algorithms',
     ],
     chapters: [
       '1. Reliable, Scalable, and Maintainable Applications',
@@ -413,10 +431,10 @@ export const VAULT_TEXTBOOKS: VaultTextbook[] = [
       '3. Storage and Retrieval (SSTables & LSM-Trees)',
       '5. Replication & Failover Protocols',
       '7. Transactions & Serializability',
-      '9. Consistency and Consensus'
+      '9. Consistency and Consensus',
     ],
     readUrl: 'https://dataintensive.net',
-    notesDocUrl: 'https://github.com/ept/ddia-references'
+    notesDocUrl: 'https://github.com/ept/ddia-references',
   },
   {
     id: 'book-clean-code',
@@ -425,12 +443,13 @@ export const VAULT_TEXTBOOKS: VaultTextbook[] = [
     category: 'Software Craftsmanship',
     isPaid: false,
     rating: 4.8,
-    summary: 'Foundational principles of writing readable, maintainable, and refactorable code with meaningful naming, single-responsibility functions, and SOLID design patterns.',
+    summary:
+      'Foundational principles of writing readable, maintainable, and refactorable code with meaningful naming, single-responsibility functions, and SOLID design patterns.',
     keyTakeaways: [
       'Functions should do one thing and do it well',
       'Meaningful variable and class naming eliminates need for redundant comments',
       'SOLID principles (Single Responsibility, Open-Closed, Liskov, Interface Segregation, Dependency Inversion)',
-      'TDD (Test-Driven Development) cycle: Red ➔ Green ➔ Refactor'
+      'TDD (Test-Driven Development) cycle: Red ➔ Green ➔ Refactor',
     ],
     chapters: [
       '1. Clean Code Philosophy',
@@ -438,7 +457,7 @@ export const VAULT_TEXTBOOKS: VaultTextbook[] = [
       '3. Functions & Argument Counts',
       '6. Objects and Data Structures',
       '10. Classes & Cohesion',
-      '14. Successive Refinement'
+      '14. Successive Refinement',
     ],
     readUrl: 'https://www.oreilly.com/library/view/clean-code-a/9780136083238/',
   },
@@ -449,12 +468,13 @@ export const VAULT_TEXTBOOKS: VaultTextbook[] = [
     category: 'System Architecture',
     isPaid: true,
     rating: 4.9,
-    summary: 'Step-by-step blueprints for architecting large-scale systems (URL Shortener, Rate Limiter, Chat System, Video Streaming, Distributed Cache).',
+    summary:
+      'Step-by-step blueprints for architecting large-scale systems (URL Shortener, Rate Limiter, Chat System, Video Streaming, Distributed Cache).',
     keyTakeaways: [
       '4-step interview framework: Scope Requirements ➔ High-Level Architecture ➔ Deep Dive ➔ Wrap Up',
       'Capacity estimation calculations (QPS, storage, bandwidth)',
       'WebSockets vs Long Polling for real-time messaging',
-      'Consistent Hashing algorithms to minimize cache remapping'
+      'Consistent Hashing algorithms to minimize cache remapping',
     ],
     chapters: [
       '1. Scale From Zero to Millions of Users',
@@ -462,7 +482,7 @@ export const VAULT_TEXTBOOKS: VaultTextbook[] = [
       '5. Design Consistent Hashing',
       '6. Design a Key-Value Store',
       '10. Design a Notification System',
-      '12. Design a Chat System'
+      '12. Design a Chat System',
     ],
     readUrl: 'https://bytebytego.com',
   },
@@ -473,19 +493,20 @@ export const VAULT_TEXTBOOKS: VaultTextbook[] = [
     category: 'Frontend Engineering',
     isPaid: false,
     rating: 4.9,
-    summary: 'Master the deepest mechanics of the JavaScript engine: lexical scope, hoisting, closures, prototypes, `this` binding, and asynchronous microtasks.',
+    summary:
+      'Master the deepest mechanics of the JavaScript engine: lexical scope, hoisting, closures, prototypes, `this` binding, and asynchronous microtasks.',
     keyTakeaways: [
       'Lexical scope compilation phases and shadowed variables',
       'Closures as persistent scope references',
       'Explicit, implicit, and default `this` binding rules',
-      'Prototypal inheritance vs classical OOP classes'
+      'Prototypal inheritance vs classical OOP classes',
     ],
     chapters: [
       '1. What is Scope?',
       '2. Illustrating Lexical Scope',
       '4. Around the Global Scope',
       '5. The (Not So) Secret Lifecycle of Variables',
-      '7. Using Closures'
+      '7. Using Closures',
     ],
     readUrl: 'https://github.com/getify/You-Dont-Know-JS',
   },
@@ -496,21 +517,22 @@ export const VAULT_TEXTBOOKS: VaultTextbook[] = [
     category: 'Product Management',
     isPaid: true,
     rating: 4.8,
-    summary: 'Comprehensive guide to product sense, execution, metrics estimation, user journey mapping, and behavioral case studies.',
+    summary:
+      'Comprehensive guide to product sense, execution, metrics estimation, user journey mapping, and behavioral case studies.',
     keyTakeaways: [
       'CIRCLES framework for product design questions',
       'Structuring ambiguous problem statements with MECE trees',
       'A/B testing statistical significance and cohort tracking',
-      'Executive stakeholder trade-off communication'
+      'Executive stakeholder trade-off communication',
     ],
     chapters: [
       '3. The Associate Product Manager Role',
       '6. Product Design Questions',
       '7. Case Questions & Estimation',
-      '9. Behavioral & Leadership Questions'
+      '9. Behavioral & Leadership Questions',
     ],
     readUrl: 'https://crackingthepminterview.com',
-  }
+  },
 ];
 
 export const VAULT_CHEATSHEETS: VaultCheatsheet[] = [
@@ -520,9 +542,15 @@ export const VAULT_CHEATSHEETS: VaultCheatsheet[] = [
     category: 'Frontend',
     isPaid: false,
     downloadsCount: 14200,
-    description: 'Server Components vs Client Components, Suspense boundaries, streaming SSR, and custom hook optimization rules.',
-    highlights: ['RSC rendering boundaries', 'useMemo/useCallback heuristics', 'TanStack Query cache lifecycle', 'Zustand state patterns'],
-    viewUrl: 'https://react.dev'
+    description:
+      'Server Components vs Client Components, Suspense boundaries, streaming SSR, and custom hook optimization rules.',
+    highlights: [
+      'RSC rendering boundaries',
+      'useMemo/useCallback heuristics',
+      'TanStack Query cache lifecycle',
+      'Zustand state patterns',
+    ],
+    viewUrl: 'https://react.dev',
   },
   {
     id: 'cs-sql-indexes',
@@ -530,9 +558,15 @@ export const VAULT_CHEATSHEETS: VaultCheatsheet[] = [
     category: 'Databases',
     isPaid: true,
     downloadsCount: 18900,
-    description: 'B-Tree, GIN, GiST, BRIN index selection matrix, composite index left-prefix rules, and vacuuming strategies.',
-    highlights: ['Composite index column ordering', 'Partial indexes for soft-deleted rows', 'Index-Only Scan optimization', 'Lock contention mitigation'],
-    viewUrl: 'https://postgresql.org'
+    description:
+      'B-Tree, GIN, GiST, BRIN index selection matrix, composite index left-prefix rules, and vacuuming strategies.',
+    highlights: [
+      'Composite index column ordering',
+      'Partial indexes for soft-deleted rows',
+      'Index-Only Scan optimization',
+      'Lock contention mitigation',
+    ],
+    viewUrl: 'https://postgresql.org',
   },
   {
     id: 'cs-docker-k8s',
@@ -540,8 +574,14 @@ export const VAULT_CHEATSHEETS: VaultCheatsheet[] = [
     category: 'DevOps',
     isPaid: true,
     downloadsCount: 12400,
-    description: 'Multi-stage Docker builds, non-root user security, Kubernetes Ingress, and horizontal pod autoscalers.',
-    highlights: ['Multi-stage Dockerfile templates', 'Health check probe definitions', 'Resource limits and requests', 'Secret management protocols'],
-    viewUrl: 'https://kubernetes.io'
-  }
+    description:
+      'Multi-stage Docker builds, non-root user security, Kubernetes Ingress, and horizontal pod autoscalers.',
+    highlights: [
+      'Multi-stage Dockerfile templates',
+      'Health check probe definitions',
+      'Resource limits and requests',
+      'Secret management protocols',
+    ],
+    viewUrl: 'https://kubernetes.io',
+  },
 ];

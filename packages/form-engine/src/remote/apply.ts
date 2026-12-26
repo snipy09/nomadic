@@ -15,7 +15,15 @@ import { RuleClassifier } from '../classifier.js';
 import { DEFAULT_POLICY, type FormPolicy } from '../policy.js';
 import type { AnswerLlm } from '../llm.js';
 import { ANY_CONTROL, adapterSpecById, adapterSpecFor, type AdapterSpec, type PortalId } from '../adapters.js';
-import { applyReviewedValues, fillForm, fillFormSteps, recomputeReport, submitForm, type CoreDeps, type SubmitOutcome } from '../core.js';
+import {
+  applyReviewedValues,
+  fillForm,
+  fillFormSteps,
+  recomputeReport,
+  submitForm,
+  type CoreDeps,
+  type SubmitOutcome,
+} from '../core.js';
 import { sleep } from '../dom.js';
 import type { AgentFile } from '../agent/protocol.js';
 import type { AgentChannel } from './channel.js';
@@ -41,10 +49,14 @@ export interface RemoteApplyOptions {
 }
 
 export type RemoteApplyStatus =
-  | 'ready'            // every required field resolved: review, then submit
-  | 'needs_user'       // filled what it could; the review screen lists what is missing
-  | 'login' | 'captcha' | 'email_verification'  // the candidate clears this in the WebView, then fills again
-  | 'no_form' | 'cancelled' | 'error';
+  | 'ready' // every required field resolved: review, then submit
+  | 'needs_user' // filled what it could; the review screen lists what is missing
+  | 'login'
+  | 'captcha'
+  | 'email_verification' // the candidate clears this in the WebView, then fills again
+  | 'no_form'
+  | 'cancelled'
+  | 'error';
 
 export interface RemoteReviewHandle {
   url: string;
@@ -64,12 +76,23 @@ export interface RemoteApplyResult {
 }
 
 function deps(opts: RemoteApplyOptions): CoreDeps {
-  const answerer = new ProfileAnswerer({ policy: opts.policy || DEFAULT_POLICY, llm: opts.llm ?? null, cache: opts.cache, resolveResume: opts.resolveResume });
+  const answerer = new ProfileAnswerer({
+    policy: opts.policy || DEFAULT_POLICY,
+    llm: opts.llm ?? null,
+    cache: opts.cache,
+    resolveResume: opts.resolveResume,
+  });
   return {
     classifier: new RuleClassifier(),
     answerer,
     maxRetries: 2,
-    send: (ev: FormEngineEvent) => { try { opts.onEvent?.(ev); } catch { /* listener errors never stop a fill */ } },
+    send: (ev: FormEngineEvent) => {
+      try {
+        opts.onEvent?.(ev);
+      } catch {
+        /* listener errors never stop a fill */
+      }
+    },
   };
 }
 
@@ -107,9 +130,15 @@ export async function openForm(channel: AgentChannel, spec: AdapterSpec, signal?
 
 /** Fill the application open in the WebView and hold it for review. */
 export async function fillApplication(channel: AgentChannel, opts: RemoteApplyOptions): Promise<RemoteApplyResult> {
-  const result = (status: RemoteApplyStatus, extra: Partial<RemoteApplyResult> = {}): RemoteApplyResult => ({ status, url: channel.url(), needsUser: [], ...extra });
+  const result = (status: RemoteApplyStatus, extra: Partial<RemoteApplyResult> = {}): RemoteApplyResult => ({
+    status,
+    url: channel.url(),
+    needsUser: [],
+    ...extra,
+  });
   if (opts.signal?.aborted) return result('cancelled');
-  if (!(await channel.waitForTop('interactive', opts.loadTimeoutMs ?? 30_000))) return result('error', { error: 'The page did not load. Check the connection and try again.' });
+  if (!(await channel.waitForTop('interactive', opts.loadTimeoutMs ?? 30_000)))
+    return result('error', { error: 'The page did not load. Check the connection and try again.' });
 
   try {
     const spec = opts.portal ? adapterSpecById(opts.portal) : adapterSpecFor(channel.url());
@@ -118,7 +147,10 @@ export async function fillApplication(channel: AgentChannel, opts: RemoteApplyOp
 
     const d = deps(opts);
     const driver = new RemoteDriver(channel, { loadFile: opts.loadFile });
-    const fill = () => (spec.multiStep ? fillFormSteps(driver, d, opts.profile, { ctx: opts.ctx }) : fillForm(driver, d, opts.profile, opts.ctx));
+    const fill = () =>
+      spec.multiStep
+        ? fillFormSteps(driver, d, opts.profile, { ctx: opts.ctx })
+        : fillForm(driver, d, opts.profile, opts.ctx);
     let report = await fill();
     // A form still loading reads as zero fields: settle and read once more.
     if (report.fields.length === 0 && !report.walls.length && !opts.signal?.aborted) {
@@ -155,7 +187,11 @@ export interface ReviewedSubmitResult {
  * the candidate's edits (`overrides`, keyed by outcomeKey) are written first, then walls and
  * required fields are checked again on the live page. Refuses rather than guesses.
  */
-export async function submitReviewed(handle: RemoteReviewHandle, overrides: Record<string, string>, opts: { reviewed: boolean; signal?: AbortSignal }): Promise<ReviewedSubmitResult> {
+export async function submitReviewed(
+  handle: RemoteReviewHandle,
+  overrides: Record<string, string>,
+  opts: { reviewed: boolean; signal?: AbortSignal }
+): Promise<ReviewedSubmitResult> {
   const { report, driver, deps: d } = handle;
   const fail = (error: string): ReviewedSubmitResult => ({ submitted: false, confirmed: false, report, error });
   if (opts.reviewed !== true) return fail('Review the form and tick "I reviewed this" before submitting.');
@@ -166,13 +202,27 @@ export async function submitReviewed(handle: RemoteReviewHandle, overrides: Reco
     recomputeReport(report);
     if (report.walls.length) return fail(`Blocked by ${report.walls.join(', ')}; clear it in the page and try again.`);
     if (!report.readyToSubmit) {
-      const missing = report.unresolvedRequired.map((o) => o.field.label).slice(0, 3).join('; ');
-      return fail(`Required fields still need you: ${missing || 'unknown'}${errors.length ? ` (${errors.join(' | ')})` : ''}`);
+      const missing = report.unresolvedRequired
+        .map((o) => o.field.label)
+        .slice(0, 3)
+        .join('; ');
+      return fail(
+        `Required fields still need you: ${missing || 'unknown'}${errors.length ? ` (${errors.join(' | ')})` : ''}`
+      );
     }
     if (opts.signal?.aborted) return fail('Stopped. Nothing was submitted.');
     const outcome = await submitForm(driver, d, report);
-    if (!outcome.submitted) return { ...fail(outcome.reasons.join(' | ') || 'The portal did not accept the submission.'), outcome };
-    return { submitted: true, confirmed: outcome.confirmed, report, outcome, error: outcome.confirmed ? undefined : outcome.reasons.join(' | ') || 'No confirmation was detected. Check the page.' };
+    if (!outcome.submitted)
+      return { ...fail(outcome.reasons.join(' | ') || 'The portal did not accept the submission.'), outcome };
+    return {
+      submitted: true,
+      confirmed: outcome.confirmed,
+      report,
+      outcome,
+      error: outcome.confirmed
+        ? undefined
+        : outcome.reasons.join(' | ') || 'No confirmation was detected. Check the page.',
+    };
   } catch (err) {
     return fail((err as Error)?.message || String(err));
   }

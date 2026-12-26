@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { decodeEntities, deobfuscate, extractEmails, htmlToText, isPlausibleAddress, snippetAround } from '../extract.ts';
+import {
+  decodeEntities,
+  deobfuscate,
+  extractEmails,
+  htmlToText,
+  isPlausibleAddress,
+  snippetAround,
+} from '../extract.ts';
 
 const emails = (text: string) => extractEmails(text).found.map((f) => f.email);
 
@@ -14,7 +21,8 @@ describe('decodeEntities', () => {
 
 describe('htmlToText', () => {
   it('keeps mailto targets and turns paragraphs into lines', () => {
-    const html = 'Acme | SWE | Remote<p>Write to <a href="mailto:jane%2Bhn@acme.in?subject=Hi">me</a>.</p><script>var x="spam@bad.in"</script>';
+    const html =
+      'Acme | SWE | Remote<p>Write to <a href="mailto:jane%2Bhn@acme.in?subject=Hi">me</a>.</p><script>var x="spam@bad.in"</script>';
     const text = htmlToText(html);
     expect(text).toContain('jane+hn@acme.in');
     expect(text).toContain('Acme | SWE | Remote\n');
@@ -39,11 +47,15 @@ describe('deobfuscate', () => {
 
 describe('extractEmails', () => {
   it('finds plain and obfuscated addresses once each, lowercased', () => {
-    expect(emails('Contact Jane.Doe@Acme.in or jane.doe@acme.in, also hr [at] acme [dot] in.')).toEqual(['jane.doe@acme.in', 'hr@acme.in']);
+    expect(emails('Contact Jane.Doe@Acme.in or jane.doe@acme.in, also hr [at] acme [dot] in.')).toEqual([
+      'jane.doe@acme.in',
+      'hr@acme.in',
+    ]);
   });
 
   it('drops file names, placeholders, no-reply and tracking ids', () => {
-    const text = 'logo@2x.png you@example.com noreply@acme.in do-not-reply@acme.in 3f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c@o1.ingest.sentry.io real@acme.in';
+    const text =
+      'logo@2x.png you@example.com noreply@acme.in do-not-reply@acme.in 3f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c@o1.ingest.sentry.io real@acme.in';
     expect(emails(text)).toEqual(['real@acme.in']);
   });
 

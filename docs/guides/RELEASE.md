@@ -7,20 +7,21 @@
    `npm run package:win -- --publish never`, verifies every `.exe` has a **Valid** Authenticode
    signature, writes `SHA256SUMS.txt`, and publishes a GitHub release with the installers,
    blockmaps and `latest.yml` (the file `electron-updater` reads).
-3. Manual runs (*Actions → Release → Run workflow*) create a draft release by default.
+3. Manual runs (_Actions → Release → Run workflow_) create a draft release by default.
 
 Required repository secrets (Settings → Secrets and variables → Actions):
 
-| Secret | Value |
-|---|---|
-| `WIN_CSC_LINK` | Base64 of the code-signing `.pfx` (`base64 -w0 cert.pfx`), or an https URL to it |
-| `WIN_CSC_KEY_PASSWORD` | The `.pfx` password |
-| `SENTRY_DSN` | Optional; injected as `VITE_SENTRY_DSN` at build time |
+| Secret                 | Value                                                                            |
+| ---------------------- | -------------------------------------------------------------------------------- |
+| `WIN_CSC_LINK`         | Base64 of the code-signing `.pfx` (`base64 -w0 cert.pfx`), or an https URL to it |
+| `WIN_CSC_KEY_PASSWORD` | The `.pfx` password                                                              |
+| `SENTRY_DSN`           | Optional; injected as `VITE_SENTRY_DSN` at build time                            |
 
 The build fails if the signing secrets are missing (`WIN_SIGN_REQUIRED=1`) or if the tag does not
 match the app version. The certificate is never committed (see `docs/security/SECURITY_CLEANUP.md`).
 
 **Auto-update** (`electron-updater`, wired in `packages/app-core/src/main/services/updater.ts`):
+
 - `build.publish` points at GitHub (`snipy09/nomadic`) and `generateUpdatesFilesForAllChannels` writes
   `latest.yml` and `beta.yml`. A version with a pre-release part (`1.2.0-beta.1`) is published as a GitHub
   pre-release and only reaches users on the **Beta** channel (Settings → Updates); **Stable** users get full releases.

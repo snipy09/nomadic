@@ -4,10 +4,26 @@ import type { JobMatch } from './match';
 export type FeedTab = 'all' | 'jobs' | 'internships' | 'internshala' | 'remote' | 'saved' | 'high_match' | 'hidden';
 export type SortKey = 'latest' | 'best_match' | 'company';
 export type LocationFilter = 'all' | 'remote' | 'india';
-export interface ScoredJob extends Job { match: JobMatch | null }
+export interface ScoredJob extends Job {
+  match: JobMatch | null;
+}
 
 export const HIGH_MATCH = 70;
-const INDIA = ['india', 'bengaluru', 'bangalore', 'mumbai', 'delhi', 'gurgaon', 'gurugram', 'noida', 'hyderabad', 'pune', 'chennai', 'kolkata', 'ahmedabad'];
+const INDIA = [
+  'india',
+  'bengaluru',
+  'bangalore',
+  'mumbai',
+  'delhi',
+  'gurgaon',
+  'gurugram',
+  'noida',
+  'hyderabad',
+  'pune',
+  'chennai',
+  'kolkata',
+  'ahmedabad',
+];
 
 const cleanUrl = (u?: string) => (u ?? '').split('?')[0].toLowerCase().trim();
 
@@ -35,10 +51,19 @@ export function withoutHidden<T extends Pick<Job, 'applyUrl'>>(jobs: T[], hidden
 export const isRemote = (j: Job) => j.workplaceType === 'remote' || (j.location ?? '').toLowerCase().includes('remote');
 export const isIndia = (j: Job) => INDIA.some((c) => (j.location ?? '').toLowerCase().includes(c));
 
-export function filterAndSort(jobs: ScoredJob[], opts: { search: string; tab: FeedTab; location: LocationFilter; sort: SortKey }): ScoredJob[] {
+export function filterAndSort(
+  jobs: ScoredJob[],
+  opts: { search: string; tab: FeedTab; location: LocationFilter; sort: SortKey }
+): ScoredJob[] {
   const q = opts.search.toLowerCase().trim();
   const out = jobs.filter((j) => {
-    if (q && ![j.title, j.company, j.location, j.source, ...(j.match?.matched ?? [])].some((v) => (v ?? '').toLowerCase().includes(q))) return false;
+    if (
+      q &&
+      ![j.title, j.company, j.location, j.source, ...(j.match?.matched ?? [])].some((v) =>
+        (v ?? '').toLowerCase().includes(q)
+      )
+    )
+      return false;
     if (opts.tab === 'high_match' && (j.match?.score ?? 0) < HIGH_MATCH) return false;
     if (opts.location === 'remote' && !isRemote(j)) return false;
     if (opts.location === 'india' && !isIndia(j)) return false;
@@ -71,7 +96,8 @@ export function postedLabel(createdAt?: string, now = Date.now()): string | null
   const t = new Date(createdAt).getTime();
   if (!t) return null;
   const days = Math.floor((now - t) / 86_400_000);
-  const ago = days <= 0 ? 'today' : days === 1 ? 'yesterday' : days < 30 ? `${days}d ago` : `${Math.floor(days / 30)}mo ago`;
+  const ago =
+    days <= 0 ? 'today' : days === 1 ? 'yesterday' : days < 30 ? `${days}d ago` : `${Math.floor(days / 30)}mo ago`;
   return `${calendarDate(t, now)} (${ago})`;
 }
 

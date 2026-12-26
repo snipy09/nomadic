@@ -3,7 +3,12 @@ import { runFastLocalNavMatcher, isPromotionalElement, isDirectJobDetailPage } f
 
 describe('Fast Local Navigation Matcher (Tier 1)', () => {
   it('correctly classifies promotional links and training banners', () => {
-    expect(isPromotionalElement('Get Job Ready with Placement Guarantee Courses', 'https://trainings.internshala.com/web-dev')).toBe(true);
+    expect(
+      isPromotionalElement(
+        'Get Job Ready with Placement Guarantee Courses',
+        'https://trainings.internshala.com/web-dev'
+      )
+    ).toBe(true);
     expect(isPromotionalElement('Specialization Course', '/courses/fullstack')).toBe(true);
     expect(isPromotionalElement('Apply Now', 'https://internshala.com/internship/detail/123')).toBe(false);
     expect(isPromotionalElement('Apply for this job', 'https://boards.greenhouse.io/postman/jobs/123')).toBe(false);
@@ -14,7 +19,9 @@ describe('Fast Local Navigation Matcher (Tier 1)', () => {
     expect(isDirectJobDetailPage('https://internshala.com/internship/detail/web-developer-12345')).toBe(true);
     expect(isDirectJobDetailPage('https://boards.greenhouse.io/postman/jobs/5591023')).toBe(true);
     expect(isDirectJobDetailPage('https://jobs.lever.co/swiggy/88f2195e-1234-5678')).toBe(true);
-    expect(isDirectJobDetailPage('https://remotive.com/remote-jobs/customer-service/saas-product-support-jedi-2091087')).toBe(true);
+    expect(
+      isDirectJobDetailPage('https://remotive.com/remote-jobs/customer-service/saas-product-support-jedi-2091087')
+    ).toBe(true);
     expect(isDirectJobDetailPage('https://internshala.com/internships')).toBe(false);
   });
 

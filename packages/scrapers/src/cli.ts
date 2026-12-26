@@ -178,7 +178,12 @@ async function main(argv: string[]): Promise<number> {
   }
 
   if (command === 'news') {
-    return runNews({ publish: values.publish, maxAgeDays: values['max-age-days'], summaryDir: values['summary-dir'], json: values.json });
+    return runNews({
+      publish: values.publish,
+      maxAgeDays: values['max-age-days'],
+      summaryDir: values['summary-dir'],
+      json: values.json,
+    });
   }
 
   if (command === 'discover') {
@@ -212,7 +217,9 @@ async function main(argv: string[]): Promise<number> {
   }
 
   if (command !== 'run' && command !== 'bench') {
-    console.error(`Unknown command "${command}". Use run, bench, runs, sources, contacts, feed, news, discover, auto or status.`);
+    console.error(
+      `Unknown command "${command}". Use run, bench, runs, sources, contacts, feed, news, discover, auto or status.`
+    );
     return 2;
   }
 
@@ -352,7 +359,9 @@ async function runContacts(args: ContactsArgs): Promise<number> {
 
   // Publishing writes with the service role; a dry run only reads public active jobs.
   const client = args.publish ? serviceClientFromEnv() : getScraperSupabase();
-  console.log(`[scrape contacts] sources: ${sources.join(', ')}${args.publish ? ' — publishing' : ' — dry run'} — region ${args.region}`);
+  console.log(
+    `[scrape contacts] sources: ${sources.join(', ')}${args.publish ? ' — publishing' : ' — dry run'} — region ${args.region}`
+  );
   const report = await runContactScrape({
     sources,
     region: args.region,
@@ -368,7 +377,9 @@ async function runContacts(args: ContactsArgs): Promise<number> {
   console.log('\n' + summary);
   if (!args.publish && report.contacts.length > 0) {
     console.table(
-      report.contacts.slice(0, 15).map((c) => ({ kind: c.contactKind, name: c.name ?? '', company: c.company, email: c.email, source: c.source }))
+      report.contacts
+        .slice(0, 15)
+        .map((c) => ({ kind: c.contactKind, name: c.name ?? '', company: c.company, email: c.email, source: c.source }))
     );
   }
   for (const s of report.sources) if (!s.ok) annotate('warning', `contacts ${s.source} failed: ${s.error}`);
@@ -387,7 +398,8 @@ async function runContacts(args: ContactsArgs): Promise<number> {
     writeFileSync(resolve(dir, 'latest-contacts.txt'), summary);
     console.log(`summary written to ${resolve(dir, `contacts-${stamp}.txt`)}`);
   }
-  if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, '```\n' + summary + '```\n', { flag: 'a' });
+  if (process.env.GITHUB_STEP_SUMMARY)
+    writeFileSync(process.env.GITHUB_STEP_SUMMARY, '```\n' + summary + '```\n', { flag: 'a' });
   return report.sources.every((s) => !s.ok) ? 1 : 0;
 }
 
@@ -418,7 +430,9 @@ async function runFeed(args: FeedArgs): Promise<number> {
   const maxPages = positiveInt(args.maxPages, 'max-pages');
   if (maxPages === null) return 2;
 
-  console.log(`[scrape feed] ${sources.join(', ')}${args.publish ? ' — publishing' : ' — dry run'} — region ${args.region}`);
+  console.log(
+    `[scrape feed] ${sources.join(', ')}${args.publish ? ' — publishing' : ' — dry run'} — region ${args.region}`
+  );
   const report = await runFeedScrape({
     sources,
     companies: args.companies,
@@ -434,14 +448,27 @@ async function runFeed(args: FeedArgs): Promise<number> {
   console.log('\n' + summary);
   if (!args.publish) {
     if (report.openings.length > 0) {
-      console.table(report.openings.slice(0, 15).map((o) => ({ company: o.companySlug, title: o.title, kind: o.kind, level: o.level, location: o.location })));
+      console.table(
+        report.openings
+          .slice(0, 15)
+          .map((o) => ({ company: o.companySlug, title: o.title, kind: o.kind, level: o.level, location: o.location }))
+      );
     }
     if (report.hackathons.length > 0) {
-      console.table(report.hackathons.slice(0, 15).map((h) => ({ source: h.source, title: h.title, mode: h.mode, city: h.city ?? '', starts: h.startsAt?.slice(0, 10) ?? '' })));
+      console.table(
+        report.hackathons.slice(0, 15).map((h) => ({
+          source: h.source,
+          title: h.title,
+          mode: h.mode,
+          city: h.city ?? '',
+          starts: h.startsAt?.slice(0, 10) ?? '',
+        }))
+      );
     }
   }
   for (const c of report.companies) if (!c.ok) annotate('warning', `feed company ${c.slug} failed: ${c.error}`);
-  for (const s of report.hackathonSources) if (!s.ok) annotate('warning', `feed hackathons ${s.source} failed: ${s.error}`);
+  for (const s of report.hackathonSources)
+    if (!s.ok) annotate('warning', `feed hackathons ${s.source} failed: ${s.error}`);
 
   if (args.json) {
     const path = resolve(args.json);
@@ -457,7 +484,8 @@ async function runFeed(args: FeedArgs): Promise<number> {
     writeFileSync(resolve(dir, 'latest-feed.txt'), summary);
     console.log(`summary written to ${resolve(dir, `feed-${stamp}.txt`)}`);
   }
-  if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, '```\n' + summary + '```\n', { flag: 'a' });
+  if (process.env.GITHUB_STEP_SUMMARY)
+    writeFileSync(process.env.GITHUB_STEP_SUMMARY, '```\n' + summary + '```\n', { flag: 'a' });
   const all = [...report.companies.map((c) => c.ok), ...report.hackathonSources.map((s) => s.ok)];
   return all.length > 0 && all.every((ok) => !ok) ? 1 : 0;
 }
@@ -475,7 +503,10 @@ function teeConsole(file: string): () => void {
   const original = { log: console.log, warn: console.warn, error: console.error };
   const write = (args: unknown[]) => {
     try {
-      appendFileSync(file, `${new Date().toISOString()} ${args.map((a) => (typeof a === 'string' ? a : JSON.stringify(a))).join(' ')}\n`);
+      appendFileSync(
+        file,
+        `${new Date().toISOString()} ${args.map((a) => (typeof a === 'string' ? a : JSON.stringify(a))).join(' ')}\n`
+      );
     } catch {
       /* logging must never stop a scrape */
     }
@@ -503,7 +534,9 @@ async function runAutoCommand(home: string, force: string | undefined, dryRun: b
     return 2;
   }
   process.env.SUPABASE_URL ||= 'https://grqkiddfwoyicktpgdea.supabase.co';
-  const otherRef = dryRun ? null : keyProjectMismatch(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY ?? '');
+  const otherRef = dryRun
+    ? null
+    : keyProjectMismatch(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY ?? '');
   if (otherRef) {
     console.error(
       `The service key in ${envFile} belongs to Supabase project ${otherRef}, not ${process.env.SUPABASE_URL}. ` +
@@ -521,7 +554,12 @@ async function runAutoCommand(home: string, force: string | undefined, dryRun: b
   }
 }
 
-async function runNews(args: { publish: boolean; maxAgeDays?: string; summaryDir?: string; json?: string }): Promise<number> {
+async function runNews(args: {
+  publish: boolean;
+  maxAgeDays?: string;
+  summaryDir?: string;
+  json?: string;
+}): Promise<number> {
   const maxAgeDays = positiveInt(args.maxAgeDays, 'max-age-days');
   if (maxAgeDays === null) return 2;
   console.log(`[scrape news]${args.publish ? ' publishing' : ' dry run'}`);
@@ -578,7 +616,8 @@ async function runDiscover(args: { out?: string; summaryDir?: string }): Promise
   return report.found === 0 && report.errors.length > 0 ? 1 : 0;
 }
 
-const samePath = (a: string, b: string) => (process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b);
+const samePath = (a: string, b: string) =>
+  process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b;
 const isDirectRun = process.argv[1] && samePath(resolve(process.argv[1]), fileURLToPath(import.meta.url));
 if (isDirectRun) {
   // The bundled folder (bin/) reads its own .env in `auto`; only a repo checkout uses the repo-root .env.

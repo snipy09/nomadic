@@ -21,7 +21,20 @@ export interface HackathonResult {
   truncated: boolean;
 }
 
-const MONTHS: Record<string, number> = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+const MONTHS: Record<string, number> = {
+  jan: 0,
+  feb: 1,
+  mar: 2,
+  apr: 3,
+  may: 4,
+  jun: 5,
+  jul: 6,
+  aug: 7,
+  sep: 8,
+  oct: 9,
+  nov: 10,
+  dec: 11,
+};
 
 function isoOrNull(value: unknown): string | null {
   if (value === null || value === undefined || value === '') return null;
@@ -42,7 +55,9 @@ function isoOrNull(value: unknown): string | null {
  * "Dec 28, 2026 - Jan 05, 2027". The start is the first day, the end the last day (end of day, UTC).
  */
 export function parseDevpostDates(text: unknown): { startsAt: string | null; endsAt: string | null } {
-  const s = String(text ?? '').replace(/\s+/g, ' ').trim();
+  const s = String(text ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
   const none = { startsAt: null, endsAt: null };
   const m = s.match(/^([A-Za-z]{3})[a-z]* (\d{1,2})(?:, (\d{4}))? - (?:([A-Za-z]{3})[a-z]* )?(\d{1,2}), (\d{4})$/);
   if (!m) return none;
@@ -95,8 +110,8 @@ export function normalizeDevfolio(hit: any): HackathonCandidate | null {
     organiser: cleanText(h?.organization?.name ?? h?.hackathon_setting?.organizer_name) || null,
     url: `https://${slug}.devfolio.co/`,
     mode,
-    city: online ? null : p.city ?? (h?.city ? cleanText(h.city) : null),
-    country: online ? null : p.country ?? (h?.country ? cleanText(h.country) : null),
+    city: online ? null : (p.city ?? (h?.city ? cleanText(h.city) : null)),
+    country: online ? null : (p.country ?? (h?.country ? cleanText(h.country) : null)),
     inIndia: !online && (p.inIndia || /india/i.test(String(h?.country ?? ''))),
     startsAt: isoOrNull(h?.starts_at),
     endsAt: isoOrNull(h?.ends_at),
@@ -135,7 +150,8 @@ export function normalizeUnstop(item: any): HackathonCandidate | null {
   const path = typeof item?.public_url === 'string' ? item.public_url.replace(/^\/+/, '') : '';
   if (!id || !title || !path) return null;
   const region = String(item?.region ?? '').toLowerCase();
-  const mode: HackathonMode = region === 'online' ? 'online' : region === 'offline' ? 'in_person' : region === 'hybrid' ? 'hybrid' : 'unknown';
+  const mode: HackathonMode =
+    region === 'online' ? 'online' : region === 'offline' ? 'in_person' : region === 'hybrid' ? 'hybrid' : 'unknown';
   const addr = item?.address_with_country_logo ?? {};
   const city = cleanText(addr?.city) || null;
   const country = cleanText(addr?.country?.name ?? addr?.country) || null;
@@ -220,7 +236,8 @@ async function devpost(ctx: HackathonContext): Promise<HackathonResult> {
     }
     const perPage = Number(data?.meta?.per_page) || 9;
     const total = Number(data?.meta?.total_count);
-    if (items.length < perPage || (Number.isFinite(total) && page * perPage >= total)) return { hackathons: out, truncated: false };
+    if (items.length < perPage || (Number.isFinite(total) && page * perPage >= total))
+      return { hackathons: out, truncated: false };
   }
   return { hackathons: out, truncated: true };
 }
@@ -254,7 +271,8 @@ export function normalizeHackerEarth(item: any): HackathonCandidate | null {
 async function hackerEarth(ctx: HackathonContext): Promise<HackathonResult> {
   const data = await ctx.http.json('https://www.hackerearth.com/chrome-extension/events/');
   // An answer without the list means the endpoint changed: report it as FAILED instead of a silent 0 of 0.
-  if (!Array.isArray(data?.response)) throw new Error('HackerEarth events: no "response" list in the answer (endpoint changed?)');
+  if (!Array.isArray(data?.response))
+    throw new Error('HackerEarth events: no "response" list in the answer (endpoint changed?)');
   const items: any[] = data.response;
   const out: HackathonCandidate[] = [];
   for (const item of items) {
@@ -296,7 +314,10 @@ async function codeforces(ctx: HackathonContext): Promise<HackathonResult> {
   const data = await ctx.http.json('https://codeforces.com/api/contest.list?gym=false');
   if (data?.status !== 'OK') throw new Error(`Codeforces API: ${data?.comment ?? 'status is not OK'}`);
   const items: any[] = Array.isArray(data?.result) ? data.result : [];
-  return { hackathons: items.map((c) => normalizeCodeforces(c, ctx.now)).filter((h): h is HackathonCandidate => h !== null), truncated: false };
+  return {
+    hackathons: items.map((c) => normalizeCodeforces(c, ctx.now)).filter((h): h is HackathonCandidate => h !== null),
+    truncated: false,
+  };
 }
 
 // ── Event pages with schema.org markup (MLH, Hack2skill) ──────────────────────
@@ -321,7 +342,8 @@ function* jsonLdNodes(value: any): Generator<any> {
   }
 }
 
-const isEvent = (node: any) => [].concat(node?.['@type'] ?? []).some((t: unknown) => typeof t === 'string' && /Event$/.test(t));
+const isEvent = (node: any) =>
+  [].concat(node?.['@type'] ?? []).some((t: unknown) => typeof t === 'string' && /Event$/.test(t));
 
 function placeText(location: any): string {
   const places = [].concat(location ?? []);
@@ -330,9 +352,15 @@ function placeText(location: any): string {
       if (typeof p === 'string') return p;
       const a = p?.address;
       if (typeof a === 'string') return a;
-      return [a?.addressLocality, a?.addressRegion, typeof a?.addressCountry === 'string' ? a.addressCountry : a?.addressCountry?.name]
-        .filter(Boolean)
-        .join(', ') || (p?.['@type'] === 'VirtualLocation' ? 'Online' : p?.name ?? '');
+      return (
+        [
+          a?.addressLocality,
+          a?.addressRegion,
+          typeof a?.addressCountry === 'string' ? a.addressCountry : a?.addressCountry?.name,
+        ]
+          .filter(Boolean)
+          .join(', ') || (p?.['@type'] === 'VirtualLocation' ? 'Online' : (p?.name ?? ''))
+      );
     })
     .filter(Boolean)
     .join('; ');
@@ -358,7 +386,13 @@ export function eventsFromHtml(html: string, pageUrl: string): PageEvent[] {
         startDate: node.startDate ? String(node.startDate) : null,
         endDate: node.endDate ? String(node.endDate) : null,
         place: cleanText(placeText(node.location)),
-        organiser: cleanText([].concat(node.organizer ?? []).map((o: any) => (typeof o === 'string' ? o : o?.name)).filter(Boolean)[0]) || null,
+        organiser:
+          cleanText(
+            []
+              .concat(node.organizer ?? [])
+              .map((o: any) => (typeof o === 'string' ? o : o?.name))
+              .filter(Boolean)[0]
+          ) || null,
         attendance: String(node.eventAttendanceMode ?? ''),
       });
     }
@@ -375,21 +409,32 @@ export function eventsFromHtml(html: string, pageUrl: string): PageEvent[] {
     const name = prop('name');
     if (!name) return;
     const links = [...before.matchAll(/<a\b[^>]*href=["']([^"']+)["']/gi)];
-    const href = attr(chunk, /itemprop=["']url["'][^>]*(?:href|content)=["']([^"']+)["']/i) || links[links.length - 1]?.[1] || '';
+    const href =
+      attr(chunk, /itemprop=["']url["'][^>]*(?:href|content)=["']([^"']+)["']/i) || links[links.length - 1]?.[1] || '';
     out.push({
       name,
       url: href ? new URL(decodeEntities(href), pageUrl).toString() : null,
       startDate: prop('startDate') || null,
       endDate: prop('endDate') || null,
-      place: [prop('addressLocality') || prop('city'), prop('addressRegion') || prop('state'), prop('addressCountry')].filter(Boolean).join(', '),
+      place: [prop('addressLocality') || prop('city'), prop('addressRegion') || prop('state'), prop('addressCountry')]
+        .filter(Boolean)
+        .join(', '),
       organiser: null,
-      attendance: /digital only|online|virtual/i.test(htmlToText(chunk)) ? 'Online' : /hybrid/i.test(htmlToText(chunk)) ? 'Mixed' : '',
+      attendance: /digital only|online|virtual/i.test(htmlToText(chunk))
+        ? 'Online'
+        : /hybrid/i.test(htmlToText(chunk))
+          ? 'Mixed'
+          : '',
     });
   });
   return out;
 }
 
-export function pageEventToHackathon(e: PageEvent, source: 'mlh' | 'hack2skill', pageUrl: string): HackathonCandidate | null {
+export function pageEventToHackathon(
+  e: PageEvent,
+  source: 'mlh' | 'hack2skill',
+  pageUrl: string
+): HackathonCandidate | null {
   if (!e.name) return null;
   const url = e.url ? new URL(e.url, pageUrl).toString() : null;
   if (!url) return null;
@@ -399,12 +444,15 @@ export function pageEventToHackathon(e: PageEvent, source: 'mlh' | 'hack2skill',
   return {
     source,
     kind: 'hackathon',
-    sourceId: url.replace(/^https?:\/\//, '').replace(/\/+$/, '').slice(0, 300),
+    sourceId: url
+      .replace(/^https?:\/\//, '')
+      .replace(/\/+$/, '')
+      .slice(0, 300),
     title: e.name,
     organiser: e.organiser ?? (source === 'mlh' ? 'MLH' : null),
     url,
     mode: online ? 'online' : hybrid ? 'hybrid' : e.place ? 'in_person' : 'unknown',
-    city: online ? null : p.city ?? (e.place && !e.place.includes(',') ? e.place : null),
+    city: online ? null : (p.city ?? (e.place && !e.place.includes(',') ? e.place : null)),
     country: online ? null : p.country,
     inIndia: !online && (p.inIndia || mentionsIndia(e.place)),
     startsAt: isoOrNull(e.startDate),
@@ -418,7 +466,11 @@ export function pageEventToHackathon(e: PageEvent, source: 'mlh' | 'hack2skill',
 /** MLH seasons are named by the year they end; the season runs from about August. */
 export const mlhSeason = (now: Date) => (now.getUTCMonth() >= 7 ? now.getUTCFullYear() + 1 : now.getUTCFullYear());
 
-async function pageEvents(ctx: HackathonContext, source: 'mlh' | 'hack2skill', urls: string[]): Promise<HackathonResult> {
+async function pageEvents(
+  ctx: HackathonContext,
+  source: 'mlh' | 'hack2skill',
+  urls: string[]
+): Promise<HackathonResult> {
   const out: HackathonCandidate[] = [];
   const fetchPage = ctx.http.asFetch();
   let read = 0;
@@ -447,7 +499,13 @@ export function normalizeHack2skill(item: any): HackathonCandidate | null {
   const title = cleanText(item?.title);
   if (!slug || !title || (item?.status && item.status !== 'APPROVED')) return null;
   const m = String(item?.tags?.mode?.value ?? '').toUpperCase();
-  const mode: HackathonMode = /VIRTUAL|ONLINE/.test(m) ? 'online' : m === 'HYBRID' ? 'hybrid' : m === 'IN_PERSON' ? 'in_person' : 'unknown';
+  const mode: HackathonMode = /VIRTUAL|ONLINE/.test(m)
+    ? 'online'
+    : m === 'HYBRID'
+      ? 'hybrid'
+      : m === 'IN_PERSON'
+        ? 'in_person'
+        : 'unknown';
   return {
     source: 'hack2skill',
     kind: 'hackathon',
@@ -469,7 +527,8 @@ export function normalizeHack2skill(item: any): HackathonCandidate | null {
 
 async function hack2skill(ctx: HackathonContext): Promise<HackathonResult> {
   // The listing ignores paging and returns every event in one answer.
-  const data = (await ctx.http.json('https://hack2skill.com/api/v1/innovator/public/event/list?page=1&records=100'))?.data;
+  const data = (await ctx.http.json('https://hack2skill.com/api/v1/innovator/public/event/list?page=1&records=100'))
+    ?.data;
   if (!data || typeof data !== 'object') throw new Error('Hack2skill listing had no data (its API may have changed)');
   const items: any[] = Object.values(data).flatMap((v) => (Array.isArray(v) ? v : []));
   const now = ctx.now.toISOString();

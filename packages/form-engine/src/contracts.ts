@@ -9,15 +9,7 @@ import type { Page } from 'playwright';
 import type { MasterProfile } from './profile.js';
 
 export type FieldKind =
-  | 'text'
-  | 'textarea'
-  | 'select'
-  | 'combobox'
-  | 'radio'
-  | 'checkbox'
-  | 'date'
-  | 'file'
-  | 'richtext';
+  'text' | 'textarea' | 'select' | 'combobox' | 'radio' | 'checkbox' | 'date' | 'file' | 'richtext';
 
 export interface FieldOption {
   /** Visible text of the option. */
@@ -70,7 +62,7 @@ export interface FormField {
 
 /** What a field means. `profileKey` and `questionType` are mutually informative. */
 export type QuestionType =
-  | 'profile'          // maps directly to a profile key
+  | 'profile' // maps directly to a profile key
   | 'work_authorization'
   | 'sponsorship'
   | 'relocation'
@@ -85,7 +77,7 @@ export type QuestionType =
   | 'legal_certification'
   | 'consent_privacy'
   | 'consent_marketing'
-  | 'source'           // how did you hear about us
+  | 'source' // how did you hear about us
   | 'resume'
   | 'cover_letter'
   | 'open_ended'
@@ -216,9 +208,28 @@ export interface Verifier {
 // ── Progress events (consumed by the desktop app) ───────────────────────────
 
 export type FormEngineEvent =
-  | { type: 'field_filled'; fieldId: string; label: string; kind: FieldKind; value: string; source: AnswerSource; attempt: number }
-  | { type: 'needs_user'; fieldId?: string; label?: string; reason: string; required?: boolean; wall?: 'login' | 'captcha' | 'email_verification' }
+  | {
+      type: 'field_filled';
+      fieldId: string;
+      label: string;
+      kind: FieldKind;
+      value: string;
+      source: AnswerSource;
+      attempt: number;
+    }
+  | {
+      type: 'needs_user';
+      fieldId?: string;
+      label?: string;
+      reason: string;
+      required?: boolean;
+      wall?: 'login' | 'captcha' | 'email_verification';
+    }
   | { type: 'error'; fieldId?: string; label?: string; message: string }
-  | { type: 'status'; phase: 'reading' | 'classifying' | 'answering' | 'writing' | 'verifying' | 'done' | 'submitting' | 'submitted'; message: string };
+  | {
+      type: 'status';
+      phase: 'reading' | 'classifying' | 'answering' | 'writing' | 'verifying' | 'done' | 'submitting' | 'submitted';
+      message: string;
+    };
 
 export type FormEngineListener = (event: FormEngineEvent) => void;

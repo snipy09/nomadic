@@ -17,7 +17,10 @@ export const UpdateSettingsCard: React.FC = () => {
   }
   return (
     <Card>
-      <CardHeader title="Updates" description="Nomadic checks for updates when it starts and every few hours. Nothing downloads until you choose to." />
+      <CardHeader
+        title="Updates"
+        description="Nomadic checks for updates when it starts and every few hours. Nothing downloads until you choose to."
+      />
       <CardContent className="flex flex-col gap-5">
         <UpdateStatus updater={updater} />
         <fieldset className="flex flex-col gap-2">

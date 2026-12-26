@@ -345,8 +345,11 @@ export async function runPipeline(options: PipelineOptions = {}): Promise<Pipeli
         const scopes = completeScopes.get(source.id) ?? [];
         if (skipReason && scopes.length && stats.status === 'ok' && !stats.alert && !truncated.has(source.id)) {
           // Some companies were cut short or failed; the ones read in full still close their vanished jobs.
-          for (const prefix of scopes) stats.expired += await store.expireUnseen(source.id, seenAt, 'not_seen_in_source', prefix);
-          stats.warnings.push(`expired unseen jobs only for the ${scopes.length} companies read in full: ${skipReason}`);
+          for (const prefix of scopes)
+            stats.expired += await store.expireUnseen(source.id, seenAt, 'not_seen_in_source', prefix);
+          stats.warnings.push(
+            `expired unseen jobs only for the ${scopes.length} companies read in full: ${skipReason}`
+          );
         } else if (skipReason) {
           stats.warnings.push(`skipped expiry of unseen jobs: ${skipReason}`);
         } else {

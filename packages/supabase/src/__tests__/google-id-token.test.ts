@@ -1,10 +1,5 @@
 import { describe, it, expect, beforeAll, vi } from 'vitest';
-import {
-  createJwksCache,
-  verifyGoogleIdToken,
-  type Jwks,
-  type RsaJwk,
-} from '../../functions/google-sign-in/verify.ts';
+import { createJwksCache, verifyGoogleIdToken, type Jwks, type RsaJwk } from '../../functions/google-sign-in/verify.ts';
 
 // S9: the google-sign-in Edge Function must only accept Google ID tokens that are signed by Google, issued to our
 // client id, unexpired and for a verified email. A local RSA key stands in for Google's signing key.
@@ -20,7 +15,7 @@ const enc = (v: unknown) => Buffer.from(typeof v === 'string' ? v : JSON.stringi
 
 async function sign(
   claims: Record<string, unknown>,
-  { key = goodKey, kid = 'kid-1', alg = 'RS256' }: { key?: CryptoKeyPair; kid?: string; alg?: string } = {},
+  { key = goodKey, kid = 'kid-1', alg = 'RS256' }: { key?: CryptoKeyPair; kid?: string; alg?: string } = {}
 ): Promise<string> {
   const input = `${enc({ alg, kid, typ: 'JWT' })}.${enc(claims)}`;
   const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key.privateKey, new TextEncoder().encode(input));
@@ -48,7 +43,12 @@ const verify = (token: string, extra: Partial<Parameters<typeof verifyGoogleIdTo
   verifyGoogleIdToken(token, { audience: AUD, getJwks: async () => jwks, nowSeconds: NOW, ...extra });
 
 beforeAll(async () => {
-  const params = { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' };
+  const params = {
+    name: 'RSASSA-PKCS1-v1_5',
+    modulusLength: 2048,
+    publicExponent: new Uint8Array([1, 0, 1]),
+    hash: 'SHA-256',
+  };
   goodKey = (await crypto.subtle.generateKey(params, true, ['sign', 'verify'])) as CryptoKeyPair;
   otherKey = (await crypto.subtle.generateKey(params, true, ['sign', 'verify'])) as CryptoKeyPair;
   const pub = (await crypto.subtle.exportKey('jwk', goodKey.publicKey)) as RsaJwk;
@@ -60,7 +60,13 @@ describe('verifyGoogleIdToken', () => {
     const res = await verify(await sign(claims()));
     expect(res).toEqual({
       ok: true,
-      identity: { sub: '110169484474386276334', email: 'person@example.com', name: 'Test Person', givenName: 'Test', familyName: 'Person' },
+      identity: {
+        sub: '110169484474386276334',
+        email: 'person@example.com',
+        name: 'Test Person',
+        givenName: 'Test',
+        familyName: 'Person',
+      },
     });
   });
 
@@ -98,7 +104,10 @@ describe('verifyGoogleIdToken', () => {
   });
 
   it('rejects the wrong audience, and fails closed when no audience is configured', async () => {
-    expect(await verify(await sign(claims({ aud: 'someone-else.apps.googleusercontent.com' })))).toEqual({ ok: false, error: 'bad_audience' });
+    expect(await verify(await sign(claims({ aud: 'someone-else.apps.googleusercontent.com' })))).toEqual({
+      ok: false,
+      error: 'bad_audience',
+    });
     expect(await verify(await sign(claims()), { audience: '' })).toEqual({ ok: false, error: 'bad_audience' });
     expect(await verify(await sign(claims()), { audience: [] })).toEqual({ ok: false, error: 'bad_audience' });
   });
@@ -107,12 +116,16 @@ describe('verifyGoogleIdToken', () => {
     const android = 'android-web.apps.googleusercontent.com';
     expect((await verify(await sign(claims({ aud: android })), { audience: [AUD, android] })).ok).toBe(true);
     expect((await verify(await sign(claims()), { audience: [android, AUD] })).ok).toBe(true);
-    expect(await verify(await sign(claims({ aud: 'other.apps.googleusercontent.com' })), { audience: [AUD, android] }))
-      .toEqual({ ok: false, error: 'bad_audience' });
+    expect(
+      await verify(await sign(claims({ aud: 'other.apps.googleusercontent.com' })), { audience: [AUD, android] })
+    ).toEqual({ ok: false, error: 'bad_audience' });
   });
 
   it('rejects the wrong issuer', async () => {
-    expect(await verify(await sign(claims({ iss: 'https://evil.example.com' })))).toEqual({ ok: false, error: 'bad_issuer' });
+    expect(await verify(await sign(claims({ iss: 'https://evil.example.com' })))).toEqual({
+      ok: false,
+      error: 'bad_issuer',
+    });
     expect(await verify(await sign(claims({ iss: undefined })))).toEqual({ ok: false, error: 'bad_issuer' });
   });
 
@@ -127,8 +140,14 @@ describe('verifyGoogleIdToken', () => {
   });
 
   it('rejects an unverified email', async () => {
-    expect(await verify(await sign(claims({ email_verified: false })))).toEqual({ ok: false, error: 'email_not_verified' });
-    expect(await verify(await sign(claims({ email_verified: undefined })))).toEqual({ ok: false, error: 'email_not_verified' });
+    expect(await verify(await sign(claims({ email_verified: false })))).toEqual({
+      ok: false,
+      error: 'email_not_verified',
+    });
+    expect(await verify(await sign(claims({ email_verified: undefined })))).toEqual({
+      ok: false,
+      error: 'email_not_verified',
+    });
   });
 
   it('rejects tokens without sub or email', async () => {

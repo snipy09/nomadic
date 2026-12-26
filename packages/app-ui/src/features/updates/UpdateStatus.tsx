@@ -4,7 +4,10 @@ import { summarizeUpdater } from './updatesLogic';
 import type { UpdaterState } from './useUpdater';
 
 /** Current update state with the one action that makes sense now. */
-export const UpdateStatus: React.FC<{ updater: UpdaterState; showNotes?: boolean }> = ({ updater, showNotes = true }) => {
+export const UpdateStatus: React.FC<{ updater: UpdaterState; showNotes?: boolean }> = ({
+  updater,
+  showNotes = true,
+}) => {
   const s = summarizeUpdater(updater.info);
   const act = () => {
     if (s.action === 'check') void updater.check();
@@ -22,7 +25,9 @@ export const UpdateStatus: React.FC<{ updater: UpdaterState; showNotes?: boolean
           {s.detail && <p className="text-body text-fg-muted">{s.detail}</p>}
         </div>
         {s.action && (
-          <Button variant={s.action === 'check' ? 'secondary' : 'primary'} onClick={act}>{s.actionLabel}</Button>
+          <Button variant={s.action === 'check' ? 'secondary' : 'primary'} onClick={act}>
+            {s.actionLabel}
+          </Button>
         )}
       </div>
       {updater.info?.state === 'downloading' && (
@@ -43,7 +48,11 @@ export const UpdateStatus: React.FC<{ updater: UpdaterState; showNotes?: boolean
           <p className="mt-2 whitespace-pre-wrap text-body text-fg-muted">{notes}</p>
         </details>
       )}
-      {updater.error && <p role="alert" className="text-body text-danger-fg">{updater.error}</p>}
+      {updater.error && (
+        <p role="alert" className="text-body text-danger-fg">
+          {updater.error}
+        </p>
+      )}
     </div>
   );
 };

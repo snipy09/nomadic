@@ -58,10 +58,14 @@ export function ensureResumeFile(profile: MasterProfile, allowGenerate = true, d
     [name, profile.desiredTitle || profile.currentTitle].filter(Boolean).join(' - '),
     [profile.email, profile.phone, profile.location].filter(Boolean).join(' | '),
     [profile.linkedin, profile.github, profile.portfolio].filter(Boolean).join(' | '),
-    profile.currentCompany ? `Current: ${[profile.currentTitle, profile.currentCompany].filter(Boolean).join(' at ')}` : '',
+    profile.currentCompany
+      ? `Current: ${[profile.currentTitle, profile.currentCompany].filter(Boolean).join(' at ')}`
+      : '',
     profile.techStack ? `Skills: ${profile.techStack}` : '',
     ...(profile.summaryText ? wrap(profile.summaryText, 95) : []),
-    profile.university ? `Education: ${[profile.degree, profile.fieldOfStudy, profile.university, profile.graduationYear].filter(Boolean).join(', ')}` : '',
+    profile.university
+      ? `Education: ${[profile.degree, profile.fieldOfStudy, profile.university, profile.graduationYear].filter(Boolean).join(', ')}`
+      : '',
   ].filter(Boolean);
   const outDir = dir || (process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Temp') : os.tmpdir());
   const file = path.join(outDir, `Nomadic_Resume_${name.replace(/[^a-z0-9]+/gi, '_')}.pdf`);
@@ -78,7 +82,10 @@ function wrap(text: string, width: number): string[] {
   const lines: string[] = [];
   let cur = '';
   for (const w of words) {
-    if ((cur + ' ' + w).trim().length > width) { lines.push(cur.trim()); cur = w; } else cur += ' ' + w;
+    if ((cur + ' ' + w).trim().length > width) {
+      lines.push(cur.trim());
+      cur = w;
+    } else cur += ' ' + w;
   }
   if (cur.trim()) lines.push(cur.trim());
   return lines;

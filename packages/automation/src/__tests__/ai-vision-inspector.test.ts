@@ -3,17 +3,16 @@ import {
   extractJsonFromAiResponse,
   generateAIVisionActionPlan,
   type SemanticElement,
-  type AIFormActionPlan
+  type AIFormActionPlan,
 } from '../groq-ai.js';
 import {
   capturePageVisionAndDOM,
   executeNomadicFill,
   executeNomadicSelect,
-  executeNomadicClick
+  executeNomadicClick,
 } from '../ai-vision-inspector.js';
 
 describe('AI Vision Inspector & Semantic DOM Decision Loop', () => {
-
   it('extracts structured JSON action plans from markdown fenced responses', () => {
     const rawAiOutput = `
       Here is the action plan for this job application:
@@ -54,7 +53,7 @@ describe('AI Vision Inspector & Semantic DOM Decision Loop', () => {
       fillActions: [],
       selectActions: [],
       checkboxActions: [],
-      statusMessage: 'Portal login is required'
+      statusMessage: 'Portal login is required',
     });
 
     const plan = extractJsonFromAiResponse<AIFormActionPlan>(rawJson);
@@ -82,8 +81,8 @@ describe('AI Vision Inspector & Semantic DOM Decision Loop', () => {
           name: 'email',
           label: 'Email',
           placeholder: 'email@domain.com',
-        }
-      ])
+        },
+      ]),
     } as any;
 
     const capture = await capturePageVisionAndDOM(mockPage);
@@ -131,5 +130,4 @@ describe('AI Vision Inspector & Semantic DOM Decision Loop', () => {
     expect(ok).toBe(true);
     expect(mockButton.click).toHaveBeenCalled();
   });
-
 });

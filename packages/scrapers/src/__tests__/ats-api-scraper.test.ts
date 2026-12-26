@@ -22,19 +22,19 @@ describe('scrapeAtsApis', () => {
           title: 'Senior Software Engineer',
           location: { name: 'San Francisco, CA' },
           content: 'We are hiring a senior engineer...',
-          absolute_url: 'https://boards.greenhouse.io/stripe/jobs/123'
+          absolute_url: 'https://boards.greenhouse.io/stripe/jobs/123',
         },
         {
           title: 'Frontend Developer',
           location: { name: 'Remote' },
           content: 'Frontend role with React...',
-          absolute_url: 'https://boards.greenhouse.io/stripe/jobs/456'
-        }
+          absolute_url: 'https://boards.greenhouse.io/stripe/jobs/456',
+        },
       ];
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ jobs: mockJobs })
+        json: async () => ({ jobs: mockJobs }),
       });
 
       const boards = [{ name: 'Stripe', type: 'greenhouse' as const, boardId: 'stripe' }];
@@ -47,7 +47,7 @@ describe('scrapeAtsApis', () => {
         location: 'San Francisco, CA',
         description: 'We are hiring a senior engineer...',
         applyUrl: 'https://boards.greenhouse.io/stripe/jobs/123',
-        source: 'Greenhouse API'
+        source: 'Greenhouse API',
       });
       expect(result[0].jobHash).toBeDefined();
       expect(typeof result[0].jobHash).toBe('string');
@@ -60,13 +60,13 @@ describe('scrapeAtsApis', () => {
           title: 'Software Engineer',
           location: null,
           content: 'Job description',
-          absolute_url: 'https://boards.greenhouse.io/test/jobs/1'
-        }
+          absolute_url: 'https://boards.greenhouse.io/test/jobs/1',
+        },
       ];
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ jobs: mockJobs })
+        json: async () => ({ jobs: mockJobs }),
       });
 
       const boards = [{ name: 'Test', type: 'greenhouse' as const, boardId: 'test' }];
@@ -81,13 +81,13 @@ describe('scrapeAtsApis', () => {
           title: 'Software Engineer',
           location: { name: 'Remote' },
           content: null,
-          absolute_url: 'https://boards.greenhouse.io/test/jobs/1'
-        }
+          absolute_url: 'https://boards.greenhouse.io/test/jobs/1',
+        },
       ];
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ jobs: mockJobs })
+        json: async () => ({ jobs: mockJobs }),
       });
 
       const boards = [{ name: 'Test', type: 'greenhouse' as const, boardId: 'test' }];
@@ -99,7 +99,7 @@ describe('scrapeAtsApis', () => {
     it('handles empty jobs array', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({ jobs: [] })
+        json: async () => ({ jobs: [] }),
       });
 
       const boards = [{ name: 'Test', type: 'greenhouse' as const, boardId: 'test' }];
@@ -111,7 +111,7 @@ describe('scrapeAtsApis', () => {
     it('handles missing jobs property in response', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({})
+        json: async () => ({}),
       });
 
       const boards = [{ name: 'Test', type: 'greenhouse' as const, boardId: 'test' }];
@@ -124,7 +124,7 @@ describe('scrapeAtsApis', () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
         status: 404,
-        json: async () => ({ jobs: [] })
+        json: async () => ({ jobs: [] }),
       });
 
       const boards = [{ name: 'Test', type: 'greenhouse' as const, boardId: 'test' }];
@@ -150,19 +150,19 @@ describe('scrapeAtsApis', () => {
           text: 'Backend Engineer',
           categories: { location: 'New York, NY' },
           descriptionPlain: 'Backend role with Go and PostgreSQL',
-          hostedUrl: 'https://jobs.lever.co/lever/123'
+          hostedUrl: 'https://jobs.lever.co/lever/123',
         },
         {
           text: 'DevOps Engineer',
           categories: { location: 'Remote' },
           description: '<p>DevOps role with AWS</p>',
-          hostedUrl: 'https://jobs.lever.co/lever/456'
-        }
+          hostedUrl: 'https://jobs.lever.co/lever/456',
+        },
       ];
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockJobs
+        json: async () => mockJobs,
       });
 
       const boards = [{ name: 'Lever Demo', type: 'lever' as const, boardId: 'lever' }];
@@ -175,7 +175,7 @@ describe('scrapeAtsApis', () => {
         location: 'New York, NY',
         description: 'Backend role with Go and PostgreSQL',
         applyUrl: 'https://jobs.lever.co/lever/123',
-        source: 'Lever API'
+        source: 'Lever API',
       });
       expect(result[0].jobHash).toBeDefined();
     });
@@ -186,13 +186,13 @@ describe('scrapeAtsApis', () => {
           text: 'Software Engineer',
           categories: { location: 'Remote' },
           description: 'Fallback description',
-          hostedUrl: 'https://jobs.lever.co/test/1'
-        }
+          hostedUrl: 'https://jobs.lever.co/test/1',
+        },
       ];
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockJobs
+        json: async () => mockJobs,
       });
 
       const boards = [{ name: 'Test', type: 'lever' as const, boardId: 'test' }];
@@ -207,13 +207,13 @@ describe('scrapeAtsApis', () => {
           text: 'Software Engineer',
           categories: {},
           descriptionPlain: 'Description',
-          hostedUrl: 'https://jobs.lever.co/test/1'
-        }
+          hostedUrl: 'https://jobs.lever.co/test/1',
+        },
       ];
 
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => mockJobs
+        json: async () => mockJobs,
       });
 
       const boards = [{ name: 'Test', type: 'lever' as const, boardId: 'test' }];
@@ -225,7 +225,7 @@ describe('scrapeAtsApis', () => {
     it('handles empty array response', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => []
+        json: async () => [],
       });
 
       const boards = [{ name: 'Test', type: 'lever' as const, boardId: 'test' }];
@@ -237,7 +237,7 @@ describe('scrapeAtsApis', () => {
     it('handles non-array response', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({})
+        json: async () => ({}),
       });
 
       const boards = [{ name: 'Test', type: 'lever' as const, boardId: 'test' }];
@@ -250,7 +250,7 @@ describe('scrapeAtsApis', () => {
       mockFetch.mockResolvedValueOnce({
         ok: false,
         status: 500,
-        json: async () => []
+        json: async () => [],
       });
 
       const boards = [{ name: 'Test', type: 'lever' as const, boardId: 'test' }];
@@ -275,27 +275,31 @@ describe('scrapeAtsApis', () => {
         .mockResolvedValueOnce({
           ok: true,
           json: async () => ({
-            jobs: [{
-              title: 'Greenhouse Job',
-              location: { name: 'Remote' },
-              content: 'GH content',
-              absolute_url: 'https://gh.com/job/1'
-            }]
-          })
+            jobs: [
+              {
+                title: 'Greenhouse Job',
+                location: { name: 'Remote' },
+                content: 'GH content',
+                absolute_url: 'https://gh.com/job/1',
+              },
+            ],
+          }),
         })
         .mockResolvedValueOnce({
           ok: true,
-          json: async () => [{
-            text: 'Lever Job',
-            categories: { location: 'Remote' },
-            descriptionPlain: 'LV content',
-            hostedUrl: 'https://lever.com/job/1'
-          }]
+          json: async () => [
+            {
+              text: 'Lever Job',
+              categories: { location: 'Remote' },
+              descriptionPlain: 'LV content',
+              hostedUrl: 'https://lever.com/job/1',
+            },
+          ],
         });
 
       const boards = [
         { name: 'Company A', type: 'greenhouse' as const, boardId: 'companya' },
-        { name: 'Company B', type: 'lever' as const, boardId: 'companyb' }
+        { name: 'Company B', type: 'lever' as const, boardId: 'companyb' },
       ];
 
       const result = await scrapeAtsApis(boards);
@@ -306,21 +310,21 @@ describe('scrapeAtsApis', () => {
     });
 
     it('continues scraping other boards if one fails', async () => {
-      mockFetch
-        .mockRejectedValueOnce(new Error('Greenhouse failed'))
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => [{
+      mockFetch.mockRejectedValueOnce(new Error('Greenhouse failed')).mockResolvedValueOnce({
+        ok: true,
+        json: async () => [
+          {
             text: 'Lever Job',
             categories: { location: 'Remote' },
             descriptionPlain: 'LV content',
-            hostedUrl: 'https://lever.com/job/1'
-          }]
-        });
+            hostedUrl: 'https://lever.com/job/1',
+          },
+        ],
+      });
 
       const boards = [
         { name: 'Company A', type: 'greenhouse' as const, boardId: 'companya' },
-        { name: 'Company B', type: 'lever' as const, boardId: 'companyb' }
+        { name: 'Company B', type: 'lever' as const, boardId: 'companyb' },
       ];
 
       const result = await scrapeAtsApis(boards);

@@ -20,11 +20,19 @@ export function useReviewPrompt(email: string | null, enabled: boolean) {
     if (!api.appReviewStatus || !snoozeOver(prefs.getReviewSnoozedUntil(email), new Date())) return;
     let alive = true;
     const timer = setTimeout(() => {
-      api.appReviewStatus?.()
-        .then((s) => { if (alive && s.due) setOpen(true); })
-        .catch(() => { /* not asked this time */ });
+      api
+        .appReviewStatus?.()
+        .then((s) => {
+          if (alive && s.due) setOpen(true);
+        })
+        .catch(() => {
+          /* not asked this time */
+        });
     }, ASK_DELAY_MS);
-    return () => { alive = false; clearTimeout(timer); };
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
   }, [email, enabled]);
 
   const snooze = useCallback(() => {

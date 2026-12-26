@@ -53,7 +53,7 @@ export function AppShell({
           className={cn(
             'sr-only z-tooltip rounded-md bg-surface-raised px-3 py-2 text-body font-strong text-fg shadow-e2',
             'focus:not-sr-only focus:fixed focus:left-3 focus:top-3',
-            focusRing,
+            focusRing
           )}
         >
           {skipLinkLabel}
@@ -70,7 +70,9 @@ export function AppShell({
         )}
         <div className="flex min-w-0 flex-1 flex-col">
           {topbar && (
-            <header className="flex h-12 shrink-0 items-center gap-3 border-b border-line bg-surface px-4">{topbar}</header>
+            <header className="flex h-12 shrink-0 items-center gap-3 border-b border-line bg-surface px-4">
+              {topbar}
+            </header>
           )}
           <main id={mainId} tabIndex={-1} className={cn('min-h-0 flex-1 overflow-auto outline-none', mainClassName)}>
             {children}
@@ -90,7 +92,12 @@ export function NavSection({ title, className, children, ...rest }: NavSectionPr
   const { collapsed } = useAppShell();
   const headingId = React.useId();
   return (
-    <div role="group" aria-labelledby={title ? headingId : undefined} className={cn('flex flex-col gap-px', className)} {...rest}>
+    <div
+      role="group"
+      aria-labelledby={title ? headingId : undefined}
+      className={cn('flex flex-col gap-px', className)}
+      {...rest}
+    >
       {title && (
         <div
           id={headingId}
@@ -117,7 +124,7 @@ export interface NavItemProps extends Omit<React.ButtonHTMLAttributes<HTMLButton
 /** Sidebar navigation button. Sets aria-current="page" when active; shows a tooltip when collapsed. */
 export const NavItem = React.forwardRef<HTMLButtonElement, NavItemProps>(function NavItem(
   { icon, label, active, trailing, shortcut, className, type, ...rest },
-  ref,
+  ref
 ) {
   const { collapsed } = useAppShell();
   const button = (
@@ -134,7 +141,7 @@ export const NavItem = React.forwardRef<HTMLButtonElement, NavItemProps>(functio
         active && 'bg-fg/[0.09] font-strong hover:bg-fg/[0.09]',
         collapsed && 'justify-center px-0',
         focusRing,
-        className,
+        className
       )}
       {...rest}
     >

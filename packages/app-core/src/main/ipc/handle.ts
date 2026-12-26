@@ -26,9 +26,8 @@ export type IpcHandler<C extends ChannelName> = (
   ...args: ChannelArgs<C>
 ) => ChannelResult<C> | Promise<ChannelResult<C>>;
 
-type HandleRest<C extends ChannelName> = ChannelArgs<C> extends []
-  ? [handler: IpcHandler<C>]
-  : [schemas: ArgSchemas<C>, handler: IpcHandler<C>];
+type HandleRest<C extends ChannelName> =
+  ChannelArgs<C> extends [] ? [handler: IpcHandler<C>] : [schemas: ArgSchemas<C>, handler: IpcHandler<C>];
 
 export class IpcValidationError extends Error {
   constructor(

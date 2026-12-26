@@ -105,28 +105,35 @@ export function useApplications(): ApplicationsData {
       return true;
     } catch {
       // Restore at its original position unless a reload replaced the list meanwhile.
-      setApps((prev) => (prev.some((a) => a.id === app.id) ? prev : snapshot.filter((a) => a.id === app.id || prev.some((p) => p.id === a.id))));
+      setApps((prev) =>
+        prev.some((a) => a.id === app.id)
+          ? prev
+          : snapshot.filter((a) => a.id === app.id || prev.some((p) => p.id === a.id))
+      );
       return false;
     }
   }, []);
 
-  const add = useCallback(async (d: NewApplicationDraft) => {
-    try {
-      const res = await getApi().saveApplication({
-        company: d.company.trim(),
-        title: d.title.trim(),
-        apply_url: d.url.trim() || undefined,
-        status: d.status,
-        mode: 'manual',
-        notes: d.notes.trim() || undefined,
-      });
-      if (!res || res.success === false) return { ok: false, error: res?.error || 'The application was not saved.' };
-      refresh();
-      return { ok: true };
-    } catch (e) {
-      return { ok: false, error: errMsg(e, 'The application was not saved.') };
-    }
-  }, [refresh]);
+  const add = useCallback(
+    async (d: NewApplicationDraft) => {
+      try {
+        const res = await getApi().saveApplication({
+          company: d.company.trim(),
+          title: d.title.trim(),
+          apply_url: d.url.trim() || undefined,
+          status: d.status,
+          mode: 'manual',
+          notes: d.notes.trim() || undefined,
+        });
+        if (!res || res.success === false) return { ok: false, error: res?.error || 'The application was not saved.' };
+        refresh();
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: errMsg(e, 'The application was not saved.') };
+      }
+    },
+    [refresh]
+  );
 
   return { apps, loading, error, refresh, move, saveNotes, setFollowUp, remove, add };
 }

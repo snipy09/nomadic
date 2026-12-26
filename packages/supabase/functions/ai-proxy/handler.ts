@@ -36,7 +36,12 @@ export interface QuotaRow {
 
 export interface ProxyDeps {
   /** consume_ai_quota RPC (service_role). Throws when the database cannot be reached. */
-  consumeQuota(args: { userId: string; sessionToken: string; deviceFingerprint: string; kind: AiKind }): Promise<QuotaRow | null>;
+  consumeQuota(args: {
+    userId: string;
+    sessionToken: string;
+    deviceFingerprint: string;
+    kind: AiKind;
+  }): Promise<QuotaRow | null>;
   /** refund_ai_quota RPC (service_role). */
   refundQuota(args: { userId: string; kind: AiKind }): Promise<void>;
   /** The operator's model key (Vault via server_secret), or null when it is not set. */
@@ -75,7 +80,7 @@ const MESSAGES: Record<ProxyErrorCode, string> = {
   unauthorized: 'Your session has ended. Sign in again.',
   account_suspended: 'This account is suspended. Contact support.',
   plan_required: 'This AI feature is not included in your plan.',
-  quota_exceeded: 'You have used today\'s AI allowance. It resets at midnight IST.',
+  quota_exceeded: "You have used today's AI allowance. It resets at midnight IST.",
   ai_unavailable: 'The AI service is not available right now. Try again later.',
   ai_failed: 'The AI service could not produce a usable answer. Try again.',
   service_unavailable: 'Nomadic could not be reached. Try again.',
@@ -94,7 +99,13 @@ const QUOTA_ERRORS: Record<string, ProxyErrorCode> = {
   bad_request: 'bad_request',
 };
 
-const toQuota = (r: QuotaRow): ProxyQuota => ({ plan: r.plan, limit: r.daily_limit, used: r.used, remaining: r.remaining, resets_at: r.resets_at });
+const toQuota = (r: QuotaRow): ProxyQuota => ({
+  plan: r.plan,
+  limit: r.daily_limit,
+  used: r.used,
+  remaining: r.remaining,
+  resets_at: r.resets_at,
+});
 
 export async function handleAiProxy(method: string, bodyText: string, deps: ProxyDeps): Promise<ProxyResponse> {
   const now = deps.now ?? (() => Date.now());
@@ -105,7 +116,11 @@ export async function handleAiProxy(method: string, bodyText: string, deps: Prox
   let req;
   try {
     let raw: unknown;
-    try { raw = JSON.parse(bodyText); } catch { throw new RequestError('bad_request', 'body is not JSON'); }
+    try {
+      raw = JSON.parse(bodyText);
+    } catch {
+      throw new RequestError('bad_request', 'body is not JSON');
+    }
     req = parseProxyRequest(raw);
   } catch (err) {
     if (err instanceof RequestError) return fail(err.code, `${MESSAGES[err.code]} (${err.message})`);
@@ -134,7 +149,12 @@ export async function handleAiProxy(method: string, bodyText: string, deps: Prox
 
   let row: QuotaRow | null;
   try {
-    row = await deps.consumeQuota({ userId: req.user_id, sessionToken: req.session_token, deviceFingerprint: req.device_fingerprint, kind });
+    row = await deps.consumeQuota({
+      userId: req.user_id,
+      sessionToken: req.session_token,
+      deviceFingerprint: req.device_fingerprint,
+      kind,
+    });
   } catch {
     deps.log({ kind, outcome: 'quota_rpc_failed' });
     return fail('service_unavailable');
@@ -183,6 +203,11 @@ export async function handleAiProxy(method: string, bodyText: string, deps: Prox
     deps.log({ kind, outcome: 'refund_failed' });
   }
   const configProblem = lastCode === 'auth' || lastCode === 'model_not_found' || lastCode === 'not_configured';
-  return fail(configProblem ? 'ai_unavailable' : 'ai_failed', undefined, quota.used == null ? quota : { ...quota, used: Math.max(0, quota.used - 1), remaining: quota.remaining == null ? null : quota.remaining + 1 });
+  return fail(
+    configProblem ? 'ai_unavailable' : 'ai_failed',
+    undefined,
+    quota.used == null
+      ? quota
+      : { ...quota, used: Math.max(0, quota.used - 1), remaining: quota.remaining == null ? null : quota.remaining + 1 }
+  );
 }
-

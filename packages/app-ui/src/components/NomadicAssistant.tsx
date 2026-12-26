@@ -1,14 +1,32 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  Sparkles, X, Send, Bot, User, ArrowRight,
-  Briefcase, BookOpen, Compass, Settings, Zap,
-  Lock, MessageSquare, ExternalLink, RefreshCw,
-  ShieldCheck, AlertCircle, CheckCircle2, ChevronRight, Terminal
+  Sparkles,
+  X,
+  Send,
+  Bot,
+  User,
+  ArrowRight,
+  Briefcase,
+  BookOpen,
+  Compass,
+  Settings,
+  Zap,
+  Lock,
+  MessageSquare,
+  ExternalLink,
+  RefreshCw,
+  ShieldCheck,
+  AlertCircle,
+  CheckCircle2,
+  ChevronRight,
+  Terminal,
 } from 'lucide-react';
 import { AppUser, getApi, TabType } from '../types';
 import {
-  AssistantMessage, AssistantAction,
-  parseAssistantResponse, isAcademicExploitationQuery
+  AssistantMessage,
+  AssistantAction,
+  parseAssistantResponse,
+  isAcademicExploitationQuery,
 } from '../utils/assistant-action-parser';
 import { normalizeTier } from '../utils/tier-utils';
 
@@ -24,7 +42,10 @@ const DEFAULT_SUGGESTIONS = [
   { label: '⚡ Auto-apply to top jobs', prompt: 'Auto apply to the top matching software engineer jobs.' },
   { label: '🎯 Show remote roles', prompt: 'Filter the job board for remote engineering opportunities.' },
   { label: '📚 Google LeetCode sets', prompt: 'Show me the top LeetCode questions for Google.' },
-  { label: '💡 STAR interview strategy', prompt: 'Give me a structured framework for behavioral STAR interview questions.' },
+  {
+    label: '💡 STAR interview strategy',
+    prompt: 'Give me a structured framework for behavioral STAR interview questions.',
+  },
 ];
 
 export const NomadicAssistant: React.FC<NomadicAssistantProps> = ({
@@ -32,7 +53,7 @@ export const NomadicAssistant: React.FC<NomadicAssistantProps> = ({
   onNavigateTab,
   onTriggerAutoApply,
   onOpenUpgrade,
-  onLog
+  onLog,
 }) => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [inputMessage, setInputMessage] = useState<string>('');
@@ -42,8 +63,8 @@ export const NomadicAssistant: React.FC<NomadicAssistantProps> = ({
       id: 'welcome',
       sender: 'assistant',
       text: `👋 **Hello! I am your Autonomous Co-Pilot on Steroids.**\n\nI have complete access across Nomadic to control your Job Board, trigger auto-applications, navigate learning roadmaps, recommend textbooks, and coach you through technical & behavioral interviews.\n\nWhat would you like to execute today?`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    }
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    },
   ]);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
@@ -64,10 +85,10 @@ export const NomadicAssistant: React.FC<NomadicAssistantProps> = ({
       id: `user_${Date.now()}`,
       sender: 'user',
       text,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
 
-    setMessages(prev => [...prev, userMsg]);
+    setMessages((prev) => [...prev, userMsg]);
     setInputMessage('');
     setLoading(true);
 
@@ -79,9 +100,9 @@ export const NomadicAssistant: React.FC<NomadicAssistantProps> = ({
           sender: 'assistant',
           text: `⚠️ **Academic Integrity Policy**\n\nNomadic Assistant cannot solve school/university homework, assignments, or live exams on your behalf.\n\nHowever, I can explain the underlying **system architecture**, algorithm trade-offs, or point you to textbooks in your **CS Vault**! What technical concept would you like to explore?`,
           action: { type: 'NAVIGATE', target: 'learner-resources' },
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         };
-        setMessages(prev => [...prev, guardMsg]);
+        setMessages((prev) => [...prev, guardMsg]);
         setLoading(false);
       }, 400);
       return;
@@ -93,7 +114,7 @@ export const NomadicAssistant: React.FC<NomadicAssistantProps> = ({
       if (api && (api as any).askNomadicAssistant) {
         const res = await (api as any).askNomadicAssistant({
           message: text,
-          history: messages.map(m => ({ sender: m.sender, text: m.text }))
+          history: messages.map((m) => ({ sender: m.sender, text: m.text })),
         });
 
         if (res && res.reply) {
@@ -102,9 +123,9 @@ export const NomadicAssistant: React.FC<NomadicAssistantProps> = ({
             sender: 'assistant',
             text: res.reply,
             action: res.action,
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           };
-          setMessages(prev => [...prev, aiMsg]);
+          setMessages((prev) => [...prev, aiMsg]);
           if (res.action && res.action.type !== 'NONE') {
             executeAction(res.action);
           }
@@ -142,21 +163,21 @@ export const NomadicAssistant: React.FC<NomadicAssistantProps> = ({
         sender: 'assistant',
         text: reply,
         action,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
-      setMessages(prev => [...prev, aiMsg]);
+      setMessages((prev) => [...prev, aiMsg]);
       if (action.type !== 'NONE') {
         executeAction(action);
       }
     } catch (err: any) {
-      setMessages(prev => [
+      setMessages((prev) => [
         ...prev,
         {
           id: `err_${Date.now()}`,
           sender: 'assistant',
           text: `I ran into a temporary connection issue. You can ask me to navigate the app, trigger auto-apply, or answer interview prep questions!`,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        }
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        },
       ]);
     } finally {
       setLoading(false);
@@ -198,7 +219,7 @@ export const NomadicAssistant: React.FC<NomadicAssistantProps> = ({
         >
           {/* Subtle Ambient Glow */}
           <div className="absolute inset-0 rounded-2xl bg-gradient-to-tr from-powder-500 to-emerald-400 opacity-25 blur-md group-hover:opacity-40 transition-opacity" />
-          
+
           <div className="relative flex items-center justify-center">
             {isOpen ? (
               <X className="w-5 h-5 transition-transform group-hover:rotate-90" />
@@ -217,7 +238,6 @@ export const NomadicAssistant: React.FC<NomadicAssistantProps> = ({
       {/* ── 2. SLIDING CHAT DRAWER ON BOTTOM-RIGHT ─────────────────────────── */}
       {isOpen && isMax && (
         <div className="fixed bottom-22 right-6 z-[90] w-96 sm:w-[420px] h-[560px] max-h-[82vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200 font-sans select-none">
-          
           {/* Header */}
           <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5">
@@ -226,9 +246,7 @@ export const NomadicAssistant: React.FC<NomadicAssistantProps> = ({
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-xs font-black text-slate-950 dark:text-white">
-                    Nomadic Co-Pilot
-                  </h3>
+                  <h3 className="text-xs font-black text-slate-950 dark:text-white">Nomadic Co-Pilot</h3>
                   <span className="px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                     ONLINE
                   </span>
@@ -286,7 +304,7 @@ export const NomadicAssistant: React.FC<NomadicAssistantProps> = ({
                     }`}
                   >
                     <div className="whitespace-pre-wrap font-sans text-xs">{m.text}</div>
-                    
+
                     {/* Action Button if emitted by AI */}
                     {m.action && m.action.type !== 'NONE' && (
                       <button

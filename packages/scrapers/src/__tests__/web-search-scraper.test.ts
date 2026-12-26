@@ -23,25 +23,25 @@ describe('scrapeWebSearchIndexes', () => {
         company: 'TechCorp',
         location: 'Remote',
         description: 'React and TypeScript role',
-        url: 'https://remoteok.com/remote-jobs/123'
+        url: 'https://remoteok.com/remote-jobs/123',
       },
       {
         position: 'Python Engineer',
         company: 'DataCo',
         location: 'San Francisco',
         description: 'Python and Django',
-        url: 'https://remoteok.com/remote-jobs/456'
-      }
+        url: 'https://remoteok.com/remote-jobs/456',
+      },
     ];
 
     mockFetch
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => mockResponse
+        json: async () => mockResponse,
       })
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => mockResponse
+        json: async () => mockResponse,
       });
 
     const result = await scrapeWebSearchIndexes(['react', 'python']);
@@ -53,7 +53,7 @@ describe('scrapeWebSearchIndexes', () => {
       location: 'Remote',
       description: 'React and TypeScript role',
       applyUrl: 'https://remoteok.com/remote-jobs/123',
-      source: 'Web Index Engine'
+      source: 'Web Index Engine',
     });
     expect(result[0].jobHash).toBeDefined();
   });
@@ -62,11 +62,11 @@ describe('scrapeWebSearchIndexes', () => {
     mockFetch
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => [{}] // Only metadata, no jobs
+        json: async () => [{}], // Only metadata, no jobs
       })
       .mockResolvedValueOnce({
         ok: true,
-        json: async () => [{}]
+        json: async () => [{}],
       });
 
     const result = await scrapeWebSearchIndexes(['react', 'python']);
@@ -75,11 +75,10 @@ describe('scrapeWebSearchIndexes', () => {
   });
 
   it('handles completely empty array response', async () => {
-    mockFetch
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => []
-      });
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => [],
+    });
 
     const result = await scrapeWebSearchIndexes(['react']);
 
@@ -92,21 +91,21 @@ describe('scrapeWebSearchIndexes', () => {
       {
         position: 'Valid Job',
         company: 'Company A',
-        url: 'https://remoteok.com/job/1'
+        url: 'https://remoteok.com/job/1',
       },
       {
         company: 'Company B', // Missing position
-        url: 'https://remoteok.com/job/2'
+        url: 'https://remoteok.com/job/2',
       },
       {
         position: 'Another Job', // Missing url
-        company: 'Company C'
-      }
+        company: 'Company C',
+      },
     ];
 
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => mockResponse
+      json: async () => mockResponse,
     });
 
     const result = await scrapeWebSearchIndexes(['react']);
@@ -120,14 +119,14 @@ describe('scrapeWebSearchIndexes', () => {
       {},
       {
         position: 'Developer',
-        url: 'https://remoteok.com/job/1'
+        url: 'https://remoteok.com/job/1',
         // No company field
-      }
+      },
     ];
 
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => mockResponse
+      json: async () => mockResponse,
     });
 
     const result = await scrapeWebSearchIndexes(['react']);
@@ -141,14 +140,14 @@ describe('scrapeWebSearchIndexes', () => {
       {
         position: 'Developer',
         company: 'Company A',
-        url: 'https://remoteok.com/job/1'
+        url: 'https://remoteok.com/job/1',
         // No location field
-      }
+      },
     ];
 
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => mockResponse
+      json: async () => mockResponse,
     });
 
     const result = await scrapeWebSearchIndexes(['react']);
@@ -163,14 +162,14 @@ describe('scrapeWebSearchIndexes', () => {
         position: 'Developer',
         company: 'Company A',
         location: 'Remote',
-        url: 'https://remoteok.com/job/1'
+        url: 'https://remoteok.com/job/1',
         // No description
-      }
+      },
     ];
 
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => mockResponse
+      json: async () => mockResponse,
     });
 
     const result = await scrapeWebSearchIndexes(['react']);
@@ -182,7 +181,7 @@ describe('scrapeWebSearchIndexes', () => {
     mockFetch.mockResolvedValueOnce({
       ok: false,
       status: 429,
-      json: async () => []
+      json: async () => [],
     });
 
     const result = await scrapeWebSearchIndexes(['react']);
@@ -201,7 +200,9 @@ describe('scrapeWebSearchIndexes', () => {
   it('handles malformed JSON response', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => { throw new Error('Invalid JSON'); }
+      json: async () => {
+        throw new Error('Invalid JSON');
+      },
     });
 
     const result = await scrapeWebSearchIndexes(['react']);
@@ -212,7 +213,7 @@ describe('scrapeWebSearchIndexes', () => {
   it('encodes keywords in URL', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => [{}]
+      json: async () => [{}],
     });
 
     await scrapeWebSearchIndexes(['react developer', 'node.js']);

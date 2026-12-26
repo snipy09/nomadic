@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { IntakeInput, ProblemNote, Roadmap, RoleRoadmap, RoleRoadmapRequest, Schedule, UserProject } from '@job-automator/learning';
+import type {
+  IntakeInput,
+  ProblemNote,
+  Roadmap,
+  RoleRoadmap,
+  RoleRoadmapRequest,
+  Schedule,
+  UserProject,
+} from '@job-automator/learning';
 import {
   getApi,
   type LearnAdjustResult,
@@ -93,8 +101,11 @@ export function useLearning(): LearningData {
   useEffect(() => {
     if (synced.current) return;
     synced.current = true;
-    getApi().learningSync?.()
-      .then((r) => { if (r && (r.pulled > 0 || r.pushed > 0)) setNonce((n) => n + 1); })
+    getApi()
+      .learningSync?.()
+      .then((r) => {
+        if (r && (r.pulled > 0 || r.pushed > 0)) setNonce((n) => n + 1);
+      })
       .catch(() => {});
   }, []);
 
@@ -149,23 +160,27 @@ export function useLearning(): LearningData {
     }
   }, []);
 
-  const saveSchedule = useCallback(async (s: Schedule) => {
-    const prev = schedule;
-    setSchedule(s);
-    try {
-      const res = await getApi().learnScheduleSave(s);
-      if (!res?.success) throw new Error(res?.error || 'Your schedule was not saved.');
-      return { ok: true as const };
-    } catch (e) {
-      setSchedule(prev);
-      return { ok: false as const, error: errMsg(e, 'Your schedule was not saved.') };
-    }
-  }, [schedule]);
+  const saveSchedule = useCallback(
+    async (s: Schedule) => {
+      const prev = schedule;
+      setSchedule(s);
+      try {
+        const res = await getApi().learnScheduleSave(s);
+        if (!res?.success) throw new Error(res?.error || 'Your schedule was not saved.');
+        return { ok: true as const };
+      } catch (e) {
+        setSchedule(prev);
+        return { ok: false as const, error: errMsg(e, 'Your schedule was not saved.') };
+      }
+    },
+    [schedule]
+  );
 
   const saveProject = useCallback(async (p: UserProject) => {
     try {
       const res = await getApi().learnProjectSave(p);
-      if (!res?.success || !res.projects) return { ok: false as const, error: res?.error || 'Your project was not saved.', limited: res?.limited };
+      if (!res?.success || !res.projects)
+        return { ok: false as const, error: res?.error || 'Your project was not saved.', limited: res?.limited };
       setProjects(res.projects);
       return { ok: true as const };
     } catch (e) {
@@ -206,18 +221,21 @@ export function useLearning(): LearningData {
     }
   }, []);
 
-  const saveRole = useCallback(async (r: RoleRoadmap) => {
-    const prev = roleRoadmap;
-    setRoleRoadmap(r);
-    try {
-      const res = await getApi().learnRoleRoadmapSave(r);
-      if (!res?.success) throw new Error(res?.error || 'Your roadmap was not saved.');
-      return { ok: true as const };
-    } catch (e) {
-      setRoleRoadmap(prev);
-      return { ok: false as const, error: errMsg(e, 'Your roadmap was not saved.') };
-    }
-  }, [roleRoadmap]);
+  const saveRole = useCallback(
+    async (r: RoleRoadmap) => {
+      const prev = roleRoadmap;
+      setRoleRoadmap(r);
+      try {
+        const res = await getApi().learnRoleRoadmapSave(r);
+        if (!res?.success) throw new Error(res?.error || 'Your roadmap was not saved.');
+        return { ok: true as const };
+      } catch (e) {
+        setRoleRoadmap(prev);
+        return { ok: false as const, error: errMsg(e, 'Your roadmap was not saved.') };
+      }
+    },
+    [roleRoadmap]
+  );
 
   const buildCapstone = useCallback(async (projectId: string) => {
     try {
@@ -239,8 +257,29 @@ export function useLearning(): LearningData {
   }, []);
 
   return {
-    status, error, events, roadmap, schedule, projects, notes, draft, roleRoadmap, pendingSync,
-    reload, record, generate, adjust, accept, saveSchedule, saveProject, saveNote, checkRepo, discardDraft,
-    buildRole, saveRole, buildCapstone, askCapstone,
+    status,
+    error,
+    events,
+    roadmap,
+    schedule,
+    projects,
+    notes,
+    draft,
+    roleRoadmap,
+    pendingSync,
+    reload,
+    record,
+    generate,
+    adjust,
+    accept,
+    saveSchedule,
+    saveProject,
+    saveNote,
+    checkRepo,
+    discardDraft,
+    buildRole,
+    saveRole,
+    buildCapstone,
+    askCapstone,
   };
 }

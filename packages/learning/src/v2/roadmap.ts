@@ -142,7 +142,11 @@ export function selectModules(intake: Intake, index: CatalogIndex): LearnModule[
 }
 
 function projectLevelFor(level: Level): ProjectLevel[] {
-  return level === 'new' ? ['beginner'] : level === 'some' ? ['intermediate', 'beginner'] : ['intermediate', 'advanced'];
+  return level === 'new'
+    ? ['beginner']
+    : level === 'some'
+      ? ['intermediate', 'beginner']
+      : ['intermediate', 'advanced'];
 }
 
 /** 1–2 library projects for the role and dev level (`beginnerOnly` for the free plan). */
@@ -152,7 +156,9 @@ export function pickProjects(
   opts: { count?: number; beginnerOnly?: boolean } = {}
 ): Project[] {
   const levels = opts.beginnerOnly ? ['beginner'] : projectLevelFor(intake.levels.dev);
-  const forRole = index.catalog.projects.filter((p) => p.role_families.includes(intake.role) && p.status !== 'archived');
+  const forRole = index.catalog.projects.filter(
+    (p) => p.role_families.includes(intake.role) && p.status !== 'archived'
+  );
   const ranked = [...forRole].sort((a, b) => {
     const la = levels.indexOf(a.level);
     const lb = levels.indexOf(b.level);
@@ -216,7 +222,9 @@ export function planRoadmapRules(
     }
   }
   const picked = [...selected, ...[...addedFor.keys()].map((id) => index.modules.get(id)!)].sort(compareModules);
-  const emphasis = new Map(picked.map((m) => [m.id, addedFor.has(m.id) ? ('light' as Emphasis) : defaultEmphasis(m, intake)]));
+  const emphasis = new Map(
+    picked.map((m) => [m.id, addedFor.has(m.id) ? ('light' as Emphasis) : defaultEmphasis(m, intake)])
+  );
   const ordered = orderModules(
     index,
     picked.map((m) => m.id)
@@ -242,7 +250,11 @@ export function planRoadmapRules(
   const projects = pickProjects(intake, index, {
     count: usable >= 60 * 60 ? 2 : 1,
     beginnerOnly: opts.beginnerProjectsOnly,
-  }).map((p) => ({ project_id: p.id, after_module: projectAnchor(p, ordered), why: `Builds ${p.skill_ids.slice(0, 3).join(', ')} into something you can show.` }));
+  }).map((p) => ({
+    project_id: p.id,
+    after_module: projectAnchor(p, ordered),
+    why: `Builds ${p.skill_ids.slice(0, 3).join(', ')} into something you can show.`,
+  }));
   const modules: RoadmapModule[] = ordered.map((id) => ({
     module_id: id,
     emphasis: emphasis.get(id)!,
@@ -295,12 +307,14 @@ export function budgetWarnings(roadmap: Roadmap, index: CatalogIndex): string[] 
 
 const looseString = z.preprocess((v) => (typeof v === 'string' ? v : ''), z.string());
 const looseArray = <T extends z.ZodTypeAny>(item: T) =>
-  z.preprocess((v) => (Array.isArray(v) ? v : []), z.array(z.unknown())).transform((xs) =>
-    xs.flatMap((x) => {
-      const r = item.safeParse(x);
-      return r.success ? [r.data as z.infer<T>] : [];
-    })
-  );
+  z
+    .preprocess((v) => (Array.isArray(v) ? v : []), z.array(z.unknown()))
+    .transform((xs) =>
+      xs.flatMap((x) => {
+        const r = item.safeParse(x);
+        return r.success ? [r.data as z.infer<T>] : [];
+      })
+    );
 const emphasisLoose = z.preprocess(
   (v) => (typeof v === 'string' && ['light', 'standard', 'deep'].includes(v) ? v : 'standard'),
   z.enum(['light', 'standard', 'deep'])
@@ -331,7 +345,9 @@ export const AiRoadmapRawSchema = z.object({
       ),
     })
   ),
-  projects: looseArray(z.object({ project_id: z.string(), after_module: z.string().nullish(), why: looseString.optional() })),
+  projects: looseArray(
+    z.object({ project_id: z.string(), after_module: z.string().nullish(), why: looseString.optional() })
+  ),
   warnings: looseArray(z.string()),
 });
 export type AiRoadmapRaw = z.input<typeof AiRoadmapRawSchema>;
@@ -350,8 +366,12 @@ function toCustomModule(raw: z.infer<typeof AiRoadmapRawSchema>['custom_modules'
     const tasks = t.tasks.slice(0, 6).flatMap((k, ki) => {
       const taskTitle = cleanText(k.title, 140);
       if (!taskTitle) return [];
-      const kind = (CUSTOM_KINDS as readonly string[]).includes(k.kind) ? (k.kind as (typeof CUSTOM_KINDS)[number]) : 'learn';
-      return [{ key: `t${ki + 1}`, kind, title: taskTitle, minutes: Math.min(60, Math.max(10, Math.round(k.minutes || 30))) }];
+      const kind = (CUSTOM_KINDS as readonly string[]).includes(k.kind)
+        ? (k.kind as (typeof CUSTOM_KINDS)[number])
+        : 'learn';
+      return [
+        { key: `t${ki + 1}`, kind, title: taskTitle, minutes: Math.min(60, Math.max(10, Math.round(k.minutes || 30))) },
+      ];
     });
     if (!tasks.length) return [];
     return [{ key, title, summary: cleanText(t.summary, 600), tasks }];
@@ -497,7 +517,13 @@ export const RoadmapDiffSchema = z.object({
   summary_of_change: z.string().max(400).default(''),
   warnings: z.array(z.string().max(300)).max(10).default([]),
   add: z
-    .array(z.object({ module_id: z.string(), emphasis: z.enum(['light', 'standard', 'deep']).default('standard'), why: z.string().max(300).default('') }))
+    .array(
+      z.object({
+        module_id: z.string(),
+        emphasis: z.enum(['light', 'standard', 'deep']).default('standard'),
+        why: z.string().max(300).default(''),
+      })
+    )
     .max(20)
     .default([]),
   remove: z.array(z.string()).max(40).default([]),
@@ -505,11 +531,21 @@ export const RoadmapDiffSchema = z.object({
     .array(z.object({ module_id: z.string(), emphasis: z.enum(['light', 'standard', 'deep']) }))
     .max(80)
     .default([]),
-  streams: z.array(z.object({ stream: z.string(), percent: z.number() })).nullable().default(null),
-  blackouts_add: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).max(60).default([]),
+  streams: z
+    .array(z.object({ stream: z.string(), percent: z.number() }))
+    .nullable()
+    .default(null),
+  blackouts_add: z
+    .array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/))
+    .max(60)
+    .default([]),
   weekday_minutes: z.number().int().min(0).max(600).nullable().default(null),
   weekend_minutes: z.number().int().min(0).max(600).nullable().default(null),
-  end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().default(null),
+  end_date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable()
+    .default(null),
   project_add: z.array(z.string()).max(3).default([]),
   project_remove: z.array(z.string()).max(4).default([]),
   /** Manual edit on the Review screen: explicit module order. */
@@ -544,7 +580,14 @@ export function applyRoadmapDiff(roadmap: Roadmap, diffInput: RoadmapDiffInput, 
     }
     if (mod.language && mod.language !== roadmap.intake.language) continue;
     if (has(mod.id)) continue;
-    modules.push({ module_id: mod.id, emphasis: a.emphasis, skip_topics: [], why: cleanText(a.why, 300), added_for: null, custom: null });
+    modules.push({
+      module_id: mod.id,
+      emphasis: a.emphasis,
+      skip_topics: [],
+      why: cleanText(a.why, 300),
+      added_for: null,
+      custom: null,
+    });
     for (const pre of moduleHardClosure(index, [mod.id])) {
       if (has(pre)) continue;
       const pm = index.modules.get(pre)!;
@@ -562,7 +605,9 @@ export function applyRoadmapDiff(roadmap: Roadmap, diffInput: RoadmapDiffInput, 
     if (needers.length) {
       removing.delete(id);
       const title = index.modules.get(id)?.title ?? id;
-      warnings.push(`Kept ${title}: ${index.modules.get(needers[0].module_id)?.title ?? needers[0].module_id} needs it.`);
+      warnings.push(
+        `Kept ${title}: ${index.modules.get(needers[0].module_id)?.title ?? needers[0].module_id} needs it.`
+      );
     }
   }
   modules = modules.filter((m) => !removing.has(m.module_id));
@@ -592,12 +637,21 @@ export function applyRoadmapDiff(roadmap: Roadmap, diffInput: RoadmapDiffInput, 
       warnings.push('A roadmap holds at most 3 projects.');
       break;
     }
-    projects.push({ project_id: pid, after_module: projectAnchor(project, modules.map((m) => m.module_id)), why: '' });
+    projects.push({
+      project_id: pid,
+      after_module: projectAnchor(
+        project,
+        modules.map((m) => m.module_id)
+      ),
+      why: '',
+    });
   }
   const ids = modules.map((m) => m.module_id);
   projects = projects.map((p) => (p.after_module && !ids.includes(p.after_module) ? { ...p, after_module: null } : p));
 
-  const present = new Set<Stream>(modules.map((m) => (m.custom ? m.custom.stream : index.modules.get(m.module_id)!.stream)));
+  const present = new Set<Stream>(
+    modules.map((m) => (m.custom ? m.custom.stream : index.modules.get(m.module_id)!.stream))
+  );
   let streams: Partial<Record<Stream, number>> = Object.fromEntries(
     Object.entries(roadmap.streams).filter(([s]) => present.has(s as Stream))
   );
@@ -615,7 +669,9 @@ export function applyRoadmapDiff(roadmap: Roadmap, diffInput: RoadmapDiffInput, 
   const intake: Intake = { ...roadmap.intake };
   let calendarChanged = false;
   if (diff.blackouts_add.length) {
-    const blackouts = [...new Set([...intake.blackouts, ...diff.blackouts_add.filter((d) => d >= intake.start_date)])].sort().slice(0, 60);
+    const blackouts = [...new Set([...intake.blackouts, ...diff.blackouts_add.filter((d) => d >= intake.start_date)])]
+      .sort()
+      .slice(0, 60);
     calendarChanged ||= blackouts.length !== intake.blackouts.length;
     intake.blackouts = blackouts;
   }

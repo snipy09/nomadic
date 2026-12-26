@@ -19,7 +19,10 @@ export function checkoutBaseUrl(plan: Exclude<BillingPlanId, 'free'>): string {
 }
 
 /** Builds the checkout URL, or null when the configured page is missing or not a Razorpay https URL. */
-export function buildCheckoutUrl(base: string, prefill: { email?: string | null; userId?: string | null }): string | null {
+export function buildCheckoutUrl(
+  base: string,
+  prefill: { email?: string | null; userId?: string | null }
+): string | null {
   let url: URL;
   try {
     url = new URL(base);

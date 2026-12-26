@@ -13,31 +13,34 @@ export function useAnswerDrafts() {
   const [error, setError] = useState<string | null>(null);
   const seq = useRef(0);
 
-  const draft = useCallback(async (ids: string[], candidate: DraftCandidate): Promise<Record<string, string> | null> => {
-    const api = getApi();
-    if (!ids.length) return {};
-    if (!api?.draftProfileAnswers) {
-      setError('AI drafts are not available here.');
-      return null;
-    }
-    const mine = ++seq.current;
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await api.draftProfileAnswers({ ids: ids.slice(0, 30), candidate });
-      if (mine !== seq.current) return null;
-      if (!res.success) {
-        setError(res.error || 'Nomadic AI could not draft answers. Try again.');
+  const draft = useCallback(
+    async (ids: string[], candidate: DraftCandidate): Promise<Record<string, string> | null> => {
+      const api = getApi();
+      if (!ids.length) return {};
+      if (!api?.draftProfileAnswers) {
+        setError('AI drafts are not available here.');
         return null;
       }
-      return res.answers ?? {};
-    } catch (e) {
-      if (mine === seq.current) setError(e instanceof Error ? e.message : 'Nomadic AI could not draft answers.');
-      return null;
-    } finally {
-      if (mine === seq.current) setBusy(false);
-    }
-  }, []);
+      const mine = ++seq.current;
+      setBusy(true);
+      setError(null);
+      try {
+        const res = await api.draftProfileAnswers({ ids: ids.slice(0, 30), candidate });
+        if (mine !== seq.current) return null;
+        if (!res.success) {
+          setError(res.error || 'Nomadic AI could not draft answers. Try again.');
+          return null;
+        }
+        return res.answers ?? {};
+      } catch (e) {
+        if (mine === seq.current) setError(e instanceof Error ? e.message : 'Nomadic AI could not draft answers.');
+        return null;
+      } finally {
+        if (mine === seq.current) setBusy(false);
+      }
+    },
+    []
+  );
 
   return { draft, busy, error, clearError: () => setError(null) };
 }

@@ -28,7 +28,8 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'build-profile-page',
           kind: 'build',
-          title: 'Build a semantic personal profile page with header, nav, main, two articles and a footer, using no <div>',
+          title:
+            'Build a semantic personal profile page with header, nav, main, two articles and a footer, using no <div>',
           minutes: 40,
         },
       ],
@@ -72,7 +73,8 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'build-registration-form',
           kind: 'build',
-          title: 'Build a placement registration form with name, email, phone, branch dropdown, graduation year and consent, all labelled',
+          title:
+            'Build a placement registration form with name, email, phone, branch dropdown, graduation year and consent, all labelled',
           minutes: 45,
         },
         {
@@ -130,7 +132,8 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-specificity',
           kind: 'practice',
-          title: 'Write 6 conflicting rules for one button, predict the winning colour of each, then check your answers in DevTools',
+          title:
+            'Write 6 conflicting rules for one button, predict the winning colour of each, then check your answers in DevTools',
           minutes: 30,
         },
       ],
@@ -178,7 +181,8 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'build-profile-card',
           kind: 'build',
-          title: 'Build a 320 px profile card with border-box sizing, 1.5rem padding and a badge pinned to its top-right corner',
+          title:
+            'Build a 320 px profile card with border-box sizing, 1.5rem padding and a badge pinned to its top-right corner',
           minutes: 40,
         },
       ],
@@ -227,7 +231,8 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'build-theme-switcher',
           kind: 'build',
-          title: 'Theme a page with 6 custom properties and add a button that switches light and dark by changing a data-theme attribute',
+          title:
+            'Theme a page with 6 custom properties and add a button that switches light and dark by changing a data-theme attribute',
           minutes: 45,
         },
       ],
@@ -274,7 +279,8 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'build-navbar',
           kind: 'build',
-          title: 'Build a navbar with the logo on the left and 4 links on the right, then a centred hero, using only flexbox',
+          title:
+            'Build a navbar with the logo on the left and 4 links on the right, then a centred hero, using only flexbox',
           minutes: 30,
         },
         {
@@ -386,14 +392,20 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'build-responsive-landing',
           kind: 'build',
-          title: 'Make a landing page mobile-first: one column at 360 px, two columns from 48em and a 3-column feature row from 64em',
+          title:
+            'Make a landing page mobile-first: one column at 360 px, two columns from 48em and a 3-column feature row from 64em',
           minutes: 45,
         },
       ],
       quiz: [
         {
           q: 'In a mobile-first stylesheet, which query adds a two-column layout on larger screens?',
-          options: ['@media (max-width: 768px)', '@media (orientation: portrait)', '@media print', '@media (min-width: 768px)'],
+          options: [
+            '@media (max-width: 768px)',
+            '@media (orientation: portrait)',
+            '@media print',
+            '@media (min-width: 768px)',
+          ],
           answer: 3,
           why: 'Mobile-first base styles target small screens, and min-width queries add rules once the screen is at least that wide.',
         },
@@ -435,7 +447,8 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'build-responsive-card',
           kind: 'build',
-          title: 'Build one product card that stacks in a narrow sidebar and sits side by side in a wide column using a container query',
+          title:
+            'Build one product card that stacks in a narrow sidebar and sits side by side in a wide column using a container query',
           minutes: 40,
         },
       ],
@@ -492,7 +505,8 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-keyboard-audit',
           kind: 'practice',
-          title: 'Use one of your pages with the keyboard only, list every element you cannot reach, operate or see focus on, then fix them',
+          title:
+            'Use one of your pages with the keyboard only, list every element you cannot reach, operate or see focus on, then fix them',
           minutes: 40,
         },
       ],
@@ -542,13 +556,15 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'build-accessible-modal',
           kind: 'build',
-          title: 'Build a confirm dialog with <dialog> that focuses its first button, closes on Escape and returns focus to the trigger',
+          title:
+            'Build a confirm dialog with <dialog> that focuses its first button, closes on Escape and returns focus to the trigger',
           minutes: 40,
         },
         {
           key: 'practice-screen-reader',
           kind: 'practice',
-          title: 'Navigate one of your pages with NVDA by headings, landmarks and form fields, and note anything announced wrongly',
+          title:
+            'Navigate one of your pages with NVDA by headings, landmarks and form fields, and note anything announced wrongly',
           minutes: 30,
           optional: true,
         },
@@ -556,7 +572,12 @@ export const WEB_SYLLABUS: DevSyllabus = {
       quiz: [
         {
           q: 'A button toggles a collapsible panel. Which attribute should report whether the panel is open?',
-          options: ['aria-expanded on the button', 'aria-hidden on the button', 'role="panel" on the button', 'aria-live on the panel'],
+          options: [
+            'aria-expanded on the button',
+            'aria-hidden on the button',
+            'role="panel" on the button',
+            'aria-live on the panel',
+          ],
           answer: 0,
           why: 'aria-expanded="true" or "false" on the controlling button tells screen readers the current state of the panel.',
         },
@@ -581,18 +602,18 @@ export const WEB_SYLLABUS: DevSyllabus = {
       key: 'javascript',
       title: 'Values, types, variables and operators',
       min: 40,
-      sum: 'JavaScript has seven primitive types (string, number, bigint, boolean, undefined, null, symbol) plus objects. Declare with `const` by default and `let` when you must reassign; avoid `var`. Operators can **coerce** types silently, so `\'5\' + 1` is `\'51\'` while `\'5\' - 1` is 4. Compare with `===` and `!==` to avoid coercion.',
+      sum: "JavaScript has seven primitive types (string, number, bigint, boolean, undefined, null, symbol) plus objects. Declare with `const` by default and `let` when you must reassign; avoid `var`. Operators can **coerce** types silently, so `'5' + 1` is `'51'` while `'5' - 1` is 4. Compare with `===` and `!==` to avoid coercion.",
       pts: [
         '`const` stops reassignment, not mutation: a const array can still be pushed to.',
-        'Falsy values: false, 0, -0, 0n, \'\', null, undefined and NaN; everything else is truthy.',
-        '`typeof null` is \'object\' (a historic bug); check for null with `=== null`.',
+        "Falsy values: false, 0, -0, 0n, '', null, undefined and NaN; everything else is truthy.",
+        "`typeof null` is 'object' (a historic bug); check for null with `=== null`.",
         'Numbers are 64-bit floats: 0.1 + 0.2 !== 0.3, and integers are exact only up to 2^53 − 1.',
       ],
       learn: [
         'Running code: the browser console, the Node.js REPL, console.log, and <script type="module"> in a page',
         'Variables: const, let and var, block scope, and the temporal dead zone before a let or const line',
         'Primitives: string, number, bigint, boolean, undefined, null and symbol; everything else is an object',
-        'typeof: its result for each type, the typeof null === \'object\' quirk, and Array.isArray for arrays',
+        "typeof: its result for each type, the typeof null === 'object' quirk, and Array.isArray for arrays",
         'Strings: template literals with ${}, length, slice, includes, split, trim; strings are immutable',
         'Numbers: floating-point rounding, NaN and Number.isNaN, Number() vs parseInt, toFixed for display',
         'Coercion: + concatenates when either side is a string, == coerces types, === does not; truthy and falsy',
@@ -602,20 +623,21 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-coercion',
           kind: 'practice',
-          title: 'Predict the output of 15 expressions such as [] + {}, \'3\' * \'4\' and null ?? 0, then check each in the console',
+          title:
+            "Predict the output of 15 expressions such as [] + {}, '3' * '4' and null ?? 0, then check each in the console",
           minutes: 30,
         },
       ],
       quiz: [
         {
-          q: 'What do 0 || \'default\' and 0 ?? \'default\' evaluate to, in that order?',
-          options: ['\'default\' and 0', '0 and \'default\'', '\'default\' and \'default\'', '0 and 0'],
+          q: "What do 0 || 'default' and 0 ?? 'default' evaluate to, in that order?",
+          options: ["'default' and 0", "0 and 'default'", "'default' and 'default'", '0 and 0'],
           answer: 0,
           why: '|| falls back on any falsy value such as 0, while ?? falls back only on null or undefined, so it keeps 0.',
         },
         {
-          q: 'What is the result of \'5\' + 1 in JavaScript?',
-          options: ['6', '\'51\'', 'NaN', 'A TypeError'],
+          q: "What is the result of '5' + 1 in JavaScript?",
+          options: ['6', "'51'", 'NaN', 'A TypeError'],
           answer: 1,
           why: 'When either operand of + is a string, the other is converted to a string and the two are concatenated.',
         },
@@ -645,14 +667,20 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-function-drills',
           kind: 'practice',
-          title: 'Write 8 small functions (isPalindrome, fizzBuzz, countVowels, clamp, range, capitalise, digitSum, isPrime) and test them in Node',
+          title:
+            'Write 8 small functions (isPalindrome, fizzBuzz, countVowels, clamp, range, capitalise, digitSum, isPrime) and test them in Node',
           minutes: 45,
         },
       ],
       quiz: [
         {
           q: 'Which of these can be called on a line above its definition in the same scope?',
-          options: ['A const arrow function', 'A function expression assigned with let', 'A function declaration', 'A class'],
+          options: [
+            'A const arrow function',
+            'A function expression assigned with let',
+            'A function declaration',
+            'A class',
+          ],
           answer: 2,
           why: 'Function declarations are hoisted with their body; const, let and class bindings are in the temporal dead zone until their line.',
         },
@@ -688,7 +716,8 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-closure-utilities',
           kind: 'practice',
-          title: 'Implement makeCounter, once, memoise and debounce with closures, and log calls to prove each one works',
+          title:
+            'Implement makeCounter, once, memoise and debounce with closures, and log calls to prove each one works',
           minutes: 45,
         },
       ],
@@ -701,7 +730,12 @@ export const WEB_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'What happens when code reads a let variable before its declaration line runs?',
-          options: ['It returns undefined', 'It returns null', 'It throws a ReferenceError', 'It creates a global variable'],
+          options: [
+            'It returns undefined',
+            'It returns null',
+            'It throws a ReferenceError',
+            'It creates a global variable',
+          ],
           answer: 2,
           why: 'let and const are hoisted but stay uninitialised in the temporal dead zone, so reading them throws.',
         },
@@ -731,7 +765,8 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-array-methods',
           kind: 'practice',
-          title: 'From an array of 20 student objects, compute average CGPA, top 3 by marks, count per branch and placed names with array methods only',
+          title:
+            'From an array of 20 student objects, compute average CGPA, top 3 by marks, count per branch and placed names with array methods only',
           minutes: 45,
         },
       ],
@@ -769,13 +804,14 @@ export const WEB_SYLLABUS: DevSyllabus = {
         'Spread and rest: { ...obj, key: newValue } updates, array spread, and rest to collect remaining fields',
         'Copying: shallow copies with spread or Object.assign vs deep copies with structuredClone',
         'JSON: stringify and parse, pretty printing with an indent argument, and what JSON cannot represent',
-        'Safe access: user?.address?.city ?? \'Unknown\' for data that may be missing',
+        "Safe access: user?.address?.city ?? 'Unknown' for data that may be missing",
       ],
       tasks: [
         {
           key: 'practice-immutable-updates',
           kind: 'practice',
-          title: 'Write functions that return updated copies of a nested profile (change city, add a skill, remove a project) without mutating it',
+          title:
+            'Write functions that return updated copies of a nested profile (change city, add a skill, remove a project) without mutating it',
           minutes: 40,
         },
       ],
@@ -820,7 +856,8 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'build-bank-account',
           kind: 'build',
-          title: 'Model a BankAccount class with a private #balance and validated deposit and withdraw methods, plus a SavingsAccount subclass',
+          title:
+            'Model a BankAccount class with a private #balance and validated deposit and withdraw methods, plus a SavingsAccount subclass',
           minutes: 40,
         },
       ],
@@ -869,7 +906,8 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'build-module-split',
           kind: 'build',
-          title: 'Split a to-do script into 3 ES modules (store, validation, ui), keeping items in a Map and throwing a custom ValidationError',
+          title:
+            'Split a to-do script into 3 ES modules (store, validation, ui), keeping items in a Map and throwing a custom ValidationError',
           minutes: 45,
         },
       ],
@@ -918,7 +956,8 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-generators',
           kind: 'practice',
-          title: 'Write a generator range(start, end, step), a lazy take(n, iterable) and an in-order tree walker using yield*',
+          title:
+            'Write a generator range(start, end, step), a lazy take(n, iterable) and an in-order tree walker using yield*',
           minutes: 40,
         },
       ],
@@ -969,7 +1008,8 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'build-dynamic-list',
           kind: 'build',
-          title: 'Render 10 job listings from a JavaScript array with createElement, plus buttons that sort them by date and by company name',
+          title:
+            'Render 10 job listings from a JavaScript array with createElement, plus buttons that sort them by date and by company name',
           minutes: 40,
         },
       ],
@@ -1008,7 +1048,7 @@ export const WEB_SYLLABUS: DevSyllabus = {
         'Listening: addEventListener(type, handler, options), removeEventListener, and the once, passive and signal options',
         'Event object: type, target, currentTarget, key for keyboard events, and preventDefault()',
         'Propagation: capture, target and bubble phases, and stopPropagation used sparingly',
-        'Delegation: one listener on a list, event.target.closest(\'li\') to find the item, works for new items',
+        "Delegation: one listener on a list, event.target.closest('li') to find the item, works for new items",
         'Common events: click, input vs change, submit, keydown, focus and blur (focusin and focusout bubble)',
         'Forms in JavaScript: a submit handler, preventDefault, new FormData(form) and Object.fromEntries',
         'Storage: localStorage and sessionStorage get, set and remove, JSON for objects, the storage event across tabs',
@@ -1018,7 +1058,8 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'build-todo-app',
           kind: 'build',
-          title: 'Build a to-do app with add, toggle done and delete using one delegated listener on the list, saved to localStorage',
+          title:
+            'Build a to-do app with add, toggle done and delete using one delegated listener on the list, saved to localStorage',
           minutes: 50,
         },
       ],
@@ -1064,13 +1105,14 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-event-loop-order',
           kind: 'practice',
-          title: 'Write 5 snippets mixing setTimeout, promises and queueMicrotask, predict each log order on paper, then run them',
+          title:
+            'Write 5 snippets mixing setTimeout, promises and queueMicrotask, predict each log order on paper, then run them',
           minutes: 30,
         },
       ],
       quiz: [
         {
-          q: 'console.log(\'A\'); setTimeout(() => console.log(\'B\')); Promise.resolve().then(() => console.log(\'C\')); console.log(\'D\'); What is the order?',
+          q: "console.log('A'); setTimeout(() => console.log('B')); Promise.resolve().then(() => console.log('C')); console.log('D'); What is the order?",
           options: ['A B C D', 'A D C B', 'A C D B', 'A D B C'],
           answer: 1,
           why: 'Synchronous logs run first (A, D), then the promise microtask (C), then the timer task (B).',
@@ -1112,7 +1154,8 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-promisify',
           kind: 'practice',
-          title: 'Rewrite a 3-level nested callback script (read config, load user, save report) with promises, then with async/await',
+          title:
+            'Rewrite a 3-level nested callback script (read config, load user, save report) with promises, then with async/await',
           minutes: 40,
         },
       ],
@@ -1124,7 +1167,7 @@ export const WEB_SYLLABUS: DevSyllabus = {
           why: 'An async function always returns a promise; its return value becomes the fulfilled value.',
         },
         {
-          q: 'items.forEach(async (x) => { await save(x); }); console.log(\'done\'); When does done print?',
+          q: "items.forEach(async (x) => { await save(x); }); console.log('done'); When does done print?",
           options: [
             'Before the saves finish, because forEach does not wait for async callbacks',
             'After all the saves finish',
@@ -1162,13 +1205,15 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'build-search-box',
           kind: 'build',
-          title: 'Build a search-as-you-type box that debounces by 300 ms, aborts the previous fetch and shows loading, empty and error states',
+          title:
+            'Build a search-as-you-type box that debounces by 300 ms, aborts the previous fetch and shows loading, empty and error states',
           minutes: 50,
         },
         {
           key: 'practice-concurrency-limit',
           kind: 'practice',
-          title: 'Write mapWithLimit(items, limit, fn) that runs an async function over a list with at most N calls in flight',
+          title:
+            'Write mapWithLimit(items, limit, fn) that runs an async function over a list with at most N calls in flight',
           minutes: 40,
           optional: true,
         },
@@ -1176,7 +1221,12 @@ export const WEB_SYLLABUS: DevSyllabus = {
       quiz: [
         {
           q: 'A fetch request gets an HTTP 404 response. What happens to the promise fetch returned?',
-          options: ['It rejects with a 404 error', 'It never settles', 'It fulfils with null', 'It fulfils, and response.ok is false'],
+          options: [
+            'It rejects with a 404 error',
+            'It never settles',
+            'It fulfils with null',
+            'It fulfils, and response.ok is false',
+          ],
           answer: 3,
           why: 'fetch rejects only when no response arrives; any HTTP status fulfils it, and ok is true only for 200 to 299.',
         },
@@ -1216,7 +1266,8 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-convert-js',
           kind: 'practice',
-          title: 'Convert a 100-line JavaScript file to TypeScript with strict on, fixing every error without using any',
+          title:
+            'Convert a 100-line JavaScript file to TypeScript with strict on, fixing every error without using any',
           minutes: 45,
         },
       ],
@@ -1256,8 +1307,8 @@ export const WEB_SYLLABUS: DevSyllabus = {
         'A type guard `(x): x is User` is only as correct as the check inside it.',
       ],
       learn: [
-        'Union and literal types: string | number, \'idle\' | \'loading\' | \'error\', and why literals beat plain string',
-        'typeof and truthiness narrowing, including the typeof null === \'object\' trap',
+        "Union and literal types: string | number, 'idle' | 'loading' | 'error', and why literals beat plain string",
+        "typeof and truthiness narrowing, including the typeof null === 'object' trap",
         'instanceof and in narrowing for classes and object shapes',
         'Discriminated unions: a shared literal field (kind, status, type) and a switch on it',
         'Exhaustiveness: const unreachable: never = value in the default branch, so new variants fail to compile',
@@ -1269,16 +1320,17 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-request-state',
           kind: 'practice',
-          title: 'Type a fetch state as a discriminated union (idle, loading, success with data, error with message) and handle each case in a switch',
+          title:
+            'Type a fetch state as a discriminated union (idle, loading, success with data, error with message) and handle each case in a switch',
           minutes: 40,
         },
       ],
       quiz: [
         {
-          q: 'type Shape = { kind: \'circle\'; r: number } | { kind: \'square\'; side: number }. Inside if (s.kind === \'circle\'), what is the type of s?',
-          options: ['{ kind: \'circle\'; r: number }', 'Shape', 'never', '{ kind: \'square\'; side: number }'],
+          q: "type Shape = { kind: 'circle'; r: number } | { kind: 'square'; side: number }. Inside if (s.kind === 'circle'), what is the type of s?",
+          options: ["{ kind: 'circle'; r: number }", 'Shape', 'never', "{ kind: 'square'; side: number }"],
           answer: 0,
-          why: 'Checking the literal kind field narrows the union to the one variant whose kind is \'circle\'.',
+          why: "Checking the literal kind field narrows the union to the one variant whose kind is 'circle'.",
         },
         {
           q: 'What does value as User do?',
@@ -1317,7 +1369,8 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-typed-utilities',
           kind: 'practice',
-          title: 'Write typed groupBy, pluck(obj, key) and fetchJson<T>(url) helpers, and confirm the inferred types by hovering',
+          title:
+            'Write typed groupBy, pluck(obj, key) and fetchJson<T>(url) helpers, and confirm the inferred types by hovering',
           minutes: 45,
         },
       ],
@@ -1326,7 +1379,7 @@ export const WEB_SYLLABUS: DevSyllabus = {
           q: 'function getProp<T, K extends keyof T>(o: T, k: K) { return o[k]; } What is the inferred return type?',
           options: ['any', 'T[K]', 'keyof T', 'unknown'],
           answer: 1,
-          why: 'Indexing a T with a key K gives the indexed access type T[K], so getProp(user, \'age\') returns number.',
+          why: "Indexing a T with a key K gives the indexed access type T[K], so getProp(user, 'age') returns number.",
         },
         {
           q: 'A function is declared as <T extends { length: number }>(x: T). What can you pass to it?',
@@ -1349,7 +1402,7 @@ export const WEB_SYLLABUS: DevSyllabus = {
       sum: 'Utility types derive new types from existing ones instead of copying them: `Partial`, `Required`, `Pick`, `Omit`, `Record`, `Readonly`, `ReturnType` and `Awaited`. They are built from **mapped types** (`{ [K in keyof T]: … }`) and **conditional types** (`T extends U ? X : Y`) with `infer`. Template literal types build string patterns such as event names, and `satisfies` checks a value against a type without widening it.',
       pts: [
         'Derive types from one source of truth instead of duplicating shapes.',
-        '`Omit<User, \'password\'>` is the type of a user object sent to the client.',
+        "`Omit<User, 'password'>` is the type of a user object sent to the client.",
         '`satisfies` checks a value against a type but keeps the narrower inferred type.',
         'Keep type-level code readable; a clear simple type beats a clever one.',
       ],
@@ -1367,14 +1420,15 @@ export const WEB_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-derive-types',
           kind: 'practice',
-          title: 'Define one User type and derive CreateUserInput, PublicUser, UserPatch and a role union from it using utility types only',
+          title:
+            'Define one User type and derive CreateUserInput, PublicUser, UserPatch and a role union from it using utility types only',
           minutes: 40,
         },
       ],
       quiz: [
         {
           q: 'type U = { id: number; name: string; email: string }. Which type has only id and name?',
-          options: ['Omit<U, \'id\' | \'name\'>', 'Partial<U>', 'Pick<U, \'id\' | \'name\'>', 'Record<\'id\' | \'name\', U>'],
+          options: ["Omit<U, 'id' | 'name'>", 'Partial<U>', "Pick<U, 'id' | 'name'>", "Record<'id' | 'name', U>"],
           answer: 2,
           why: 'Pick keeps only the listed keys; Omit would remove them and leave email.',
         },

@@ -52,7 +52,8 @@ export interface AppIdea {
   tags: string[];
 }
 
-export type MlTask = 'classification' | 'regression' | 'clustering' | 'text' | 'image' | 'recommendation' | 'forecasting';
+export type MlTask =
+  'classification' | 'regression' | 'clustering' | 'text' | 'image' | 'recommendation' | 'forecasting';
 
 /** A data analysis or machine-learning project on a public dataset described in words. */
 export interface DataIdea {

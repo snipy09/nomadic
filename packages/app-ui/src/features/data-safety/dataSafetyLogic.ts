@@ -18,29 +18,48 @@ export interface HealthSummary {
 /** What the user is told about the local database. Problems first; nothing reassuring is made up. */
 export function describeHealth(health: DbHealth | null): HealthSummary {
   if (!health) {
-    return { tone: 'warning', title: 'Local data status unknown', detail: 'The local database did not report its status. Copy diagnostics and contact support.' };
+    return {
+      tone: 'warning',
+      title: 'Local data status unknown',
+      detail: 'The local database did not report its status. Copy diagnostics and contact support.',
+    };
   }
   if (health.migration === 'failed') {
     return {
       tone: 'danger',
       title: 'Database update failed',
-      detail: 'Your data is unchanged and a backup was kept. Some features may not work until this is fixed. Copy diagnostics and contact support.',
+      detail:
+        'Your data is unchanged and a backup was kept. Some features may not work until this is fixed. Copy diagnostics and contact support.',
     };
   }
   if (health.migration === 'newer_than_app') {
-    return { tone: 'warning', title: 'Newer data version', detail: 'This data was saved by a newer version of Nomadic. Update Nomadic to use it safely.' };
+    return {
+      tone: 'warning',
+      title: 'Newer data version',
+      detail: 'This data was saved by a newer version of Nomadic. Update Nomadic to use it safely.',
+    };
   }
   if (health.startup === 'recovered_from_backup') {
-    return { tone: 'warning', title: 'Restored from backup', detail: 'The database file was damaged, so Nomadic restored the most recent backup. The damaged file was kept next to it.' };
+    return {
+      tone: 'warning',
+      title: 'Restored from backup',
+      detail:
+        'The database file was damaged, so Nomadic restored the most recent backup. The damaged file was kept next to it.',
+    };
   }
   if (health.startup === 'reset_after_corruption') {
     return {
       tone: 'danger',
       title: 'Local data was reset',
-      detail: 'The database file was damaged and no usable backup existed. Synced data returns after you sign in; the damaged file was kept for support.',
+      detail:
+        'The database file was damaged and no usable backup existed. Synced data returns after you sign in; the damaged file was kept for support.',
     };
   }
-  return { tone: 'success', title: 'Local data is healthy', detail: `Integrity check passed at startup. Schema version ${health.schemaVersion}.` };
+  return {
+    tone: 'success',
+    title: 'Local data is healthy',
+    detail: `Integrity check passed at startup. Schema version ${health.schemaVersion}.`,
+  };
 }
 
 export function formatBytes(n: number | null): string {
@@ -67,7 +86,8 @@ export function validateDelete(form: DeleteForm, accountEmail: string | null | u
   const e: DeleteErrors = {};
   const typed = form.confirmEmail.trim().toLowerCase();
   if (!typed) e.confirmEmail = 'Type your account email.';
-  else if (accountEmail && typed !== accountEmail.trim().toLowerCase()) e.confirmEmail = 'This does not match your account email.';
+  else if (accountEmail && typed !== accountEmail.trim().toLowerCase())
+    e.confirmEmail = 'This does not match your account email.';
   if (!form.password) e.password = 'Enter your password.';
   return e;
 }

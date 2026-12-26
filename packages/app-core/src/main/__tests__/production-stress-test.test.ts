@@ -1,11 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { searchRoleTitles, suggestRolesFromUserInput, generateTailoredRoadmapForRole } from '../../shared/data/jobRolesDataset';
+import {
+  searchRoleTitles,
+  suggestRolesFromUserInput,
+  generateTailoredRoadmapForRole,
+} from '../../shared/data/jobRolesDataset';
 
 describe('Production-Grade Stress & Resilience Testing', () => {
-
   describe('1. 10,000+ Dynamic Job Roles Engine Stress Test', () => {
     it('handles 1,000 high-frequency concurrent role searches without degradation', () => {
-      const queries = ['engineer', 'manager', 'developer', 'analyst', 'designer', 'architect', 'scientist', 'lead', 'director', 'specialist'];
+      const queries = [
+        'engineer',
+        'manager',
+        'developer',
+        'analyst',
+        'designer',
+        'architect',
+        'scientist',
+        'lead',
+        'director',
+        'specialist',
+      ];
       const startTime = performance.now();
 
       for (let i = 0; i < 1000; i++) {
@@ -77,7 +91,10 @@ describe('Production-Grade Stress & Resilience Testing', () => {
 
   describe('2. High-Volume Data Serialization & Payload Stress Test', () => {
     it('serializes and parses 100KB resume text and complex nested JSON without data loss', () => {
-      const largeResumeText = 'Senior Infrastructure & Automation Engineer with expertise in Kubernetes, Go, TypeScript, React and high-throughput scrapers. '.repeat(1500);
+      const largeResumeText =
+        'Senior Infrastructure & Automation Engineer with expertise in Kubernetes, Go, TypeScript, React and high-throughput scrapers. '.repeat(
+          1500
+        );
       expect(largeResumeText.length).toBeGreaterThan(100000);
 
       const customAnswers = Array.from({ length: 150 }, (_, idx) => ({
@@ -96,7 +113,15 @@ describe('Production-Grade Stress & Resilience Testing', () => {
     });
 
     it('benchmarks 2,000 job matching operations in under 100ms', () => {
-      const candidateSkills = new Set(['react', 'typescript', 'node.js', 'postgresql', 'tailwind', 'graphql', 'docker']);
+      const candidateSkills = new Set([
+        'react',
+        'typescript',
+        'node.js',
+        'postgresql',
+        'tailwind',
+        'graphql',
+        'docker',
+      ]);
       const jobs = Array.from({ length: 2000 }, (_, i) => ({
         id: i,
         title: i % 2 === 0 ? 'Full Stack Developer' : 'Senior Backend Engineer',
@@ -107,7 +132,7 @@ describe('Production-Grade Stress & Resilience Testing', () => {
       let matchedCount = 0;
 
       for (const job of jobs) {
-        const matches = job.skills.filter(s => candidateSkills.has(s.toLowerCase())).length;
+        const matches = job.skills.filter((s) => candidateSkills.has(s.toLowerCase())).length;
         const score = Math.round((matches / job.skills.length) * 100);
         if (score >= 50) matchedCount++;
       }
@@ -135,7 +160,18 @@ describe('Production-Grade Stress & Resilience Testing', () => {
     });
 
     it('safely evaluates activeTab without throwing on undefined or unexpected routes', () => {
-      const knownTabs = ['learner-roadmaps', 'learner-resources', 'learner-interview-prep', 'home', 'feed', 'outreach', 'applications', 'logs', 'profile', 'settings'];
+      const knownTabs = [
+        'learner-roadmaps',
+        'learner-resources',
+        'learner-interview-prep',
+        'home',
+        'feed',
+        'outreach',
+        'applications',
+        'logs',
+        'profile',
+        'settings',
+      ];
 
       const resolveTabSafely = (tab: any): string => {
         if (!tab || typeof tab !== 'string') return 'feed';

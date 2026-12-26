@@ -22,7 +22,7 @@ export const emptyProfile = (): MasterProfile => ({
 });
 
 type Upd<T> = T | ((prev: T) => T);
-const apply = <T,>(u: Upd<T>, prev: T): T => (typeof u === 'function' ? (u as (p: T) => T)(prev) : u);
+const apply = <T>(u: Upd<T>, prev: T): T => (typeof u === 'function' ? (u as (p: T) => T)(prev) : u);
 
 interface AppState {
   currentUser: AppUser | null;
@@ -68,8 +68,10 @@ const initialTrack = (): PersonaTrack => {
 };
 
 export const useAppStore = create<AppState>((set) => {
-  const field = <K extends keyof AppState>(k: K) => (u: Upd<AppState[K]>) =>
-    set((s) => ({ [k]: apply(u, s[k]) }) as Partial<AppState>);
+  const field =
+    <K extends keyof AppState>(k: K) =>
+    (u: Upd<AppState[K]>) =>
+      set((s) => ({ [k]: apply(u, s[k]) }) as Partial<AppState>);
   return {
     currentUser: prefs.getUser(),
     workspaceMode: prefs.getWorkspaceMode() ?? 'unified',

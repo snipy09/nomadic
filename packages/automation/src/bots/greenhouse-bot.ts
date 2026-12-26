@@ -1,6 +1,11 @@
 import type { Page } from 'playwright';
 import type { MasterProfile } from '../../../form-engine/src/profile.js';
-import { applyWithAdapter, greenhouseAdapter, type BotApplyOptions, type SpecializedBotResult } from './portal-adapter.js';
+import {
+  applyWithAdapter,
+  greenhouseAdapter,
+  type BotApplyOptions,
+  type SpecializedBotResult,
+} from './portal-adapter.js';
 
 /**
  * Thin adapter: bring the Greenhouse form on screen (greenhouseAdapter.prepare; embedded

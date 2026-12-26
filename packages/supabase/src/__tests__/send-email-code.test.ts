@@ -18,7 +18,10 @@ function post(body: unknown): Request {
   });
 }
 
-function deps(row: RequestCodeRow | null | Error, opts: { from?: string | null; resend?: Response; key?: string | null } = {}) {
+function deps(
+  row: RequestCodeRow | null | Error,
+  opts: { from?: string | null; resend?: Response; key?: string | null } = {}
+) {
   const fetchMock = vi.fn(async () => opts.resend ?? new Response(JSON.stringify({ id: 'em_1' }), { status: 200 }));
   const log = vi.fn();
   const pending: Promise<unknown>[] = [];
@@ -28,9 +31,12 @@ function deps(row: RequestCodeRow | null | Error, opts: { from?: string | null; 
       return row;
     }),
     getSecret: vi.fn(async (name: string) =>
-      name === 'resend_api_key' ? (opts.key === undefined ? 're_test_key' : opts.key) : (opts.from ?? null)),
+      name === 'resend_api_key' ? (opts.key === undefined ? 're_test_key' : opts.key) : (opts.from ?? null)
+    ),
     fetch: fetchMock as unknown as typeof fetch,
-    waitUntil: (p) => { pending.push(p); },
+    waitUntil: (p) => {
+      pending.push(p);
+    },
     log,
   };
   return { d, fetchMock, log, flush: () => Promise.all(pending) };
@@ -46,7 +52,11 @@ describe('send-email-code: reset', () => {
     const res = await body(await handleSendEmailCode(post({ purpose: 'reset', email: ' Asha@Example.com ' }), d));
     expect(res).toEqual({ status: 200, json: { ok: true } });
     expect(d.requestCode).toHaveBeenCalledWith({
-      email: 'asha@example.com', purpose: 'reset', userId: null, sessionToken: null, deviceFingerprint: null,
+      email: 'asha@example.com',
+      purpose: 'reset',
+      userId: null,
+      sessionToken: null,
+      deviceFingerprint: null,
     });
     await flush();
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -63,7 +73,10 @@ describe('send-email-code: reset', () => {
   });
 
   it('uses the email_from secret when it is set', async () => {
-    const { d, fetchMock, flush } = deps({ status: 'send', code: '123456', email: 'a@b.co' }, { from: 'Nomadic <hello@nomadic.app>' });
+    const { d, fetchMock, flush } = deps(
+      { status: 'send', code: '123456', email: 'a@b.co' },
+      { from: 'Nomadic <hello@nomadic.app>' }
+    );
     await handleSendEmailCode(post({ purpose: 'reset', email: 'a@b.co' }), d);
     await flush();
     const init = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1];
@@ -88,7 +101,11 @@ describe('send-email-code: reset', () => {
   it('hides a Resend failure from the caller and logs it without the code, key or address', async () => {
     const { d, log, flush } = deps(
       { status: 'send', code: '987654', email: 'asha@example.com' },
-      { resend: new Response(JSON.stringify({ name: 'validation_error', message: 'only to your own email' }), { status: 403 }) }
+      {
+        resend: new Response(JSON.stringify({ name: 'validation_error', message: 'only to your own email' }), {
+          status: 403,
+        }),
+      }
     );
     const res = await body(await handleSendEmailCode(post({ purpose: 'reset', email: 'asha@example.com' }), d));
     expect(res).toEqual({ status: 200, json: { ok: true } });
@@ -133,7 +150,11 @@ describe('send-email-code: verify', () => {
     const res = await body(await handleSendEmailCode(post({ ...session, email: 'attacker@evil.test' }), d));
     expect(res).toEqual({ status: 200, json: { ok: true } });
     expect(d.requestCode).toHaveBeenCalledWith({
-      email: null, purpose: 'verify', userId: USER_ID, sessionToken: 'tok', deviceFingerprint: 'fp',
+      email: null,
+      purpose: 'verify',
+      userId: USER_ID,
+      sessionToken: 'tok',
+      deviceFingerprint: 'fp',
     });
     const init = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1];
     expect(JSON.parse(String(init.body)).to).toEqual(['asha@example.com']);
@@ -158,8 +179,14 @@ describe('send-email-code: verify', () => {
   });
 
   it('reports a failed send', async () => {
-    const { d } = deps({ status: 'send', code: '555111', email: 'a@b.co' }, { resend: new Response('{}', { status: 500 }) });
-    expect(await body(await handleSendEmailCode(post(session), d))).toEqual({ status: 502, json: { ok: false, error: 'email_failed' } });
+    const { d } = deps(
+      { status: 'send', code: '555111', email: 'a@b.co' },
+      { resend: new Response('{}', { status: 500 }) }
+    );
+    expect(await body(await handleSendEmailCode(post(session), d))).toEqual({
+      status: 502,
+      json: { ok: false, error: 'email_failed' },
+    });
   });
 });
 

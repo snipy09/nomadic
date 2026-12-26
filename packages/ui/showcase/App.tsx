@@ -96,7 +96,17 @@ const sections = [
   { id: 'overlays', label: 'Overlays', icon: <Inbox /> },
 ];
 
-function Section({ id, title, description, children }: { id: string; title: string; description: string; children: React.ReactNode }) {
+function Section({
+  id,
+  title,
+  description,
+  children,
+}: {
+  id: string;
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-6 border-b border-line py-10 last:border-b-0">
       <div className="mb-6 flex flex-col gap-1">
@@ -169,9 +179,7 @@ function Foundations({ resolved }: { resolved: 'light' | 'dark' }) {
             <div className="h-12 rounded-md border border-line" style={{ background: `rgb(var(--nm-${s}))` }} />
             <div className="flex flex-col">
               <span className="text-label font-strong text-fg">{s}</span>
-              <span className="font-mono text-caption text-fg-subtle">
-                {colors[resolved][s]}
-              </span>
+              <span className="font-mono text-caption text-fg-subtle">{colors[resolved][s]}</span>
             </div>
           </div>
         ))}
@@ -184,9 +192,7 @@ function Foundations({ resolved }: { resolved: 'light' | 'dark' }) {
             .map((k) => (
               <div key={k} className="flex items-baseline gap-4 border-b border-line pb-2 last:border-0">
                 <span className="w-16 shrink-0 font-mono text-caption text-fg-subtle">{k}</span>
-                <span className={`${sizeClass[k]} truncate text-fg`}>
-                  Find the jobs you match
-                </span>
+                <span className={`${sizeClass[k]} truncate text-fg`}>Find the jobs you match</span>
                 <span className="ml-auto shrink-0 font-mono text-caption text-fg-subtle">{fontSize[k][0]}</span>
               </div>
             ))}
@@ -207,7 +213,10 @@ function Foundations({ resolved }: { resolved: 'light' | 'dark' }) {
           </Demo>
           <Demo label="Elevation — e1 controls · e2 popovers · e3 dialogs" className="flex gap-4">
             {['shadow-e1', 'shadow-e2', 'shadow-e3'].map((s) => (
-              <div key={s} className={`flex h-14 w-20 items-center justify-center rounded-lg border border-line bg-surface-raised font-mono text-caption text-fg-subtle ${s}`}>
+              <div
+                key={s}
+                className={`flex h-14 w-20 items-center justify-center rounded-lg border border-line bg-surface-raised font-mono text-caption text-fg-subtle ${s}`}
+              >
                 {s.replace('shadow-', '')}
               </div>
             ))}
@@ -299,7 +308,11 @@ function Forms() {
           <Input type="email" defaultValue="sajal@" />
         </Field>
         <Field label="Search jobs" hint="Matches titles, companies and skills.">
-          <Input leftIcon={<Search />} placeholder="e.g. React, Bengaluru" rightSlot={<Kbd keys={['Ctrl', 'K']} size="sm" />} />
+          <Input
+            leftIcon={<Search />}
+            placeholder="e.g. React, Bengaluru"
+            rightSlot={<Kbd keys={['Ctrl', 'K']} size="sm" />}
+          />
         </Field>
         <Field label="Cover note" labelAside="0 / 500">
           <Textarea placeholder="Two or three lines on why this role." rows={3} />
@@ -341,7 +354,13 @@ function Forms() {
           />
         </div>
         <Stack gap={3} className="rounded-lg border border-line bg-surface p-3">
-          <Switch label="Email me new matches" description="A digest at 9 am, at most once a day." labelPosition="start" checked={notify} onCheckedChange={setNotify} />
+          <Switch
+            label="Email me new matches"
+            description="A digest at 9 am, at most once a day."
+            labelPosition="start"
+            checked={notify}
+            onCheckedChange={setNotify}
+          />
           <Switch label="Auto-apply to strong matches" labelPosition="start" size="sm" />
         </Stack>
       </Stack>
@@ -384,9 +403,15 @@ function Navigation() {
             <TabsTrigger value="board">Board</TabsTrigger>
             <TabsTrigger value="calendar">Calendar</TabsTrigger>
           </TabsList>
-          <TabsContent value="list" className="text-body text-fg-muted">List layout.</TabsContent>
-          <TabsContent value="board" className="text-body text-fg-muted">Kanban by stage.</TabsContent>
-          <TabsContent value="calendar" className="text-body text-fg-muted">Interviews by date.</TabsContent>
+          <TabsContent value="list" className="text-body text-fg-muted">
+            List layout.
+          </TabsContent>
+          <TabsContent value="board" className="text-body text-fg-muted">
+            Kanban by stage.
+          </TabsContent>
+          <TabsContent value="calendar" className="text-body text-fg-muted">
+            Interviews by date.
+          </TabsContent>
         </Tabs>
         <div className="mt-6 flex flex-wrap items-center gap-4 text-body text-fg-muted">
           <span className="flex items-center gap-2">
@@ -404,23 +429,78 @@ function Navigation() {
   );
 }
 
-type Job = { id: string; role: string; company: string; location: string; match: number; status: 'new' | 'applied' | 'interview' | 'closed'; posted: number };
+type Job = {
+  id: string;
+  role: string;
+  company: string;
+  location: string;
+  match: number;
+  status: 'new' | 'applied' | 'interview' | 'closed';
+  posted: number;
+};
 const jobs: Job[] = [
-  { id: '1', role: 'Frontend Engineer', company: 'Razorpay', location: 'Bengaluru', match: 92, status: 'interview', posted: 1 },
-  { id: '2', role: 'Software Engineer, Platform', company: 'Postman', location: 'Remote', match: 86, status: 'applied', posted: 2 },
-  { id: '3', role: 'Full Stack Developer', company: 'Zerodha', location: 'Mumbai', match: 78, status: 'new', posted: 3 },
+  {
+    id: '1',
+    role: 'Frontend Engineer',
+    company: 'Razorpay',
+    location: 'Bengaluru',
+    match: 92,
+    status: 'interview',
+    posted: 1,
+  },
+  {
+    id: '2',
+    role: 'Software Engineer, Platform',
+    company: 'Postman',
+    location: 'Remote',
+    match: 86,
+    status: 'applied',
+    posted: 2,
+  },
+  {
+    id: '3',
+    role: 'Full Stack Developer',
+    company: 'Zerodha',
+    location: 'Mumbai',
+    match: 78,
+    status: 'new',
+    posted: 3,
+  },
   { id: '4', role: 'Product Engineer', company: 'Linear', location: 'Remote', match: 71, status: 'new', posted: 5 },
-  { id: '5', role: 'Backend Engineer', company: 'Swiggy', location: 'Hyderabad', match: 54, status: 'closed', posted: 9 },
+  {
+    id: '5',
+    role: 'Backend Engineer',
+    company: 'Swiggy',
+    location: 'Hyderabad',
+    match: 54,
+    status: 'closed',
+    posted: 9,
+  },
 ];
 const statusBadge: Record<Job['status'], React.ReactNode> = {
   new: <Badge tone="accent">New</Badge>,
-  applied: <Badge tone="neutral" dot>Applied</Badge>,
-  interview: <Badge tone="success" dot>Interview</Badge>,
-  closed: <Badge tone="danger" variant="outline">Closed</Badge>,
+  applied: (
+    <Badge tone="neutral" dot>
+      Applied
+    </Badge>
+  ),
+  interview: (
+    <Badge tone="success" dot>
+      Interview
+    </Badge>
+  ),
+  closed: (
+    <Badge tone="danger" variant="outline">
+      Closed
+    </Badge>
+  ),
 };
 
 function DataDisplay() {
-  const [sort, setSort] = React.useState<{ key: 'match' | 'posted'; dir: Exclude<SortDirection, false> }>({ key: 'match', dir: 'desc' });
+  const [sort, setSort] = React.useState<{ key: 'match' | 'posted'; dir: Exclude<SortDirection, false> }>({
+    key: 'match',
+    dir: 'desc',
+  });
   const [selected, setSelected] = React.useState<string>('2');
   const sorted = [...jobs].sort((a, b) => (sort.dir === 'asc' ? 1 : -1) * (a[sort.key] - b[sort.key]));
   const toggle = (key: 'match' | 'posted') =>
@@ -452,7 +532,11 @@ function DataDisplay() {
           {sorted.map((j) => (
             <TableRow key={j.id} interactive selected={selected === j.id} onClick={() => setSelected(j.id)}>
               <TableCell>
-                <Checkbox aria-label={`Select ${j.role}`} checked={selected === j.id} onCheckedChange={() => setSelected(j.id)} />
+                <Checkbox
+                  aria-label={`Select ${j.role}`}
+                  checked={selected === j.id}
+                  onCheckedChange={() => setSelected(j.id)}
+                />
               </TableCell>
               <TableCell>
                 <div className="flex flex-col">
@@ -463,7 +547,13 @@ function DataDisplay() {
               <TableCell muted>{j.location}</TableCell>
               <TableCell>{statusBadge[j.status]}</TableCell>
               <TableCell align="right">
-                <span className={j.match >= 80 ? 'font-strong text-success-fg' : j.match >= 65 ? 'text-fg' : 'text-fg-subtle'}>{j.match}%</span>
+                <span
+                  className={
+                    j.match >= 80 ? 'font-strong text-success-fg' : j.match >= 65 ? 'text-fg' : 'text-fg-subtle'
+                  }
+                >
+                  {j.match}%
+                </span>
               </TableCell>
               <TableCell align="right" muted>
                 {j.posted}d ago
@@ -518,11 +608,15 @@ function DataDisplay() {
           <button type="button" className="p-4">
             <div className="flex items-center justify-between">
               <span className="text-body-lg font-strong">Steady plan</span>
-              <Badge tone="accent" variant="solid">Selected</Badge>
+              <Badge tone="accent" variant="solid">
+                Selected
+              </Badge>
             </div>
             <p className="mt-1 text-body text-fg-muted">1 hour a day. Ready for interviews in about 10 weeks.</p>
             <div className="mt-4 flex gap-1.5">
-              <Badge tone="success" dot>On track</Badge>
+              <Badge tone="success" dot>
+                On track
+              </Badge>
               <Badge variant="outline">12 skills</Badge>
             </div>
           </button>
@@ -560,13 +654,27 @@ function Feedback() {
         <Button onClick={() => toast({ title: 'Profile saved', tone: 'success' })}>Success</Button>
         <Button
           onClick={() =>
-            toast({ title: 'Job archived', description: 'Removed from your feed.', action: { label: 'Undo', onClick: () => toast({ title: 'Restored' }) } })
+            toast({
+              title: 'Job archived',
+              description: 'Removed from your feed.',
+              action: { label: 'Undo', onClick: () => toast({ title: 'Restored' }) },
+            })
           }
         >
           With action
         </Button>
-        <Button onClick={() => toast({ title: 'Captcha needs you', description: 'Greenhouse · Postman', tone: 'warning' })}>Warning</Button>
-        <Button onClick={() => toast({ title: 'Could not reach Naukri', description: 'We will retry in 5 minutes.', tone: 'danger' })}>Error</Button>
+        <Button
+          onClick={() => toast({ title: 'Captcha needs you', description: 'Greenhouse · Postman', tone: 'warning' })}
+        >
+          Warning
+        </Button>
+        <Button
+          onClick={() =>
+            toast({ title: 'Could not reach Naukri', description: 'We will retry in 5 minutes.', tone: 'danger' })
+          }
+        >
+          Error
+        </Button>
         <Button
           onClick={() => {
             const id = toast({ title: 'Applying to 3 jobs…', tone: 'loading' });
@@ -745,7 +853,10 @@ function Overlays({ dialogOpen, drawerOpen }: { dialogOpen?: boolean; drawerOpen
 /* ---------------------------------------------------------------- */
 
 export function App() {
-  const { theme, setTheme, resolvedTheme } = useTheme({ storageKey: forcedTheme ? null : 'nomadic.ui.showcase.theme', defaultTheme: forcedTheme ?? 'system' });
+  const { theme, setTheme, resolvedTheme } = useTheme({
+    storageKey: forcedTheme ? null : 'nomadic.ui.showcase.theme',
+    defaultTheme: forcedTheme ?? 'system',
+  });
   const [collapsed, setCollapsed] = React.useState(false);
   const [active, setActive] = React.useState('foundations');
 
@@ -766,7 +877,15 @@ export function App() {
           ))}
         </NavSection>
         <NavSection title="App">
-          <NavItem icon={<Bell />} label="Notifications" trailing={<Badge tone="accent" size="sm">3</Badge>} />
+          <NavItem
+            icon={<Bell />}
+            label="Notifications"
+            trailing={
+              <Badge tone="accent" size="sm">
+                3
+              </Badge>
+            }
+          />
           <NavItem icon={<Settings />} label="Settings" />
         </NavSection>
       </div>
@@ -788,7 +907,14 @@ export function App() {
         <Badge variant="outline">v0.1</Badge>
       </div>
       <div className="ml-auto flex items-center gap-2">
-        <Input size="sm" leftIcon={<Search />} placeholder="Search components" aria-label="Search components" wrapperClassName="w-60" rightSlot={<Kbd keys={['Ctrl', 'K']} size="sm" />} />
+        <Input
+          size="sm"
+          leftIcon={<Search />}
+          placeholder="Search components"
+          aria-label="Search components"
+          wrapperClassName="w-60"
+          rightSlot={<Kbd keys={['Ctrl', 'K']} size="sm" />}
+        />
         <ThemeToggle theme={theme} setTheme={setTheme} />
       </div>
     </>
@@ -801,28 +927,57 @@ export function App() {
           <span className="text-label font-strong text-accent">@nomadic/ui</span>
           <h1 className="text-display font-strong">Calm, dense, keyboard-first.</h1>
           <p className="max-w-[620px] text-body-lg text-fg-muted">
-            One accent, a cool ink neutral scale, two weights and a 4 / 8 pt grid. Light and dark come from the same tokens. Every control works from the keyboard and respects reduced motion.
+            One accent, a cool ink neutral scale, two weights and a 4 / 8 pt grid. Light and dark come from the same
+            tokens. Every control works from the keyboard and respects reduced motion.
           </p>
         </header>
-        <Section id="foundations" title="Foundations" description="Semantic tokens exposed as CSS variables and Tailwind classes (bg-surface, text-fg-muted, border-line, bg-accent).">
+        <Section
+          id="foundations"
+          title="Foundations"
+          description="Semantic tokens exposed as CSS variables and Tailwind classes (bg-surface, text-fg-muted, border-line, bg-accent)."
+        >
           <Foundations resolved={resolvedTheme} />
         </Section>
-        <Section id="buttons" title="Buttons" description="Primary is reserved for the one main action in a view. Loading keeps focus and width, and blocks double submits.">
+        <Section
+          id="buttons"
+          title="Buttons"
+          description="Primary is reserved for the one main action in a view. Loading keeps focus and width, and blocks double submits."
+        >
           <Buttons />
         </Section>
-        <Section id="forms" title="Forms" description="Field wires the label, hint and error to the control. Errors are announced and set aria-invalid.">
+        <Section
+          id="forms"
+          title="Forms"
+          description="Field wires the label, hint and error to the control. Errors are announced and set aria-invalid."
+        >
           <Forms />
         </Section>
-        <Section id="navigation" title="Navigation" description="Tabs follow the WAI-ARIA pattern. Kbd renders shortcuts with readable names for screen readers.">
+        <Section
+          id="navigation"
+          title="Navigation"
+          description="Tabs follow the WAI-ARIA pattern. Kbd renders shortcuts with readable names for screen readers."
+        >
           <Navigation />
         </Section>
-        <Section id="data" title="Data display" description="Tables, cards, badges and progress. Sortable headers expose aria-sort.">
+        <Section
+          id="data"
+          title="Data display"
+          description="Tables, cards, badges and progress. Sortable headers expose aria-sort."
+        >
           <DataDisplay />
         </Section>
-        <Section id="feedback" title="Feedback" description="Toasts for outcomes, skeletons for loading, empty and error states that always offer a next step.">
+        <Section
+          id="feedback"
+          title="Feedback"
+          description="Toasts for outcomes, skeletons for loading, empty and error states that always offer a next step."
+        >
           <Feedback />
         </Section>
-        <Section id="overlays" title="Overlays" description="Dialogs and drawers trap focus, close on Escape and return focus to the trigger.">
+        <Section
+          id="overlays"
+          title="Overlays"
+          description="Dialogs and drawers trap focus, close on Escape and return focus to the trigger."
+        >
           <Overlays dialogOpen={params.get('open') === 'dialog'} drawerOpen={params.get('open') === 'drawer'} />
         </Section>
         <footer className="flex items-center justify-between py-8 text-label text-fg-subtle">

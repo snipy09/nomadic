@@ -1,11 +1,42 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, Check, History, MessageSquareText, Plus, RefreshCw, Search, Sparkles, Trash2, X } from 'lucide-react';
-import { Badge, Button, Card, CardContent, CardHeader, EmptyState, IconButton, Input, Skeleton, Textarea, useToast } from '@nomadic/ui';
+import {
+  AlertCircle,
+  Check,
+  History,
+  MessageSquareText,
+  Plus,
+  RefreshCw,
+  Search,
+  Sparkles,
+  Trash2,
+  X,
+} from 'lucide-react';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  EmptyState,
+  IconButton,
+  Input,
+  Skeleton,
+  Textarea,
+  useToast,
+} from '@nomadic/ui';
 import type { MasterProfile } from '../../types';
 import { APP_ANSWERS } from '@nomadic/app-core/shared/applicationAnswers';
 import { AppAnswerFields } from './AppAnswerFields';
 import {
-  answeredCount, defMatches, draftableEmpty, fromDraft, matchesQuery, newRowId, prettyQuestion, sameDraft, toDraft,
+  answeredCount,
+  defMatches,
+  draftableEmpty,
+  fromDraft,
+  matchesQuery,
+  newRowId,
+  prettyQuestion,
+  sameDraft,
+  toDraft,
   type AnswersDraft,
 } from './answersLogic';
 import { mergeMissing } from './resumeFacts';
@@ -74,7 +105,9 @@ export function AnswersView({ profile, onSaveProfile, saving, onLog }: AnswersVi
     setDrafted((s) => new Set([...s, ...ids]));
     toast({
       title: ids.length ? `Nomadic AI drafted ${ids.length} answer${ids.length === 1 ? '' : 's'}` : 'Nothing to draft',
-      description: ids.length ? 'Check each one, then save.' : 'Your resume does not show the missing answers. Type them in.',
+      description: ids.length
+        ? 'Check each one, then save.'
+        : 'Your resume does not show the missing answers. Type them in.',
       tone: ids.length ? 'success' : 'neutral',
     });
   };
@@ -111,7 +144,9 @@ export function AnswersView({ profile, onSaveProfile, saving, onLog }: AnswersVi
         </div>
         <div className="flex items-center gap-3">
           <div className="text-right">
-            <div className="text-body font-strong text-fg">{done} of {total}</div>
+            <div className="text-body font-strong text-fg">
+              {done} of {total}
+            </div>
             <div className="text-caption text-fg-muted">common questions answered</div>
           </div>
           <div
@@ -122,7 +157,10 @@ export function AnswersView({ profile, onSaveProfile, saving, onLog }: AnswersVi
             aria-valuenow={done}
             className="h-2 w-28 overflow-hidden rounded-full bg-surface-sunken"
           >
-            <div className="h-full bg-accent transition-[width] duration-base" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+            <div
+              className="h-full bg-accent transition-[width] duration-base"
+              style={{ width: `${total ? (done / total) * 100 : 0}%` }}
+            />
           </div>
         </div>
       </header>
@@ -144,7 +182,14 @@ export function AnswersView({ profile, onSaveProfile, saving, onLog }: AnswersVi
           description="Asked on most forms: education, notice period, relocation, short texts about you."
           actions={
             emptyDraftable.length > 0 && resumeText ? (
-              <Button size="sm" variant="secondary" leftIcon={<Sparkles />} loading={ai.busy} loadingText="Drafting…" onClick={() => void draftWithAi()}>
+              <Button
+                size="sm"
+                variant="secondary"
+                leftIcon={<Sparkles />}
+                loading={ai.busy}
+                loadingText="Drafting…"
+                onClick={() => void draftWithAi()}
+              >
                 Draft empty answers with AI
               </Button>
             ) : undefined
@@ -152,17 +197,30 @@ export function AnswersView({ profile, onSaveProfile, saving, onLog }: AnswersVi
         />
         <CardContent className="flex flex-col gap-4">
           {!resumeText && emptyDraftable.length > 0 && (
-            <p className="text-caption text-fg-muted">{IS_MOBILE ? 'Type the answers here. AI drafts from your resume are made in the desktop app.' : 'Add a resume in Settings and run setup again, or type the answers yourself. Nomadic AI drafts from your resume only.'}</p>
+            <p className="text-caption text-fg-muted">
+              {IS_MOBILE
+                ? 'Type the answers here. AI drafts from your resume are made in the desktop app.'
+                : 'Add a resume in Settings and run setup again, or type the answers yourself. Nomadic AI drafts from your resume only.'}
+            </p>
           )}
           {ai.error && (
-            <div role="alert" className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning-subtle px-3 py-2 text-body text-warning-fg">
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning-subtle px-3 py-2 text-body text-warning-fg"
+            >
               <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               <span className="flex-1">{ai.error}</span>
               <IconButton label="Dismiss" icon={<X />} size="sm" variant="ghost" onClick={ai.clearError} />
             </div>
           )}
           {anyAppShown ? (
-            <AppAnswerFields values={draft.app} onChange={setApp} drafted={drafted} idPrefix="answers" filter={defMatches(query)} />
+            <AppAnswerFields
+              values={draft.app}
+              onChange={setApp}
+              drafted={drafted}
+              idPrefix="answers"
+              filter={defMatches(query)}
+            />
           ) : (
             <p className="text-body text-fg-muted">No common question matches "{query}".</p>
           )}
@@ -174,7 +232,11 @@ export function AnswersView({ profile, onSaveProfile, saving, onLog }: AnswersVi
           icon={<Plus />}
           title="Your own answers"
           description="Questions you want answered the same way every time, such as a cover note or why you want to work in a field."
-          actions={<Button size="sm" variant="secondary" leftIcon={<Plus />} onClick={addOwn}>Add a question</Button>}
+          actions={
+            <Button size="sm" variant="secondary" leftIcon={<Plus />} onClick={addOwn}>
+              Add a question
+            </Button>
+          }
         />
         <CardContent>
           {draft.own.length === 0 ? (
@@ -199,7 +261,13 @@ export function AnswersView({ profile, onSaveProfile, saving, onLog }: AnswersVi
                       maxLength={200}
                       className="flex-1"
                     />
-                    <IconButton label={`Remove question ${i + 1}`} icon={<Trash2 />} variant="ghost" size="sm" onClick={() => removeOwn(r.id)} />
+                    <IconButton
+                      label={`Remove question ${i + 1}`}
+                      icon={<Trash2 />}
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => removeOwn(r.id)}
+                    />
                   </div>
                   <Textarea
                     value={r.answer}
@@ -220,13 +288,38 @@ export function AnswersView({ profile, onSaveProfile, saving, onLog }: AnswersVi
 
       <RememberedSection state={remembered} shown={rememberedShown} query={query} />
 
-      <div className={IS_MOBILE ? 'sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center justify-end gap-3 border-t border-line bg-canvas/95 px-4 py-3' : 'sticky bottom-0 z-10 -mx-5 flex flex-wrap items-center justify-end gap-3 border-t border-line bg-canvas/95 px-5 py-3 md:-mx-8 md:px-8'}>
-        {saveError && <p role="alert" className="mr-auto text-body text-danger-fg">{saveError}</p>}
+      <div
+        className={
+          IS_MOBILE
+            ? 'sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center justify-end gap-3 border-t border-line bg-canvas/95 px-4 py-3'
+            : 'sticky bottom-0 z-10 -mx-5 flex flex-wrap items-center justify-end gap-3 border-t border-line bg-canvas/95 px-5 py-3 md:-mx-8 md:px-8'
+        }
+      >
+        {saveError && (
+          <p role="alert" className="mr-auto text-body text-danger-fg">
+            {saveError}
+          </p>
+        )}
         {!saveError && dirty && <p className="mr-auto text-caption text-fg-muted">You have unsaved changes.</p>}
-        <Button variant="ghost" disabled={!dirty || saving} onClick={() => { setDraft(initial); setDrafted(new Set()); setSaveError(null); }}>
+        <Button
+          variant="ghost"
+          disabled={!dirty || saving}
+          onClick={() => {
+            setDraft(initial);
+            setDrafted(new Set());
+            setSaveError(null);
+          }}
+        >
           Discard
         </Button>
-        <Button variant="primary" leftIcon={<Check />} disabled={!dirty} loading={saving} loadingText="Saving…" onClick={() => void save()}>
+        <Button
+          variant="primary"
+          leftIcon={<Check />}
+          disabled={!dirty}
+          loading={saving}
+          loadingText="Saving…"
+          onClick={() => void save()}
+        >
           Save answers
         </Button>
       </div>
@@ -259,11 +352,24 @@ const RememberedSection: React.FC<{
           state.status === 'ready' && state.items.length > 0 ? (
             confirmClear ? (
               <div className="flex items-center gap-1">
-                <Button size="sm" variant="danger" onClick={() => { setConfirmClear(false); void state.clearAll(); }}>Forget all</Button>
-                <Button size="sm" variant="ghost" onClick={() => setConfirmClear(false)}>Cancel</Button>
+                <Button
+                  size="sm"
+                  variant="danger"
+                  onClick={() => {
+                    setConfirmClear(false);
+                    void state.clearAll();
+                  }}
+                >
+                  Forget all
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setConfirmClear(false)}>
+                  Cancel
+                </Button>
               </div>
             ) : (
-              <Button size="sm" variant="ghost" leftIcon={<Trash2 />} onClick={() => setConfirmClear(true)}>Forget all</Button>
+              <Button size="sm" variant="ghost" leftIcon={<Trash2 />} onClick={() => setConfirmClear(true)}>
+                Forget all
+              </Button>
             )
           ) : undefined
         }
@@ -278,7 +384,9 @@ const RememberedSection: React.FC<{
         )}
         {state.status === 'loading' ? (
           <div className="flex flex-col gap-2" aria-busy="true" aria-label="Loading remembered answers">
-            <Skeleton className="h-10" /><Skeleton className="h-10" /><Skeleton className="h-10" />
+            <Skeleton className="h-10" />
+            <Skeleton className="h-10" />
+            <Skeleton className="h-10" />
           </div>
         ) : state.status === 'unavailable' ? (
           <p className="text-body text-fg-muted">Remembered answers are kept by the desktop app.</p>
@@ -288,14 +396,18 @@ const RememberedSection: React.FC<{
             tone="danger"
             title="Could not load remembered answers"
             description={state.error ?? undefined}
-            actions={<Button size="sm" variant="secondary" leftIcon={<RefreshCw />} onClick={() => void state.reload()}>Try again</Button>}
+            actions={
+              <Button size="sm" variant="secondary" leftIcon={<RefreshCw />} onClick={() => void state.reload()}>
+                Try again
+              </Button>
+            }
           />
         ) : state.items.length === 0 ? (
           <EmptyState
             size="sm"
             bordered
             title="Nothing remembered yet"
-            description='When a form needs you, the answer you type during review is saved here and filled in next time. Long texts, passwords and files are never kept.'
+            description="When a form needs you, the answer you type during review is saved here and filled in next time. Long texts, passwords and files are never kept."
           />
         ) : shown.length === 0 ? (
           <p className="text-body text-fg-muted">No remembered answer matches "{query}".</p>
@@ -307,32 +419,58 @@ const RememberedSection: React.FC<{
               return (
                 <li key={r.key} className="flex flex-wrap items-center gap-3 py-2.5">
                   <div className="min-w-0 flex-1 basis-56">
-                    <div className="truncate text-body font-strong text-fg" title={q}>{q}</div>
+                    <div className="truncate text-body font-strong text-fg" title={q}>
+                      {q}
+                    </div>
                     {r.createdAt && <div className="text-caption text-fg-subtle">Saved {formatDate(r.createdAt)}</div>}
                   </div>
                   {isEditing ? (
                     <form
                       className="flex flex-1 basis-72 items-center gap-2"
-                      onSubmit={(e) => { e.preventDefault(); void commit(); }}
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        void commit();
+                      }}
                     >
                       <Input
                         autoFocus
                         value={editing.value}
                         onChange={(e) => setEditing({ key: r.key, value: e.target.value })}
-                        onKeyDown={(e) => { if (e.key === 'Escape') setEditing(null); }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Escape') setEditing(null);
+                        }}
                         aria-label={`Answer for ${q}`}
                         maxLength={200}
                         className="flex-1"
                       />
-                      <Button size="sm" type="submit">Save</Button>
-                      <Button size="sm" variant="ghost" type="button" onClick={() => setEditing(null)}>Cancel</Button>
+                      <Button size="sm" type="submit">
+                        Save
+                      </Button>
+                      <Button size="sm" variant="ghost" type="button" onClick={() => setEditing(null)}>
+                        Cancel
+                      </Button>
                     </form>
                   ) : (
                     <>
-                      <Badge tone="neutral" className="max-w-xs truncate" title={r.answer}>{r.answer}</Badge>
+                      <Badge tone="neutral" className="max-w-xs truncate" title={r.answer}>
+                        {r.answer}
+                      </Badge>
                       <div className="ml-auto flex items-center gap-1">
-                        <Button size="sm" variant="ghost" onClick={() => setEditing({ key: r.key, value: r.answer })} aria-label={`Edit answer for ${q}`}>Edit</Button>
-                        <IconButton label={`Forget answer for ${q}`} icon={<Trash2 />} size="sm" variant="ghost" onClick={() => void state.update(r.key, null)} />
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setEditing({ key: r.key, value: r.answer })}
+                          aria-label={`Edit answer for ${q}`}
+                        >
+                          Edit
+                        </Button>
+                        <IconButton
+                          label={`Forget answer for ${q}`}
+                          icon={<Trash2 />}
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => void state.update(r.key, null)}
+                        />
                       </div>
                     </>
                   )}
@@ -348,5 +486,7 @@ const RememberedSection: React.FC<{
 
 function formatDate(s: string): string {
   const d = new Date(s.includes('T') || s.endsWith('Z') ? s : `${s.replace(' ', 'T')}Z`);
-  return Number.isNaN(d.getTime()) ? s : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  return Number.isNaN(d.getTime())
+    ? s
+    : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 }

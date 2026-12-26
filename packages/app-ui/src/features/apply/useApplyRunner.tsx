@@ -42,7 +42,9 @@ export function useApplyRunner({ profile, onLog, onOpenUpgrade, onUpdateProfile,
     if (!active) return;
     const api = getApi();
     const off = api.onAutoApplyProgress?.((event) => dispatch({ type: 'progress', event }));
-    return () => { off?.(); };
+    return () => {
+      off?.();
+    };
   }, [active]);
 
   const prefill = async (targets: ApplyTarget[]) => {
@@ -73,7 +75,11 @@ export function useApplyRunner({ profile, onLog, onOpenUpgrade, onUpdateProfile,
     // Client-side gate is only a courtesy; the server counts every submission (consume_apply_quota).
     const gate = applyGate(ent.status, ent.entitlements, ent.error ?? undefined);
     if (gate.kind === 'loading' || gate.kind === 'unknown') {
-      toast({ title: 'Could not check your plan', description: 'Applying needs a connection to Nomadic. Check your connection and try again.', tone: 'warning' });
+      toast({
+        title: 'Could not check your plan',
+        description: 'Applying needs a connection to Nomadic. Check your connection and try again.',
+        tone: 'warning',
+      });
       void ent.refresh();
       return;
     }
@@ -82,7 +88,11 @@ export function useApplyRunner({ profile, onLog, onOpenUpgrade, onUpdateProfile,
       return;
     }
     if (gate.kind === 'limit_reached') {
-      toast({ title: 'Daily apply limit reached', description: `Your plan allows ${gate.limit} a day. It resets at midnight.`, tone: 'warning' });
+      toast({
+        title: 'Daily apply limit reached',
+        description: `Your plan allows ${gate.limit} a day. It resets at midnight.`,
+        tone: 'warning',
+      });
       onOpenUpgrade?.('More applications per day');
       return;
     }
@@ -96,7 +106,11 @@ export function useApplyRunner({ profile, onLog, onOpenUpgrade, onUpdateProfile,
     const api = getApi();
     let hasResume = Boolean(profile.resumeFilePath?.trim());
     if (!hasResume) {
-      try { hasResume = ((await api.getResumes?.()) ?? []).length > 0; } catch { /* treated as missing */ }
+      try {
+        hasResume = ((await api.getResumes?.()) ?? []).length > 0;
+      } catch {
+        /* treated as missing */
+      }
     }
     if (!profile.firstName?.trim() || !profile.phone?.trim() || !hasResume) {
       setPending(targets);
@@ -115,7 +129,12 @@ export function useApplyRunner({ profile, onLog, onOpenUpgrade, onUpdateProfile,
       const res = await api.startBatchCoPilot([app.target], { keep: true });
       if (id !== runId.current) return;
       const snapshot = res?.snapshots?.find((s) => s.applyUrl === url);
-      dispatch({ type: 'retryDone', url, snapshot, error: snapshot ? undefined : res?.error || 'This form could not be prepared.' });
+      dispatch({
+        type: 'retryDone',
+        url,
+        snapshot,
+        error: snapshot ? undefined : res?.error || 'This form could not be prepared.',
+      });
     } catch (e) {
       if (id !== runId.current) return;
       dispatch({ type: 'retryDone', url, error: e instanceof Error ? e.message : String(e) });
@@ -127,10 +146,18 @@ export function useApplyRunner({ profile, onLog, onOpenUpgrade, onUpdateProfile,
     runId.current++;
     dispatch({ type: 'cancel' });
     setOpen(false);
-    try { await getApi().cancelAutonomousApply?.(); } catch { /* best effort */ }
+    try {
+      await getApi().cancelAutonomousApply?.();
+    } catch {
+      /* best effort */
+    }
     onLog('[Apply] Run cancelled by you');
     if (stage === 'submitting') {
-      toast({ title: 'Stopped', description: 'Applications not yet sent were not submitted. Any already sent cannot be withdrawn here.', tone: 'warning' });
+      toast({
+        title: 'Stopped',
+        description: 'Applications not yet sent were not submitted. Any already sent cannot be withdrawn here.',
+        tone: 'warning',
+      });
     } else {
       toast({ title: 'Apply cancelled', description: 'Nothing was submitted.', tone: 'neutral' });
     }
@@ -158,7 +185,7 @@ export function useApplyRunner({ profile, onLog, onOpenUpgrade, onUpdateProfile,
         title: applied ? `Submitted ${applied} application${applied === 1 ? '' : 's'}` : 'Nothing was submitted',
         description: res.limitReached
           ? `Daily apply limit reached. ${res.failed ?? 0} not sent; they stay in your list for tomorrow or after an upgrade.`
-          : res.error ?? (res.failed ? `${res.failed} could not be sent. See the run for details.` : undefined),
+          : (res.error ?? (res.failed ? `${res.failed} could not be sent. See the run for details.` : undefined)),
         tone: res.failed || !applied ? 'warning' : 'success',
       });
       if (res.limitReached) onOpenUpgrade?.('More applications per day');
@@ -182,7 +209,10 @@ export function useApplyRunner({ profile, onLog, onOpenUpgrade, onUpdateProfile,
         onSubmit={() => void submit()}
         onCancel={() => void cancel()}
         onClose={() => setOpen(false)}
-        quotaNote={appliesLeftLabel(ent.entitlements) ?? (ent.status === 'unknown' ? 'Could not check your apply limit' : undefined)}
+        quotaNote={
+          appliesLeftLabel(ent.entitlements) ??
+          (ent.status === 'unknown' ? 'Could not check your apply limit' : undefined)
+        }
       />
       <CompleteProfileModal
         isOpen={Boolean(pending)}

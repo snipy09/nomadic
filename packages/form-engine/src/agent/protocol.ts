@@ -32,7 +32,10 @@ export interface VerifyItem {
 }
 
 export interface AgentCommands {
-  ping: { args: Record<string, never>; result: { url: string; readyState: DocumentReadyState; top: boolean; version: number } };
+  ping: {
+    args: Record<string, never>;
+    result: { url: string; readyState: DocumentReadyState; top: boolean; version: number };
+  };
   scan: { args: { includeHidden?: boolean }; result: RawField[] };
   read: { args: { field: FormField }; result: string };
   write: { args: { field: FormField; answer: Answered; file?: AgentFile }; result: WriteResult };

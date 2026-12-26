@@ -20,7 +20,10 @@ export function buildMailto(input: FeedbackInput, diagnostics: string | null, ap
   let body = input.message.trim();
   if (diagnostics) {
     const room = Math.max(0, MAILTO_BODY_MAX - body.length - 80);
-    const diag = diagnostics.length > room ? `${diagnostics.slice(0, room)}\n[diagnostics shortened; the full text is on your clipboard]` : diagnostics;
+    const diag =
+      diagnostics.length > room
+        ? `${diagnostics.slice(0, room)}\n[diagnostics shortened; the full text is on your clipboard]`
+        : diagnostics;
     body += `\n\n---\n${diag}`;
   }
   return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -40,7 +43,9 @@ export async function sendFeedback(input: FeedbackInput): Promise<FeedbackResult
           source: 'nomadic-feedback-form',
           tags: { kind: input.kind },
         },
-        diagnostics ? { attachments: [{ filename: 'diagnostics.txt', data: diagnostics, contentType: 'text/plain' }] } : undefined
+        diagnostics
+          ? { attachments: [{ filename: 'diagnostics.txt', data: diagnostics, contentType: 'text/plain' }] }
+          : undefined
       );
       log(`[Feedback] ${input.kind} sent with crash reporting.`);
       return { success: true, via: 'sentry', note: 'Sent. Thank you.' };

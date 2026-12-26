@@ -66,15 +66,7 @@ export interface RunState {
 }
 
 export type AppStatus =
-  | 'queued'
-  | 'filling'
-  | 'ready'
-  | 'needs_you'
-  | 'failed'
-  | 'skipped'
-  | 'submitting'
-  | 'submitted'
-  | 'not_submitted';
+  'queued' | 'filling' | 'ready' | 'needs_you' | 'failed' | 'skipped' | 'submitting' | 'submitted' | 'not_submitted';
 
 export type RunAction =
   | { type: 'start'; targets: ApplyTarget[] }
@@ -131,14 +123,31 @@ function applyProgress(a: RunApp, ev: AutoApplyProgressEvent): RunApp {
   if (a.phase === 'submitting') return { ...a, activity: se?.message ?? a.activity };
   if (a.phase !== 'queued' && a.phase !== 'filling') return a;
   const next: RunApp = { ...a, phase: 'filling', activity: se?.message ?? a.activity };
-  next.waitingOnUser = se?.phase === 'user_input_required' && !se.formEvent ? se.actionRequired || se.message : undefined;
+  next.waitingOnUser =
+    se?.phase === 'user_input_required' && !se.formEvent ? se.actionRequired || se.message : undefined;
   const fe = se?.formEvent;
   if (fe?.type === 'field_filled') {
-    next.live = upsertLive(a.live, { key: fe.fieldId, label: fe.label, state: 'filled', value: fe.value, source: fe.source });
+    next.live = upsertLive(a.live, {
+      key: fe.fieldId,
+      label: fe.label,
+      state: 'filled',
+      value: fe.value,
+      source: fe.source,
+    });
   } else if (fe?.type === 'needs_user' && fe.label) {
-    next.live = upsertLive(a.live, { key: fe.fieldId ?? fe.label, label: fe.label, state: 'needs_user', message: fe.reason });
+    next.live = upsertLive(a.live, {
+      key: fe.fieldId ?? fe.label,
+      label: fe.label,
+      state: 'needs_user',
+      message: fe.reason,
+    });
   } else if (fe?.type === 'error' && fe.label) {
-    next.live = upsertLive(a.live, { key: fe.fieldId ?? fe.label, label: fe.label, state: 'error', message: fe.message });
+    next.live = upsertLive(a.live, {
+      key: fe.fieldId ?? fe.label,
+      label: fe.label,
+      state: 'error',
+      message: fe.message,
+    });
   }
   return next;
 }
@@ -159,7 +168,9 @@ export function runReducer(state: RunState, action: RunAction): RunState {
         const snap = byUrl.get(a.url);
         if (snap) return withSnapshot(a, snap);
         if (a.snapshot) return a;
-        const error = action.cancelled ? 'Stopped before this form was finished. Nothing was submitted.' : action.error || 'This form could not be prepared.';
+        const error = action.cancelled
+          ? 'Stopped before this form was finished. Nothing was submitted.'
+          : action.error || 'This form could not be prepared.';
         return { ...a, phase: 'filled' as const, error, waitingOnUser: undefined };
       });
       return { stage: 'review', apps };
@@ -168,7 +179,9 @@ export function runReducer(state: RunState, action: RunAction): RunState {
       return updateApp(state, action.url, (a) => ({ ...newApp(a.target), phase: 'filling' }));
     case 'retryDone':
       return updateApp(state, action.url, (a) =>
-        action.snapshot ? withSnapshot(a, action.snapshot) : { ...a, phase: 'filled', error: action.error || 'This form could not be prepared.' }
+        action.snapshot
+          ? withSnapshot(a, action.snapshot)
+          : { ...a, phase: 'filled', error: action.error || 'This form could not be prepared.' }
       );
     case 'edit':
       if (state.stage !== 'review') return state;
@@ -181,23 +194,35 @@ export function runReducer(state: RunState, action: RunAction): RunState {
       return updateApp(state, action.url, (a) => ({ ...a, approved: action.approved && appStatus(a) === 'ready' }));
     case 'skip':
       if (state.stage !== 'review') return state;
-      return updateApp(state, action.url, (a) => ({ ...a, skipped: action.skipped, approved: action.skipped ? false : a.approved }));
+      return updateApp(state, action.url, (a) => ({
+        ...a,
+        skipped: action.skipped,
+        approved: action.skipped ? false : a.approved,
+      }));
     case 'submitStart': {
       if (!canSubmit(state)) return state;
       const ids = new Set(action.ids);
       return {
         stage: 'submitting',
-        apps: state.apps.map((a) => (a.snapshot && ids.has(a.snapshot.id) ? { ...a, phase: 'submitting' as const, activity: 'Waiting to submit' } : a)),
+        apps: state.apps.map((a) =>
+          a.snapshot && ids.has(a.snapshot.id)
+            ? { ...a, phase: 'submitting' as const, activity: 'Waiting to submit' }
+            : a
+        ),
       };
     }
     case 'submitDone': {
       if (state.stage !== 'submitting') return state;
       const byId = new Map((action.result.results ?? []).map((r) => [r.id, r]));
-      const fallback = action.result.success ? 'No result was reported for this application.' : action.result.error || 'Submission failed.';
+      const fallback = action.result.success
+        ? 'No result was reported for this application.'
+        : action.result.error || 'Submission failed.';
       const apps = state.apps.map((a) => {
         if (a.phase !== 'submitting' || !a.snapshot) return a;
         const r = byId.get(a.snapshot.id);
-        const result: SubmitOutcome = r ? { submitted: r.submitted, confirmed: r.confirmed, error: r.error } : { submitted: false, confirmed: false, error: fallback };
+        const result: SubmitOutcome = r
+          ? { submitted: r.submitted, confirmed: r.confirmed, error: r.error }
+          : { submitted: false, confirmed: false, error: fallback };
         return { ...a, phase: 'done' as const, result };
       });
       return { stage: 'done', apps };
@@ -282,11 +307,14 @@ export function finishedCount(state: RunState): number {
 /** The application to show when the candidate has not picked one: the form being filled, then the first that needs them. */
 export function focusApp(state: RunState): RunApp | undefined {
   const { apps } = state;
-  if (state.stage === 'filling') return apps.find((a) => a.phase === 'filling') ?? apps.find((a) => a.phase === 'queued') ?? apps[apps.length - 1];
+  if (state.stage === 'filling')
+    return apps.find((a) => a.phase === 'filling') ?? apps.find((a) => a.phase === 'queued') ?? apps[apps.length - 1];
   if (state.stage === 'review') {
-    return apps.find((a) => !a.approved && !a.skipped && appStatus(a) === 'needs_you')
-      ?? apps.find((a) => !a.approved && !a.skipped && appStatus(a) === 'ready')
-      ?? apps[0];
+    return (
+      apps.find((a) => !a.approved && !a.skipped && appStatus(a) === 'needs_you') ??
+      apps.find((a) => !a.approved && !a.skipped && appStatus(a) === 'ready') ??
+      apps[0]
+    );
   }
   return apps[0];
 }
@@ -304,12 +332,25 @@ export function runStep(stage: RunStage): number {
 }
 
 export function countByStatus(state: RunState): Record<AppStatus, number> {
-  const counts = { queued: 0, filling: 0, ready: 0, needs_you: 0, failed: 0, skipped: 0, submitting: 0, submitted: 0, not_submitted: 0 } as Record<AppStatus, number>;
+  const counts = {
+    queued: 0,
+    filling: 0,
+    ready: 0,
+    needs_you: 0,
+    failed: 0,
+    skipped: 0,
+    submitting: 0,
+    submitted: 0,
+    not_submitted: 0,
+  } as Record<AppStatus, number>;
   for (const a of state.apps) counts[appStatus(a)]++;
   return counts;
 }
 
-export const STATUS_META: Record<AppStatus, { label: string; tone: 'neutral' | 'accent' | 'success' | 'warning' | 'danger' }> = {
+export const STATUS_META: Record<
+  AppStatus,
+  { label: string; tone: 'neutral' | 'accent' | 'success' | 'warning' | 'danger' }
+> = {
   queued: { label: 'Queued', tone: 'neutral' },
   filling: { label: 'Filling', tone: 'accent' },
   ready: { label: 'Ready for review', tone: 'success' },
@@ -337,7 +378,8 @@ export function attentionMessage(app: RunApp): string | null {
   const s = app.snapshot;
   if (!s) return app.error ?? null;
   if (s.status === 'failed') return s.errorMessage || app.error || 'This form could not be filled.';
-  if (s.walls.length) return `The portal asks you to ${s.walls.map((w) => WALL_TEXT[w]).join(' and ')} in the browser window. Do that, then retry.`;
+  if (s.walls.length)
+    return `The portal asks you to ${s.walls.map((w) => WALL_TEXT[w]).join(' and ')} in the browser window. Do that, then retry.`;
   if (!s.submittable) return s.errorMessage || 'This form is no longer open. Retry to fill it again.';
   const n = unresolvedFields(app).length;
   if (n) return `${n} required ${n === 1 ? 'field needs' : 'fields need'} your answer.`;

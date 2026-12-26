@@ -14,8 +14,17 @@ import { createUpiOrder, listUpiOrders, submitUpiUtr, upiIntentUrl } from '../se
 
 const SESSION = { p_user_id: 'u-1', p_session_token: 'tok', p_device_fingerprint: 'fp' };
 const row = (over: Record<string, unknown> = {}) => ({
-  order_id: 'o-1', plan: 'pro', amount_inr: '249.00', reference: 'NMD-7K3Q9X', utr: null, status: 'awaiting_payment',
-  created_at: '2026-10-17T10:00:00Z', submitted_at: null, reviewed_at: null, review_note: null, ...over,
+  order_id: 'o-1',
+  plan: 'pro',
+  amount_inr: '249.00',
+  reference: 'NMD-7K3Q9X',
+  utr: null,
+  status: 'awaiting_payment',
+  created_at: '2026-10-17T10:00:00Z',
+  submitted_at: null,
+  reviewed_at: null,
+  review_note: null,
+  ...over,
 });
 
 beforeEach(() => {
@@ -36,19 +45,31 @@ describe('UPI payments', () => {
     expect(h.rpc).toHaveBeenCalledWith('billing_upi_create_order', { ...SESSION, p_plan: 'pro' });
     expect(res).toMatchObject({
       success: true,
-      payment: { vpa: 'shop@okbank', payeeName: 'Nomadic', order: { orderId: 'o-1', amountInr: 249, reference: 'NMD-7K3Q9X', status: 'awaiting_payment' } },
+      payment: {
+        vpa: 'shop@okbank',
+        payeeName: 'Nomadic',
+        order: { orderId: 'o-1', amountInr: 249, reference: 'NMD-7K3Q9X', status: 'awaiting_payment' },
+      },
     });
     if (res.success) expect(res.payment.intentUrl).toContain('am=249.00');
   });
 
   it('sends a coupon code upper-cased and maps the discounted order', async () => {
     h.rpc.mockResolvedValue({
-      data: { ok: true, ...row({ amount_inr: 1, coupon_applied: true, list_price_inr: 249 }), vpa: 'shop@okbank', payee_name: 'Nomadic' },
+      data: {
+        ok: true,
+        ...row({ amount_inr: 1, coupon_applied: true, list_price_inr: 249 }),
+        vpa: 'shop@okbank',
+        payee_name: 'Nomadic',
+      },
       error: null,
     });
     const res = await createUpiOrder('pro', ' ab cd ');
     expect(h.rpc).toHaveBeenCalledWith('billing_upi_create_order', { ...SESSION, p_plan: 'pro', p_coupon: 'ABCD' });
-    expect(res).toMatchObject({ success: true, payment: { order: { amountInr: 1, couponApplied: true, listPriceInr: 249 } } });
+    expect(res).toMatchObject({
+      success: true,
+      payment: { order: { amountInr: 1, couponApplied: true, listPriceInr: 249 } },
+    });
     if (res.success) expect(res.payment.intentUrl).toContain('am=1.00');
   });
 
@@ -78,15 +99,25 @@ describe('UPI payments', () => {
     expect(h.rpc).not.toHaveBeenCalled();
     h.rpc.mockResolvedValue({ data: { ok: true }, error: null });
     expect(await submitUpiUtr('o-1', '4123 4567 8901')).toEqual({ success: true });
-    expect(h.rpc).toHaveBeenCalledWith('billing_upi_submit_utr', { ...SESSION, p_order_id: 'o-1', p_utr: '412345678901' });
+    expect(h.rpc).toHaveBeenCalledWith('billing_upi_submit_utr', {
+      ...SESSION,
+      p_order_id: 'o-1',
+      p_utr: '412345678901',
+    });
     h.rpc.mockResolvedValue({ data: { ok: false, error: 'utr_used' }, error: null });
     expect(await submitUpiUtr('o-2', '412345678901')).toMatchObject({ success: false, code: 'utr_used' });
   });
 
   it('lists orders and drops cached entitlements once one is approved', async () => {
-    h.rpc.mockResolvedValue({ data: { ok: true, orders: [row({ status: 'submitted', utr: '412345678901' })] }, error: null });
+    h.rpc.mockResolvedValue({
+      data: { ok: true, orders: [row({ status: 'submitted', utr: '412345678901' })] },
+      error: null,
+    });
     const res = await listUpiOrders();
-    expect(res).toMatchObject({ success: true, orders: [{ orderId: 'o-1', status: 'submitted', utr: '412345678901' }] });
+    expect(res).toMatchObject({
+      success: true,
+      orders: [{ orderId: 'o-1', status: 'submitted', utr: '412345678901' }],
+    });
     expect(h.invalidate).not.toHaveBeenCalled();
     h.rpc.mockResolvedValue({ data: { ok: true, orders: [row({ status: 'approved' }), { bad: true }] }, error: null });
     const res2 = await listUpiOrders();

@@ -231,7 +231,10 @@ export function packTasks(input: PackInput): PackResult {
   }
   const packed = new Map<Stream, number>(Object.entries(input.packedBefore ?? {}) as Array<[Stream, number]>);
   // Shares are normalised over the streams this plan has work in (pending or already placed).
-  const planStreams = new Set<Stream>([...queues.keys(), ...[...packed.entries()].filter(([, v]) => v > 0).map(([s]) => s)]);
+  const planStreams = new Set<Stream>([
+    ...queues.keys(),
+    ...[...packed.entries()].filter(([, v]) => v > 0).map(([s]) => s),
+  ]);
   const shareTotal = [...planStreams].reduce((n, s) => n + Math.max(0, input.shares[s] ?? 0), 0);
   const share = (s: Stream) =>
     shareTotal > 0 ? Math.max(0, input.shares[s] ?? 0) / shareTotal : 1 / Math.max(1, planStreams.size);
@@ -252,7 +255,9 @@ export function packTasks(input: PackInput): PackResult {
         // Deficit against where the plan should stand at the end of this day; larger shares win ties.
         .sort(
           (a, b) =>
-            share(b) * (packedTotal + avail) - (packed.get(b) ?? 0) - (share(a) * (packedTotal + avail) - (packed.get(a) ?? 0)) ||
+            share(b) * (packedTotal + avail) -
+              (packed.get(b) ?? 0) -
+              (share(a) * (packedTotal + avail) - (packed.get(a) ?? 0)) ||
             share(b) - share(a) ||
             a.localeCompare(b)
         );
@@ -293,7 +298,9 @@ export function packTasks(input: PackInput): PackResult {
 // ── Fitting a roadmap ───────────────────────────────────────────────────────
 
 export function roadmapHasDsa(roadmap: Pick<Roadmap, 'modules'>, index: CatalogIndex): boolean {
-  return roadmap.modules.some((m) => (m.custom ? m.custom.stream === 'dsa' : index.modules.get(m.module_id)?.stream === 'dsa'));
+  return roadmap.modules.some((m) =>
+    m.custom ? m.custom.stream === 'dsa' : index.modules.get(m.module_id)?.stream === 'dsa'
+  );
 }
 
 /** Packable minutes of a calendar (no buffers). */
@@ -314,11 +321,7 @@ export interface FitResult {
  * the later modules first, then lowers emphasis (deep → standard → light) from
  * the last modules, then leaves what still does not fit out as `no_time`.
  */
-export function fitRoadmap(
-  roadmap: Roadmap,
-  index: CatalogIndex,
-  opts: { pace?: number; now?: Date } = {}
-): FitResult {
+export function fitRoadmap(roadmap: Roadmap, index: CatalogIndex, opts: { pace?: number; now?: Date } = {}): FitResult {
   const pace = opts.pace ?? 1;
   const days = buildDays(roadmap.intake, { dsa: roadmapHasDsa(roadmap, index) });
   const budget = usableMinutes(days) * FIT_FACTOR;
@@ -364,8 +367,16 @@ export function fitRoadmap(
   const left_out: LeftOut[] = [
     ...original
       .filter((t) => !kept.has(t.id))
-      .map((t) => ({ task_id: t.id, minutes: t.minutes, reason: dropped.has(t.id) ? ('optional' as const) : ('emphasis' as const) })),
-    ...overflow.map((p) => ({ task_id: p.task.id, minutes: Math.max(1, Math.round(p.remaining / pace)), reason: 'no_time' as const })),
+      .map((t) => ({
+        task_id: t.id,
+        minutes: t.minutes,
+        reason: dropped.has(t.id) ? ('optional' as const) : ('emphasis' as const),
+      })),
+    ...overflow.map((p) => ({
+      task_id: p.task.id,
+      minutes: Math.max(1, Math.round(p.remaining / pace)),
+      reason: 'no_time' as const,
+    })),
   ];
   const schedule: Schedule = {
     roadmap_id: current.id,
@@ -426,9 +437,7 @@ export function replan(input: {
   const { schedule, roadmap, index, done, today } = input;
   const pace = input.pace ?? schedule.pace_factor ?? 1;
   const isDone = (e: ScheduleEntry) => done.has(entryKey(e)) || done.has(e.task_id);
-  const past = schedule.days
-    .filter((d) => d.date < today)
-    .map((d) => ({ ...d, tasks: d.tasks.filter(isDone) }));
+  const past = schedule.days.filter((d) => d.date < today).map((d) => ({ ...d, tasks: d.tasks.filter(isDone) }));
 
   const intakeDays = buildDays(roadmap.intake, { dsa: roadmapHasDsa(roadmap, index) });
   let future: ScheduleDay[];
@@ -451,7 +460,8 @@ export function replan(input: {
   const all = expandRoadmap(roadmap, index);
   // A split task is done when every one of its entries is done.
   const entriesOf = new Map<string, ScheduleEntry[]>();
-  for (const d of schedule.days) for (const e of d.tasks) entriesOf.set(e.task_id, [...(entriesOf.get(e.task_id) ?? []), e]);
+  for (const d of schedule.days)
+    for (const e of d.tasks) entriesOf.set(e.task_id, [...(entriesOf.get(e.task_id) ?? []), e]);
   for (const [id, es] of entriesOf) if (es.length > 1 && es.every(isDone)) doneTasks.add(id);
   const pending = all.filter((t) => !doneTasks.has(t.id) && !done.has(t.id) && !dropped.has(t.id));
   const doneSpecial = new Set([...done].filter(isSpecialTask));
@@ -485,7 +495,11 @@ export function replan(input: {
 
   const left_out: LeftOut[] = [
     ...schedule.left_out.filter((l) => l.reason !== 'no_time'),
-    ...result.overflow.map((p) => ({ task_id: p.task.id, minutes: Math.max(1, Math.round(p.remaining / pace)), reason: 'no_time' as const })),
+    ...result.overflow.map((p) => ({
+      task_id: p.task.id,
+      minutes: Math.max(1, Math.round(p.remaining / pace)),
+      reason: 'no_time' as const,
+    })),
   ];
   const next: Schedule = {
     ...schedule,
@@ -522,7 +536,11 @@ export function shortfallOptions(
     }
   }
   const weekends = days.filter(
-    (d) => d.date >= today && isWeekend(d.date) && intake.study_days.includes(dayOfWeek(d.date)) && !intake.blackouts.includes(d.date)
+    (d) =>
+      d.date >= today &&
+      isWeekend(d.date) &&
+      intake.study_days.includes(dayOfWeek(d.date)) &&
+      !intake.blackouts.includes(d.date)
   ).length;
   let weekend_minutes: number | null = null;
   if (weekends > 0) {

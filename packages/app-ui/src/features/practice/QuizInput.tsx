@@ -33,14 +33,18 @@ export function QuizInput({ item, answer, onChange, disabled }: QuizInputProps) 
     if (item.correct.length > 1) {
       return (
         <fieldset className="flex flex-col gap-2" aria-describedby={labelId}>
-          <legend id={labelId} className="mb-1 text-caption text-fg-muted">Select all that apply.</legend>
+          <legend id={labelId} className="mb-1 text-caption text-fg-muted">
+            Select all that apply.
+          </legend>
           {item.options.map((opt, i) => (
             <Checkbox
               key={i}
               label={opt}
               disabled={disabled}
               checked={selected.includes(i)}
-              onCheckedChange={(v) => onChange(v === true ? [...selected, i].sort((a, b) => a - b) : selected.filter((x) => x !== i))}
+              onCheckedChange={(v) =>
+                onChange(v === true ? [...selected, i].sort((a, b) => a - b) : selected.filter((x) => x !== i))
+              }
             />
           ))}
         </fieldset>
@@ -84,11 +88,30 @@ export function QuizInput({ item, answer, onChange, disabled }: QuizInputProps) 
   return (
     <ol className="flex flex-col gap-1.5" aria-label="Steps in order">
       {order.map((step, i) => (
-        <li key={step} className="flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-1.5 text-body text-fg">
+        <li
+          key={step}
+          className="flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-1.5 text-body text-fg"
+        >
           <span className="w-5 text-caption tabular-nums text-fg-subtle">{i + 1}.</span>
           <span className="flex-1">{step}</span>
-          <IconButton label={`Move "${step}" up`} icon={<ArrowUp />} size="sm" variant="ghost" tooltip={false} disabled={disabled || i === 0} onClick={() => move(i, i - 1)} />
-          <IconButton label={`Move "${step}" down`} icon={<ArrowDown />} size="sm" variant="ghost" tooltip={false} disabled={disabled || i === order.length - 1} onClick={() => move(i, i + 1)} />
+          <IconButton
+            label={`Move "${step}" up`}
+            icon={<ArrowUp />}
+            size="sm"
+            variant="ghost"
+            tooltip={false}
+            disabled={disabled || i === 0}
+            onClick={() => move(i, i - 1)}
+          />
+          <IconButton
+            label={`Move "${step}" down`}
+            icon={<ArrowDown />}
+            size="sm"
+            variant="ghost"
+            tooltip={false}
+            disabled={disabled || i === order.length - 1}
+            onClick={() => move(i, i + 1)}
+          />
         </li>
       ))}
     </ol>

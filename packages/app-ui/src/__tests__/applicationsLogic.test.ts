@@ -1,20 +1,69 @@
 import { describe, expect, it } from 'vitest';
 import type { Application } from '../types';
 import {
-  DEFAULT_FILTERS, MOVE_OPTIONS, STAGES, filterApplications, groupByStage, historyNewestFirst, isFiltered, lastActivity,
-  modesPresent, parseTimestamp, postingUrl, sortApplications, stageCounts, stageOf, statusLabel, validateDraft, withStatus,
+  DEFAULT_FILTERS,
+  MOVE_OPTIONS,
+  STAGES,
+  filterApplications,
+  groupByStage,
+  historyNewestFirst,
+  isFiltered,
+  lastActivity,
+  modesPresent,
+  parseTimestamp,
+  postingUrl,
+  sortApplications,
+  stageCounts,
+  stageOf,
+  statusLabel,
+  validateDraft,
+  withStatus,
 } from '../features/applications/applicationsLogic';
 
 const app = (over: Partial<Application>): Application => ({
-  id: 1, company: 'Acme', title: 'Frontend Developer', apply_url: 'https://acme.co/1', status: 'applied', mode: 'manual',
-  applied_at: '2026-10-01T10:00:00.000Z', ...over,
+  id: 1,
+  company: 'Acme',
+  title: 'Frontend Developer',
+  apply_url: 'https://acme.co/1',
+  status: 'applied',
+  mode: 'manual',
+  applied_at: '2026-10-01T10:00:00.000Z',
+  ...over,
 });
 
 const apps: Application[] = [
-  app({ id: 1, company: 'Acme', title: 'Frontend Developer', status: 'applied', applied_at: '2026-10-01T10:00:00.000Z' }),
-  app({ id: 2, company: 'beta labs', title: 'Data Analyst', status: 'interviewing', mode: 'autonomous', applied_at: '2026-09-20 08:00:00', notes: 'Round 2 with Priya' }),
-  app({ id: 3, company: 'Gamma', title: 'SDE Intern', status: 'captcha_blocked', mode: 'autonomous', applied_at: '2026-09-25T10:00:00.000Z' }),
-  app({ id: 4, company: 'Delta', title: 'Backend Engineer', status: 'offered', applied_at: '2026-09-10T10:00:00.000Z', updated_at: '2026-10-02T09:00:00.000Z' }),
+  app({
+    id: 1,
+    company: 'Acme',
+    title: 'Frontend Developer',
+    status: 'applied',
+    applied_at: '2026-10-01T10:00:00.000Z',
+  }),
+  app({
+    id: 2,
+    company: 'beta labs',
+    title: 'Data Analyst',
+    status: 'interviewing',
+    mode: 'autonomous',
+    applied_at: '2026-09-20 08:00:00',
+    notes: 'Round 2 with Priya',
+  }),
+  app({
+    id: 3,
+    company: 'Gamma',
+    title: 'SDE Intern',
+    status: 'captcha_blocked',
+    mode: 'autonomous',
+    applied_at: '2026-09-25T10:00:00.000Z',
+  }),
+  app({
+    id: 4,
+    company: 'Delta',
+    title: 'Backend Engineer',
+    status: 'offered',
+    applied_at: '2026-09-10T10:00:00.000Z',
+    updated_at: '2026-10-02T09:00:00.000Z',
+  }),
   app({ id: 5, company: 'Epsilon', title: 'QA', status: 'rejected', applied_at: '2026-09-01T10:00:00.000Z' }),
 ];
 
@@ -24,7 +73,12 @@ describe('status mapping', () => {
     expect(stageOf('interviewing')).toBe('interviewing');
     expect(['offered', 'accepted'].map(stageOf)).toEqual(['offer', 'offer']);
     expect(['rejected', 'withdrawn', 'archived'].map(stageOf)).toEqual(['closed', 'closed', 'closed']);
-    expect(['failed', 'captcha_blocked', 'requires_login', 'prefilled'].map(stageOf)).toEqual(['attention', 'attention', 'attention', 'attention']);
+    expect(['failed', 'captcha_blocked', 'requires_login', 'prefilled'].map(stageOf)).toEqual([
+      'attention',
+      'attention',
+      'attention',
+      'attention',
+    ]);
     expect(stageOf(undefined)).toBe('applied');
   });
 
@@ -72,7 +126,13 @@ describe('sorting', () => {
   it('sorts by applied date, last activity or company', () => {
     expect(sortApplications(apps, 'recent').map((a) => a.id)).toEqual([1, 3, 2, 4, 5]);
     expect(sortApplications(apps, 'activity').map((a) => a.id)).toEqual([4, 1, 3, 2, 5]);
-    expect(sortApplications(apps, 'company').map((a) => a.company)).toEqual(['Acme', 'beta labs', 'Delta', 'Epsilon', 'Gamma']);
+    expect(sortApplications(apps, 'company').map((a) => a.company)).toEqual([
+      'Acme',
+      'beta labs',
+      'Delta',
+      'Epsilon',
+      'Gamma',
+    ]);
     expect(apps[0].id).toBe(1); // input not mutated
   });
 });
@@ -81,7 +141,9 @@ describe('time and links', () => {
   it('parses SQLite timestamps as UTC', () => {
     expect(parseTimestamp('2026-09-20 08:00:00')).toBe(Date.parse('2026-09-20T08:00:00Z'));
     expect(Number.isNaN(parseTimestamp('soon'))).toBe(true);
-    expect(lastActivity(app({ applied_at: 'bad', history: [{ status: 'applied', changed_at: '2026-10-03T00:00:00Z' }] }))).toBe(Date.parse('2026-10-03T00:00:00Z'));
+    expect(
+      lastActivity(app({ applied_at: 'bad', history: [{ status: 'applied', changed_at: '2026-10-03T00:00:00Z' }] }))
+    ).toBe(Date.parse('2026-10-03T00:00:00Z'));
   });
 
   it('only links real http(s) postings', () => {
@@ -114,7 +176,17 @@ describe('updates', () => {
 });
 
 describe('follow-ups', () => {
-  const app = (over: Record<string, unknown>) => ({ id: 1, company: 'A', title: 'T', apply_url: 'u', status: 'applied', mode: 'manual', applied_at: '', ...over }) as any;
+  const app = (over: Record<string, unknown>) =>
+    ({
+      id: 1,
+      company: 'A',
+      title: 'T',
+      apply_url: 'u',
+      status: 'applied',
+      mode: 'manual',
+      applied_at: '',
+      ...over,
+    }) as any;
   it('classifies overdue, today and upcoming; closed applications have none', async () => {
     const { followUpState } = await import('../features/applications/applicationsLogic');
     expect(followUpState(app({ follow_up_at: '2026-10-01' }), '2026-10-04')).toBe('overdue');
@@ -126,7 +198,11 @@ describe('follow-ups', () => {
 
   it('due list is today or earlier, oldest first', async () => {
     const { dueFollowUps } = await import('../features/applications/applicationsLogic');
-    const list = [app({ id: 1, follow_up_at: '2026-10-04' }), app({ id: 2, follow_up_at: '2026-09-30' }), app({ id: 3, follow_up_at: '2026-10-05' })];
+    const list = [
+      app({ id: 1, follow_up_at: '2026-10-04' }),
+      app({ id: 2, follow_up_at: '2026-09-30' }),
+      app({ id: 3, follow_up_at: '2026-10-05' }),
+    ];
     expect(dueFollowUps(list, '2026-10-04').map((a) => a.id)).toEqual([2, 1]);
   });
 

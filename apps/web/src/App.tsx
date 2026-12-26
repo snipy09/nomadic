@@ -55,7 +55,7 @@ function App({ initialPath }: AppProps) {
     };
     if ('startViewTransition' in document && !prefersReducedMotion()) {
       (document as Document & { startViewTransition: (cb: () => void) => unknown }).startViewTransition(() =>
-        flushSync(apply),
+        flushSync(apply)
       );
     } else {
       apply();

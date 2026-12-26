@@ -85,7 +85,7 @@ describe('computeJobHash', () => {
     const inputs = [
       { company: 'Google', title: 'Software Engineer', url: 'https://careers.google.com/jobs/123' },
       { company: 'Microsoft', title: 'Principal Engineer', url: 'https://careers.microsoft.com/jobs/456' },
-      { company: 'Amazon', title: 'SDE II', url: 'https://amazon.jobs/en/jobs/789' }
+      { company: 'Amazon', title: 'SDE II', url: 'https://amazon.jobs/en/jobs/789' },
     ];
 
     for (const input of inputs) {

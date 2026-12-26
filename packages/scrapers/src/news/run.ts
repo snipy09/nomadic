@@ -2,7 +2,16 @@ import { z } from 'zod';
 import { BlockedByRobotsError, PoliteFetcher } from '../feed/http.js';
 import { canonicalizeUrl } from '../pipeline/normalize.js';
 import type { FetchLike } from '../sources/ats.js';
-import { NEWS_KINDS, cities, classifyArticle, headcount, matchCompany, period, roles, type NewsKind } from './extract.js';
+import {
+  NEWS_KINDS,
+  cities,
+  classifyArticle,
+  headcount,
+  matchCompany,
+  period,
+  roles,
+  type NewsKind,
+} from './extract.js';
 import { NEWS_FEEDS, type NewsFeed } from './feeds.js';
 import { parseFeed } from './rss.js';
 import { toNewsRow, type NewsStore } from './store.js';
@@ -26,12 +35,21 @@ export const NewsArticleSchema = z.object({
   publishedAt: z.iso.datetime({ offset: true }),
   kind: z.enum(NEWS_KINDS),
   companyName: z.string().max(120).nullable(),
-  companySlug: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/).nullable(),
+  companySlug: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9-]{0,63}$/)
+    .nullable(),
   roles: z.array(z.string().max(60)).max(8),
   headcountText: z.string().max(80).nullable(),
   periodText: z.string().max(80).nullable(),
-  startsOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
-  endsOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+  startsOn: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable(),
+  endsOn: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable(),
   locations: z.array(z.string().max(60)).max(8),
 });
 export type NewsArticle = z.infer<typeof NewsArticleSchema>;
@@ -77,7 +95,11 @@ export interface NewsRunOptions {
   log?: (message: string) => void;
 }
 
-export function articleFrom(feed: NewsFeed, entry: { title: string; link: string; publishedAt: string | null; summary: string }, now: Date): NewsArticle | null {
+export function articleFrom(
+  feed: NewsFeed,
+  entry: { title: string; link: string; publishedAt: string | null; summary: string },
+  now: Date
+): NewsArticle | null {
   const kind = classifyArticle(entry.title, entry.summary);
   if (!kind) return null;
   const company = matchCompany(entry.title, entry.summary);
@@ -115,7 +137,11 @@ export async function runNewsScrape(options: NewsRunOptions): Promise<NewsRunRep
   const oldest = new Date(started.getTime() - maxAge * 86_400_000).toISOString();
   const off = new Set(options.feedsOff ?? []);
   const feeds = (options.feeds ?? NEWS_FEEDS).filter((f) => !off.has(f.id));
-  const http = new PoliteFetcher({ fetchImpl: options.fetchImpl, sleep: options.sleep, minDelayMs: options.minDelayMs });
+  const http = new PoliteFetcher({
+    fetchImpl: options.fetchImpl,
+    sleep: options.sleep,
+    minDelayMs: options.minDelayMs,
+  });
   const fetchFeed = http.asFetch();
   if (options.publish && !options.store) throw new Error('publishing needs a news store');
 
@@ -138,9 +164,22 @@ export async function runNewsScrape(options: NewsRunOptions): Promise<NewsRunRep
   // Different hosts in parallel; PoliteFetcher spaces requests to the same host.
   await Promise.all(
     feeds.map(async (feed) => {
-      const s: NewsFeedStats = { id: feed.id, name: feed.name, ok: true, error: null, blockedByRobots: false, fetched: 0, tooOld: 0, offTopic: 0, kept: 0, staleSince: null };
+      const s: NewsFeedStats = {
+        id: feed.id,
+        name: feed.name,
+        ok: true,
+        error: null,
+        blockedByRobots: false,
+        fetched: 0,
+        tooOld: 0,
+        offTopic: 0,
+        kept: 0,
+        staleSince: null,
+      };
       try {
-        const res = await fetchFeed(feed.url, { headers: { Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml' } });
+        const res = await fetchFeed(feed.url, {
+          headers: { Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml' },
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const entries = parseFeed(await res.text());
         if (!entries.length) throw new Error('no articles in the feed (not RSS/Atom?)');
@@ -157,7 +196,10 @@ export async function runNewsScrape(options: NewsRunOptions): Promise<NewsRunRep
           }
           const parsed = NewsArticleSchema.safeParse(article);
           if (!parsed.success) {
-            if (report.warnings.length < 30) report.warnings.push(`${feed.id}: skipped "${entry.title.slice(0, 60)}": ${parsed.error.issues[0]?.message}`);
+            if (report.warnings.length < 30)
+              report.warnings.push(
+                `${feed.id}: skipped "${entry.title.slice(0, 60)}": ${parsed.error.issues[0]?.message}`
+              );
             continue;
           }
           const urlKey = canonicalizeUrl(article.url);
@@ -172,8 +214,15 @@ export async function runNewsScrape(options: NewsRunOptions): Promise<NewsRunRep
           s.kept++;
         }
         if (s.tooOld === s.fetched) {
-          s.staleSince = entries.map((e) => e.publishedAt ?? '').sort().at(-1)?.slice(0, 10) || null;
-          report.warnings.push(`${feed.id}: STALE, newest item ${s.staleSince ?? 'undated'}; fix its URL in news/feeds.ts or add it to feeds_off`);
+          s.staleSince =
+            entries
+              .map((e) => e.publishedAt ?? '')
+              .sort()
+              .at(-1)
+              ?.slice(0, 10) || null;
+          report.warnings.push(
+            `${feed.id}: STALE, newest item ${s.staleSince ?? 'undated'}; fix its URL in news/feeds.ts or add it to feeds_off`
+          );
         }
       } catch (err) {
         s.ok = false;
@@ -190,7 +239,9 @@ export async function runNewsScrape(options: NewsRunOptions): Promise<NewsRunRep
 
   if (options.publish) {
     report.written = await options.store!.upsertArticles(report.articles.map((a) => toNewsRow(a, startedAt)));
-    report.retired = await options.store!.retireOlderThan(new Date(started.getTime() - (maxAge + 15) * 86_400_000).toISOString());
+    report.retired = await options.store!.retireOlderThan(
+      new Date(started.getTime() - (maxAge + 15) * 86_400_000).toISOString()
+    );
   }
   report.finishedAt = clock().toISOString();
   return report;
@@ -221,7 +272,11 @@ export function formatNewsSummary(report: NewsRunReport): string {
     lines.push('', 'Latest hiring news:');
     for (const a of sample) {
       const facts = articleFacts(a);
-      lines.push(`  ${a.publishedAt.slice(0, 10)}  ${a.companyName ?? '-'} — ${a.title}`, ...(facts ? [`              ${facts}`] : []), `              ${a.url}`);
+      lines.push(
+        `  ${a.publishedAt.slice(0, 10)}  ${a.companyName ?? '-'} — ${a.title}`,
+        ...(facts ? [`              ${facts}`] : []),
+        `              ${a.url}`
+      );
     }
   }
   if (report.warnings.length) lines.push('', 'Warnings:', ...report.warnings.map((w) => `  ${w}`));

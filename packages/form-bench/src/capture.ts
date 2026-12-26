@@ -14,9 +14,19 @@ import path from 'path';
 import { chromium } from 'playwright';
 import { BENCH_ROOT, FIXTURES_DIR } from './fixtures/build.ts';
 
-interface Target { id: string; ats: string; url: string; clickBeforeCapture?: string }
+interface Target {
+  id: string;
+  ats: string;
+  url: string;
+  clickBeforeCapture?: string;
+}
 
-const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')).map(([k, v]) => [k, v ?? 'true']));
+const args = Object.fromEntries(
+  process.argv
+    .slice(2)
+    .map((a) => a.replace(/^--/, '').split('='))
+    .map(([k, v]) => [k, v ?? 'true'])
+);
 
 async function main() {
   const cfg = JSON.parse(fs.readFileSync(path.join(BENCH_ROOT, 'capture-urls.json'), 'utf8')) as { targets: Target[] };
@@ -30,7 +40,10 @@ async function main() {
   for (const t of targets) {
     const dir = path.join(FIXTURES_DIR, t.id);
     fs.mkdirSync(dir, { recursive: true });
-    const context = await browser.newContext({ recordHar: { path: path.join(dir, 'capture.har'), content: 'embed' }, viewport: { width: 1280, height: 900 } });
+    const context = await browser.newContext({
+      recordHar: { path: path.join(dir, 'capture.har'), content: 'embed' },
+      viewport: { width: 1280, height: 900 },
+    });
     await context.addInitScript({ content: 'window.__name = window.__name || ((f) => f);' });
     const page = await context.newPage();
     try {
@@ -47,26 +60,71 @@ async function main() {
       }
       let html = await page.content();
       html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<base\b[^>]*>/gi, '');
-      html = html.replace('<head>', `<head><base href="${new URL(t.url).origin}/"><script src="../_shared/runtime.js"></script>`);
+      html = html.replace(
+        '<head>',
+        `<head><base href="${new URL(t.url).origin}/"><script src="../_shared/runtime.js"></script>`
+      );
       fs.writeFileSync(path.join(dir, 'index.html'), html);
       for (const [name, content] of Object.entries(frameFiles)) fs.writeFileSync(path.join(dir, name), content);
 
-      const controls = await page.evaluate(() => Array.from(document.querySelectorAll('input:not([type=hidden]), textarea, select, [role=combobox], [role=radiogroup], [contenteditable=true]')).map((el) => {
-        const e = el as HTMLInputElement;
-        const label = (e.id && document.querySelector(`label[for="${e.id}"]`)?.textContent) || e.getAttribute('aria-label') || e.closest('label')?.textContent || e.placeholder || e.name || '';
-        return { label: label.replace(/\s+/g, ' ').trim().slice(0, 120), selector: e.id ? `[id="${e.id}"]` : e.name ? `[name="${e.name}"]` : el.tagName.toLowerCase(), type: e.type || el.getAttribute('role') || el.tagName.toLowerCase() };
-      }));
+      const controls = await page.evaluate(() =>
+        Array.from(
+          document.querySelectorAll(
+            'input:not([type=hidden]), textarea, select, [role=combobox], [role=radiogroup], [contenteditable=true]'
+          )
+        ).map((el) => {
+          const e = el as HTMLInputElement;
+          const label =
+            (e.id && document.querySelector(`label[for="${e.id}"]`)?.textContent) ||
+            e.getAttribute('aria-label') ||
+            e.closest('label')?.textContent ||
+            e.placeholder ||
+            e.name ||
+            '';
+          return {
+            label: label.replace(/\s+/g, ' ').trim().slice(0, 120),
+            selector: e.id ? `[id="${e.id}"]` : e.name ? `[name="${e.name}"]` : el.tagName.toLowerCase(),
+            type: e.type || el.getAttribute('role') || el.tagName.toLowerCase(),
+          };
+        })
+      );
       const fields: Record<string, unknown> = {};
       for (const c of controls) {
         if (!c.label || fields[c.label]) continue;
-        const read = c.type === 'select-one' ? 'select' : c.type === 'radio' ? 'radio' : c.type === 'checkbox' ? 'checkbox' : c.type === 'file' ? 'file' : 'value';
+        const read =
+          c.type === 'select-one'
+            ? 'select'
+            : c.type === 'radio'
+              ? 'radio'
+              : c.type === 'checkbox'
+                ? 'checkbox'
+                : c.type === 'file'
+                  ? 'file'
+                  : 'value';
         fields[c.label] = { expected: 'TODO', selector: c.selector, read, category: 'profile' };
       }
       const keyPath = path.join(dir, 'expected.json');
       if (!fs.existsSync(keyPath)) {
-        fs.writeFileSync(keyPath + '.todo', JSON.stringify({ id: t.id, ats: t.ats, title: await page.title(), sourceUrl: t.url, profile: 'sample.json', walls: [], fields }, null, 2) + '\n');
+        fs.writeFileSync(
+          keyPath + '.todo',
+          JSON.stringify(
+            {
+              id: t.id,
+              ats: t.ats,
+              title: await page.title(),
+              sourceUrl: t.url,
+              profile: 'sample.json',
+              walls: [],
+              fields,
+            },
+            null,
+            2
+          ) + '\n'
+        );
       }
-      console.log(`captured ${t.id}: ${controls.length} controls, ${frames.length} frames -> ${path.relative(process.cwd(), dir)} (fill expected.json.todo and rename to expected.json)`);
+      console.log(
+        `captured ${t.id}: ${controls.length} controls, ${frames.length} frames -> ${path.relative(process.cwd(), dir)} (fill expected.json.todo and rename to expected.json)`
+      );
     } catch (err: any) {
       console.error(`failed ${t.id}: ${err?.message || err}`);
     } finally {
@@ -76,4 +134,7 @@ async function main() {
   await browser.close();
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

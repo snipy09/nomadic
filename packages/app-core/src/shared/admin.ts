@@ -24,8 +24,7 @@ export const ADMIN_REASON_MAX = 500;
 
 /** Result of every admin call. `code` is the server's error code (or a client-side one). */
 export type AdminResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; code: string; error: string; currentVersion?: number };
+  { ok: true; data: T } | { ok: false; code: string; error: string; currentVersion?: number };
 
 export interface AdminUserRow {
   id: string;

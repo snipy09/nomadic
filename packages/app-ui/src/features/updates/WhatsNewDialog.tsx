@@ -8,14 +8,23 @@ export const WhatsNewDialog: React.FC = () => {
   const { info, dismiss } = useWhatsNew();
   if (!info) return null;
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) dismiss(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) dismiss();
+      }}
+    >
       <DialogContent
         title={`What's new in ${info.version}`}
         description={info.previousVersion ? `Updated from ${info.previousVersion}.` : undefined}
         footer={
           <>
-            <Button variant="ghost" onClick={() => void getApi().openExternalUrl?.(info.releaseUrl)}>Release page</Button>
-            <Button variant="primary" onClick={dismiss} autoFocus>Got it</Button>
+            <Button variant="ghost" onClick={() => void getApi().openExternalUrl?.(info.releaseUrl)}>
+              Release page
+            </Button>
+            <Button variant="primary" onClick={dismiss} autoFocus>
+              Got it
+            </Button>
           </>
         }
       >

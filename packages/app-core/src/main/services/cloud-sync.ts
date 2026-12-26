@@ -43,7 +43,9 @@ export async function syncPullUserDataToLocalDb(
     if (profile && typeof profile === 'object') {
       const p = profile as Record<string, any>;
       const customAnswersStr = p.custom_answers_json
-        ? (typeof p.custom_answers_json === 'string' ? p.custom_answers_json : JSON.stringify(p.custom_answers_json))
+        ? typeof p.custom_answers_json === 'string'
+          ? p.custom_answers_json
+          : JSON.stringify(p.custom_answers_json)
         : '{}';
       const onboardingInt = p.onboarding_completed ? 1 : 0;
 
@@ -101,7 +103,7 @@ export async function syncPullUserDataToLocalDb(
             String(job.source || 'Cloud Feed'),
             Number(job.score || 100),
             job.description ? String(job.description) : null,
-            String(job.saved_at || new Date().toISOString())
+            String(job.saved_at || new Date().toISOString()),
           ] as any
         );
       }
@@ -119,7 +121,7 @@ export async function syncPullUserDataToLocalDb(
             String(r.target_role || ''),
             String(r.file_path || ''),
             r.is_default ? 1 : 0,
-            String(r.created_at || new Date().toISOString())
+            String(r.created_at || new Date().toISOString()),
           ] as any
         );
       }
@@ -133,29 +135,47 @@ export async function syncPullUserDataToLocalDb(
     persistDb();
     // Uploads use this pull's credentials: the sync session may not be marked active yet.
     for (const job of hiddenBackfill) {
-      syncHideJob(supabase, userId, sessionToken, deviceFingerprint, { apply_url: job.applyUrl, title: job.title, company: job.company })
-        .then((res) => { if (!res.ok) log(`[Cloud Sync] Hidden job not synced: ${res.error ?? 'unknown error'}`); })
+      syncHideJob(supabase, userId, sessionToken, deviceFingerprint, {
+        apply_url: job.applyUrl,
+        title: job.title,
+        company: job.company,
+      })
+        .then((res) => {
+          if (!res.ok) log(`[Cloud Sync] Hidden job not synced: ${res.error ?? 'unknown error'}`);
+        })
         .catch(() => {});
     }
     for (const url of savedBackfill) {
-      const r = db.exec('SELECT title, company, apply_url, location, salary, source, score, description FROM saved_jobs WHERE apply_url = ?', [url]);
+      const r = db.exec(
+        'SELECT title, company, apply_url, location, salary, source, score, description FROM saved_jobs WHERE apply_url = ?',
+        [url]
+      );
       const v = r[0]?.values[0];
       if (!v) continue;
       const job = {
-        title: String(v[0] ?? ''), company: String(v[1] ?? ''), apply_url: String(v[2]),
-        location: v[3] ? String(v[3]) : undefined, salary: v[4] ? String(v[4]) : undefined,
-        source: v[5] ? String(v[5]) : undefined, score: v[6] ? Number(v[6]) : undefined, description: v[7] ? String(v[7]) : undefined,
+        title: String(v[0] ?? ''),
+        company: String(v[1] ?? ''),
+        apply_url: String(v[2]),
+        location: v[3] ? String(v[3]) : undefined,
+        salary: v[4] ? String(v[4]) : undefined,
+        source: v[5] ? String(v[5]) : undefined,
+        score: v[6] ? Number(v[6]) : undefined,
+        description: v[7] ? String(v[7]) : undefined,
       };
       pushSavedJob(userId, sessionToken, deviceFingerprint, job);
     }
     for (const f of followUpBackfill) {
       syncSetApplicationFollowUp(supabase, userId, sessionToken, deviceFingerprint, f.applyUrl, f.followUpAt)
-        .then((res) => { if (!res.ok) log(`[Cloud Sync] Follow-up not synced: ${res.error ?? 'unknown error'}`); })
+        .then((res) => {
+          if (!res.ok) log(`[Cloud Sync] Follow-up not synced: ${res.error ?? 'unknown error'}`);
+        })
         .catch(() => {});
     }
     // Learn progress (goal + events) syncs through its own session-checked RPCs.
     void syncLearning().catch(() => {});
-    log(`[Cloud Sync] Pulled & synchronized profile, applications (${applications?.length || 0}), and saved jobs (${savedJobs?.length || 0}) from Supabase ✓`);
+    log(
+      `[Cloud Sync] Pulled & synchronized profile, applications (${applications?.length || 0}), and saved jobs (${savedJobs?.length || 0}) from Supabase ✓`
+    );
     return true;
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
@@ -206,7 +226,16 @@ function pushSavedJob(
   userId: string,
   sessionToken: string,
   deviceFingerprint: string,
-  job: { title: string; company: string; apply_url: string; location?: string; salary?: string; source?: string; score?: number; description?: string }
+  job: {
+    title: string;
+    company: string;
+    apply_url: string;
+    location?: string;
+    salary?: string;
+    source?: string;
+    score?: number;
+    description?: string;
+  }
 ): void {
   const supabase = getAnonSupabase();
   if (!supabase) return;
@@ -235,13 +264,9 @@ export function removeAndSyncJob(applyUrl: string): void {
   if (active) {
     const supabase = getAnonSupabase();
     if (supabase) {
-      syncRemoveSavedJob(
-        supabase,
-        active.userId,
-        active.sessionToken,
-        active.deviceFingerprint,
-        applyUrl
-      ).catch(() => {});
+      syncRemoveSavedJob(supabase, active.userId, active.sessionToken, active.deviceFingerprint, applyUrl).catch(
+        () => {}
+      );
     }
   }
 }
@@ -260,12 +285,7 @@ export function saveAndSyncResume(resume: {
   db.run(
     `INSERT INTO resumes (name, target_role, file_path, is_default)
      VALUES (?, ?, ?, ?)`,
-    [
-      resume.name,
-      resume.targetRole || '',
-      resume.filePath || '',
-      isDefault,
-    ]
+    [resume.name, resume.targetRole || '', resume.filePath || '', isDefault]
   );
   persistDb();
 
@@ -294,13 +314,7 @@ export function deleteAndSyncResume(id: number): void {
   if (name && active) {
     const supabase = getAnonSupabase();
     if (supabase) {
-      syncDeleteResume(
-        supabase,
-        active.userId,
-        active.sessionToken,
-        active.deviceFingerprint,
-        name
-      ).catch(() => {});
+      syncDeleteResume(supabase, active.userId, active.sessionToken, active.deviceFingerprint, name).catch(() => {});
     }
   }
 }

@@ -22,13 +22,18 @@ export function OutreachComingSoon() {
             <Badge tone="accent">Coming soon</Badge>
           </div>
           <p className="mt-1 max-w-2xl text-body text-fg-muted">
-            Reach the people who can refer you, not only HR. Find who works at a company, write a short note, review it and send it from your own email or LinkedIn.
+            Reach the people who can refer you, not only HR. Find who works at a company, write a short note, review it
+            and send it from your own email or LinkedIn.
           </p>
         </div>
       </header>
 
       <Card>
-        <CardHeader icon={<Mail />} title="Who you can reach" description="Anyone at the company who can refer you or pass your application on." />
+        <CardHeader
+          icon={<Mail />}
+          title="Who you can reach"
+          description="Anyone at the company who can refer you or pass your application on."
+        />
         <CardContent>
           <ul className="grid gap-3 sm:grid-cols-2">
             {PICKABLE_KINDS.filter((k) => k !== 'unknown').map((k) => (
@@ -42,7 +47,11 @@ export function OutreachComingSoon() {
       </Card>
 
       <Card>
-        <CardHeader icon={<CheckCircle2 />} title="How it will work" description="The same rule as Apply: nothing is sent without your review." />
+        <CardHeader
+          icon={<CheckCircle2 />}
+          title="How it will work"
+          description="The same rule as Apply: nothing is sent without your review."
+        />
         <CardContent>
           <ul className="flex flex-col gap-2">
             {RULES.map((r) => (

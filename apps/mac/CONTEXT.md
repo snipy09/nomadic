@@ -11,18 +11,18 @@ steps: `MAC_INSTALL.md`. The site keeps "coming soon" until `MAC_DOWNLOAD.versio
 
 Only what is specific to macOS. Changes here cannot affect the Windows or Android apps.
 
-| File | What it does |
-|---|---|
-| `src/main.ts` | Mac entry: Chromium sandbox on and the GPU used (the Windows GPU workarounds and sandbox fallback do not apply), the app keeps running when the last window closes (Dock click opens a new one), then `startDesktopApp({ id: 'mac', … })`. |
-| `src/menu.ts` | The macOS menu bar (app menu with About/Hide/Quit, Edit for Cmd+C/V, View, Window, Help). Tested in `src/__tests__/menu.test.ts`. |
-| `renderer/` | `index.html`, `main.tsx` (`mountApp()` from `packages/app-ui`), `public/assets`. Mac-only screens go here. |
-| `vite.config.ts` | Shared renderer config with `VITE_PLATFORM=mac` (`IS_MAC` in the UI), dev port 5176. |
-| `build-main.mjs` | Bundles `src/main.ts` + the shared preload. |
-| `package.json` → `build` | electron-builder DMG (`Nomadic-<ver>-mac-<arch>.dmg`, arm64 + x64, ULFO, default layout: app + Applications link; universal builds but hangs at start-up, not shipped), hardened runtime + entitlements only used with a real identity, `afterPack` ad-hoc signing. No update feed (see below). |
-| `build-resources/` | `icon.icns`, `entitlements.mac.plist`, `mac-adhoc-sign.cjs` (ad-hoc signs so Apple Silicon runs it; skips the per-arch temp apps of a universal build; skipped when `CSC_LINK`/`CSC_NAME` is set). |
-| `scripts/release-mac.mjs` | `npm run release:mac`: clean → production build → arm64 + x64 DMGs → validate → SHA256SUMS → print paths. macOS only. |
-| `scripts/validate-mac.mjs` | DMG checks with macOS tools (hdiutil, codesign, lipo, otool, PlistBuddy, spctl, xattr); helpers in `mac-release-lib.mjs` (tested in `src/__tests__/release-lib.test.ts`). |
-| `scripts/smoke-cdp.mjs` | Read-only CDP smoke test used by `build-mac.yml` and `release-mac.yml`. |
+| File                       | What it does                                                                                                                                                                                                                                                                                    |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/main.ts`              | Mac entry: Chromium sandbox on and the GPU used (the Windows GPU workarounds and sandbox fallback do not apply), the app keeps running when the last window closes (Dock click opens a new one), then `startDesktopApp({ id: 'mac', … })`.                                                      |
+| `src/menu.ts`              | The macOS menu bar (app menu with About/Hide/Quit, Edit for Cmd+C/V, View, Window, Help). Tested in `src/__tests__/menu.test.ts`.                                                                                                                                                               |
+| `renderer/`                | `index.html`, `main.tsx` (`mountApp()` from `packages/app-ui`), `public/assets`. Mac-only screens go here.                                                                                                                                                                                      |
+| `vite.config.ts`           | Shared renderer config with `VITE_PLATFORM=mac` (`IS_MAC` in the UI), dev port 5176.                                                                                                                                                                                                            |
+| `build-main.mjs`           | Bundles `src/main.ts` + the shared preload.                                                                                                                                                                                                                                                     |
+| `package.json` → `build`   | electron-builder DMG (`Nomadic-<ver>-mac-<arch>.dmg`, arm64 + x64, ULFO, default layout: app + Applications link; universal builds but hangs at start-up, not shipped), hardened runtime + entitlements only used with a real identity, `afterPack` ad-hoc signing. No update feed (see below). |
+| `build-resources/`         | `icon.icns`, `entitlements.mac.plist`, `mac-adhoc-sign.cjs` (ad-hoc signs so Apple Silicon runs it; skips the per-arch temp apps of a universal build; skipped when `CSC_LINK`/`CSC_NAME` is set).                                                                                              |
+| `scripts/release-mac.mjs`  | `npm run release:mac`: clean → production build → arm64 + x64 DMGs → validate → SHA256SUMS → print paths. macOS only.                                                                                                                                                                           |
+| `scripts/validate-mac.mjs` | DMG checks with macOS tools (hdiutil, codesign, lipo, otool, PlistBuddy, spctl, xattr); helpers in `mac-release-lib.mjs` (tested in `src/__tests__/release-lib.test.ts`).                                                                                                                       |
+| `scripts/smoke-cdp.mjs`    | Read-only CDP smoke test used by `build-mac.yml` and `release-mac.yml`.                                                                                                                                                                                                                         |
 
 Screens, services, IPC and the database come from `packages/app-ui` and `packages/app-core` (shared with Windows;
 Android reuses the UI and most services).

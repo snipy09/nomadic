@@ -7,10 +7,24 @@ import { UIProvider } from '@nomadic/ui';
 import { PaymentHistory } from '../features/billing/PaymentHistory';
 import { receiptText } from '../features/billing/billingLogic';
 
-afterEach(() => { cleanup(); delete (window as any).api; });
+afterEach(() => {
+  cleanup();
+  delete (window as any).api;
+});
 
-const pay = { paymentId: 'pay_ABC', plan: 'max' as const, amountInr: 599, status: 'captured' as const, paidAt: '2026-10-02T10:00:00.000Z' };
-const renderIt = () => render(<UIProvider><PaymentHistory email="a@t.in" /></UIProvider>);
+const pay = {
+  paymentId: 'pay_ABC',
+  plan: 'max' as const,
+  amountInr: 599,
+  status: 'captured' as const,
+  paidAt: '2026-10-02T10:00:00.000Z',
+};
+const renderIt = () =>
+  render(
+    <UIProvider>
+      <PaymentHistory email="a@t.in" />
+    </UIProvider>
+  );
 
 describe('PaymentHistory', () => {
   it('lists payments and copies a receipt', async () => {
@@ -31,7 +45,9 @@ describe('PaymentHistory', () => {
   });
 
   it('shows the error with a retry that reloads', async () => {
-    const getPaymentHistory = vi.fn().mockResolvedValueOnce({ success: false, code: 'offline', error: 'Could not load your payments.' })
+    const getPaymentHistory = vi
+      .fn()
+      .mockResolvedValueOnce({ success: false, code: 'offline', error: 'Could not load your payments.' })
       .mockResolvedValueOnce({ success: true, payments: [pay] });
     (window as any).api = { getPaymentHistory };
     renderIt();

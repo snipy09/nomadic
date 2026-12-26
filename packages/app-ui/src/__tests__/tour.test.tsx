@@ -9,13 +9,27 @@ import { ProductTour } from '../features/tour/ProductTour';
 import { CARD_WIDTH, cardPosition, shouldAutoStartTour, tourSteps } from '../features/tour/tourLogic';
 import { prefs } from '../store/preferences';
 
-afterEach(() => { cleanup(); localStorage.clear(); });
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 describe('tourSteps', () => {
   it('walks a unified workspace through Learn and Jobs, skipping flagged pages', () => {
     const ids = tourSteps('unified').map((s) => s.id);
     expect(ids[0]).toBe('welcome');
-    expect(ids).toEqual(['welcome', 'home', 'learn', 'practice', 'projects', 'feed', 'applications', 'answers', 'search', 'settings']);
+    expect(ids).toEqual([
+      'welcome',
+      'home',
+      'learn',
+      'practice',
+      'projects',
+      'feed',
+      'applications',
+      'answers',
+      'search',
+      'settings',
+    ]);
   });
 
   it('keeps only the pages of a single-mode workspace', () => {
@@ -39,7 +53,9 @@ describe('cardPosition', () => {
     expect(cardPosition({ top: 680, left: 8, width: 220, height: 32 }, viewport, 200).top).toBe(700 - 200 - 16);
   });
   it('flips to the left when there is no room on the right', () => {
-    expect(cardPosition({ top: 300, left: 900, width: 100, height: 32 }, viewport, 200).left).toBe(900 - 12 - CARD_WIDTH);
+    expect(cardPosition({ top: 300, left: 900, width: 100, height: 32 }, viewport, 200).left).toBe(
+      900 - 12 - CARD_WIDTH
+    );
   });
 });
 
@@ -47,9 +63,11 @@ describe('ProductTour', () => {
   const renderTour = (onClose = vi.fn()) => {
     render(
       <UIProvider>
-        <AppShell sidebar={<Sidebar activeTab="home" onSelectTab={() => {}} onToggleCollapsed={() => {}} />}>x</AppShell>
+        <AppShell sidebar={<Sidebar activeTab="home" onSelectTab={() => {}} onToggleCollapsed={() => {}} />}>
+          x
+        </AppShell>
         <ProductTour workspaceMode="unified" onClose={onClose} />
-      </UIProvider>,
+      </UIProvider>
     );
     return onClose;
   };
@@ -58,7 +76,17 @@ describe('ProductTour', () => {
     renderTour();
     const learn = document.querySelector<HTMLElement>('[data-tour="learner-roadmaps"]')!;
     expect(learn).toBeTruthy();
-    vi.spyOn(learn, 'getBoundingClientRect').mockReturnValue({ top: 120, left: 8, width: 220, height: 32, right: 228, bottom: 152, x: 8, y: 120, toJSON: () => ({}) });
+    vi.spyOn(learn, 'getBoundingClientRect').mockReturnValue({
+      top: 120,
+      left: 8,
+      width: 220,
+      height: 32,
+      right: 228,
+      bottom: 152,
+      x: 8,
+      y: 120,
+      toJSON: () => ({}),
+    });
 
     expect(screen.getByRole('dialog', { name: 'Welcome to Nomadic' })).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Show me around' }));
@@ -66,7 +94,7 @@ describe('ProductTour', () => {
     await userEvent.keyboard('{ArrowRight}');
     expect(screen.getByRole('dialog', { name: 'Learn' })).toBeTruthy();
     expect(screen.getByText('3 of 10')).toBeTruthy();
-    expect((screen.getByRole('dialog').style.left)).toBe('244px');
+    expect(screen.getByRole('dialog').style.left).toBe('244px');
     await userEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByRole('dialog', { name: 'Home' })).toBeTruthy();
   });

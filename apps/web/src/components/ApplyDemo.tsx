@@ -63,7 +63,10 @@ function ReviewForm() {
         {submitted && (
           <button
             type="button"
-            onClick={() => { setSubmitted(false); setReviewed(false); }}
+            onClick={() => {
+              setSubmitted(false);
+              setReviewed(false);
+            }}
             className="inline-flex min-h-11 items-center text-sm font-bold underline decoration-2 underline-offset-4"
           >
             Reset

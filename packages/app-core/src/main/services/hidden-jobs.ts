@@ -48,7 +48,9 @@ function pushHiddenJob(job: HideJobInput): void {
     title: job.title ?? '',
     company: job.company ?? '',
   })
-    .then((res) => { if (!res.ok) log(`[Cloud Sync] Hidden job not synced: ${res.error ?? 'unknown error'}`); })
+    .then((res) => {
+      if (!res.ok) log(`[Cloud Sync] Hidden job not synced: ${res.error ?? 'unknown error'}`);
+    })
     .catch((err) => log(`[Cloud Sync] Hidden job not synced: ${errorMessage(err)}`));
 }
 
@@ -57,7 +59,9 @@ function pushUnhide(applyUrl: string): void {
   const supabase = active ? getAnonSupabase() : null;
   if (!active || !supabase) return;
   syncUnhideJob(supabase, active.userId, active.sessionToken, active.deviceFingerprint, applyUrl)
-    .then((res) => { if (!res.ok) log(`[Cloud Sync] Unhide not synced: ${res.error ?? 'unknown error'}`); })
+    .then((res) => {
+      if (!res.ok) log(`[Cloud Sync] Unhide not synced: ${res.error ?? 'unknown error'}`);
+    })
     .catch((err) => log(`[Cloud Sync] Unhide not synced: ${errorMessage(err)}`));
 }
 

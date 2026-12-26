@@ -2,7 +2,17 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'os';
 import { join, resolve } from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { dueTasks, emptyState, folderPaths, formatStatus, loadState, nextDueAt, runAuto, takeLock, taskArgs } from '../auto/runner.js';
+import {
+  dueTasks,
+  emptyState,
+  folderPaths,
+  formatStatus,
+  loadState,
+  nextDueAt,
+  runAuto,
+  takeLock,
+  taskArgs,
+} from '../auto/runner.js';
 import { DEFAULT_SETTINGS, TASK_IDS, readSettings } from '../auto/settings.js';
 
 const NOW = new Date('2026-10-07T06:00:00Z');
@@ -42,7 +52,10 @@ describe('settings.ini', () => {
     expect(settings.region).toBe('all');
     expect(settings.jobs).toMatchObject({ includeTier3: true, maxNewPerRun: 2500 });
     expect(settings.news.feedsOff).toEqual(['et-it', 'ht-jobs']);
-    expect(warnings).toEqual(['[schedule] news = soon is not a number from 0 to 744: using 3', 'unknown setting [mystery] x (ignored)']);
+    expect(warnings).toEqual([
+      '[schedule] news = soon is not a number from 0 to 744: using 3',
+      'unknown setting [mystery] x (ignored)',
+    ]);
     expect(readSettings(null).warnings[0]).toMatch(/not found/);
     // Notepad may save with a byte order mark.
     expect(readSettings('\uFEFF[schedule]\r\njobs = 2\r\n').settings.every.jobs).toBe(2);
@@ -53,7 +66,13 @@ describe('schedule', () => {
   it('runs everything never run, then each scraper after its interval (10 minutes early is fine)', () => {
     const state = emptyState();
     expect(dueTasks(NOW, DEFAULT_SETTINGS, state)).toEqual([...TASK_IDS]);
-    for (const id of TASK_IDS) state[id] = { lastStartedAt: new Date(NOW.getTime() - 5 * H).toISOString(), lastFinishedAt: NOW.toISOString(), lastOk: true, failures: 0 };
+    for (const id of TASK_IDS)
+      state[id] = {
+        lastStartedAt: new Date(NOW.getTime() - 5 * H).toISOString(),
+        lastFinishedAt: NOW.toISOString(),
+        lastOk: true,
+        failures: 0,
+      };
     expect(dueTasks(NOW, DEFAULT_SETTINGS, state)).toEqual(['news']);
     expect(dueTasks(new Date(NOW.getTime() + 50 * 60_000), DEFAULT_SETTINGS, state)).toEqual(['jobs', 'news']);
   });
@@ -66,16 +85,41 @@ describe('schedule', () => {
     expect(nextDueAt('jobs', DEFAULT_SETTINGS, state)?.getTime()).toBe(NOW.getTime() + 4 * H);
     state.jobs.failures = 9;
     expect(nextDueAt('jobs', DEFAULT_SETTINGS, state)?.getTime()).toBe(NOW.getTime() + 6 * H);
-    expect(nextDueAt('contacts', { ...DEFAULT_SETTINGS, every: { ...DEFAULT_SETTINGS.every, contacts: 0 } }, state)).toBeNull();
+    expect(
+      nextDueAt('contacts', { ...DEFAULT_SETTINGS, every: { ...DEFAULT_SETTINGS.every, contacts: 0 } }, state)
+    ).toBeNull();
   });
 
   it('builds each scraper command from the settings', () => {
     const paths = folderPaths('/S');
     expect(taskArgs('jobs', DEFAULT_SETTINGS, paths, false)).toEqual([
-      'run', '--publish', '--max-new', '5000', '--max-age-days', '30', '--region', 'india', '--summary-dir', join('/S', 'reports', 'jobs'), '--json', join('/S', 'state', 'jobs-report.json'),
+      'run',
+      '--publish',
+      '--max-new',
+      '5000',
+      '--max-age-days',
+      '30',
+      '--region',
+      'india',
+      '--summary-dir',
+      join('/S', 'reports', 'jobs'),
+      '--json',
+      join('/S', 'state', 'jobs-report.json'),
     ]);
-    expect(taskArgs('news', DEFAULT_SETTINGS, paths, true)).toEqual(['news', '--max-age-days', '30', '--summary-dir', join('/S', 'reports', 'news')]);
-    expect(taskArgs('discover', DEFAULT_SETTINGS, paths, false)).toEqual(['discover', '--out', join('/S', 'state', 'boards.json'), '--summary-dir', join('/S', 'reports', 'discover')]);
+    expect(taskArgs('news', DEFAULT_SETTINGS, paths, true)).toEqual([
+      'news',
+      '--max-age-days',
+      '30',
+      '--summary-dir',
+      join('/S', 'reports', 'news'),
+    ]);
+    expect(taskArgs('discover', DEFAULT_SETTINGS, paths, false)).toEqual([
+      'discover',
+      '--out',
+      join('/S', 'state', 'boards.json'),
+      '--summary-dir',
+      join('/S', 'reports', 'discover'),
+    ]);
     expect(taskArgs('hackathons', DEFAULT_SETTINGS, paths, false)).toContain('hackathons');
   });
 });
@@ -103,12 +147,22 @@ describe('auto run', () => {
       'feed --sources hackathons',
       'news --publish --max-age-days',
     ]);
-    expect(result.ran.map((r) => [r.task, r.ok])).toEqual([['discover', true], ['jobs', true], ['companies', true], ['hackathons', true], ['news', false]]);
+    expect(result.ran.map((r) => [r.task, r.ok])).toEqual([
+      ['discover', true],
+      ['jobs', true],
+      ['companies', true],
+      ['hackathons', true],
+      ['news', false],
+    ]);
     const state = loadState(join(dir, 'state', 'auto-state.json'));
     expect(state.news).toMatchObject({ lastOk: false, lastError: 'feeds down', failures: 1 });
     expect(state.jobs.lastOk).toBe(true);
     expect(existsSync(join(dir, 'state', 'auto.lock'))).toBe(false);
-    expect(readFileSync(join(dir, 'reports', 'history.csv'), 'utf8').trim().split('\n')).toHaveLength(6);
+    expect(
+      readFileSync(join(dir, 'reports', 'history.csv'), 'utf8')
+        .trim()
+        .split('\n')
+    ).toHaveLength(6);
     expect(process.env.SCRAPER_BOARDS_FILE).toBe(join(dir, 'state', 'boards.json'));
     // Right after: nothing is due.
     calls.length = 0;
@@ -120,7 +174,14 @@ describe('auto run', () => {
   it('forced and dry runs ignore the schedule and leave it untouched', async () => {
     const dir = home();
     const calls: string[][] = [];
-    await runAuto({ home: dir, force: ['jobs'], dryRun: true, now: () => NOW, log: () => undefined, exec: async (a) => (calls.push(a), 0) });
+    await runAuto({
+      home: dir,
+      force: ['jobs'],
+      dryRun: true,
+      now: () => NOW,
+      log: () => undefined,
+      exec: async (a) => (calls.push(a), 0),
+    });
     expect(calls).toEqual([expect.not.arrayContaining(['--publish'])]);
     expect(loadState(join(dir, 'state', 'auto-state.json')).jobs.lastStartedAt).toBeUndefined();
   });
@@ -131,7 +192,11 @@ describe('auto run', () => {
     const exec = async (a: string[]) => {
       calls.push(a);
       // discover writes state/boards.json even in a dry run.
-      if (a[0] === 'discover') writeFileSync(join(dir, 'state', 'boards.json'), JSON.stringify({ version: 1, generatedAt: NOW.toISOString(), boards: [] }));
+      if (a[0] === 'discover')
+        writeFileSync(
+          join(dir, 'state', 'boards.json'),
+          JSON.stringify({ version: 1, generatedAt: NOW.toISOString(), boards: [] })
+        );
       return 0;
     };
     await runAuto({ home: dir, force: 'all', dryRun: true, now: () => NOW, log: () => undefined, exec });

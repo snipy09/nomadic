@@ -27,7 +27,7 @@
 
 [![GitHub](https://img.shields.io/badge/github-snipy09-1b0f1c?style=flat-square&logo=github&logoColor=f3c77a)](https://github.com/snipy09)
 [![Nomadic](https://img.shields.io/badge/nomadic-alpha-c2562f?style=flat-square)](https://nomadic.runs-on.dev)
-[![Email](https://img.shields.io/badge/mail-sajalmishra0908-1b0f1c?style=flat-square&logo=gmail&logoColor=f3c77a)](mailto:sajalmishra0908@gmail.com)
+[![Email](https://img.shields.io/badge/mail-support.nomadic-1b0f1c?style=flat-square&logo=gmail&logoColor=f3c77a)](mailto:support.nomadic@gmail.com)
 
 <img src="https://github-readme-stats.vercel.app/api?username=snipy09&show_icons=true&hide_border=true&bg_color=140c1c&title_color=f3c77a&text_color=fff3dc&icon_color=c2562f&ring_color=f3c77a" alt="stats" width="49%"/> <img src="https://github-readme-streak-stats.herokuapp.com/?user=snipy09&hide_border=true&background=140c1c&ring=f3c77a&fire=c2562f&currStreakNum=fff3dc&sideNums=fff3dc&currStreakLabel=f3c77a&sideLabels=f3c77a&dates=8f7a8f" alt="streak" width="49%"/>
 

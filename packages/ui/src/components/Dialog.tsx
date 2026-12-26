@@ -9,7 +9,7 @@ export const DialogClose = DialogPrimitive.Close;
 
 export const overlayClass = cn(
   'fixed inset-0 z-overlay bg-[rgb(var(--nm-overlay)/var(--nm-overlay-alpha))]',
-  'data-[state=open]:animate-nm-fade-in data-[state=closed]:animate-nm-fade-out',
+  'data-[state=open]:animate-nm-fade-in data-[state=closed]:animate-nm-fade-out'
 );
 
 export function CloseButton({ className, label = 'Close' }: { className?: string; label?: string }) {
@@ -20,7 +20,7 @@ export function CloseButton({ className, label = 'Close' }: { className?: string
         'inline-flex size-7 shrink-0 items-center justify-center rounded-md text-fg-subtle transition-colors duration-fast',
         'hover:bg-fg/[0.06] hover:text-fg',
         focusRing,
-        className,
+        className
       )}
     >
       <X className="size-4" aria-hidden="true" />
@@ -30,8 +30,10 @@ export function CloseButton({ className, label = 'Close' }: { className?: string
 
 const widths = { sm: 'max-w-[400px]', md: 'max-w-[520px]', lg: 'max-w-[720px]', xl: 'max-w-[960px]' };
 
-export interface DialogContentProps
-  extends Omit<React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>, 'title'> {
+export interface DialogContentProps extends Omit<
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>,
+  'title'
+> {
   /** Required accessible title, rendered as the heading. */
   title: React.ReactNode;
   description?: React.ReactNode;
@@ -52,7 +54,7 @@ export interface DialogContentProps
  */
 export const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(function DialogContent(
   { title, description, size = 'md', hideClose, hideTitle, footer, bodyClassName, className, children, ...rest },
-  ref,
+  ref
 ) {
   return (
     <DialogPrimitive.Portal>
@@ -65,7 +67,7 @@ export const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps
           'rounded-xl border border-line/70 bg-surface-raised text-fg shadow-e3 outline-none',
           'data-[state=open]:animate-nm-pop-in data-[state=closed]:animate-nm-pop-out',
           widths[size],
-          className,
+          className
         )}
         {...rest}
       >
@@ -78,7 +80,9 @@ export const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps
                 {title}
               </DialogPrimitive.Title>
               {description && (
-                <DialogPrimitive.Description className="text-body text-fg-muted">{description}</DialogPrimitive.Description>
+                <DialogPrimitive.Description className="text-body text-fg-muted">
+                  {description}
+                </DialogPrimitive.Description>
               )}
             </div>
             {!hideClose && <CloseButton className="-mr-2" />}

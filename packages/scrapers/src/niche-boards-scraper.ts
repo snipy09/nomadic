@@ -21,7 +21,7 @@ export async function scrapeNicheBoards(): Promise<RawJob[]> {
             description: item.description || '',
             applyUrl,
             source: 'Niche Board',
-            jobHash: hash
+            jobHash: hash,
           });
         }
       }

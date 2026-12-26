@@ -1,14 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { dedupeJobs, filterAndSort, pageRange, postedLabel, withoutHidden, type ScoredJob } from '../features/feed/feedLogic';
+import {
+  dedupeJobs,
+  filterAndSort,
+  pageRange,
+  postedLabel,
+  withoutHidden,
+  type ScoredJob,
+} from '../features/feed/feedLogic';
 import { inferRole, jobSkills, matchJob, profileMastery } from '../features/feed/match';
 
-const job = (o: Partial<ScoredJob>): ScoredJob => ({ title: 'Engineer', company: 'Acme', applyUrl: `https://x.co/${Math.random()}`, match: null, ...o });
+const job = (o: Partial<ScoredJob>): ScoredJob => ({
+  title: 'Engineer',
+  company: 'Acme',
+  applyUrl: `https://x.co/${Math.random()}`,
+  match: null,
+  ...o,
+});
 
 describe('match (shared skill ids)', () => {
   it('returns no score without profile skills or without tagged job skills', () => {
     const j = job({ title: 'React Developer', description: 'React, TypeScript' });
     expect(matchJob(j, {})).toBeNull();
-    expect(matchJob(job({ title: 'Office assistant', description: 'filing' }), profileMastery({ techStack: 'React' }))).toBeNull();
+    expect(
+      matchJob(job({ title: 'Office assistant', description: 'filing' }), profileMastery({ techStack: 'React' }))
+    ).toBeNull();
   });
   it('scores matched and missing skills from the same catalogue', () => {
     const j = job({ title: 'Frontend Developer', description: 'We use React and TypeScript with SQL' });
@@ -55,7 +70,8 @@ describe('feed logic', () => {
       job({ title: 'B', location: 'Remote', match: { score: 40, matched: [], missing: [] } }),
       job({ title: 'C', location: 'Berlin' }),
     ];
-    const run = (o: Partial<Parameters<typeof filterAndSort>[1]>) => filterAndSort(jobs, { search: '', tab: 'all', location: 'all', sort: 'latest', ...o }).map((j) => j.title);
+    const run = (o: Partial<Parameters<typeof filterAndSort>[1]>) =>
+      filterAndSort(jobs, { search: '', tab: 'all', location: 'all', sort: 'latest', ...o }).map((j) => j.title);
     expect(run({ tab: 'high_match' })).toEqual(['A']);
     expect(run({ location: 'india' })).toEqual(['A']);
     expect(run({ location: 'remote' })).toEqual(['B']);
@@ -84,7 +100,11 @@ describe('withoutHidden', () => {
 describe('combinedMastery', () => {
   it('takes the higher of profile and Learn mastery and ignores zero progress', async () => {
     const { combinedMastery } = await import('../features/feed/match');
-    expect(combinedMastery({ react: 1, sql: 1 }, { react: 0.4, python: 0.9, git: 0 })).toEqual({ react: 1, sql: 1, python: 0.9 });
+    expect(combinedMastery({ react: 1, sql: 1 }, { react: 0.4, python: 0.9, git: 0 })).toEqual({
+      react: 1,
+      sql: 1,
+      python: 0.9,
+    });
     expect(combinedMastery({}, {})).toEqual({});
   });
 });

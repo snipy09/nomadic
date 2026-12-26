@@ -9,8 +9,18 @@
  * Both run exactly this code, so the review gate and submit rules are the same everywhere.
  */
 import type {
-  Answer, AnswerContext, Answerer, Classification, FieldClassifier, FieldKind, FieldOutcome,
-  FillReport, FormEngineEvent, FormField, VerifyIssue, WriteResult,
+  Answer,
+  AnswerContext,
+  Answerer,
+  Classification,
+  FieldClassifier,
+  FieldKind,
+  FieldOutcome,
+  FillReport,
+  FormEngineEvent,
+  FormField,
+  VerifyIssue,
+  WriteResult,
 } from './contracts.js';
 import type { MasterProfile } from './profile.js';
 import type { Wall } from './walls.js';
@@ -52,16 +62,26 @@ export interface SubmitOutcome {
 
 /** "Next" and "Submit" button texts (desktop and Android). */
 export const NEXT_RX = /^(next|continue|save (and|&) continue|proceed|next step)$/i;
-export const SUBMIT_RX = /^(submit|submit application|submit your application|send application|apply|apply now|complete application)$/i;
+export const SUBMIT_RX =
+  /^(submit|submit application|submit your application|send application|apply|apply now|complete application)$/i;
 
 const TEXTLIKE: FieldKind[] = ['text', 'textarea', 'date', 'select', 'combobox', 'richtext'];
 
 export function wallReason(w: string): string {
-  return w === 'login' ? 'Sign-in or account creation required' : w === 'captcha' ? 'CAPTCHA must be solved' : 'Email verification required';
+  return w === 'login'
+    ? 'Sign-in or account creation required'
+    : w === 'captcha'
+      ? 'CAPTCHA must be solved'
+      : 'Email verification required';
 }
 
 /** Fill every visible field it can answer. Never clicks submit. */
-export async function fillForm(d: FormDriver, deps: CoreDeps, profile: MasterProfile, ctx: AnswerContext = {}): Promise<FillReport> {
+export async function fillForm(
+  d: FormDriver,
+  deps: CoreDeps,
+  profile: MasterProfile,
+  ctx: AnswerContext = {}
+): Promise<FillReport> {
   const { send } = deps;
   const t0 = Date.now();
   const startedAt = new Date(t0).toISOString();
@@ -91,7 +111,9 @@ export async function fillForm(d: FormDriver, deps: CoreDeps, profile: MasterPro
   let verify = await d.verify(outcomes);
   for (let round = 1; round <= deps.maxRetries; round++) {
     const retryIds = new Set(verify.issues.filter((i) => i.kind !== 'required_empty').map((i) => i.fieldId));
-    const retryable = outcomes.filter((o) => (retryIds.has(o.field.id) || o.status === 'failed') && o.answer?.status === 'answered');
+    const retryable = outcomes.filter(
+      (o) => (retryIds.has(o.field.id) || o.status === 'failed') && o.answer?.status === 'answered'
+    );
     if (!retryable.length) break;
     for (const o of retryable) {
       const next = await writeOne(d, deps, o.field, o.classification, o.answer, o.attempts + 1);
@@ -105,13 +127,27 @@ export async function fillForm(d: FormDriver, deps: CoreDeps, profile: MasterPro
     if (issue.kind !== 'required_empty' && o.status === 'filled') {
       o.status = 'failed';
       o.reason = issue.message;
-      send({ type: 'error', fieldId: o.field.id, label: o.field.label, message: `Verification failed: ${issue.message}` });
+      send({
+        type: 'error',
+        fieldId: o.field.id,
+        label: o.field.label,
+        message: `Verification failed: ${issue.message}`,
+      });
     }
   }
 
-  const unresolvedRequired = outcomes.filter((o) => o.field.required && (o.status === 'needs_user' || o.status === 'failed'));
+  const unresolvedRequired = outcomes.filter(
+    (o) => o.field.required && (o.status === 'needs_user' || o.status === 'failed')
+  );
   for (const o of unresolvedRequired) {
-    if (o.status === 'failed') send({ type: 'needs_user', fieldId: o.field.id, label: o.field.label, reason: o.reason || 'Could not fill this required field', required: true });
+    if (o.status === 'failed')
+      send({
+        type: 'needs_user',
+        fieldId: o.field.id,
+        label: o.field.label,
+        reason: o.reason || 'Could not fill this required field',
+        required: true,
+      });
   }
   const report: FillReport = {
     url: d.url(),
@@ -129,18 +165,37 @@ export async function fillForm(d: FormDriver, deps: CoreDeps, profile: MasterPro
     readyToSubmit: false,
   };
   report.readyToSubmit = !walls.length && !unresolvedRequired.length && fields.length > 0;
-  send({ type: 'status', phase: 'done', message: `Filled ${report.filled}/${fields.length}; ${unresolvedRequired.length} required need you` });
+  send({
+    type: 'status',
+    phase: 'done',
+    message: `Filled ${report.filled}/${fields.length}; ${unresolvedRequired.length} required need you`,
+  });
   return report;
 }
 
-async function writeOne(d: FormDriver, deps: CoreDeps, field: FormField, classification: Classification | undefined, answer: Answer | undefined, attempt: number): Promise<FieldOutcome> {
+async function writeOne(
+  d: FormDriver,
+  deps: CoreDeps,
+  field: FormField,
+  classification: Classification | undefined,
+  answer: Answer | undefined,
+  attempt: number
+): Promise<FieldOutcome> {
   const { send } = deps;
   const base = { field, classification, answer, attempts: attempt };
   if (!answer) return { ...base, status: 'skipped', reason: 'no answer' };
   if (answer.status === 'skip') return { ...base, status: 'skipped', reason: answer.reason };
   if (answer.status === 'needs_user') {
-    if (field.currentValue && field.currentValue !== 'false' && TEXTLIKE.includes(field.kind)) return { ...base, status: 'skipped', reason: 'already filled on the page' };
-    if (attempt === 1) send({ type: 'needs_user', fieldId: field.id, label: field.label, reason: answer.reason, required: field.required });
+    if (field.currentValue && field.currentValue !== 'false' && TEXTLIKE.includes(field.kind))
+      return { ...base, status: 'skipped', reason: 'already filled on the page' };
+    if (attempt === 1)
+      send({
+        type: 'needs_user',
+        fieldId: field.id,
+        label: field.label,
+        reason: answer.reason,
+        required: field.required,
+      });
     return { ...base, status: 'needs_user', reason: answer.reason };
   }
   if (attempt === 1 && field.currentValue && TEXTLIKE.includes(field.kind) && answer.source !== 'policy') {
@@ -154,10 +209,19 @@ async function writeOne(d: FormDriver, deps: CoreDeps, field: FormField, classif
     write = { fieldId: field.id, ok: false, error: (err as Error).message };
   }
   if (write.ok) {
-    send({ type: 'field_filled', fieldId: field.id, label: field.label, kind: field.kind, value: field.kind === 'file' ? answer.value.split(/[\\/]/).pop() || 'file' : answer.value, source: answer.source, attempt });
+    send({
+      type: 'field_filled',
+      fieldId: field.id,
+      label: field.label,
+      kind: field.kind,
+      value: field.kind === 'file' ? answer.value.split(/[\\/]/).pop() || 'file' : answer.value,
+      source: answer.source,
+      attempt,
+    });
     return { ...base, write, status: 'filled' };
   }
-  if (attempt === 1) send({ type: 'error', fieldId: field.id, label: field.label, message: write.error || 'write failed' });
+  if (attempt === 1)
+    send({ type: 'error', fieldId: field.id, label: field.label, message: write.error || 'write failed' });
   // A choice we cannot match is a question for the user, not an engine failure.
   if (/no option matches|not a calendar date|file not found/.test(write.error || '')) {
     return { ...base, write, status: 'needs_user', reason: write.error };
@@ -169,7 +233,12 @@ async function writeOne(d: FormDriver, deps: CoreDeps, field: FormField, classif
  * Fill a multi-step flow: fill the current step, click "Next / Continue", repeat.
  * Stops at walls, at the final step (no next button), or after `maxSteps`.
  */
-export async function fillFormSteps(d: FormDriver, deps: CoreDeps, profile: MasterProfile, opts: { ctx?: AnswerContext; maxSteps?: number } = {}): Promise<FillReport> {
+export async function fillFormSteps(
+  d: FormDriver,
+  deps: CoreDeps,
+  profile: MasterProfile,
+  opts: { ctx?: AnswerContext; maxSteps?: number } = {}
+): Promise<FillReport> {
   const reports: FillReport[] = [];
   const max = opts.maxSteps ?? 8;
   for (let step = 0; step < max; step++) {
@@ -184,15 +253,27 @@ export async function fillFormSteps(d: FormDriver, deps: CoreDeps, profile: Mast
 }
 
 /** Explicit submission. Blocked while required fields are unresolved. */
-export async function submitForm(d: FormDriver, deps: CoreDeps, report: FillReport, opts: { force?: boolean } = {}): Promise<SubmitOutcome> {
+export async function submitForm(
+  d: FormDriver,
+  deps: CoreDeps,
+  report: FillReport,
+  opts: { force?: boolean } = {}
+): Promise<SubmitOutcome> {
   const { send } = deps;
   const reasons: string[] = [];
   if (report.walls.length) reasons.push(`walls: ${report.walls.join(', ')}`);
-  if (report.unresolvedRequired.length) reasons.push(`${report.unresolvedRequired.length} required field(s) unresolved: ${report.unresolvedRequired.map((o) => o.field.label).slice(0, 5).join('; ')}`);
+  if (report.unresolvedRequired.length)
+    reasons.push(
+      `${report.unresolvedRequired.length} required field(s) unresolved: ${report.unresolvedRequired
+        .map((o) => o.field.label)
+        .slice(0, 5)
+        .join('; ')}`
+    );
   // Re-check the live page for empty required fields the report may not know about.
   const live = await d.verify(report.fields);
   const liveRequired = live.issues.filter((i) => i.kind === 'required_empty');
-  if (liveRequired.length && !report.unresolvedRequired.length) reasons.push(`${liveRequired.length} required field(s) empty on the page`);
+  if (liveRequired.length && !report.unresolvedRequired.length)
+    reasons.push(`${liveRequired.length} required field(s) empty on the page`);
   if (reasons.length && !opts.force) {
     send({ type: 'needs_user', reason: `Submit blocked: ${reasons.join(' | ')}` });
     return { submitted: false, blocked: true, confirmed: false, reasons };
@@ -204,7 +285,8 @@ export async function submitForm(d: FormDriver, deps: CoreDeps, report: FillRepo
   const confirmed = await d.isConfirmation();
   const errors = await d.pageErrors();
   if (confirmed) send({ type: 'status', phase: 'submitted', message: 'Application submitted' });
-  else if (errors.length) send({ type: 'error', message: `Portal rejected the submission: ${errors.slice(0, 3).join(' | ')}` });
+  else if (errors.length)
+    send({ type: 'error', message: `Portal rejected the submission: ${errors.slice(0, 3).join(' | ')}` });
   return { submitted: true, blocked: false, confirmed, reasons: errors };
 }
 
@@ -237,13 +319,17 @@ export function recomputeReport(report: FillReport): void {
   report.needsUser = report.fields.filter((o) => o.status === 'needs_user').length;
   report.failed = report.fields.filter((o) => o.status === 'failed').length;
   report.skipped = report.fields.filter((o) => o.status === 'skipped').length;
-  report.unresolvedRequired = report.fields.filter((o) => o.field.required && (o.status === 'needs_user' || o.status === 'failed'));
+  report.unresolvedRequired = report.fields.filter(
+    (o) => o.field.required && (o.status === 'needs_user' || o.status === 'failed')
+  );
   report.readyToSubmit = !report.walls.length && !report.unresolvedRequired.length && report.fields.length > 0;
 }
 
 /** Stable key of a filled question: the answer fingerprint, or one computed from label, kind and options. */
 export function outcomeKey(o: FieldOutcome): string {
-  return o.answer && 'fingerprint' in o.answer && o.answer.fingerprint ? o.answer.fingerprint : questionFingerprint(o.field);
+  return o.answer && 'fingerprint' in o.answer && o.answer.fingerprint
+    ? o.answer.fingerprint
+    : questionFingerprint(o.field);
 }
 
 /**
@@ -254,7 +340,7 @@ export async function applyReviewedValues(
   d: Pick<FormDriver, 'canWrite' | 'write'>,
   report: FillReport,
   overrides: Record<string, string>,
-  send: (ev: FormEngineEvent) => void,
+  send: (ev: FormEngineEvent) => void
 ): Promise<{ report: FillReport; written: number; errors: string[] }> {
   let written = 0;
   const errors: string[] = [];
@@ -290,7 +376,15 @@ export async function applyReviewedValues(
       o.status = 'filled';
       o.reason = undefined;
       written++;
-      send({ type: 'field_filled', fieldId: o.field.id, label: o.field.label, kind: o.field.kind, value, source: 'custom', attempt: o.attempts });
+      send({
+        type: 'field_filled',
+        fieldId: o.field.id,
+        label: o.field.label,
+        kind: o.field.kind,
+        value,
+        source: 'custom',
+        attempt: o.attempts,
+      });
     } else {
       o.status = o.field.required ? 'failed' : 'needs_user';
       o.reason = write.error || 'write failed';

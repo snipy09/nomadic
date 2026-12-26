@@ -45,7 +45,7 @@ export function useReveal<T extends HTMLElement>() {
           io.disconnect();
         }
       },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.05 }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -105,7 +105,7 @@ export function useScrollSpy(ids: string[]) {
         setActive(current);
       },
       // A thin band across the upper-middle of the screen: whichever section crosses it is "current".
-      { rootMargin: '-35% 0px -60% 0px' },
+      { rootMargin: '-35% 0px -60% 0px' }
     );
     targets.forEach((el) => io.observe(el));
     return () => io.disconnect();
@@ -134,7 +134,7 @@ export function useInView<T extends Element>(threshold = 0.3) {
           io.disconnect();
         }
       },
-      { threshold },
+      { threshold }
     );
     io.observe(el);
     return () => io.disconnect();

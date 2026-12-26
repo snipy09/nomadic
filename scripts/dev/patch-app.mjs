@@ -4,7 +4,7 @@ import path from 'path';
 const TYPES_PATH = 'packages/app-ui/src/types.ts';
 const typesCode = fs.readFileSync(TYPES_PATH, 'utf-8');
 const patchedTypes = typesCode.replace(
-  "export type TabType =",
+  'export type TabType =',
   "export type PersonaTrack = 'learner' | 'seeker';\n\nexport type TabType =\n  | 'learner-roadmaps'\n  | 'learner-resources'\n  | 'learner-interview-prep'"
 );
 fs.writeFileSync(TYPES_PATH, patchedTypes);
@@ -12,22 +12,22 @@ fs.writeFileSync(TYPES_PATH, patchedTypes);
 const APP_PATH = 'packages/app-ui/src/App.tsx';
 let appCode = fs.readFileSync(APP_PATH, 'utf-8');
 
-if (!appCode.includes("import { LearnerView }")) {
+if (!appCode.includes('import { LearnerView }')) {
   appCode = appCode.replace(
-    "import { HomeView }",
+    'import { HomeView }',
     "import { HomeView } from './components/HomeView';\nimport { LearnerView } from './components/LearnerView';\nimport { UpgradeModal } from './components/UpgradeModal';\nimport { PersonaTrack }"
   );
 }
 
-if (!appCode.includes("const [activeTrack")) {
+if (!appCode.includes('const [activeTrack')) {
   appCode = appCode.replace(
-    "const [activeTab, setActiveTab] = useState<TabType>",
+    'const [activeTab, setActiveTab] = useState<TabType>',
     "const [activeTrack, setActiveTrack] = useState<PersonaTrack>('learner');\n  const [showUpgradeModal, setShowUpgradeModal] = useState<boolean>(false);\n  const [upgradeFeature, setUpgradeFeature] = useState<string>('');\n\n  const [activeTab, setActiveTab] = useState<TabType>"
   );
 }
 
 appCode = appCode.replace(
-  "<TopBar\n        currentUser={currentUser}\n        onLogout={handleLogout}\n        activeTab={activeTab}\n        onNavigate={setActiveTab}\n      />",
+  '<TopBar\n        currentUser={currentUser}\n        onLogout={handleLogout}\n        activeTab={activeTab}\n        onNavigate={setActiveTab}\n      />',
   `<TopBar
         currentUser={currentUser}
         onLogout={handleLogout}
@@ -39,11 +39,11 @@ appCode = appCode.replace(
 );
 
 appCode = appCode.replace(
-  "<Sidebar\n          activeTab={activeTab}",
-  "<Sidebar\n          activeTrack={activeTrack}\n          activeTab={activeTab}"
+  '<Sidebar\n          activeTab={activeTab}',
+  '<Sidebar\n          activeTrack={activeTrack}\n          activeTab={activeTab}'
 );
 
-if (!appCode.includes("<LearnerView")) {
+if (!appCode.includes('<LearnerView')) {
   appCode = appCode.replace(
     '<div className="max-w-6xl mx-auto">',
     `<div className="max-w-6xl mx-auto">
@@ -53,9 +53,9 @@ if (!appCode.includes("<LearnerView")) {
   );
 }
 
-if (!appCode.includes("<UpgradeModal")) {
+if (!appCode.includes('<UpgradeModal')) {
   appCode = appCode.replace(
-    "</main>",
+    '</main>',
     `</main>
         <UpgradeModal isOpen={showUpgradeModal} onClose={() => setShowUpgradeModal(false)} currentUser={currentUser} triggerFeature={upgradeFeature} onUpgradeSuccess={() => console.log('Upgraded!')} />`
   );

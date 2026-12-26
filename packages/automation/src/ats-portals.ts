@@ -2,7 +2,7 @@ export interface ATSPortal {
   name: string;
   domain: string;
   selectors: {
-    applyButton: string[];       // Priority-ordered selectors
+    applyButton: string[]; // Priority-ordered selectors
     formContainer: string[];
     submitButton: string[];
     confirmationSignatures: string[];
@@ -31,9 +31,9 @@ export interface ATSPortal {
   };
   radioBehavior: {
     patterns: Array<{
-      questionMatch: RegExp;        // Match question text
-      selectValue: string;          // Value to select
-      valueSelector?: string;       // If custom
+      questionMatch: RegExp; // Match question text
+      selectValue: string; // Value to select
+      valueSelector?: string; // If custom
     }>;
   };
   customQuestions?: Array<{
@@ -44,7 +44,7 @@ export interface ATSPortal {
 }
 
 export const ATS_PORTALS: Record<string, ATSPortal> = {
-  'internshala': {
+  internshala: {
     name: 'Internshala',
     domain: 'internshala.com',
     selectors: {
@@ -58,7 +58,7 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
         'button:has-text("Apply now")',
         'a:has-text("Apply now")',
         'button:has-text("Apply")',
-        '.apply-btn'
+        '.apply-btn',
       ],
       formContainer: [
         '#application_modal',
@@ -67,7 +67,7 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
         '.application-form',
         '#application_form',
         '.modal-body',
-        '.modal-content'
+        '.modal-content',
       ],
       submitButton: [
         '#submit',
@@ -77,7 +77,7 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
         'button:has-text("Submit application")',
         'button:has-text("Submit")',
         '.submit_button',
-        '.submit-btn'
+        '.submit-btn',
       ],
       confirmationSignatures: [
         ':has-text("Application submitted")',
@@ -85,15 +85,15 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
         ':has-text("Thank you for applying")',
         ':has-text("Application sent")',
         '.success-message',
-        '.toast-success'
+        '.toast-success',
       ],
       modalFrame: ['dialog', '.modal', '[role="dialog"]', '#application_modal'],
-      newTabMarker: 'target="_blank"'
+      newTabMarker: 'target="_blank"',
     },
     navigation: {
       type: 'modal',
       formOpensAfterClick: true,
-      waitAfterClick: 500
+      waitAfterClick: 500,
     },
     fieldMapping: {
       firstName: 'input[name*="first" i], input[id*="first" i]',
@@ -104,43 +104,43 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
       linkedIn: 'input[placeholder*="linkedin" i], input[name*="linkedin" i]',
       github: 'input[placeholder*="github" i], input[name*="github" i]',
       portfolio: 'input[placeholder*="portfolio" i], input[name*="portfolio" i], input[placeholder*="website" i]',
-      resume: 'input[type="file"]'
+      resume: 'input[type="file"]',
     },
     radioBehavior: {
       patterns: [
         {
           questionMatch: /laptop|computer|device|working laptop/i,
-          selectValue: 'yes'
+          selectValue: 'yes',
         },
         {
           questionMatch: /internet|connection|broadband|wifi/i,
-          selectValue: 'yes'
+          selectValue: 'yes',
         },
         {
           questionMatch: /9am.*6pm|working hours|schedule|full-time|hours/i,
-          selectValue: 'yes'
+          selectValue: 'yes',
         },
         {
           questionMatch: /built.*project|smart contract|experience|skill/i,
-          selectValue: 'yes'
+          selectValue: 'yes',
         },
         {
           questionMatch: /immediate|availability|start immediately/i,
-          selectValue: 'yes'
+          selectValue: 'yes',
         },
         {
           questionMatch: /work.*authorization|eligible to work/i,
-          selectValue: 'yes'
+          selectValue: 'yes',
         },
         {
           questionMatch: /visa.*sponsorship|require.*sponsorship/i,
-          selectValue: 'no'
-        }
-      ]
-    }
+          selectValue: 'no',
+        },
+      ],
+    },
   },
 
-  'lever': {
+  lever: {
     name: 'Lever',
     domain: 'lever.co',
     selectors: {
@@ -153,7 +153,7 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
         'a:has-text("Apply for this job")',
         'button:has-text("Apply")',
         'a:has-text("Apply")',
-        '.apply-link'
+        '.apply-link',
       ],
       formContainer: ['form', '.application-form', '#application-form', '.postings-btn-wrapper', '.container'],
       submitButton: [
@@ -162,22 +162,22 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
         'button:has-text("Submit application")',
         'button:has-text("Submit Application")',
         'button:has-text("Submit")',
-        '.submit-btn'
+        '.submit-btn',
       ],
       confirmationSignatures: [
         ':has-text("Thank you for applying")',
         ':has-text("Application received")',
         ':has-text("Thank you")',
         '.thank-you',
-        '.application-confirmation'
+        '.application-confirmation',
       ],
       modalFrame: [],
-      newTabMarker: ''
+      newTabMarker: '',
     },
     navigation: {
       type: 'direct',
       formOpensAfterClick: false,
-      waitAfterClick: 300
+      waitAfterClick: 300,
     },
     fieldMapping: {
       fullName: 'input[name="name"], input[name*="name" i]',
@@ -188,27 +188,27 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
       linkedIn: 'input[name*="urls[LinkedIn]"], input[placeholder*="linkedin" i]',
       github: 'input[name*="urls[GitHub]"], input[placeholder*="github" i]',
       portfolio: 'input[name*="urls[Portfolio]"], input[placeholder*="portfolio" i], input[name*="urls[Other]"]',
-      resume: 'input[type="file"], input#resume-upload-input'
+      resume: 'input[type="file"], input#resume-upload-input',
     },
     radioBehavior: {
       patterns: [
         {
           questionMatch: /authorized|legally authorized|eligible to work/i,
-          selectValue: 'yes'
+          selectValue: 'yes',
         },
         {
           questionMatch: /visa|sponsorship|require.*sponsorship/i,
-          selectValue: 'no'
+          selectValue: 'no',
         },
         {
           questionMatch: /18 years|over 18|age/i,
-          selectValue: 'yes'
-        }
-      ]
-    }
+          selectValue: 'yes',
+        },
+      ],
+    },
   },
 
-  'greenhouse': {
+  greenhouse: {
     name: 'Greenhouse',
     domain: 'greenhouse.io',
     selectors: {
@@ -222,14 +222,14 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
         'button:has-text("Apply now")',
         'button:has-text("Apply")',
         'a:has-text("Apply")',
-        'button[data-action="apply"]'
+        'button[data-action="apply"]',
       ],
       formContainer: [
         '#application',
         '#application-form',
         '#application_form',
         'form#application_form',
-        '.application-form'
+        '.application-form',
       ],
       submitButton: [
         '#submit_app',
@@ -238,22 +238,22 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
         'button#submit_app',
         'button:has-text("Submit application")',
         'button:has-text("Submit Application")',
-        'button:has-text("Submit")'
+        'button:has-text("Submit")',
       ],
       confirmationSignatures: [
         ':has-text("Thank you for applying")',
         ':has-text("Application submitted")',
         ':has-text("Thank you")',
         '#application_confirmation',
-        '.confirmation'
+        '.confirmation',
       ],
       modalFrame: [],
-      newTabMarker: ''
+      newTabMarker: '',
     },
     navigation: {
       type: 'direct',
       formOpensAfterClick: false,
-      waitAfterClick: 300
+      waitAfterClick: 300,
     },
     fieldMapping: {
       firstName: 'input#first_name, input[name="first_name"]',
@@ -261,30 +261,32 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
       fullName: 'input[name="full_name"], input#full_name',
       email: 'input#email, input[name="email"], input[type="email"]',
       phone: 'input#phone, input[name="phone"], input[type="tel"]',
-      linkedIn: 'input[autocomplete*="custom-question-linkedin" i], input[name*="linkedin" i], input[id*="linkedin" i], input[data-qa*="linkedin" i]',
+      linkedIn:
+        'input[autocomplete*="custom-question-linkedin" i], input[name*="linkedin" i], input[id*="linkedin" i], input[data-qa*="linkedin" i]',
       github: 'input[autocomplete*="custom-question-github" i], input[name*="github" i], input[id*="github" i]',
-      portfolio: 'input[autocomplete*="custom-question-website" i], input[autocomplete*="custom-question-portfolio" i], input[name*="website" i], input[id*="website" i], input[name*="portfolio" i]',
-      resume: 'input[type="file"], input#resume_file'
+      portfolio:
+        'input[autocomplete*="custom-question-website" i], input[autocomplete*="custom-question-portfolio" i], input[name*="website" i], input[id*="website" i], input[name*="portfolio" i]',
+      resume: 'input[type="file"], input#resume_file',
     },
     radioBehavior: {
       patterns: [
         {
           questionMatch: /authorized|legally authorized|eligible to work/i,
-          selectValue: 'yes'
+          selectValue: 'yes',
         },
         {
           questionMatch: /visa|sponsorship|require.*sponsorship/i,
-          selectValue: 'no'
+          selectValue: 'no',
         },
         {
           questionMatch: /18 years|over 18|age/i,
-          selectValue: 'yes'
-        }
-      ]
-    }
+          selectValue: 'yes',
+        },
+      ],
+    },
   },
 
-  'remotive': {
+  remotive: {
     name: 'Remotive',
     domain: 'remotive.com',
     selectors: {
@@ -298,7 +300,7 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
         'button:has-text("Apply")',
         'a:has-text("Apply")',
         'a[href*="/apply"]',
-        '.apply-btn'
+        '.apply-btn',
       ],
       formContainer: ['form', 'dialog', '[role="dialog"]', '.application-form', '.modal-content'],
       submitButton: [
@@ -306,21 +308,21 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
         'input[type="submit"]',
         'button:has-text("Submit application")',
         'button:has-text("Submit Application")',
-        'button:has-text("Submit")'
+        'button:has-text("Submit")',
       ],
       confirmationSignatures: [
         ':has-text("Application submitted")',
         ':has-text("Thank you for applying")',
         ':has-text("Application received")',
-        '.success'
+        '.success',
       ],
       modalFrame: ['dialog', '[role="dialog"]', '.modal'],
-      newTabMarker: 'target="_blank"'
+      newTabMarker: 'target="_blank"',
     },
     navigation: {
       type: 'modal',
       formOpensAfterClick: true,
-      waitAfterClick: 500
+      waitAfterClick: 500,
     },
     fieldMapping: {
       firstName: 'input[name*="first" i]',
@@ -330,17 +332,17 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
       phone: 'input[type="tel"], input[name*="phone" i]',
       linkedIn: 'input[placeholder*="linkedin" i]',
       github: 'input[placeholder*="github" i]',
-      resume: 'input[type="file"]'
+      resume: 'input[type="file"]',
     },
     radioBehavior: {
       patterns: [
         { questionMatch: /authorized|eligible/i, selectValue: 'yes' },
-        { questionMatch: /visa|sponsorship/i, selectValue: 'no' }
-      ]
-    }
+        { questionMatch: /visa|sponsorship/i, selectValue: 'no' },
+      ],
+    },
   },
 
-  'ashby': {
+  ashby: {
     name: 'Ashby',
     domain: 'ashbyhq.com',
     selectors: {
@@ -349,27 +351,27 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
         'button:has-text("Apply for this job")',
         'button:has-text("Apply")',
         'a:has-text("Apply")',
-        'a[href*="/application"]'
+        'a[href*="/application"]',
       ],
       formContainer: ['form', '[data-qa="application-form"]', '.application-form', 'main'],
       submitButton: [
         'button[type="submit"]',
         'button:has-text("Submit Application")',
         'button:has-text("Submit application")',
-        'button:has-text("Submit")'
+        'button:has-text("Submit")',
       ],
       confirmationSignatures: [
         ':has-text("Application Submitted")',
         ':has-text("Thank you for applying")',
-        ':has-text("Application received")'
+        ':has-text("Application received")',
       ],
       modalFrame: [],
-      newTabMarker: ''
+      newTabMarker: '',
     },
     navigation: {
       type: 'direct',
       formOpensAfterClick: false,
-      waitAfterClick: 300
+      waitAfterClick: 300,
     },
     fieldMapping: {
       firstName: 'input[name*="first" i]',
@@ -380,17 +382,17 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
       linkedIn: 'input[name*="linkedin" i], input[placeholder*="linkedin" i]',
       github: 'input[name*="github" i], input[placeholder*="github" i]',
       portfolio: 'input[name*="portfolio" i], input[placeholder*="portfolio" i], input[placeholder*="website" i]',
-      resume: 'input[type="file"]'
+      resume: 'input[type="file"]',
     },
     radioBehavior: {
       patterns: [
         { questionMatch: /authorized|eligible/i, selectValue: 'yes' },
-        { questionMatch: /visa|sponsorship/i, selectValue: 'no' }
-      ]
-    }
+        { questionMatch: /visa|sponsorship/i, selectValue: 'no' },
+      ],
+    },
   },
 
-  'smartrecruiters': {
+  smartrecruiters: {
     name: 'SmartRecruiters',
     domain: 'smartrecruiters.com',
     selectors: {
@@ -399,27 +401,23 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
         'a:has-text("I\'m interested")',
         'button:has-text("Apply")',
         'a:has-text("Apply")',
-        'a[href*="/apply"]'
+        'a[href*="/apply"]',
       ],
       formContainer: ['form', '#application-form', '.apply-form', 'st-apply'],
       submitButton: [
         'button[type="submit"]',
         'button:has-text("Submit")',
         'button:has-text("Next")',
-        'button:has-text("Send")'
+        'button:has-text("Send")',
       ],
-      confirmationSignatures: [
-        ':has-text("Thank you")',
-        ':has-text("Application sent")',
-        ':has-text("Applied")'
-      ],
+      confirmationSignatures: [':has-text("Thank you")', ':has-text("Application sent")', ':has-text("Applied")'],
       modalFrame: ['.modal', 'dialog'],
-      newTabMarker: ''
+      newTabMarker: '',
     },
     navigation: {
       type: 'direct',
       formOpensAfterClick: true,
-      waitAfterClick: 500
+      waitAfterClick: 500,
     },
     fieldMapping: {
       firstName: 'input[name*="first" i], input[id*="first" i]',
@@ -427,17 +425,17 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
       email: 'input[type="email"], input[name*="email" i]',
       phone: 'input[type="tel"], input[name*="phone" i]',
       linkedIn: 'input[placeholder*="linkedin" i]',
-      resume: 'input[type="file"]'
+      resume: 'input[type="file"]',
     },
     radioBehavior: {
       patterns: [
         { questionMatch: /authorized|eligible/i, selectValue: 'yes' },
-        { questionMatch: /visa|sponsorship/i, selectValue: 'no' }
-      ]
-    }
+        { questionMatch: /visa|sponsorship/i, selectValue: 'no' },
+      ],
+    },
   },
 
-  'generic': {
+  generic: {
     name: 'Generic ATS',
     domain: '*',
     selectors: {
@@ -466,7 +464,7 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
         'a[href*="/apply/"]',
         'button[aria-label*="Apply" i]',
         '.apply-btn',
-        '[data-action="apply"]'
+        '[data-action="apply"]',
       ],
       formContainer: [
         'form',
@@ -475,7 +473,7 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
         '#application-form',
         '#application_form',
         '[role="form"]',
-        '.modal-body'
+        '.modal-body',
       ],
       submitButton: [
         '#submit',
@@ -488,7 +486,7 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
         'button[aria-label*="submit" i]',
         '#submit_button',
         '.submit_button',
-        '.btn-primary.submit'
+        '.btn-primary.submit',
       ],
       confirmationSignatures: [
         ':has-text("Application submitted")',
@@ -499,26 +497,28 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
         ':has-text("submitted")',
         ':has-text("received")',
         '.success',
-        '.confirmation'
+        '.confirmation',
       ],
       modalFrame: ['dialog', '.modal', '[role="dialog"]'],
-      newTabMarker: 'target="_blank"'
+      newTabMarker: 'target="_blank"',
     },
     navigation: {
       type: 'direct',
       formOpensAfterClick: false,
-      waitAfterClick: 500
+      waitAfterClick: 500,
     },
     fieldMapping: {
       firstName: 'input[name*="first" i], input[id*="first" i], input[placeholder*="first name" i]',
       lastName: 'input[name*="last" i], input[id*="last" i], input[placeholder*="last name" i]',
-      fullName: 'input[name*="full_name" i], input[id*="full_name" i], input[placeholder*="full name" i], input[name="name" i]',
+      fullName:
+        'input[name*="full_name" i], input[id*="full_name" i], input[placeholder*="full name" i], input[name="name" i]',
       email: 'input[type="email"], input[name*="email" i], input[id*="email" i]',
       phone: 'input[type="tel"], input[name*="phone" i], input[id*="phone" i], input[name*="mobile" i]',
       linkedIn: 'input[placeholder*="linkedin" i], input[name*="linkedin" i], input[id*="linkedin" i]',
       github: 'input[placeholder*="github" i], input[name*="github" i], input[id*="github" i]',
-      portfolio: 'input[placeholder*="portfolio" i], input[name*="portfolio" i], input[placeholder*="website" i], input[name*="website" i]',
-      resume: 'input[type="file"]'
+      portfolio:
+        'input[placeholder*="portfolio" i], input[name*="portfolio" i], input[placeholder*="website" i], input[name*="website" i]',
+      resume: 'input[type="file"]',
     },
     radioBehavior: {
       patterns: [
@@ -528,10 +528,10 @@ export const ATS_PORTALS: Record<string, ATSPortal> = {
         { questionMatch: /authorized|legally authorized|eligible/i, selectValue: 'yes' },
         { questionMatch: /visa|sponsorship|require.*sponsorship/i, selectValue: 'no' },
         { questionMatch: /yes|agree|confirm/i, selectValue: 'yes' },
-        { questionMatch: /no|decline|reject/i, selectValue: 'no' }
-      ]
-    }
-  }
+        { questionMatch: /no|decline|reject/i, selectValue: 'no' },
+      ],
+    },
+  },
 };
 
 export function getATSConfig(url: string): ATSPortal {

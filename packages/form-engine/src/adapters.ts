@@ -35,38 +35,106 @@ export interface AdapterSpec {
 }
 
 /** Any visible question control (radio and select inputs may be styled, so their labels count too). */
-export const ANY_CONTROL = ['form textarea', 'form select', 'form input[type="radio"] + label', 'form label:has(input[type="radio"])', 'form input[type="text"]', 'form input[type="number"]', 'form input[type="file"]', '.select2-container', '.chosen-container'];
+export const ANY_CONTROL = [
+  'form textarea',
+  'form select',
+  'form input[type="radio"] + label',
+  'form label:has(input[type="radio"])',
+  'form input[type="text"]',
+  'form input[type="number"]',
+  'form input[type="file"]',
+  '.select2-container',
+  '.chosen-container',
+];
 
-const GENERIC_FORM = ['form input[type="email"]', 'form input[type="file"]', 'input[name*="email" i]', 'iframe#grnhse_iframe'];
+const GENERIC_FORM = [
+  'form input[type="email"]',
+  'form input[type="file"]',
+  'input[name*="email" i]',
+  'iframe#grnhse_iframe',
+];
 
 export const ADAPTER_SPECS: AdapterSpec[] = [
   {
     id: 'ashby',
     urlPattern: /jobs\.ashbyhq\.com/i,
     formVisible: ['#_systemfield_name', '#_systemfield_email', 'form.ashby-application-form input'],
-    open: [{ selectors: ['a[role="tab"]:has-text("Application")', 'a:has-text("Apply for this job")', 'button:has-text("Apply for this job")', 'a:has-text("Apply for this role")', 'button:has-text("Apply")'], waitMs: 500 }],
+    open: [
+      {
+        selectors: [
+          'a[role="tab"]:has-text("Application")',
+          'a:has-text("Apply for this job")',
+          'button:has-text("Apply for this job")',
+          'a:has-text("Apply for this role")',
+          'button:has-text("Apply")',
+        ],
+        waitMs: 500,
+      },
+    ],
   },
   {
     id: 'greenhouse',
     urlPattern: /greenhouse\.io|gh_jid=/i,
     formVisible: ['#application_form', '#application-form', 'iframe#grnhse_iframe', '#first_name'],
-    open: [{ selectors: ['#apply_button', 'a[href*="#app"]', 'button:has-text("Apply for this job")', 'a:has-text("Apply for this job")', 'button:has-text("Apply")'], waitMs: 500 }],
+    open: [
+      {
+        selectors: [
+          '#apply_button',
+          'a[href*="#app"]',
+          'button:has-text("Apply for this job")',
+          'a:has-text("Apply for this job")',
+          'button:has-text("Apply")',
+        ],
+        waitMs: 500,
+      },
+    ],
   },
   {
     id: 'lever',
     urlPattern: /jobs\.lever\.co/i,
     formVisible: ['#application-form', 'form[data-qa="application-form"]'],
-    open: [{ selectors: ['a.postings-btn[href$="/apply"]', 'a[href$="/apply"]', 'a:has-text("Apply for this job")'], waitMs: 800 }],
+    open: [
+      {
+        selectors: ['a.postings-btn[href$="/apply"]', 'a[href$="/apply"]', 'a:has-text("Apply for this job")'],
+        waitMs: 800,
+      },
+    ],
     settleAfterOpen: true,
   },
   {
     id: 'internshala',
     urlPattern: /internshala\.com/i,
-    formVisible: ['#easy_apply_modal form', '#application_modal form', '.modal.show form', '#application-form', '#cover_letter'],
+    formVisible: [
+      '#easy_apply_modal form',
+      '#application_modal form',
+      '.modal.show form',
+      '#application-form',
+      '#cover_letter',
+    ],
     formUrl: /\/application\/form\//i,
-    open: [{ selectors: ['#easy_apply_button', '#apply_now_button', 'button:has-text("Apply now")', 'a:has-text("Apply now")', '.buttons_container .btn-primary'], waitMs: 600 }],
+    open: [
+      {
+        selectors: [
+          '#easy_apply_button',
+          '#apply_now_button',
+          'button:has-text("Apply now")',
+          'a:has-text("Apply now")',
+          '.buttons_container .btn-primary',
+        ],
+        waitMs: 600,
+      },
+    ],
     // Some postings show a resume step first.
-    after: [{ selectors: ['#proceed_to_application', 'button:has-text("Proceed to application")', 'a:has-text("Proceed to application")'], waitMs: 600 }],
+    after: [
+      {
+        selectors: [
+          '#proceed_to_application',
+          'button:has-text("Proceed to application")',
+          'a:has-text("Proceed to application")',
+        ],
+        waitMs: 600,
+      },
+    ],
     // "Apply now" often navigates to /application/form/...: read only once that page has its questions.
     waitForForm: true,
   },
@@ -75,8 +143,18 @@ export const ADAPTER_SPECS: AdapterSpec[] = [
     urlPattern: /myworkdayjobs\.com|workday\.com/i,
     formVisible: ['[data-automation-id="applyFlowPage"]', '[data-automation-id="signInContent"]'],
     open: [
-      { selectors: ['a[data-automation-id="adventureButton"]', 'button:has-text("Apply")', 'a:has-text("Apply")'], waitMs: 800 },
-      { selectors: ['a[data-automation-id="applyManually"]', 'button:has-text("Apply Manually")', 'a:has-text("Apply Manually")'], waitMs: 800 },
+      {
+        selectors: ['a[data-automation-id="adventureButton"]', 'button:has-text("Apply")', 'a:has-text("Apply")'],
+        waitMs: 800,
+      },
+      {
+        selectors: [
+          'a[data-automation-id="applyManually"]',
+          'button:has-text("Apply Manually")',
+          'a:has-text("Apply Manually")',
+        ],
+        waitMs: 800,
+      },
     ],
     multiStep: true,
   },
@@ -84,7 +162,19 @@ export const ADAPTER_SPECS: AdapterSpec[] = [
     id: 'generic',
     urlPattern: null,
     formVisible: GENERIC_FORM,
-    open: [{ selectors: ['button:has-text("Apply now")', 'a:has-text("Apply now")', 'button:has-text("Apply for this job")', 'a:has-text("Apply for this job")', '[data-qa="apply-button"]', '.apply-button'], waitMs: 500 }],
+    open: [
+      {
+        selectors: [
+          'button:has-text("Apply now")',
+          'a:has-text("Apply now")',
+          'button:has-text("Apply for this job")',
+          'a:has-text("Apply for this job")',
+          '[data-qa="apply-button"]',
+          '.apply-button',
+        ],
+        waitMs: 500,
+      },
+    ],
   },
 ];
 

@@ -35,15 +35,24 @@ export interface ApplyBrowserPlugin {
 
   /** Agent messages (JSON strings, see AgentMessage) from every frame. */
   addListener(eventName: 'message', listener: (event: { data: string }) => void): Promise<PluginListenerHandle>;
-  addListener(eventName: 'navigation', listener: (event: { url: string; loading: boolean }) => void): Promise<PluginListenerHandle>;
+  addListener(
+    eventName: 'navigation',
+    listener: (event: { url: string; loading: boolean }) => void
+  ): Promise<PluginListenerHandle>;
   /**
    * A navigation was stopped: Google sign-in (Google refuses OAuth inside embedded WebViews) or a
    * non-web link (mailto:, tel:, intent:). The app explains it and may offer to open the URL outside.
    */
-  addListener(eventName: 'blocked', listener: (event: { reason: BlockedReason; url: string }) => void): Promise<PluginListenerHandle>;
+  addListener(
+    eventName: 'blocked',
+    listener: (event: { reason: BlockedReason; url: string }) => void
+  ): Promise<PluginListenerHandle>;
   /** The candidate left the WebView ("Back to Nomadic" or the back button on the first page). */
   addListener(eventName: 'hidden', listener: () => void): Promise<PluginListenerHandle>;
   /** The WebView is gone: closed by the app, or its renderer crashed (the app survives; fill again). */
-  addListener(eventName: 'closed', listener: (event: { reason: 'app' | 'crashed' }) => void): Promise<PluginListenerHandle>;
+  addListener(
+    eventName: 'closed',
+    listener: (event: { reason: 'app' | 'crashed' }) => void
+  ): Promise<PluginListenerHandle>;
   removeAllListeners(): Promise<void>;
 }

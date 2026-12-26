@@ -18,7 +18,7 @@ export interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> 
 /** Data table. Wrap rows in TableHeader/TableBody; use TableHead `sort` for sortable columns. */
 export const Table = React.forwardRef<HTMLTableElement, TableProps>(function Table(
   { density = 'default', stickyHeader, containerClassName, bare, className, ...rest },
-  ref,
+  ref
 ) {
   return (
     <DensityContext.Provider value={density}>
@@ -26,7 +26,7 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(function Tab
         className={cn(
           'relative w-full overflow-auto',
           !bare && 'rounded-lg border border-line bg-surface',
-          containerClassName,
+          containerClassName
         )}
         data-sticky={stickyHeader || undefined}
       >
@@ -35,7 +35,7 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(function Tab
           className={cn(
             'w-full border-separate border-spacing-0 text-left text-body text-fg',
             stickyHeader && '[&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-sticky',
-            className,
+            className
           )}
           {...rest}
         />
@@ -47,13 +47,13 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(function Tab
 export const TableHeader = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
   function TableHeader({ className, ...rest }, ref) {
     return <thead ref={ref} className={cn(className)} {...rest} />;
-  },
+  }
 );
 
 export const TableBody = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
   function TableBody({ className, ...rest }, ref) {
     return <tbody ref={ref} className={cn('[&>tr:last-child>td]:border-b-0', className)} {...rest} />;
-  },
+  }
 );
 
 export interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement> {
@@ -64,7 +64,7 @@ export interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement>
 
 export const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(function TableRow(
   { selected, interactive, className, ...rest },
-  ref,
+  ref
 ) {
   return (
     <tr
@@ -75,7 +75,7 @@ export const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(fun
         'transition-colors duration-fast',
         interactive && cn('hover:bg-surface-hover', focusRing, 'focus-visible:-outline-offset-2'),
         selected && 'bg-accent-subtle/60 hover:bg-accent-subtle',
-        className,
+        className
       )}
       {...rest}
     />
@@ -93,7 +93,7 @@ export interface TableHeadProps extends React.ThHTMLAttributes<HTMLTableCellElem
 
 export const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(function TableHead(
   { sort, onSort, align = 'left', className, children, ...rest },
-  ref,
+  ref
 ) {
   const density = React.useContext(DensityContext);
   const sortable = sort !== undefined;
@@ -109,7 +109,7 @@ export const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
         density === 'compact' ? 'h-7 px-2.5' : 'h-8 px-3',
         align === 'right' && 'text-right',
         align === 'center' && 'text-center',
-        className,
+        className
       )}
       {...rest}
     >
@@ -121,7 +121,7 @@ export const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
             '-mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 hover:text-fg',
             sort && 'text-fg',
             align === 'right' && 'flex-row-reverse',
-            focusRing,
+            focusRing
           )}
         >
           {children}
@@ -142,7 +142,7 @@ export interface TableCellProps extends React.TdHTMLAttributes<HTMLTableCellElem
 
 export const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(function TableCell(
   { align = 'left', muted, className, ...rest },
-  ref,
+  ref
 ) {
   const density = React.useContext(DensityContext);
   return (
@@ -154,7 +154,7 @@ export const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
         align === 'right' && 'text-right tabular-nums',
         align === 'center' && 'text-center',
         muted && 'text-fg-muted',
-        className,
+        className
       )}
       {...rest}
     />

@@ -190,10 +190,22 @@ export function deletePerson(db: Database, id: number): boolean {
  * Insert or update a message. Any edit puts it back to `draft` and clears the review, so
  * what is sent is always exactly what the user last ticked. Sent messages are not edited.
  */
-export function saveMessage(db: Database, input: OutreachMessageInput, now: string): OutreachMessage | { error: 'not_found' | 'already_sent' } {
+export function saveMessage(
+  db: Database,
+  input: OutreachMessageInput,
+  now: string
+): OutreachMessage | { error: 'not_found' | 'already_sent' } {
   if (!getPerson(db, input.personId)) return { error: 'not_found' };
   const subject = input.channel === 'linkedin' ? '' : input.subject;
-  const values = [input.personId, input.channel, input.purpose, clean(input.jobTitle), clean(input.jobUrl), subject, input.body];
+  const values = [
+    input.personId,
+    input.channel,
+    input.purpose,
+    clean(input.jobTitle),
+    clean(input.jobUrl),
+    subject,
+    input.body,
+  ];
   if (input.id != null) {
     const existing = getMessage(db, input.id);
     if (!existing) return { error: 'not_found' };
@@ -244,18 +256,22 @@ export function reviewMessage(db: Database, id: number, now: string): ReviewOutc
   if (!msg.body.trim()) return { ok: false, code: 'bad_request', error: 'Write the message first.' };
   if (msg.channel === 'email') {
     if (!msg.subject.trim()) return { ok: false, code: 'bad_request', error: 'Add a subject line.' };
-    if (!person.email) return { ok: false, code: 'bad_request', error: `Add an email address for ${person.name ?? 'this person'} first.` };
+    if (!person.email)
+      return {
+        ok: false,
+        code: 'bad_request',
+        error: `Add an email address for ${person.name ?? 'this person'} first.`,
+      };
   } else if (msg.body.length > LINKEDIN_NOTE_LIMIT) {
     return { ok: false, code: 'bad_request', error: 'LinkedIn connection notes can be at most 300 characters.' };
   }
   const gaps = findPlaceholders(`${msg.subject}\n${msg.body}`);
-  if (gaps.length) return { ok: false, code: 'placeholders', error: `Fill in or remove: ${gaps.slice(0, 3).join(', ')}` };
-  db.run(`UPDATE outreach_messages SET status = 'ready', review_hash = ?, reviewed_at = ?, updated_at = ? WHERE id = ?`, [
-    reviewHash(recipientKey(person, msg.channel), msg.subject, msg.body),
-    now,
-    now,
-    id,
-  ]);
+  if (gaps.length)
+    return { ok: false, code: 'placeholders', error: `Fill in or remove: ${gaps.slice(0, 3).join(', ')}` };
+  db.run(
+    `UPDATE outreach_messages SET status = 'ready', review_hash = ?, reviewed_at = ?, updated_at = ? WHERE id = ?`,
+    [reviewHash(recipientKey(person, msg.channel), msg.subject, msg.body), now, now, id]
+  );
   return { ok: true, message: getMessage(db, id)! };
 }
 
@@ -279,7 +295,13 @@ export function assertSendable(db: Database, id: number): SendCheck {
 }
 
 /** Records how the message left (or that the user says they sent it). */
-export function markSent(db: Database, id: number, via: OutreachSentVia, now: string, applicationId: number | null): OutreachMessage | null {
+export function markSent(
+  db: Database,
+  id: number,
+  via: OutreachSentVia,
+  now: string,
+  applicationId: number | null
+): OutreachMessage | null {
   if (!getMessage(db, id)) return null;
   db.run(
     `UPDATE outreach_messages SET status = 'sent', sent_at = COALESCE(sent_at, ?), sent_via = COALESCE(sent_via, ?),
@@ -289,7 +311,12 @@ export function markSent(db: Database, id: number, via: OutreachSentVia, now: st
   return getMessage(db, id);
 }
 
-export function setStatus(db: Database, id: number, status: 'replied' | 'no_reply' | 'bounced', now: string): OutreachMessage | null {
+export function setStatus(
+  db: Database,
+  id: number,
+  status: 'replied' | 'no_reply' | 'bounced',
+  now: string
+): OutreachMessage | null {
   const msg = getMessage(db, id);
   if (!msg) return null;
   db.run(`UPDATE outreach_messages SET status = ?, updated_at = ? WHERE id = ?`, [status, now, id]);
@@ -339,7 +366,13 @@ export function readSmtpSettings(db: Database): StoredSmtp | null {
   try {
     const v = JSON.parse(String(r[0].value)) as Partial<StoredSmtp>;
     if (typeof v.host !== 'string' || typeof v.user !== 'string' || typeof v.port !== 'number') return null;
-    return { host: v.host, port: v.port, secure: v.secure === true, user: v.user, fromName: typeof v.fromName === 'string' ? v.fromName : '' };
+    return {
+      host: v.host,
+      port: v.port,
+      secure: v.secure === true,
+      user: v.user,
+      fromName: typeof v.fromName === 'string' ? v.fromName : '',
+    };
   } catch {
     return null;
   }
@@ -350,5 +383,8 @@ export function writeSmtpSettings(db: Database, v: StoredSmtp | null): void {
     db.run('DELETE FROM local_meta WHERE key = ?', [SMTP_META_KEY]);
     return;
   }
-  db.run(`INSERT INTO local_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [SMTP_META_KEY, JSON.stringify(v)]);
+  db.run(`INSERT INTO local_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [
+    SMTP_META_KEY,
+    JSON.stringify(v),
+  ]);
 }

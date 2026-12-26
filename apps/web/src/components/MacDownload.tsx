@@ -54,7 +54,10 @@ export default function MacDownload({ version }: { version: string }) {
       {mine && other && (
         <p className="mt-3 text-sm text-ink-soft">
           Detected {MAC_CHIPS[mine].chip}.{' '}
-          <a href={macDownloadPath(version, other)} className="font-bold text-ink underline decoration-2 underline-offset-4 hover:text-ultra">
+          <a
+            href={macDownloadPath(version, other)}
+            className="font-bold text-ink underline decoration-2 underline-offset-4 hover:text-ultra"
+          >
             Download (Beta) for {MAC_CHIPS[other].chip}
           </a>
         </p>

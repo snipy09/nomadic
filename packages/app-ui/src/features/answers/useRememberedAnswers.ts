@@ -35,23 +35,30 @@ export function useRememberedAnswers() {
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
-  const update = useCallback(async (key: string, answer: string | null): Promise<boolean> => {
-    const api = getApi();
-    if (!api?.updateRememberedAnswer) return false;
-    const before = items;
-    setItems((list) => (answer === null ? list.filter((i) => i.key !== key) : list.map((i) => (i.key === key ? { ...i, answer } : i))));
-    try {
-      const res = await api.updateRememberedAnswer({ key, answer });
-      if (!res.success) throw new Error(res.error || 'Could not change this answer.');
-      return true;
-    } catch (e) {
-      setItems(before);
-      setError(e instanceof Error ? e.message : 'Could not change this answer.');
-      return false;
-    }
-  }, [items]);
+  const update = useCallback(
+    async (key: string, answer: string | null): Promise<boolean> => {
+      const api = getApi();
+      if (!api?.updateRememberedAnswer) return false;
+      const before = items;
+      setItems((list) =>
+        answer === null ? list.filter((i) => i.key !== key) : list.map((i) => (i.key === key ? { ...i, answer } : i))
+      );
+      try {
+        const res = await api.updateRememberedAnswer({ key, answer });
+        if (!res.success) throw new Error(res.error || 'Could not change this answer.');
+        return true;
+      } catch (e) {
+        setItems(before);
+        setError(e instanceof Error ? e.message : 'Could not change this answer.');
+        return false;
+      }
+    },
+    [items]
+  );
 
   const clearAll = useCallback(async (): Promise<boolean> => {
     const api = getApi();

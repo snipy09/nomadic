@@ -24,12 +24,40 @@ export const ML_SYLLABUS: DevSyllabus = {
         'NumPy: np.array, .shape, @ for matmul, * for element-wise, broadcasting a (n,) vector across rows',
       ],
       tasks: [
-        { key: 'practice-numpy-matrices', kind: 'practice', title: 'In NumPy, create random matrices of shapes (4,3) and (3,2), predict each product shape, then compute and check it', minutes: 30 },
-        { key: 'practice-cosine-similarity', kind: 'practice', title: 'Write a cosine similarity function without loops and use it to find the most similar of five short word-count vectors', minutes: 25, optional: true },
+        {
+          key: 'practice-numpy-matrices',
+          kind: 'practice',
+          title:
+            'In NumPy, create random matrices of shapes (4,3) and (3,2), predict each product shape, then compute and check it',
+          minutes: 30,
+        },
+        {
+          key: 'practice-cosine-similarity',
+          kind: 'practice',
+          title:
+            'Write a cosine similarity function without loops and use it to find the most similar of five short word-count vectors',
+          minutes: 25,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'A has shape (32, 128) and B has shape (128, 10). What is the shape of A @ B?', options: ['(128, 128)', '(32, 10)', '(10, 32)', 'It is undefined'], answer: 1, why: 'The inner sizes (128) match and cancel, leaving the outer sizes: 32 rows and 10 columns.' },
-        { q: 'Two non-zero vectors have a dot product of 0. What does that tell you?', options: ['They are identical', 'One of them has length 1', 'They are orthogonal (at 90 degrees)', 'They point in opposite directions'], answer: 2, why: 'a·b = |a||b|cos θ, so a zero dot product with non-zero lengths means cos θ = 0, i.e. θ = 90 degrees.' },
+        {
+          q: 'A has shape (32, 128) and B has shape (128, 10). What is the shape of A @ B?',
+          options: ['(128, 128)', '(32, 10)', '(10, 32)', 'It is undefined'],
+          answer: 1,
+          why: 'The inner sizes (128) match and cancel, leaving the outer sizes: 32 rows and 10 columns.',
+        },
+        {
+          q: 'Two non-zero vectors have a dot product of 0. What does that tell you?',
+          options: [
+            'They are identical',
+            'One of them has length 1',
+            'They are orthogonal (at 90 degrees)',
+            'They point in opposite directions',
+          ],
+          answer: 2,
+          why: 'a·b = |a||b|cos θ, so a zero dot product with non-zero lengths means cos θ = 0, i.e. θ = 90 degrees.',
+        },
       ],
     },
     {
@@ -53,12 +81,39 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Symmetric matrices: covariance matrices have real eigenvalues and orthogonal eigenvectors',
       ],
       tasks: [
-        { key: 'practice-solve-normal-equations', kind: 'practice', title: 'Fit a line to 50 noisy synthetic points by solving the normal equations with np.linalg.solve and plot the result', minutes: 35 },
-        { key: 'practice-eigen-check', kind: 'practice', title: 'Compute eigenvalues and eigenvectors of a 2x2 symmetric matrix by hand, then verify Av = λv in NumPy', minutes: 25, optional: true },
+        {
+          key: 'practice-solve-normal-equations',
+          kind: 'practice',
+          title:
+            'Fit a line to 50 noisy synthetic points by solving the normal equations with np.linalg.solve and plot the result',
+          minutes: 35,
+        },
+        {
+          key: 'practice-eigen-check',
+          kind: 'practice',
+          title: 'Compute eigenvalues and eigenvectors of a 2x2 symmetric matrix by hand, then verify Av = λv in NumPy',
+          minutes: 25,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'A 3x3 matrix has determinant 0. Which statement is true?', options: ['It has no inverse', 'It is the identity matrix', 'All its eigenvalues are 1', 'It has rank 3'], answer: 0, why: 'A zero determinant means the map squashes space into fewer dimensions, so the matrix is not full rank and cannot be inverted.' },
-        { q: 'A dataset has a column for price in rupees and another for the same price in paise. What happens to XᵀX?', options: ['It becomes the identity', 'Its rank increases', 'It becomes singular (not invertible)', 'Nothing changes'], answer: 2, why: 'One column is an exact multiple of the other, so the columns are dependent and XᵀX is rank-deficient and singular.' },
+        {
+          q: 'A 3x3 matrix has determinant 0. Which statement is true?',
+          options: ['It has no inverse', 'It is the identity matrix', 'All its eigenvalues are 1', 'It has rank 3'],
+          answer: 0,
+          why: 'A zero determinant means the map squashes space into fewer dimensions, so the matrix is not full rank and cannot be inverted.',
+        },
+        {
+          q: 'A dataset has a column for price in rupees and another for the same price in paise. What happens to XᵀX?',
+          options: [
+            'It becomes the identity',
+            'Its rank increases',
+            'It becomes singular (not invertible)',
+            'Nothing changes',
+          ],
+          answer: 2,
+          why: 'One column is an exact multiple of the other, so the columns are dependent and XᵀX is rank-deficient and singular.',
+        },
       ],
     },
     {
@@ -81,11 +136,27 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Numerical gradient check: compare with (f(x+h) − f(x−h)) / 2h for a small h such as 1e-5',
       ],
       tasks: [
-        { key: 'practice-gradient-check', kind: 'practice', title: 'Derive the MSE gradient for a linear model by hand, implement it in NumPy and verify it with a numerical gradient check', minutes: 40 },
+        {
+          key: 'practice-gradient-check',
+          kind: 'practice',
+          title:
+            'Derive the MSE gradient for a linear model by hand, implement it in NumPy and verify it with a numerical gradient check',
+          minutes: 40,
+        },
       ],
       quiz: [
-        { q: 'What is the derivative of f(x) = (3x + 1)² with respect to x?', options: ['2(3x + 1)', '6(3x + 1)', '3(3x + 1)²', '6x'], answer: 1, why: 'Chain rule: the outer derivative 2(3x + 1) times the inner derivative 3 gives 6(3x + 1).' },
-        { q: 'If σ(x) is the sigmoid and σ(x) = 0.9, what is σ′(x)?', options: ['0.9', '0.81', '0.1', '0.09'], answer: 3, why: 'σ′(x) = σ(x)(1 − σ(x)) = 0.9 × 0.1 = 0.09, which is why sigmoids saturate and pass small gradients.' },
+        {
+          q: 'What is the derivative of f(x) = (3x + 1)² with respect to x?',
+          options: ['2(3x + 1)', '6(3x + 1)', '3(3x + 1)²', '6x'],
+          answer: 1,
+          why: 'Chain rule: the outer derivative 2(3x + 1) times the inner derivative 3 gives 6(3x + 1).',
+        },
+        {
+          q: 'If σ(x) is the sigmoid and σ(x) = 0.9, what is σ′(x)?',
+          options: ['0.9', '0.81', '0.1', '0.09'],
+          answer: 3,
+          why: 'σ′(x) = σ(x)(1 − σ(x)) = 0.9 × 0.1 = 0.09, which is why sigmoids saturate and pass small gradients.',
+        },
       ],
     },
     {
@@ -109,12 +180,40 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Adam: adapts a per-parameter step size from running means of gradients and squared gradients',
       ],
       tasks: [
-        { key: 'build-gd-linear-regression', kind: 'build', title: 'Implement batch gradient descent for linear regression in NumPy and plot the loss for three learning rates', minutes: 45 },
-        { key: 'practice-minibatch-sgd', kind: 'practice', title: 'Change your implementation to mini-batch SGD with batch size 16 and compare its loss curve with full-batch descent', minutes: 30, optional: true },
+        {
+          key: 'build-gd-linear-regression',
+          kind: 'build',
+          title:
+            'Implement batch gradient descent for linear regression in NumPy and plot the loss for three learning rates',
+          minutes: 45,
+        },
+        {
+          key: 'practice-minibatch-sgd',
+          kind: 'practice',
+          title:
+            'Change your implementation to mini-batch SGD with batch size 16 and compare its loss curve with full-batch descent',
+          minutes: 30,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'Your training loss grows larger every step and soon becomes NaN. What is the most likely fix?', options: ['Lower the learning rate', 'Train for more epochs', 'Add more features', 'Remove the bias term'], answer: 0, why: 'A loss that grows and explodes is the classic sign of a learning rate so large that each step overshoots the minimum.' },
-        { q: 'Why does gradient descent on linear regression with MSE not get stuck in a bad local minimum?', options: ['Because it uses mini-batches', 'Because the MSE loss is convex in the weights', 'Because the learning rate decays', 'Because the gradient is always positive'], answer: 1, why: 'MSE for a linear model is a convex (bowl-shaped) function of the weights, so every local minimum is the global minimum.' },
+        {
+          q: 'Your training loss grows larger every step and soon becomes NaN. What is the most likely fix?',
+          options: ['Lower the learning rate', 'Train for more epochs', 'Add more features', 'Remove the bias term'],
+          answer: 0,
+          why: 'A loss that grows and explodes is the classic sign of a learning rate so large that each step overshoots the minimum.',
+        },
+        {
+          q: 'Why does gradient descent on linear regression with MSE not get stuck in a bad local minimum?',
+          options: [
+            'Because it uses mini-batches',
+            'Because the MSE loss is convex in the weights',
+            'Because the learning rate decays',
+            'Because the gradient is always positive',
+          ],
+          answer: 1,
+          why: 'MSE for a linear model is a convex (bowl-shaped) function of the weights, so every local minimum is the global minimum.',
+        },
       ],
     },
     {
@@ -122,7 +221,7 @@ export const ML_SYLLABUS: DevSyllabus = {
       title: 'Probability, distributions and maximum likelihood',
       depth: 'standard',
       min: 35,
-      sum: 'Models output probabilities and losses come from probability. Know conditional probability and **Bayes\' theorem**, the common distributions, and expectation and variance. **Maximum likelihood** picks the parameters that make the observed data most probable, and it explains why regression uses squared error and classification uses log loss.',
+      sum: "Models output probabilities and losses come from probability. Know conditional probability and **Bayes' theorem**, the common distributions, and expectation and variance. **Maximum likelihood** picks the parameters that make the observed data most probable, and it explains why regression uses squared error and classification uses log loss.",
       pts: [
         'Bayes: P(A|B) = P(B|A) · P(A) / P(B); the prior matters when events are rare.',
         'Maximising a Gaussian likelihood is the same as minimising mean squared error.',
@@ -138,12 +237,40 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Entropy and cross-entropy: average surprise; KL divergence measures how one distribution differs',
       ],
       tasks: [
-        { key: 'practice-bayes-simulation', kind: 'practice', title: 'Simulate a rare-disease screening test in NumPy and check P(disease | positive) against Bayes\' theorem', minutes: 30 },
-        { key: 'practice-mle-coin', kind: 'practice', title: 'Plot the log-likelihood of a coin\'s heads probability for 100 simulated flips; check it peaks at the observed ratio', minutes: 25, optional: true },
+        {
+          key: 'practice-bayes-simulation',
+          kind: 'practice',
+          title:
+            "Simulate a rare-disease screening test in NumPy and check P(disease | positive) against Bayes' theorem",
+          minutes: 30,
+        },
+        {
+          key: 'practice-mle-coin',
+          kind: 'practice',
+          title:
+            "Plot the log-likelihood of a coin's heads probability for 100 simulated flips; check it peaks at the observed ratio",
+          minutes: 25,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'A test is 99% accurate for a disease that 1 in 1,000 people have. A random person tests positive. Roughly how likely are they to have it?', options: ['About 99%', 'About 50%', 'About 9%', 'Below 0.1%'], answer: 2, why: 'Per 1,000 people about 1 true positive and about 10 false positives occur, so P(disease | positive) is roughly 1/11, about 9%.' },
-        { q: 'Minimising binary cross-entropy is equivalent to which of these?', options: ['Maximising the Bernoulli likelihood of the labels', 'Minimising the L1 norm of the weights', 'Maximising the variance of predictions', 'Minimising the Gaussian likelihood'], answer: 0, why: 'Binary cross-entropy is the negative log-likelihood of Bernoulli-distributed labels, so minimising it maximises that likelihood.' },
+        {
+          q: 'A test is 99% accurate for a disease that 1 in 1,000 people have. A random person tests positive. Roughly how likely are they to have it?',
+          options: ['About 99%', 'About 50%', 'About 9%', 'Below 0.1%'],
+          answer: 2,
+          why: 'Per 1,000 people about 1 true positive and about 10 false positives occur, so P(disease | positive) is roughly 1/11, about 9%.',
+        },
+        {
+          q: 'Minimising binary cross-entropy is equivalent to which of these?',
+          options: [
+            'Maximising the Bernoulli likelihood of the labels',
+            'Minimising the L1 norm of the weights',
+            'Maximising the variance of predictions',
+            'Minimising the Gaussian likelihood',
+          ],
+          answer: 0,
+          why: 'Binary cross-entropy is the negative log-likelihood of Bernoulli-distributed labels, so minimising it maximises that likelihood.',
+        },
       ],
     },
     {
@@ -166,11 +293,32 @@ export const ML_SYLLABUS: DevSyllabus = {
         'scikit-learn PCA: fit on training data only, then transform validation and test data with it',
       ],
       tasks: [
-        { key: 'build-pca-from-scratch', kind: 'build', title: 'Implement PCA with np.linalg.svd on the Iris dataset, plot two components and compare with scikit-learn PCA', minutes: 45 },
+        {
+          key: 'build-pca-from-scratch',
+          kind: 'build',
+          title:
+            'Implement PCA with np.linalg.svd on the Iris dataset, plot two components and compare with scikit-learn PCA',
+          minutes: 45,
+        },
       ],
       quiz: [
-        { q: 'Why must you centre the data before computing PCA?', options: ['To make the matrix square', 'To remove outliers', 'To make all eigenvalues positive', 'So components capture variance around the mean, not the offset from zero'], answer: 3, why: 'Without centring, the first component points towards the data mean instead of along the direction of greatest spread.' },
-        { q: 'The eigenvalues of a covariance matrix are 6, 3 and 1. What fraction of variance do the first two components explain?', options: ['60%', '90%', '75%', '100%'], answer: 1, why: '(6 + 3) / (6 + 3 + 1) = 9 / 10 = 90% of the total variance.' },
+        {
+          q: 'Why must you centre the data before computing PCA?',
+          options: [
+            'To make the matrix square',
+            'To remove outliers',
+            'To make all eigenvalues positive',
+            'So components capture variance around the mean, not the offset from zero',
+          ],
+          answer: 3,
+          why: 'Without centring, the first component points towards the data mean instead of along the direction of greatest spread.',
+        },
+        {
+          q: 'The eigenvalues of a covariance matrix are 6, 3 and 1. What fraction of variance do the first two components explain?',
+          options: ['60%', '90%', '75%', '100%'],
+          answer: 1,
+          why: '(6 + 3) / (6 + 3 + 1) = 9 / 10 = 90% of the total variance.',
+        },
       ],
     },
   ],
@@ -198,11 +346,32 @@ export const ML_SYLLABUS: DevSyllabus = {
         'scikit-learn API: every estimator has fit(X, y), predict(X), and score(X, y)',
       ],
       tasks: [
-        { key: 'practice-baseline-titanic', kind: 'practice', title: 'Load the Titanic passenger dataset, make a stratified train/test split and score a DummyClassifier as the baseline', minutes: 30 },
+        {
+          key: 'practice-baseline-titanic',
+          kind: 'practice',
+          title:
+            'Load the Titanic passenger dataset, make a stratified train/test split and score a DummyClassifier as the baseline',
+          minutes: 30,
+        },
       ],
       quiz: [
-        { q: 'You predict next month\'s sales in rupees for each store. What kind of problem is this?', options: ['Classification', 'Clustering', 'Regression', 'Dimensionality reduction'], answer: 2, why: 'The target is a continuous number, so it is a supervised regression problem.' },
-        { q: 'You tried 40 model settings and picked the one with the best test-set score. What is wrong?', options: ['The test score is now an optimistic estimate', 'Nothing, this is standard practice', 'The model will underfit', 'You should have used more settings'], answer: 0, why: 'Choosing by test score turns the test set into a validation set, so the reported score is biased upwards.' },
+        {
+          q: "You predict next month's sales in rupees for each store. What kind of problem is this?",
+          options: ['Classification', 'Clustering', 'Regression', 'Dimensionality reduction'],
+          answer: 2,
+          why: 'The target is a continuous number, so it is a supervised regression problem.',
+        },
+        {
+          q: 'You tried 40 model settings and picked the one with the best test-set score. What is wrong?',
+          options: [
+            'The test score is now an optimistic estimate',
+            'Nothing, this is standard practice',
+            'The model will underfit',
+            'You should have used more settings',
+          ],
+          answer: 0,
+          why: 'Choosing by test score turns the test set into a validation set, so the reported score is biased upwards.',
+        },
       ],
     },
     {
@@ -226,12 +395,39 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Scaling for regularisation: StandardScaler before Ridge or Lasso so the penalty treats features equally',
       ],
       tasks: [
-        { key: 'practice-california-housing', kind: 'practice', title: 'Fit LinearRegression, Ridge and Lasso on the California housing dataset and compare their test RMSE and R²', minutes: 40 },
-        { key: 'practice-lasso-path', kind: 'practice', title: 'Plot how many Lasso coefficients are exactly zero as alpha increases from 0.001 to 10', minutes: 25, optional: true },
+        {
+          key: 'practice-california-housing',
+          kind: 'practice',
+          title:
+            'Fit LinearRegression, Ridge and Lasso on the California housing dataset and compare their test RMSE and R²',
+          minutes: 40,
+        },
+        {
+          key: 'practice-lasso-path',
+          kind: 'practice',
+          title: 'Plot how many Lasso coefficients are exactly zero as alpha increases from 0.001 to 10',
+          minutes: 25,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'Which regularisation is most likely to set some weights to exactly zero?', options: ['Ridge (L2)', 'No regularisation', 'Dropout', 'Lasso (L1)'], answer: 3, why: 'The L1 penalty has a corner at zero, so the optimum often lands with some weights exactly zero; L2 only shrinks them.' },
-        { q: 'A model has R² = 0 on the test set. What does that mean?', options: ['It predicts perfectly', 'It does no better than predicting the mean target', 'It is overfitting badly', 'Its RMSE is zero'], answer: 1, why: 'R² = 1 − SSE/SST; a value of 0 means its squared error equals that of always predicting the mean.' },
+        {
+          q: 'Which regularisation is most likely to set some weights to exactly zero?',
+          options: ['Ridge (L2)', 'No regularisation', 'Dropout', 'Lasso (L1)'],
+          answer: 3,
+          why: 'The L1 penalty has a corner at zero, so the optimum often lands with some weights exactly zero; L2 only shrinks them.',
+        },
+        {
+          q: 'A model has R² = 0 on the test set. What does that mean?',
+          options: [
+            'It predicts perfectly',
+            'It does no better than predicting the mean target',
+            'It is overfitting badly',
+            'Its RMSE is zero',
+          ],
+          answer: 1,
+          why: 'R² = 1 − SSE/SST; a value of 0 means its squared error equals that of always predicting the mean.',
+        },
       ],
     },
     {
@@ -256,12 +452,45 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Multiclass: softmax or one-vs-rest; macro vs weighted averaging of precision and recall',
       ],
       tasks: [
-        { key: 'practice-breast-cancer-metrics', kind: 'practice', title: 'Train logistic regression on the breast cancer dataset in scikit-learn, print the confusion matrix and plot the PR curve', minutes: 35 },
-        { key: 'practice-threshold-choice', kind: 'practice', title: 'Choose the threshold that gives at least 95% recall on the validation set and report the precision you pay for it', minutes: 25, optional: true },
+        {
+          key: 'practice-breast-cancer-metrics',
+          kind: 'practice',
+          title:
+            'Train logistic regression on the breast cancer dataset in scikit-learn, print the confusion matrix and plot the PR curve',
+          minutes: 35,
+        },
+        {
+          key: 'practice-threshold-choice',
+          kind: 'practice',
+          title:
+            'Choose the threshold that gives at least 95% recall on the validation set and report the precision you pay for it',
+          minutes: 25,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'A fraud model flags 100 transactions; 20 are fraud. There were 50 frauds in total. What are precision and recall?', options: ['Precision 0.4, recall 0.2', 'Precision 0.2, recall 0.4', 'Precision 0.2, recall 0.5', 'Precision 0.5, recall 0.2'], answer: 1, why: 'Precision = 20/100 = 0.2 and recall = 20/50 = 0.4.' },
-        { q: 'For cancer screening, missing a real case is far worse than a false alarm. How should you move the threshold?', options: ['Raise it to boost precision', 'Keep it at exactly 0.5', 'Lower it to boost recall', 'Remove it and use accuracy'], answer: 2, why: 'A lower threshold labels more cases positive, catching more real cases (higher recall) at the cost of more false alarms.' },
+        {
+          q: 'A fraud model flags 100 transactions; 20 are fraud. There were 50 frauds in total. What are precision and recall?',
+          options: [
+            'Precision 0.4, recall 0.2',
+            'Precision 0.2, recall 0.4',
+            'Precision 0.2, recall 0.5',
+            'Precision 0.5, recall 0.2',
+          ],
+          answer: 1,
+          why: 'Precision = 20/100 = 0.2 and recall = 20/50 = 0.4.',
+        },
+        {
+          q: 'For cancer screening, missing a real case is far worse than a false alarm. How should you move the threshold?',
+          options: [
+            'Raise it to boost precision',
+            'Keep it at exactly 0.5',
+            'Lower it to boost recall',
+            'Remove it and use accuracy',
+          ],
+          answer: 2,
+          why: 'A lower threshold labels more cases positive, catching more real cases (higher recall) at the cost of more false alarms.',
+        },
       ],
     },
     {
@@ -285,12 +514,45 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Feature importance: impurity importance is biased; prefer permutation_importance on validation data',
       ],
       tasks: [
-        { key: 'practice-tree-vs-forest', kind: 'practice', title: 'On the Titanic dataset, compare a depth-limited decision tree, a random forest and HistGradientBoosting by validation F1', minutes: 40 },
-        { key: 'practice-plot-tree', kind: 'practice', title: 'Plot a depth-3 decision tree with sklearn.tree.plot_tree and explain its top three splits in plain words', minutes: 20, optional: true },
+        {
+          key: 'practice-tree-vs-forest',
+          kind: 'practice',
+          title:
+            'On the Titanic dataset, compare a depth-limited decision tree, a random forest and HistGradientBoosting by validation F1',
+          minutes: 40,
+        },
+        {
+          key: 'practice-plot-tree',
+          kind: 'practice',
+          title:
+            'Plot a depth-3 decision tree with sklearn.tree.plot_tree and explain its top three splits in plain words',
+          minutes: 20,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'Which statement about random forests and gradient boosting is correct?', options: ['Random forests build trees in sequence; boosting builds them independently', 'Both require feature scaling', 'Boosting builds trees in sequence; random forests build them independently', 'Neither can overfit'], answer: 2, why: 'Forest trees are trained independently on bootstrap samples and averaged; boosting trains each tree on the errors of the ones before.' },
-        { q: 'A decision tree scores 100% on training data and 70% on validation. What should you try first?', options: ['Limit max_depth or raise min_samples_leaf', 'Remove the validation set', 'Increase max_depth', 'Scale the features'], answer: 0, why: 'The gap shows overfitting; constraining the tree reduces variance. Trees are unaffected by feature scaling.' },
+        {
+          q: 'Which statement about random forests and gradient boosting is correct?',
+          options: [
+            'Random forests build trees in sequence; boosting builds them independently',
+            'Both require feature scaling',
+            'Boosting builds trees in sequence; random forests build them independently',
+            'Neither can overfit',
+          ],
+          answer: 2,
+          why: 'Forest trees are trained independently on bootstrap samples and averaged; boosting trains each tree on the errors of the ones before.',
+        },
+        {
+          q: 'A decision tree scores 100% on training data and 70% on validation. What should you try first?',
+          options: [
+            'Limit max_depth or raise min_samples_leaf',
+            'Remove the validation set',
+            'Increase max_depth',
+            'Scale the features',
+          ],
+          answer: 0,
+          why: 'The gap shows overfitting; constraining the tree reduces variance. Trees are unaffected by feature scaling.',
+        },
       ],
     },
     {
@@ -314,12 +576,45 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Data leakage: features that encode the target, or scaling fitted on all data before splitting',
       ],
       tasks: [
-        { key: 'practice-gridsearch-forest', kind: 'practice', title: 'Tune a random forest with RandomizedSearchCV and 5-fold stratified CV on the breast cancer dataset; test once', minutes: 40 },
-        { key: 'practice-learning-curve', kind: 'practice', title: 'Plot a learning curve for logistic regression and a deep decision tree and say which one would gain from more data', minutes: 25, optional: true },
+        {
+          key: 'practice-gridsearch-forest',
+          kind: 'practice',
+          title:
+            'Tune a random forest with RandomizedSearchCV and 5-fold stratified CV on the breast cancer dataset; test once',
+          minutes: 40,
+        },
+        {
+          key: 'practice-learning-curve',
+          kind: 'practice',
+          title:
+            'Plot a learning curve for logistic regression and a deep decision tree and say which one would gain from more data',
+          minutes: 25,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'Training accuracy is 62% and validation accuracy is 61%. The task should allow about 90%. What is the likely problem?', options: ['High variance (overfitting)', 'Data leakage', 'The test set is too small', 'High bias (underfitting)'], answer: 3, why: 'Both scores are low and close together, so the model is too simple to capture the pattern: high bias.' },
-        { q: 'You standardise the whole dataset, then run 5-fold cross-validation. What is wrong?', options: ['Statistics from validation folds leak into training', 'Standardising is never needed', 'Cross-validation needs at least 10 folds', 'Nothing is wrong'], answer: 0, why: 'The scaler saw the validation rows; fit preprocessing inside each fold, which a Pipeline does for you.' },
+        {
+          q: 'Training accuracy is 62% and validation accuracy is 61%. The task should allow about 90%. What is the likely problem?',
+          options: [
+            'High variance (overfitting)',
+            'Data leakage',
+            'The test set is too small',
+            'High bias (underfitting)',
+          ],
+          answer: 3,
+          why: 'Both scores are low and close together, so the model is too simple to capture the pattern: high bias.',
+        },
+        {
+          q: 'You standardise the whole dataset, then run 5-fold cross-validation. What is wrong?',
+          options: [
+            'Statistics from validation folds leak into training',
+            'Standardising is never needed',
+            'Cross-validation needs at least 10 folds',
+            'Nothing is wrong',
+          ],
+          answer: 0,
+          why: 'The scaler saw the validation rows; fit preprocessing inside each fold, which a Pipeline does for you.',
+        },
       ],
     },
     {
@@ -343,11 +638,37 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Saving models: joblib.dump the fitted pipeline and joblib.load it to predict on new rows',
       ],
       tasks: [
-        { key: 'build-titanic-pipeline', kind: 'build', title: 'Build a ColumnTransformer + Pipeline for the Titanic dataset, cross-validate it and save it with joblib', minutes: 50 },
+        {
+          key: 'build-titanic-pipeline',
+          kind: 'build',
+          title:
+            'Build a ColumnTransformer + Pipeline for the Titanic dataset, cross-validate it and save it with joblib',
+          minutes: 50,
+        },
       ],
       quiz: [
-        { q: 'Why put preprocessing inside a Pipeline rather than transforming the data beforehand?', options: ['It makes models train faster on a GPU', 'It refits preprocessing per fold and applies identical steps at prediction time', 'It removes the need for a test set', 'It automatically picks the best model'], answer: 1, why: 'A Pipeline fits transformers only on each training fold and bundles them with the model, preventing leakage and train/serve skew.' },
-        { q: 'A "city" column has 30 unordered values. Which encoding suits a linear model best?', options: ['Map cities to integers 1 to 30', 'Drop the column', 'Scale it with StandardScaler', 'One-hot encoding'], answer: 3, why: 'Integer codes imply a false order and distance; one-hot gives each city its own weight.' },
+        {
+          q: 'Why put preprocessing inside a Pipeline rather than transforming the data beforehand?',
+          options: [
+            'It makes models train faster on a GPU',
+            'It refits preprocessing per fold and applies identical steps at prediction time',
+            'It removes the need for a test set',
+            'It automatically picks the best model',
+          ],
+          answer: 1,
+          why: 'A Pipeline fits transformers only on each training fold and bundles them with the model, preventing leakage and train/serve skew.',
+        },
+        {
+          q: 'A "city" column has 30 unordered values. Which encoding suits a linear model best?',
+          options: [
+            'Map cities to integers 1 to 30',
+            'Drop the column',
+            'Scale it with StandardScaler',
+            'One-hot encoding',
+          ],
+          answer: 3,
+          why: 'Integer codes imply a false order and distance; one-hot gives each city its own weight.',
+        },
       ],
     },
     {
@@ -370,12 +691,39 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Uses: customer segmentation, anomaly detection, and cluster IDs as features for supervised models',
       ],
       tasks: [
-        { key: 'practice-segment-customers', kind: 'practice', title: 'Cluster a table of customer income and spending score with k-means, pick k by silhouette, describe each segment', minutes: 35 },
-        { key: 'practice-moons-dbscan', kind: 'practice', title: 'Generate make_moons data and show that DBSCAN separates the two moons where k-means fails', minutes: 20, optional: true },
+        {
+          key: 'practice-segment-customers',
+          kind: 'practice',
+          title:
+            'Cluster a table of customer income and spending score with k-means, pick k by silhouette, describe each segment',
+          minutes: 35,
+        },
+        {
+          key: 'practice-moons-dbscan',
+          kind: 'practice',
+          title: 'Generate make_moons data and show that DBSCAN separates the two moons where k-means fails',
+          minutes: 20,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'Your data forms two interlocking crescent shapes. Which method is most likely to separate them?', options: ['k-means with k = 2', 'DBSCAN', 'Linear regression', 'PCA with 2 components'], answer: 1, why: 'k-means assumes round clusters around centroids; DBSCAN follows dense regions of any shape.' },
-        { q: 'Before k-means on age (years) and income (rupees), what should you do?', options: ['Scale both features', 'One-hot encode income', 'Remove age', 'Nothing; k-means is scale-invariant'], answer: 0, why: 'Income values are far larger, so unscaled Euclidean distance would be decided almost entirely by income.' },
+        {
+          q: 'Your data forms two interlocking crescent shapes. Which method is most likely to separate them?',
+          options: ['k-means with k = 2', 'DBSCAN', 'Linear regression', 'PCA with 2 components'],
+          answer: 1,
+          why: 'k-means assumes round clusters around centroids; DBSCAN follows dense regions of any shape.',
+        },
+        {
+          q: 'Before k-means on age (years) and income (rupees), what should you do?',
+          options: [
+            'Scale both features',
+            'One-hot encode income',
+            'Remove age',
+            'Nothing; k-means is scale-invariant',
+          ],
+          answer: 0,
+          why: 'Income values are far larger, so unscaled Euclidean distance would be decided almost entirely by income.',
+        },
       ],
     },
     {
@@ -383,7 +731,7 @@ export const ML_SYLLABUS: DevSyllabus = {
       title: 'kNN, SVMs and Naive Bayes',
       depth: 'optional',
       min: 35,
-      sum: 'Three classic models still appear in interviews and small projects. **k-nearest neighbours** predicts from the closest training points, **support vector machines** find the widest-margin boundary and use kernels for curved boundaries, and **Naive Bayes** applies Bayes\' theorem assuming independent features, which works well for text. Know when each fits and what to tune.',
+      sum: "Three classic models still appear in interviews and small projects. **k-nearest neighbours** predicts from the closest training points, **support vector machines** find the widest-margin boundary and use kernels for curved boundaries, and **Naive Bayes** applies Bayes' theorem assuming independent features, which works well for text. Know when each fits and what to tune.",
       pts: [
         'kNN stores the training set; prediction is slow on large data and needs scaled features.',
         'SVM: C trades margin width against training errors; the RBF kernel gives non-linear boundaries.',
@@ -398,11 +746,37 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Text classification: CountVectorizer or TfidfVectorizer followed by MultinomialNB or LinearSVC',
       ],
       tasks: [
-        { key: 'practice-spam-classifier', kind: 'practice', title: 'Build a spam classifier on the SMS spam collection with TfidfVectorizer and compare MultinomialNB with LinearSVC by F1', minutes: 40 },
+        {
+          key: 'practice-spam-classifier',
+          kind: 'practice',
+          title:
+            'Build a spam classifier on the SMS spam collection with TfidfVectorizer and compare MultinomialNB with LinearSVC by F1',
+          minutes: 40,
+        },
       ],
       quiz: [
-        { q: 'An RBF SVM fits training data perfectly but validates poorly. Which change helps most?', options: ['Increase gamma and C', 'Remove feature scaling', 'Switch to k = 1 nearest neighbour', 'Decrease gamma and C'], answer: 3, why: 'Lower gamma smooths the kernel and lower C allows more margin violations, both reducing overfitting.' },
-        { q: 'Why is kNN slow at prediction time on a large dataset?', options: ['It retrains for every query', 'It must compare the query with many stored training points', 'It uses gradient descent', 'It needs a GPU'], answer: 1, why: 'kNN has no compact learned model: each prediction searches the stored training data for the nearest neighbours.' },
+        {
+          q: 'An RBF SVM fits training data perfectly but validates poorly. Which change helps most?',
+          options: [
+            'Increase gamma and C',
+            'Remove feature scaling',
+            'Switch to k = 1 nearest neighbour',
+            'Decrease gamma and C',
+          ],
+          answer: 3,
+          why: 'Lower gamma smooths the kernel and lower C allows more margin violations, both reducing overfitting.',
+        },
+        {
+          q: 'Why is kNN slow at prediction time on a large dataset?',
+          options: [
+            'It retrains for every query',
+            'It must compare the query with many stored training points',
+            'It uses gradient descent',
+            'It needs a GPU',
+          ],
+          answer: 1,
+          why: 'kNN has no compact learned model: each prediction searches the stored training data for the nearest neighbours.',
+        },
       ],
     },
   ],
@@ -430,11 +804,32 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Parameter count: a dense layer from n to m units has n × m weights plus m biases',
       ],
       tasks: [
-        { key: 'practice-forward-pass-numpy', kind: 'practice', title: 'Write the forward pass of a 2-layer MLP (ReLU hidden layer, softmax output) in NumPy for a batch of 8 inputs', minutes: 35 },
+        {
+          key: 'practice-forward-pass-numpy',
+          kind: 'practice',
+          title:
+            'Write the forward pass of a 2-layer MLP (ReLU hidden layer, softmax output) in NumPy for a batch of 8 inputs',
+          minutes: 35,
+        },
       ],
       quiz: [
-        { q: 'How many parameters does a dense layer from 784 inputs to 128 outputs have, including biases?', options: ['100,352', '100,480', '912', '128'], answer: 1, why: '784 × 128 = 100,352 weights plus 128 biases gives 100,480 parameters.' },
-        { q: 'What happens if you remove every activation from a 5-layer network?', options: ['It becomes equivalent to a single linear layer', 'It trains faster and fits curves better', 'It can no longer be trained', 'It becomes a decision tree'], answer: 0, why: 'A product of linear maps is itself linear, so the whole stack collapses into one linear transformation.' },
+        {
+          q: 'How many parameters does a dense layer from 784 inputs to 128 outputs have, including biases?',
+          options: ['100,352', '100,480', '912', '128'],
+          answer: 1,
+          why: '784 × 128 = 100,352 weights plus 128 biases gives 100,480 parameters.',
+        },
+        {
+          q: 'What happens if you remove every activation from a 5-layer network?',
+          options: [
+            'It becomes equivalent to a single linear layer',
+            'It trains faster and fits curves better',
+            'It can no longer be trained',
+            'It becomes a decision tree',
+          ],
+          answer: 0,
+          why: 'A product of linear maps is itself linear, so the whole stack collapses into one linear transformation.',
+        },
       ],
     },
     {
@@ -457,11 +852,37 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Vanishing and exploding gradients: long chains of small or large factors; gradient clipping helps',
       ],
       tasks: [
-        { key: 'build-micrograd-style', kind: 'build', title: 'Build a tiny scalar autograd class in Python (add, multiply, ReLU, backward) and train a 2-layer net on XOR with it', minutes: 60 },
+        {
+          key: 'build-micrograd-style',
+          kind: 'build',
+          title:
+            'Build a tiny scalar autograd class in Python (add, multiply, ReLU, backward) and train a 2-layer net on XOR with it',
+          minutes: 60,
+        },
       ],
       quiz: [
-        { q: 'In a computational graph, a value x feeds two later nodes. How is dL/dx computed?', options: ['Take the larger of the two gradients', 'Multiply the two gradients', 'Sum the gradients from both paths', 'Use only the first path'], answer: 2, why: 'By the multivariable chain rule, contributions from every path that uses x are added.' },
-        { q: 'Why do deep networks with sigmoid activations often train slowly in early layers?', options: ['Sigmoid has no derivative', 'Sigmoid derivatives are at most 0.25, so gradients shrink layer by layer', 'Sigmoid outputs are negative', 'Sigmoid doubles the learning rate'], answer: 1, why: 'Multiplying many factors no larger than 0.25 makes gradients vanish before they reach the early layers.' },
+        {
+          q: 'In a computational graph, a value x feeds two later nodes. How is dL/dx computed?',
+          options: [
+            'Take the larger of the two gradients',
+            'Multiply the two gradients',
+            'Sum the gradients from both paths',
+            'Use only the first path',
+          ],
+          answer: 2,
+          why: 'By the multivariable chain rule, contributions from every path that uses x are added.',
+        },
+        {
+          q: 'Why do deep networks with sigmoid activations often train slowly in early layers?',
+          options: [
+            'Sigmoid has no derivative',
+            'Sigmoid derivatives are at most 0.25, so gradients shrink layer by layer',
+            'Sigmoid outputs are negative',
+            'Sigmoid doubles the learning rate',
+          ],
+          answer: 1,
+          why: 'Multiplying many factors no larger than 0.25 makes gradients vanish before they reach the early layers.',
+        },
       ],
     },
     {
@@ -485,12 +906,39 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Evaluation mode: torch.no_grad() or inference_mode() skip gradients; model.eval() vs model.train()',
       ],
       tasks: [
-        { key: 'practice-autograd-check', kind: 'practice', title: 'Use PyTorch autograd to compute the gradient of a small MSE loss and check it against your NumPy gradient', minutes: 30 },
-        { key: 'practice-mlp-module', kind: 'practice', title: 'Write an nn.Module MLP for 784-pixel inputs and 10 classes, pass a random batch through it and print every output shape', minutes: 25 },
+        {
+          key: 'practice-autograd-check',
+          kind: 'practice',
+          title:
+            'Use PyTorch autograd to compute the gradient of a small MSE loss and check it against your NumPy gradient',
+          minutes: 30,
+        },
+        {
+          key: 'practice-mlp-module',
+          kind: 'practice',
+          title:
+            'Write an nn.Module MLP for 784-pixel inputs and 10 classes, pass a random batch through it and print every output shape',
+          minutes: 25,
+        },
       ],
       quiz: [
-        { q: 'You call loss.backward() twice without clearing gradients. What is in each parameter\'s .grad?', options: ['Only the second gradient', 'Zero', 'An error is always raised', 'The sum of both gradients'], answer: 3, why: 'PyTorch accumulates gradients into .grad, so without zeroing they add up across backward calls.' },
-        { q: 'Your model is on the GPU but the input batch is on the CPU. What happens on the forward pass?', options: ['PyTorch raises a device mismatch error', 'It runs on the CPU silently', 'It runs on the GPU silently', 'The output is all zeros'], answer: 0, why: 'Operations need all tensors on the same device; PyTorch raises an error rather than moving data for you.' },
+        {
+          q: "You call loss.backward() twice without clearing gradients. What is in each parameter's .grad?",
+          options: ['Only the second gradient', 'Zero', 'An error is always raised', 'The sum of both gradients'],
+          answer: 3,
+          why: 'PyTorch accumulates gradients into .grad, so without zeroing they add up across backward calls.',
+        },
+        {
+          q: 'Your model is on the GPU but the input batch is on the CPU. What happens on the forward pass?',
+          options: [
+            'PyTorch raises a device mismatch error',
+            'It runs on the CPU silently',
+            'It runs on the GPU silently',
+            'The output is all zeros',
+          ],
+          answer: 0,
+          why: 'Operations need all tensors on the same device; PyTorch raises an error rather than moving data for you.',
+        },
       ],
     },
     {
@@ -514,11 +962,37 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Saving: torch.save(model.state_dict(), path); load with model.load_state_dict(torch.load(path))',
       ],
       tasks: [
-        { key: 'build-mnist-mlp', kind: 'build', title: 'Train an MLP on Fashion-MNIST with a train/validation loop, plot both loss curves and save the best weights', minutes: 60 },
+        {
+          key: 'build-mnist-mlp',
+          kind: 'build',
+          title:
+            'Train an MLP on Fashion-MNIST with a train/validation loop, plot both loss curves and save the best weights',
+          minutes: 60,
+        },
       ],
       quiz: [
-        { q: 'Which order of calls is correct inside a standard PyTorch training step?', options: ['backward, zero_grad, forward, step', 'forward, step, backward, zero_grad', 'zero_grad, forward, loss, backward, step', 'step, forward, loss, backward'], answer: 2, why: 'Clear old gradients, compute the loss, backpropagate to fill .grad, then let the optimiser update the weights.' },
-        { q: 'You apply softmax to the outputs and then pass them to nn.CrossEntropyLoss. What is the issue?', options: ['Nothing, this is required', 'CrossEntropyLoss already applies log-softmax, so softmax is applied twice', 'CrossEntropyLoss needs one-hot float labels', 'Softmax makes the loss negative'], answer: 1, why: 'nn.CrossEntropyLoss combines log-softmax and negative log-likelihood, so it expects raw logits.' },
+        {
+          q: 'Which order of calls is correct inside a standard PyTorch training step?',
+          options: [
+            'backward, zero_grad, forward, step',
+            'forward, step, backward, zero_grad',
+            'zero_grad, forward, loss, backward, step',
+            'step, forward, loss, backward',
+          ],
+          answer: 2,
+          why: 'Clear old gradients, compute the loss, backpropagate to fill .grad, then let the optimiser update the weights.',
+        },
+        {
+          q: 'You apply softmax to the outputs and then pass them to nn.CrossEntropyLoss. What is the issue?',
+          options: [
+            'Nothing, this is required',
+            'CrossEntropyLoss already applies log-softmax, so softmax is applied twice',
+            'CrossEntropyLoss needs one-hot float labels',
+            'Softmax makes the loss negative',
+          ],
+          answer: 1,
+          why: 'nn.CrossEntropyLoss combines log-softmax and negative log-likelihood, so it expects raw logits.',
+        },
       ],
     },
     {
@@ -542,12 +1016,45 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Debugging recipe: overfit one batch, check the initial loss (about ln k for k classes), watch gradients',
       ],
       tasks: [
-        { key: 'practice-overfit-one-batch', kind: 'practice', title: 'Overfit one batch of 32 Fashion-MNIST images to near-zero loss, then add dropout and compare validation curves', minutes: 40 },
-        { key: 'practice-lr-schedule', kind: 'practice', title: 'Train the same model with a constant learning rate and with CosineAnnealingLR and compare final validation accuracy', minutes: 30, optional: true },
+        {
+          key: 'practice-overfit-one-batch',
+          kind: 'practice',
+          title:
+            'Overfit one batch of 32 Fashion-MNIST images to near-zero loss, then add dropout and compare validation curves',
+          minutes: 40,
+        },
+        {
+          key: 'practice-lr-schedule',
+          kind: 'practice',
+          title:
+            'Train the same model with a constant learning rate and with CosineAnnealingLR and compare final validation accuracy',
+          minutes: 30,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'Validation accuracy changes every time you evaluate the same trained model on the same data. What is the likely cause?', options: ['The model is still in train mode, so dropout is active', 'The learning rate is too low', 'The validation set is shuffled', 'Weight decay is too high'], answer: 0, why: 'In train mode dropout randomly zeroes units, giving different outputs each run; call model.eval() before evaluating.' },
-        { q: 'A freshly initialised 10-class classifier starts with a loss of about 2.3. What does that suggest?', options: ['The labels are wrong', 'The model has already overfitted', 'The learning rate is too high', 'Initialisation is sensible: ln(10) ≈ 2.3 means near-uniform predictions'], answer: 3, why: 'With uniform predictions over 10 classes, cross-entropy is −ln(1/10) ≈ 2.30, the expected starting value.' },
+        {
+          q: 'Validation accuracy changes every time you evaluate the same trained model on the same data. What is the likely cause?',
+          options: [
+            'The model is still in train mode, so dropout is active',
+            'The learning rate is too low',
+            'The validation set is shuffled',
+            'Weight decay is too high',
+          ],
+          answer: 0,
+          why: 'In train mode dropout randomly zeroes units, giving different outputs each run; call model.eval() before evaluating.',
+        },
+        {
+          q: 'A freshly initialised 10-class classifier starts with a loss of about 2.3. What does that suggest?',
+          options: [
+            'The labels are wrong',
+            'The model has already overfitted',
+            'The learning rate is too high',
+            'Initialisation is sensible: ln(10) ≈ 2.3 means near-uniform predictions',
+          ],
+          answer: 3,
+          why: 'With uniform predictions over 10 classes, cross-entropy is −ln(1/10) ≈ 2.30, the expected starting value.',
+        },
       ],
     },
     {
@@ -571,11 +1078,27 @@ export const ML_SYLLABUS: DevSyllabus = {
         'A small CNN: [Conv-BatchNorm-ReLU-Pool] × 2 or 3, then flatten or pool, then a Linear head',
       ],
       tasks: [
-        { key: 'build-cifar-cnn', kind: 'build', title: 'Train a 3-block CNN on CIFAR-10 in PyTorch, report test accuracy and compare its parameter count with your MLP', minutes: 60 },
+        {
+          key: 'build-cifar-cnn',
+          kind: 'build',
+          title:
+            'Train a 3-block CNN on CIFAR-10 in PyTorch, report test accuracy and compare its parameter count with your MLP',
+          minutes: 60,
+        },
       ],
       quiz: [
-        { q: 'A 32×32 input passes through a 3×3 convolution with stride 1 and padding 0. What is the output height and width?', options: ['32×32', '29×29', '30×30', '16×16'], answer: 2, why: '(32 − 3 + 0) / 1 + 1 = 30, so the output is 30×30.' },
-        { q: 'How many weights (excluding biases) does nn.Conv2d(3, 16, kernel_size=3) have?', options: ['48', '432', '144', '27'], answer: 1, why: 'Each of the 16 filters is 3 × 3 × 3 = 27 weights, and 27 × 16 = 432.' },
+        {
+          q: 'A 32×32 input passes through a 3×3 convolution with stride 1 and padding 0. What is the output height and width?',
+          options: ['32×32', '29×29', '30×30', '16×16'],
+          answer: 2,
+          why: '(32 − 3 + 0) / 1 + 1 = 30, so the output is 30×30.',
+        },
+        {
+          q: 'How many weights (excluding biases) does nn.Conv2d(3, 16, kernel_size=3) have?',
+          options: ['48', '432', '144', '27'],
+          answer: 1,
+          why: 'Each of the 16 filters is 3 × 3 × 3 = 27 weights, and 27 × 16 = 432.',
+        },
       ],
     },
     {
@@ -600,12 +1123,45 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Why transformers won: attention runs in parallel over positions and links distant tokens directly',
       ],
       tasks: [
-        { key: 'build-lstm-sentiment', kind: 'build', title: 'Train an embedding + LSTM sentiment classifier on the IMDB movie reviews dataset and report validation accuracy', minutes: 60 },
-        { key: 'practice-attention-numpy', kind: 'practice', title: 'Implement scaled dot-product attention for a 4-token toy sequence in NumPy and check each attention row sums to 1', minutes: 25, optional: true },
+        {
+          key: 'build-lstm-sentiment',
+          kind: 'build',
+          title:
+            'Train an embedding + LSTM sentiment classifier on the IMDB movie reviews dataset and report validation accuracy',
+          minutes: 60,
+        },
+        {
+          key: 'practice-attention-numpy',
+          kind: 'practice',
+          title:
+            'Implement scaled dot-product attention for a 4-token toy sequence in NumPy and check each attention row sums to 1',
+          minutes: 25,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'What is the main advantage of an LSTM over a plain RNN?', options: ['It has no parameters', 'It does not need embeddings', 'Its gates help keep information over long sequences', 'It processes all time steps in parallel'], answer: 2, why: 'Gated cell states let gradients flow over many steps, easing the vanishing-gradient problem of plain RNNs.' },
-        { q: 'In scaled dot-product attention, why divide QKᵀ by √d?', options: ['To keep scores from growing with dimension and saturating the softmax', 'To make the output a probability', 'To reduce the number of parameters', 'To make attention causal'], answer: 0, why: 'Dot products grow with dimension d; scaling keeps the softmax out of its flat, small-gradient regions.' },
+        {
+          q: 'What is the main advantage of an LSTM over a plain RNN?',
+          options: [
+            'It has no parameters',
+            'It does not need embeddings',
+            'Its gates help keep information over long sequences',
+            'It processes all time steps in parallel',
+          ],
+          answer: 2,
+          why: 'Gated cell states let gradients flow over many steps, easing the vanishing-gradient problem of plain RNNs.',
+        },
+        {
+          q: 'In scaled dot-product attention, why divide QKᵀ by √d?',
+          options: [
+            'To keep scores from growing with dimension and saturating the softmax',
+            'To make the output a probability',
+            'To reduce the number of parameters',
+            'To make attention causal',
+          ],
+          answer: 0,
+          why: 'Dot products grow with dimension d; scaling keeps the softmax out of its flat, small-gradient regions.',
+        },
       ],
     },
     {
@@ -629,11 +1185,37 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Reproducibility: torch.manual_seed, seeds for NumPy and Python random, and log every hyperparameter',
       ],
       tasks: [
-        { key: 'practice-amp-checkpoint', kind: 'practice', title: 'Add autocast mixed precision and resumable checkpoints to your CIFAR-10 CNN, then time one epoch with and without them', minutes: 45 },
+        {
+          key: 'practice-amp-checkpoint',
+          kind: 'practice',
+          title:
+            'Add autocast mixed precision and resumable checkpoints to your CIFAR-10 CNN, then time one epoch with and without them',
+          minutes: 45,
+        },
       ],
       quiz: [
-        { q: 'Training crashes with a CUDA out-of-memory error. Which change keeps the effective batch size the same?', options: ['Double the learning rate', 'Halve the batch size and accumulate gradients over 2 steps', 'Remove the validation loop', 'Switch to float64'], answer: 1, why: 'Gradient accumulation sums gradients over smaller batches before one optimiser step, matching the larger batch.' },
-        { q: 'What must a checkpoint include to resume training exactly where it stopped?', options: ['Only the model weights', 'Only the training data', 'The final validation accuracy', 'Model and optimiser state_dicts and the epoch number'], answer: 3, why: 'Optimisers such as AdamW keep running statistics; without them and the epoch, resumed training behaves differently.' },
+        {
+          q: 'Training crashes with a CUDA out-of-memory error. Which change keeps the effective batch size the same?',
+          options: [
+            'Double the learning rate',
+            'Halve the batch size and accumulate gradients over 2 steps',
+            'Remove the validation loop',
+            'Switch to float64',
+          ],
+          answer: 1,
+          why: 'Gradient accumulation sums gradients over smaller batches before one optimiser step, matching the larger batch.',
+        },
+        {
+          q: 'What must a checkpoint include to resume training exactly where it stopped?',
+          options: [
+            'Only the model weights',
+            'Only the training data',
+            'The final validation accuracy',
+            'Model and optimiser state_dicts and the epoch number',
+          ],
+          answer: 3,
+          why: 'Optimisers such as AdamW keep running statistics; without them and the epoch, resumed training behaves differently.',
+        },
       ],
     },
   ],
@@ -660,11 +1242,32 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Converting for models: to float, scale to 0–1, normalise, transpose to (C, H, W)',
       ],
       tasks: [
-        { key: 'practice-opencv-basics', kind: 'practice', title: 'Load a photo with OpenCV, fix the BGR order, blur it, find edges with Canny and draw the largest contours', minutes: 35 },
+        {
+          key: 'practice-opencv-basics',
+          kind: 'practice',
+          title:
+            'Load a photo with OpenCV, fix the BGR order, blur it, find edges with Canny and draw the largest contours',
+          minutes: 35,
+        },
       ],
       quiz: [
-        { q: 'An image loaded with cv2.imread and shown with matplotlib looks blue-tinted. Why?', options: ['The image is corrupted', 'OpenCV stores channels as BGR, matplotlib expects RGB', 'matplotlib cannot show uint8 images', 'The image is grayscale'], answer: 1, why: 'OpenCV loads channels in BGR order; swapping red and blue gives the tint until you convert to RGB.' },
-        { q: 'A NumPy image has shape (224, 224, 3). What shape does a PyTorch CNN expect for a batch of one?', options: ['(224, 224, 3)', '(3, 224, 224)', '(1, 224, 224, 3)', '(1, 3, 224, 224)'], answer: 3, why: 'PyTorch uses (N, C, H, W): add a batch dimension and move channels first.' },
+        {
+          q: 'An image loaded with cv2.imread and shown with matplotlib looks blue-tinted. Why?',
+          options: [
+            'The image is corrupted',
+            'OpenCV stores channels as BGR, matplotlib expects RGB',
+            'matplotlib cannot show uint8 images',
+            'The image is grayscale',
+          ],
+          answer: 1,
+          why: 'OpenCV loads channels in BGR order; swapping red and blue gives the tint until you convert to RGB.',
+        },
+        {
+          q: 'A NumPy image has shape (224, 224, 3). What shape does a PyTorch CNN expect for a batch of one?',
+          options: ['(224, 224, 3)', '(3, 224, 224)', '(1, 224, 224, 3)', '(1, 3, 224, 224)'],
+          answer: 3,
+          why: 'PyTorch uses (N, C, H, W): add a batch dimension and move channels first.',
+        },
       ],
     },
     {
@@ -686,12 +1289,45 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Evaluation: top-1 and top-5 accuracy, per-class accuracy and a confusion matrix of misclassified images',
       ],
       tasks: [
-        { key: 'practice-resnet-inspect', kind: 'practice', title: 'Load ResNet-18 from torchvision, count its parameters and trace each stage\'s output shape for a 224×224 input', minutes: 30 },
-        { key: 'practice-error-gallery', kind: 'practice', title: 'Show a grid of the 16 most confidently misclassified CIFAR-10 test images from your CNN and note any pattern', minutes: 25, optional: true },
+        {
+          key: 'practice-resnet-inspect',
+          kind: 'practice',
+          title:
+            "Load ResNet-18 from torchvision, count its parameters and trace each stage's output shape for a 224×224 input",
+          minutes: 30,
+        },
+        {
+          key: 'practice-error-gallery',
+          kind: 'practice',
+          title:
+            'Show a grid of the 16 most confidently misclassified CIFAR-10 test images from your CNN and note any pattern',
+          minutes: 25,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'What problem do ResNet skip connections mainly address?', options: ['They make models smaller', 'They remove the need for labels', 'Training very deep networks, where gradients would otherwise degrade', 'They make convolutions faster'], answer: 2, why: 'Adding the input to the block output gives gradients a direct path, so networks with many layers still train.' },
-        { q: 'Why do architectures stack two 3×3 convolutions instead of one 5×5?', options: ['Same receptive field with fewer weights and an extra non-linearity', 'It is required by PyTorch', 'It removes the need for padding', 'It produces larger feature maps'], answer: 0, why: 'Two 3×3 layers cover a 5×5 region with 18 weights per channel pair instead of 25, plus an extra activation.' },
+        {
+          q: 'What problem do ResNet skip connections mainly address?',
+          options: [
+            'They make models smaller',
+            'They remove the need for labels',
+            'Training very deep networks, where gradients would otherwise degrade',
+            'They make convolutions faster',
+          ],
+          answer: 2,
+          why: 'Adding the input to the block output gives gradients a direct path, so networks with many layers still train.',
+        },
+        {
+          q: 'Why do architectures stack two 3×3 convolutions instead of one 5×5?',
+          options: [
+            'Same receptive field with fewer weights and an extra non-linearity',
+            'It is required by PyTorch',
+            'It removes the need for padding',
+            'It produces larger feature maps',
+          ],
+          answer: 0,
+          why: 'Two 3×3 layers cover a 5×5 region with 18 weights per channel pair instead of 25, plus an extra activation.',
+        },
       ],
     },
     {
@@ -715,11 +1351,36 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Signs of trouble: validation far below training means more augmentation or less unfreezing',
       ],
       tasks: [
-        { key: 'build-transfer-classifier', kind: 'build', title: 'Fine-tune a pretrained ResNet-18 on the Oxford-IIIT Pet dataset and report validation accuracy', minutes: 60 },
+        {
+          key: 'build-transfer-classifier',
+          kind: 'build',
+          title: 'Fine-tune a pretrained ResNet-18 on the Oxford-IIIT Pet dataset and report validation accuracy',
+          minutes: 60,
+        },
       ],
       quiz: [
-        { q: 'You have 800 labelled X-ray images. What is the best starting point?', options: ['Train a large CNN from random weights', 'Use k-means on raw pixels', 'Fine-tune a pretrained CNN with augmentation', 'Train an MLP on flattened pixels'], answer: 2, why: 'Pretrained features plus augmentation make good use of small datasets; training from scratch would overfit.' },
-        { q: 'Which augmentation is a bad idea for classifying handwritten digits?', options: ['Small random rotations', 'Random vertical or horizontal flips', 'Slight random shifts', 'Small changes in brightness'], answer: 1, why: 'Flips change the meaning of some digits (a flipped 6 can look like a 9), so the label may no longer be true.' },
+        {
+          q: 'You have 800 labelled X-ray images. What is the best starting point?',
+          options: [
+            'Train a large CNN from random weights',
+            'Use k-means on raw pixels',
+            'Fine-tune a pretrained CNN with augmentation',
+            'Train an MLP on flattened pixels',
+          ],
+          answer: 2,
+          why: 'Pretrained features plus augmentation make good use of small datasets; training from scratch would overfit.',
+        },
+        {
+          q: 'Which augmentation is a bad idea for classifying handwritten digits?',
+          options: [
+            'Small random rotations',
+            'Random vertical or horizontal flips',
+            'Slight random shifts',
+            'Small changes in brightness',
+          ],
+          answer: 1,
+          why: 'Flips change the meaning of some digits (a flipped 6 can look like a 9), so the label may no longer be true.',
+        },
       ],
     },
     {
@@ -743,12 +1404,40 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Annotations: COCO JSON and YOLO text formats; label consistently and keep a held-out test set',
       ],
       tasks: [
-        { key: 'practice-iou-nms', kind: 'practice', title: 'Write IoU and NMS functions from scratch in NumPy and check them against torchvision.ops.box_iou and nms', minutes: 35 },
-        { key: 'build-pretrained-detector', kind: 'build', title: 'Run a COCO-pretrained Faster R-CNN from torchvision on five of your photos and draw labelled boxes with scores', minutes: 30, optional: true },
+        {
+          key: 'practice-iou-nms',
+          kind: 'practice',
+          title:
+            'Write IoU and NMS functions from scratch in NumPy and check them against torchvision.ops.box_iou and nms',
+          minutes: 35,
+        },
+        {
+          key: 'build-pretrained-detector',
+          kind: 'build',
+          title:
+            'Run a COCO-pretrained Faster R-CNN from torchvision on five of your photos and draw labelled boxes with scores',
+          minutes: 30,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'Box A is 10×10 and box B is 10×10; they overlap in a 5×10 region. What is the IoU?', options: ['0.5', '0.25', '0.33', '0.67'], answer: 2, why: 'Intersection = 50, union = 100 + 100 − 50 = 150, so IoU = 50 / 150 ≈ 0.33.' },
-        { q: 'A detector outputs three heavily overlapping boxes around one car. Which step fixes this?', options: ['Non-maximum suppression', 'Data augmentation', 'Lowering the score threshold', 'Batch normalisation'], answer: 0, why: 'NMS keeps the highest-scoring box and removes others that overlap it beyond an IoU threshold.' },
+        {
+          q: 'Box A is 10×10 and box B is 10×10; they overlap in a 5×10 region. What is the IoU?',
+          options: ['0.5', '0.25', '0.33', '0.67'],
+          answer: 2,
+          why: 'Intersection = 50, union = 100 + 100 − 50 = 150, so IoU = 50 / 150 ≈ 0.33.',
+        },
+        {
+          q: 'A detector outputs three heavily overlapping boxes around one car. Which step fixes this?',
+          options: [
+            'Non-maximum suppression',
+            'Data augmentation',
+            'Lowering the score threshold',
+            'Batch normalisation',
+          ],
+          answer: 0,
+          why: 'NMS keeps the highest-scoring box and removes others that overlap it beyond an IoU threshold.',
+        },
       ],
     },
     {
@@ -772,11 +1461,32 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Augmenting masks: apply the same geometric transform to image and mask; never colour-jitter the mask',
       ],
       tasks: [
-        { key: 'build-unet-pets', kind: 'build', title: 'Train a small U-Net on the Oxford-IIIT Pet foreground masks and report mean IoU on the validation split', minutes: 60 },
+        {
+          key: 'build-unet-pets',
+          kind: 'build',
+          title:
+            'Train a small U-Net on the Oxford-IIIT Pet foreground masks and report mean IoU on the validation split',
+          minutes: 60,
+        },
       ],
       quiz: [
-        { q: 'You need to count individual people in a crowd photo with a pixel mask for each. Which task is this?', options: ['Image classification', 'Semantic segmentation', 'Image captioning', 'Instance segmentation'], answer: 3, why: 'Instance segmentation separates each object of the same class into its own mask, so people can be counted.' },
-        { q: 'Background is 95% of pixels. Why is pixel accuracy a poor metric here?', options: ['It cannot be computed for masks', 'Predicting background everywhere already scores 95%', 'It is always lower than IoU', 'It needs bounding boxes'], answer: 1, why: 'An empty prediction gets 95% pixel accuracy while finding nothing; IoU or Dice on the foreground expose this.' },
+        {
+          q: 'You need to count individual people in a crowd photo with a pixel mask for each. Which task is this?',
+          options: ['Image classification', 'Semantic segmentation', 'Image captioning', 'Instance segmentation'],
+          answer: 3,
+          why: 'Instance segmentation separates each object of the same class into its own mask, so people can be counted.',
+        },
+        {
+          q: 'Background is 95% of pixels. Why is pixel accuracy a poor metric here?',
+          options: [
+            'It cannot be computed for masks',
+            'Predicting background everywhere already scores 95%',
+            'It is always lower than IoU',
+            'It needs bounding boxes',
+          ],
+          answer: 1,
+          why: 'An empty prediction gets 95% pixel accuracy while finding nothing; IoU or Dice on the foreground expose this.',
+        },
       ],
     },
     {
@@ -799,12 +1509,45 @@ export const ML_SYLLABUS: DevSyllabus = {
         'Using pretrained ViTs: timm or torchvision vit_b_16 weights; fine-tune the head as in transfer learning',
       ],
       tasks: [
-        { key: 'practice-clip-zero-shot', kind: 'practice', title: 'Use a pretrained CLIP model to classify 20 of your own photos zero-shot with five text labels and note its mistakes', minutes: 35 },
-        { key: 'practice-vit-finetune', kind: 'practice', title: 'Fine-tune a pretrained ViT-B/16 head on CIFAR-10 and compare accuracy and training time with your ResNet-18', minutes: 50, optional: true },
+        {
+          key: 'practice-clip-zero-shot',
+          kind: 'practice',
+          title:
+            'Use a pretrained CLIP model to classify 20 of your own photos zero-shot with five text labels and note its mistakes',
+          minutes: 35,
+        },
+        {
+          key: 'practice-vit-finetune',
+          kind: 'practice',
+          title:
+            'Fine-tune a pretrained ViT-B/16 head on CIFAR-10 and compare accuracy and training time with your ResNet-18',
+          minutes: 50,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'How does a vision transformer turn an image into tokens?', options: ['One token per pixel', 'It applies OCR first', 'It splits the image into fixed-size patches and embeds each one', 'It uses edge detection to find objects'], answer: 2, why: 'ViTs cut the image into patches (for example 16×16), flatten and linearly embed each as a token.' },
-        { q: 'What lets CLIP classify images into labels it was never explicitly trained on?', options: ['It compares image embeddings with text embeddings of label prompts', 'It retrains on each new label automatically', 'It uses k-means on pixels', 'It stores every ImageNet image'], answer: 0, why: 'CLIP embeds images and text in one space; the label prompt whose text embedding is closest to the image wins.' },
+        {
+          q: 'How does a vision transformer turn an image into tokens?',
+          options: [
+            'One token per pixel',
+            'It applies OCR first',
+            'It splits the image into fixed-size patches and embeds each one',
+            'It uses edge detection to find objects',
+          ],
+          answer: 2,
+          why: 'ViTs cut the image into patches (for example 16×16), flatten and linearly embed each as a token.',
+        },
+        {
+          q: 'What lets CLIP classify images into labels it was never explicitly trained on?',
+          options: [
+            'It compares image embeddings with text embeddings of label prompts',
+            'It retrains on each new label automatically',
+            'It uses k-means on pixels',
+            'It stores every ImageNet image',
+          ],
+          answer: 0,
+          why: 'CLIP embeds images and text in one space; the label prompt whose text embedding is closest to the image wins.',
+        },
       ],
     },
   ],

@@ -113,7 +113,7 @@ export async function randomPause(page?: Page | Frame | null, minMs: number = 22
   if (page && typeof page.waitForTimeout === 'function') {
     await page.waitForTimeout(delay);
   } else {
-    await new Promise(r => setTimeout(r, delay));
+    await new Promise((r) => setTimeout(r, delay));
   }
 }
 
@@ -157,19 +157,23 @@ export async function humanType(
 
     // DOM rapid-paste fallback with native React/standard event dispatch
     if (typeof el.evaluate === 'function') {
-      await el.evaluate((input: HTMLInputElement, val: string) => {
-        if (!input) return;
-        const nativeInputValueSetter = (Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value') ||
-                                        Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value'))?.set;
-        if (nativeInputValueSetter) {
-          nativeInputValueSetter.call(input, val);
-        } else {
-          input.value = val;
-        }
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-        input.dispatchEvent(new Event('blur', { bubbles: true }));
-      }, text).catch(() => {});
+      await el
+        .evaluate((input: HTMLInputElement, val: string) => {
+          if (!input) return;
+          const nativeInputValueSetter = (
+            Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value') ||
+            Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value')
+          )?.set;
+          if (nativeInputValueSetter) {
+            nativeInputValueSetter.call(input, val);
+          } else {
+            input.value = val;
+          }
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+          input.dispatchEvent(new Event('blur', { bubbles: true }));
+        }, text)
+        .catch(() => {});
       return true;
     }
 
@@ -182,10 +186,7 @@ export async function humanType(
 /**
  * Clicks an element with smooth hover and realistic human mousedown-mouseup duration.
  */
-export async function humanClick(
-  page: Page | Frame,
-  element: ElementHandle<any> | string
-): Promise<boolean> {
+export async function humanClick(page: Page | Frame, element: ElementHandle<any> | string): Promise<boolean> {
   try {
     let el: ElementHandle<any> | null = null;
     if (typeof element === 'string') {
@@ -230,10 +231,11 @@ export async function handleCloudflareTurnstile(page: Page): Promise<{ detected:
     // 1. Check if Cloudflare Turnstile or Challenge is active
     const isCf = await page.evaluate(() => {
       const bodyText = (document.body?.innerText || '').toLowerCase();
-      const hasCfText = bodyText.includes('checking your browser') ||
-                        bodyText.includes('verify you are human') ||
-                        bodyText.includes('cloudflare') ||
-                        bodyText.includes('just a moment...');
+      const hasCfText =
+        bodyText.includes('checking your browser') ||
+        bodyText.includes('verify you are human') ||
+        bodyText.includes('cloudflare') ||
+        bodyText.includes('just a moment...');
       const hasCfElement = Boolean(
         document.querySelector('#challenge-stage') ||
         document.querySelector('.cf-turnstile') ||

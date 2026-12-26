@@ -58,7 +58,7 @@ describe('10,000 Job Roles Dataset & AI Detection Engine', () => {
 
   it('generates a complete tailored 5-phase roadmap and interview drills for a detected role', () => {
     const roles = generate10KJobRoles();
-    const targetRole = roles.find(r => r.title.includes('React & Next.js')) || roles[0];
+    const targetRole = roles.find((r) => r.title.includes('React & Next.js')) || roles[0];
     const roadmap = generateTailoredRoadmapForRole(targetRole);
 
     expect(roadmap.roleTitle).toBe(targetRole.title);

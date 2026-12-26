@@ -30,7 +30,10 @@ export class FileWriter implements FieldWriter {
   async write(page: Page, field: FormField, answer: Answered): Promise<WriteResult> {
     if (!answer.value || !fs.existsSync(answer.value)) return fail(field, `file not found: ${answer.value}`);
     const h = await resolveField(page, field);
-    if (!h) return (await fileAttached(page, field, answer.value)) ? success(field, '@file') : fail(field, 'element not found');
+    if (!h)
+      return (await fileAttached(page, field, answer.value))
+        ? success(field, '@file')
+        : fail(field, 'element not found');
     try {
       await h.setInputFiles(answer.value, { timeout: 5000 });
       // Upload widgets may re-render a moment later (e.g. replace the input with the file name).

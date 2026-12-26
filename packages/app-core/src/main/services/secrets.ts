@@ -118,7 +118,10 @@ export function writeSecret(
       storeEncrypted(db, field, value);
       return null;
     } catch (err) {
-      console.warn(`[Secrets] Encryption failed for ${field}, keeping legacy storage:`, err instanceof Error ? err.message : err);
+      console.warn(
+        `[Secrets] Encryption failed for ${field}, keeping legacy storage:`,
+        err instanceof Error ? err.message : err
+      );
     }
   }
   // No OS encryption: drop any stale encrypted copy and keep the legacy column.

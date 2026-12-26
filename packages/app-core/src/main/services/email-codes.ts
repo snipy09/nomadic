@@ -64,7 +64,9 @@ async function callSendEmailCode(payload: Record<string, unknown>): Promise<Func
     try {
       const parsed: unknown = await res.json();
       if (parsed && typeof parsed === 'object') body = parsed as Record<string, unknown>;
-    } catch { /* non-JSON body (gateway error) */ }
+    } catch {
+      /* non-JSON body (gateway error) */
+    }
     return { status: res.status, body };
   } finally {
     clearTimeout(timer);
@@ -98,7 +100,11 @@ export async function confirmPasswordReset(input: PasswordResetConfirmInput): Pr
   // Same handling as sign-up: the password is trimmed and must be at least 6 characters.
   const password = input.newPassword.trim();
   if (password.length < MIN_PASSWORD_LENGTH) {
-    return { success: false, code: 'invalid_password', error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.` };
+    return {
+      success: false,
+      code: 'invalid_password',
+      error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
+    };
   }
   const supabase = getAnonSupabase();
   if (!supabase) return NOT_CONFIGURED;
@@ -208,7 +214,12 @@ export async function getEmailVerificationStatus(): Promise<EmailVerificationSta
     const row = firstRow(data);
     if (!row?.['ok']) return { success: false, code: 'unauthorized' };
     const verifiedAt = row['verified_at'] ? String(row['verified_at']) : null;
-    return { success: true, verified: verifiedAt !== null, verifiedAt, email: row['email'] ? String(row['email']) : undefined };
+    return {
+      success: true,
+      verified: verifiedAt !== null,
+      verifiedAt,
+      email: row['email'] ? String(row['email']) : undefined,
+    };
   } catch (err: unknown) {
     log(`[Auth] Verification status unavailable: ${err instanceof Error ? err.message : String(err)}`);
     return { success: false, code: 'network' };

@@ -129,7 +129,7 @@ function matchCuratedResources(
   const descLower = (job.description || '').toLowerCase();
   const stackLower = (job.techStack || '').toLowerCase();
 
-  const scored = resources.map(r => {
+  const scored = resources.map((r) => {
     let score = 0;
     const topicTokens = r.topic.toLowerCase().split(/[^a-z0-9]+/);
     const roleTokens = r.targetRole.toLowerCase().split(/[^a-z0-9]+/);
@@ -148,7 +148,7 @@ function matchCuratedResources(
   });
 
   scored.sort((a, b) => b.score - a.score);
-  const matched = scored.filter(s => s.score > 0).map(s => s.resource);
+  const matched = scored.filter((s) => s.score > 0).map((s) => s.resource);
   return matched.length > 0 ? matched.slice(0, 3) : resources.slice(0, 2);
 }
 
@@ -204,7 +204,7 @@ describe('AI Learning Topic & Job Matcher', () => {
     });
 
     expect(matches.length).toBeGreaterThan(0);
-    const matchedTopics = matches.map(m => m.topic);
+    const matchedTopics = matches.map((m) => m.topic);
     expect(matchedTopics).toContain('System Design & Scalability');
   });
 

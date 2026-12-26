@@ -11,7 +11,9 @@ export const HelpView: React.FC<{ onStartTour?: () => void }> = ({ onStartTour }
   <div className="mx-auto flex max-w-3xl flex-col gap-4">
     <header className="flex flex-col gap-1">
       <h1 className="text-headline font-bold text-fg">Help</h1>
-      <p className="text-body text-fg-muted">{IS_MOBILE ? 'Links and a direct line to the team.' : 'Shortcuts, links and a direct line to the team.'}</p>
+      <p className="text-body text-fg-muted">
+        {IS_MOBILE ? 'Links and a direct line to the team.' : 'Shortcuts, links and a direct line to the team.'}
+      </p>
     </header>
 
     {onStartTour && (
@@ -19,35 +21,49 @@ export const HelpView: React.FC<{ onStartTour?: () => void }> = ({ onStartTour }
         <CardHeader
           title="Tour of Nomadic"
           description="A one-minute walk through the main pages."
-          actions={<Button size="sm" variant="secondary" onClick={onStartTour}>Take the tour</Button>}
+          actions={
+            <Button size="sm" variant="secondary" onClick={onStartTour}>
+              Take the tour
+            </Button>
+          }
         />
       </Card>
     )}
 
-    {!IS_MOBILE && <Card>
-      <CardHeader title="Keyboard shortcuts" />
-      <CardContent>
-        <table className="w-full text-left text-body">
-          <caption className="sr-only">Keyboard shortcuts</caption>
-          <thead>
-            <tr className="text-caption text-fg-subtle">
-              <th scope="col" className="pb-2 font-normal">Keys</th>
-              <th scope="col" className="pb-2 font-normal">Action</th>
-              <th scope="col" className="pb-2 font-normal">Where</th>
-            </tr>
-          </thead>
-          <tbody>
-            {SHORTCUTS.map((s) => (
-              <tr key={`${s.action}-${s.where}`} className="border-t border-line">
-                <td className="py-2 pr-3"><Kbd keys={s.keys} size="sm" /></td>
-                <td className="py-2 pr-3 text-fg">{s.action}</td>
-                <td className="py-2 text-fg-muted">{s.where}</td>
+    {!IS_MOBILE && (
+      <Card>
+        <CardHeader title="Keyboard shortcuts" />
+        <CardContent>
+          <table className="w-full text-left text-body">
+            <caption className="sr-only">Keyboard shortcuts</caption>
+            <thead>
+              <tr className="text-caption text-fg-subtle">
+                <th scope="col" className="pb-2 font-normal">
+                  Keys
+                </th>
+                <th scope="col" className="pb-2 font-normal">
+                  Action
+                </th>
+                <th scope="col" className="pb-2 font-normal">
+                  Where
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </CardContent>
-    </Card>}
+            </thead>
+            <tbody>
+              {SHORTCUTS.map((s) => (
+                <tr key={`${s.action}-${s.where}`} className="border-t border-line">
+                  <td className="py-2 pr-3">
+                    <Kbd keys={s.keys} size="sm" />
+                  </td>
+                  <td className="py-2 pr-3 text-fg">{s.action}</td>
+                  <td className="py-2 text-fg-muted">{s.where}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </CardContent>
+      </Card>
+    )}
 
     <Card>
       <CardHeader title="Learn more" />

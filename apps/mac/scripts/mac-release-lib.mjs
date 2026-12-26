@@ -76,15 +76,17 @@ export function isBundledOrSystemLib(lib) {
  * Absolute paths of a Mac build machine (a home folder, a CI runner) and the dev server URL, which must not end up in
  * shipped code. "C:/Users/…" is not matched: the app shows it as example text for Windows file paths.
  */
-export const DEV_PATH_PATTERNS = [/(?<![A-Za-z]:)\/Users\/[^/"'\s]+\//, /\/Users\/runner\//, /\/home\/runner\//, /localhost:5176/];
+export const DEV_PATH_PATTERNS = [
+  /(?<![A-Za-z]:)\/Users\/[^/"'\s]+\//,
+  /\/Users\/runner\//,
+  /\/home\/runner\//,
+  /localhost:5176/,
+];
 
 /** Files that must never ship in app.asar (relative paths as `asar list` prints them, with a leading slash). */
 export function forbiddenAsarEntries(entries) {
   return entries.filter(
-    (e) =>
-      /(^|\/)\.env(\.|$)/.test(e) ||
-      /\.(pem|p12|pfx|key)$/.test(e) ||
-      (/^\/out\//.test(e) && e.endsWith('.map')),
+    (e) => /(^|\/)\.env(\.|$)/.test(e) || /\.(pem|p12|pfx|key)$/.test(e) || (/^\/out\//.test(e) && e.endsWith('.map'))
   );
 }
 

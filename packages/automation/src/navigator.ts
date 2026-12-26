@@ -14,7 +14,12 @@ export class ApplicationNavigator {
   constructor(
     private page: Page,
     private atsConfig: ATSPortal,
-    private logger?: { info: (m: string, meta?: any) => void; debug: (m: string, meta?: any) => void; warn: (m: string, meta?: any) => void; error: (m: string, meta?: any) => void }
+    private logger?: {
+      info: (m: string, meta?: any) => void;
+      debug: (m: string, meta?: any) => void;
+      warn: (m: string, meta?: any) => void;
+      error: (m: string, meta?: any) => void;
+    }
   ) {}
 
   /**
@@ -32,7 +37,7 @@ export class ApplicationNavigator {
         return {
           success: true,
           formPage: this.page,
-          navType: 'direct'
+          navType: 'direct',
         };
       }
 
@@ -48,7 +53,7 @@ export class ApplicationNavigator {
           success: false,
           formPage: null,
           navType: this.atsConfig.navigation.type,
-          error: 'Apply button not found on portal'
+          error: 'Apply button not found on portal',
         };
       }
 
@@ -64,7 +69,7 @@ export class ApplicationNavigator {
       return {
         success: true,
         formPage: formPage || this.page,
-        navType: this.atsConfig.navigation.type
+        navType: this.atsConfig.navigation.type,
       };
     } catch (error) {
       this.logger?.error('Navigation failed', { error });
@@ -72,7 +77,7 @@ export class ApplicationNavigator {
         success: false,
         formPage: null,
         navType: this.atsConfig.navigation.type,
-        error: String(error)
+        error: String(error),
       };
     }
   }
@@ -92,7 +97,11 @@ export class ApplicationNavigator {
             if (isVis) {
               const text = (await button.textContent().catch(() => ''))?.toLowerCase().trim() || '';
               // Exclude promotional training courses
-              if (!text.includes('course') && !text.includes('specialization') && !text.includes('placement guarantee')) {
+              if (
+                !text.includes('course') &&
+                !text.includes('specialization') &&
+                !text.includes('placement guarantee')
+              ) {
                 this.logger?.debug(`Found apply button: ${selector}`);
                 return button as ElementHandle<HTMLElement>;
               }
@@ -116,7 +125,7 @@ export class ApplicationNavigator {
       try {
         const [newPage] = await Promise.all([
           context.waitForEvent('page', { timeout: 4000 }),
-          humanClick(this.page, button)
+          humanClick(this.page, button),
         ]);
         if (newPage) {
           await injectStealthScripts(newPage);

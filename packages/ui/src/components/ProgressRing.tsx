@@ -52,7 +52,13 @@ export function ProgressRing({
       style={{ width: size, height: size }}
       {...rest}
     >
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className={cn('-rotate-90', indeterminate && 'animate-nm-spin')} aria-hidden="true">
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        className={cn('-rotate-90', indeterminate && 'animate-nm-spin')}
+        aria-hidden="true"
+      >
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={thickness} className="stroke-line" />
         <circle
           cx={size / 2}
@@ -71,7 +77,7 @@ export function ProgressRing({
         <span
           className={cn(
             'absolute inset-0 flex items-center justify-center font-strong tabular-nums text-fg',
-            size >= 56 ? 'text-body' : 'text-[10px]',
+            size >= 56 ? 'text-body' : 'text-[10px]'
           )}
         >
           {children ?? (indeterminate ? null : text)}

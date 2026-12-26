@@ -22,7 +22,13 @@ const NO_PROFILE_ERR = 'No master profile saved. Fill in your profile first.';
 
 /** Company/title from the saved job; otherwise the posting's host and a neutral label (never a made-up company or role). */
 export function lookupSavedJob(url: string): { company: string; title: string } {
-  let jobCompany = (() => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return 'Unknown company'; } })();
+  let jobCompany = (() => {
+    try {
+      return new URL(url).hostname.replace(/^www\./, '');
+    } catch {
+      return 'Unknown company';
+    }
+  })();
   let jobTitle = 'Role not recorded';
   try {
     const db = getDb();
@@ -128,7 +134,9 @@ export async function launchAutonomous(jobUrls: string[]): Promise<AutonomousApp
     const BATCH_SIZE = 5;
     const batches = chunkIntoBatches(jobUrls, BATCH_SIZE);
 
-    log(`[Sequential Batch Engine] Allocating ${jobUrls.length} positions across ${batches.length} sequential batches (${BATCH_SIZE} jobs per batch, 3-tab RAM safety pool)...`);
+    log(
+      `[Sequential Batch Engine] Allocating ${jobUrls.length} positions across ${batches.length} sequential batches (${BATCH_SIZE} jobs per batch, 3-tab RAM safety pool)...`
+    );
 
     let applied = 0;
     let skipped = 0;
@@ -170,22 +178,27 @@ export async function launchAutonomous(jobUrls: string[]): Promise<AutonomousApp
         log(`[Auto-Apply ${totalProcessed}/${jobUrls.length}] Submitting to ${jobCompany} (${url})...`);
 
         try {
-          const result = await AutoApplyEngine.submitApplication(url, profile, (eventPayload) => {
-            if (typeof eventPayload === 'string') {
-              log(eventPayload);
-            } else {
-              // eventPayload is AutoApplyStatusEvent! Send structured data to renderer!
-              const mainWindow = getMainWindow();
-              if (mainWindow && !mainWindow.isDestroyed()) {
-                mainWindow.webContents.send('auto-apply-progress', {
-                  log: `[Auto-Apply] ${eventPayload.message}`,
-                  progress: eventPayload.progress, // Optional, can calculate based on phase
-                  statusEvent: eventPayload // Custom payload for UI to handle 3-color pill
-                });
+          const result = await AutoApplyEngine.submitApplication(
+            url,
+            profile,
+            (eventPayload) => {
+              if (typeof eventPayload === 'string') {
+                log(eventPayload);
+              } else {
+                // eventPayload is AutoApplyStatusEvent! Send structured data to renderer!
+                const mainWindow = getMainWindow();
+                if (mainWindow && !mainWindow.isDestroyed()) {
+                  mainWindow.webContents.send('auto-apply-progress', {
+                    log: `[Auto-Apply] ${eventPayload.message}`,
+                    progress: eventPayload.progress, // Optional, can calculate based on phase
+                    statusEvent: eventPayload, // Custom payload for UI to handle 3-color pill
+                  });
+                }
+                log(`[Auto-Apply Status] [${eventPayload.colorState.toUpperCase()}] ${eventPayload.message}`);
               }
-              log(`[Auto-Apply Status] [${eventPayload.colorState.toUpperCase()}] ${eventPayload.message}`);
-            }
-          }, { signal });
+            },
+            { signal }
+          );
           if (result.cancelled) {
             log(`[Auto-Apply] Stopped while filling ${jobCompany}; nothing was submitted.`);
             break;
@@ -219,7 +232,9 @@ export async function launchAutonomous(jobUrls: string[]): Promise<AutonomousApp
               mode: 'autonomous',
             });
             applied++;
-            log(`[Auto-Apply] ✓ Verified application submitted for ${jobCompany} (${totalProcessed}/${jobUrls.length})`);
+            log(
+              `[Auto-Apply] ✓ Verified application submitted for ${jobCompany} (${totalProcessed}/${jobUrls.length})`
+            );
           } else if (result.prefilled && (result.fieldsFilledCount ?? 0) > 0) {
             logAndSyncApplication({
               company: jobCompany,
@@ -229,7 +244,9 @@ export async function launchAutonomous(jobUrls: string[]): Promise<AutonomousApp
               mode: 'autonomous',
             });
             applied++;
-            log(`[Auto-Apply] ✓ Pre-filled ${result.fieldsFilledCount} fields for ${jobCompany} (ready for review & submit)`);
+            log(
+              `[Auto-Apply] ✓ Pre-filled ${result.fieldsFilledCount} fields for ${jobCompany} (ready for review & submit)`
+            );
           } else {
             logAndSyncApplication({
               company: jobCompany,
@@ -248,7 +265,9 @@ export async function launchAutonomous(jobUrls: string[]): Promise<AutonomousApp
 
       // Between batches: cool-down jitter delay to protect user from ATS anti-bot IP throttling
       if (b < batches.length - 1) {
-        log(`[Batch Cooldown] Batch ${b + 1}/${batches.length} completed. Pausing 2.5s to prevent ATS anti-bot IP rate-limiting...`);
+        log(
+          `[Batch Cooldown] Batch ${b + 1}/${batches.length} completed. Pausing 2.5s to prevent ATS anti-bot IP rate-limiting...`
+        );
         await new Promise((resolve) => setTimeout(resolve, 2500));
       }
     }
@@ -279,7 +298,13 @@ function sendBatchProgress(url: string, statusEvent: AutoApplyStatusEvent, snaps
   if (!mainWindow || mainWindow.isDestroyed()) return;
   // The fill report travels in the snapshot; keep progress events small.
   const { report: _report, ...event } = statusEvent as AutoApplyStatusEvent & { report?: unknown };
-  const payload: AutoApplyProgressEvent = { log: `[Apply] ${statusEvent.message}`, progress: statusEvent.progress, statusEvent: event, url, snapshot };
+  const payload: AutoApplyProgressEvent = {
+    log: `[Apply] ${statusEvent.message}`,
+    progress: statusEvent.progress,
+    statusEvent: event,
+    url,
+    snapshot,
+  };
   mainWindow.webContents.send('auto-apply-progress', payload);
 }
 
@@ -319,7 +344,15 @@ export async function startBatchCopilot(
           else if (!ev.report) sendBatchProgress(target.url, ev);
           else log(`[Apply] ${ev.message}`);
         },
-        { autoSubmit: false, jobTitle: target.title, company: target.company, onReadyForReview: (h) => { handle = h; }, signal }
+        {
+          autoSubmit: false,
+          jobTitle: target.title,
+          company: target.company,
+          onReadyForReview: (h) => {
+            handle = h;
+          },
+          signal,
+        }
       );
       if (result.cancelled || signal.aborted) {
         log(`[Apply] Stopped while filling ${target.company}; its tab was closed and nothing was submitted.`);
@@ -332,16 +365,23 @@ export async function startBatchCopilot(
     }
     heldApplications.set(id, { target, handle });
     snapshots.push(snapshot);
-    log(`[Apply] ${snapshot.company}: ${snapshot.status} (${snapshot.fields.filter((f) => f.status === 'filled').length} fields filled)`);
-    sendBatchProgress(target.url, { phase: 'user_input_required', message: `Ready for your review: ${snapshot.company}`, colorState: snapshot.status === 'ready' ? 'green' : 'red' }, snapshot);
+    log(
+      `[Apply] ${snapshot.company}: ${snapshot.status} (${snapshot.fields.filter((f) => f.status === 'filled').length} fields filled)`
+    );
+    sendBatchProgress(
+      target.url,
+      {
+        phase: 'user_input_required',
+        message: `Ready for your review: ${snapshot.company}`,
+        colorState: snapshot.status === 'ready' ? 'green' : 'red',
+      },
+      snapshot
+    );
   }
   return { success: true, snapshots };
 }
 
-export async function submitAllBatchCopilot(
-  overrides?: BatchOverrides,
-  ids?: string[]
-): Promise<BatchSubmitResult> {
+export async function submitAllBatchCopilot(overrides?: BatchOverrides, ids?: string[]): Promise<BatchSubmitResult> {
   isAutoApplyCanceled = false;
   const seq = ++batchRunSeq;
   const chosen = ids ?? [...heldApplications.keys()];
@@ -359,7 +399,8 @@ export async function submitAllBatchCopilot(
         }
       }
       persistDb();
-      if (remembered) log('[Apply] Your answers were saved; matching questions on the next forms are pre-filled for review.');
+      if (remembered)
+        log('[Apply] Your answers were saved; matching questions on the next forms are pre-filled for review.');
     }
 
     const results: BatchSubmitItemResult[] = [];
@@ -378,7 +419,12 @@ export async function submitAllBatchCopilot(
       }
       const held = heldApplications.get(id);
       if (!held?.handle) {
-        results.push({ id, submitted: false, confirmed: false, error: 'This form is no longer open. Retry it to fill it again.' });
+        results.push({
+          id,
+          submitted: false,
+          confirmed: false,
+          error: 'This form is no longer open. Retry it to fill it again.',
+        });
         continue;
       }
       // Server-side daily limit: counted right before this application is sent, never after.
@@ -405,7 +451,13 @@ export async function submitAllBatchCopilot(
           company: target.company || 'Direct ATS Posting',
           title: target.title || profileTitle(),
           apply_url: target.url,
-          status: res.submitted ? 'submitted' : res.captchaDetected ? 'captcha_blocked' : res.requiresLogin ? 'requires_login' : 'failed',
+          status: res.submitted
+            ? 'submitted'
+            : res.captchaDetected
+              ? 'captcha_blocked'
+              : res.requiresLogin
+                ? 'requires_login'
+                : 'failed',
           mode: 'batch_copilot',
         });
       } catch (err: unknown) {

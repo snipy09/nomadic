@@ -8,24 +8,81 @@ import type { AutoApplyProgressEvent, BatchSnapshot } from '@nomadic/app-core/sh
 import { useApplyRunner, type ApplyTarget } from '../features/apply/useApplyRunner';
 import { QueryWrapper, entitlements } from './entitlementsFixture';
 
-afterEach(() => { cleanup(); delete (window as any).api; });
+afterEach(() => {
+  cleanup();
+  delete (window as any).api;
+});
 
-const profile = { firstName: 'Asha', lastName: 'K', email: 'asha@x.in', phone: '9876543210', linkedin: '', github: '', sponsorship: 'No', desiredSalary: '', noticePeriod: '', resumeText: '', customAnswers: {}, resumeFilePath: 'C:/cv.pdf' } as any;
+const profile = {
+  firstName: 'Asha',
+  lastName: 'K',
+  email: 'asha@x.in',
+  phone: '9876543210',
+  linkedin: '',
+  github: '',
+  sponsorship: 'No',
+  desiredSalary: '',
+  noticePeriod: '',
+  resumeText: '',
+  customAnswers: {},
+  resumeFilePath: 'C:/cv.pdf',
+} as any;
 const targets: ApplyTarget[] = [
   { url: 'https://jobs.acme.co/1', company: 'Acme', title: 'Frontend Developer' },
   { url: 'https://jobs.beta.co/2', company: 'Beta', title: 'Data Analyst' },
 ];
 
 const acme: BatchSnapshot = {
-  id: 'app_1', company: 'Acme', jobTitle: 'Frontend Developer', applyUrl: targets[0].url, status: 'needs_attention', submittable: true, walls: [], pageErrors: [],
+  id: 'app_1',
+  company: 'Acme',
+  jobTitle: 'Frontend Developer',
+  applyUrl: targets[0].url,
+  status: 'needs_attention',
+  submittable: true,
+  walls: [],
+  pageErrors: [],
   fields: [
-    { fieldKey: 'q_email', label: 'Email address', value: 'asha@x.in', fieldType: 'text', required: true, status: 'filled', source: 'profile', confidence: 0.97 },
-    { fieldKey: 'q_why', label: 'Why Acme?', value: 'I build accessible UIs.', fieldType: 'textarea', required: false, status: 'filled', source: 'llm', confidence: 0.6 },
-    { fieldKey: 'q_notice', label: 'Notice period', value: '', fieldType: 'text', required: true, status: 'needs_user', reason: 'No saved answer for this question' },
+    {
+      fieldKey: 'q_email',
+      label: 'Email address',
+      value: 'asha@x.in',
+      fieldType: 'text',
+      required: true,
+      status: 'filled',
+      source: 'profile',
+      confidence: 0.97,
+    },
+    {
+      fieldKey: 'q_why',
+      label: 'Why Acme?',
+      value: 'I build accessible UIs.',
+      fieldType: 'textarea',
+      required: false,
+      status: 'filled',
+      source: 'llm',
+      confidence: 0.6,
+    },
+    {
+      fieldKey: 'q_notice',
+      label: 'Notice period',
+      value: '',
+      fieldType: 'text',
+      required: true,
+      status: 'needs_user',
+      reason: 'No saved answer for this question',
+    },
   ],
 };
 const beta: BatchSnapshot = {
-  id: 'app_2', company: 'Beta', jobTitle: 'Data Analyst', applyUrl: targets[1].url, status: 'failed', submittable: false, walls: [], pageErrors: [], fields: [],
+  id: 'app_2',
+  company: 'Beta',
+  jobTitle: 'Data Analyst',
+  applyUrl: targets[1].url,
+  status: 'failed',
+  submittable: false,
+  walls: [],
+  pageErrors: [],
+  fields: [],
   errorMessage: 'No application form was found on this page.',
 };
 
@@ -34,11 +91,22 @@ function mockApi(over: Record<string, unknown> = {}) {
   const api = {
     getResumes: vi.fn().mockResolvedValue([{ id: 1 }]),
     startBatchCoPilot: vi.fn().mockResolvedValue({ success: true, snapshots: [acme, beta] }),
-    submitAllBatchCoPilot: vi.fn().mockResolvedValue({ success: true, applied: 1, failed: 0, total: 1, results: [{ id: 'app_1', submitted: true, confirmed: true }] }),
+    submitAllBatchCoPilot: vi.fn().mockResolvedValue({
+      success: true,
+      applied: 1,
+      failed: 0,
+      total: 1,
+      results: [{ id: 'app_1', submitted: true, confirmed: true }],
+    }),
     cancelAutonomousApply: vi.fn().mockResolvedValue({ success: true }),
     launchAutonomous: vi.fn(),
     getEntitlements: vi.fn().mockResolvedValue({ success: true, entitlements: entitlements() }),
-    onAutoApplyProgress: vi.fn((cb: (e: AutoApplyProgressEvent) => void) => { progress = cb; return () => { progress = null; }; }),
+    onAutoApplyProgress: vi.fn((cb: (e: AutoApplyProgressEvent) => void) => {
+      progress = cb;
+      return () => {
+        progress = null;
+      };
+    }),
     ...over,
   };
   (window as any).api = api;
@@ -49,13 +117,22 @@ function Harness({ onSubmitted }: { onSubmitted?: () => void }) {
   const runner = useApplyRunner({ profile, currentUser: { tier: 'pro' } as any, onLog: () => {}, onSubmitted });
   return (
     <>
-      <button type="button" onClick={() => void runner.start(targets)}>Start apply</button>
+      <button type="button" onClick={() => void runner.start(targets)}>
+        Start apply
+      </button>
       {runner.element}
     </>
   );
 }
 
-const renderHarness = (onSubmitted?: () => void) => render(<QueryWrapper seed={entitlements()}><UIProvider><Harness onSubmitted={onSubmitted} /></UIProvider></QueryWrapper>);
+const renderHarness = (onSubmitted?: () => void) =>
+  render(
+    <QueryWrapper seed={entitlements()}>
+      <UIProvider>
+        <Harness onSubmitted={onSubmitted} />
+      </UIProvider>
+    </QueryWrapper>
+  );
 const submitButton = () => screen.getByRole('button', { name: /submit .*reviewed/i }) as HTMLButtonElement;
 const reviewedBox = () => screen.getByRole('checkbox', { name: /i reviewed this application/i });
 
@@ -125,7 +202,12 @@ describe('apply run view', () => {
     await user.type(screen.getByRole('textbox', { name: /notice period/i }), '15 days');
     await user.click(reviewedBox());
     await user.click(submitButton());
-    await waitFor(() => expect(api.submitAllBatchCoPilot).toHaveBeenCalledWith({ app_1: { q_email: 'asha.k@x.in', q_notice: '15 days' } }, ['app_1']));
+    await waitFor(() =>
+      expect(api.submitAllBatchCoPilot).toHaveBeenCalledWith(
+        { app_1: { q_email: 'asha.k@x.in', q_notice: '15 days' } },
+        ['app_1']
+      )
+    );
   });
 
   it('offers retry and skip for a failed application, retrying only that one', async () => {
@@ -134,7 +216,10 @@ describe('apply run view', () => {
     await user.click(screen.getByRole('button', { name: /beta/i }));
     expect(screen.getByText('No application form was found on this page.')).toBeTruthy();
 
-    api.startBatchCoPilot.mockResolvedValueOnce({ success: true, snapshots: [{ ...beta, id: 'app_3', status: 'ready', submittable: true, fields: [acme.fields[0]] }] });
+    api.startBatchCoPilot.mockResolvedValueOnce({
+      success: true,
+      snapshots: [{ ...beta, id: 'app_3', status: 'ready', submittable: true, fields: [acme.fields[0]] }],
+    });
     await user.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(api.startBatchCoPilot).toHaveBeenLastCalledWith([targets[1]], { keep: true }));
     expect(await screen.findByRole('checkbox', { name: /i reviewed this application/i })).toBeTruthy();
@@ -146,7 +231,14 @@ describe('apply run view', () => {
 
   it('shows live per-field progress while filling and cancels without submitting', async () => {
     let resolveFill: (v: unknown) => void = () => {};
-    const { api, emit } = mockApi({ startBatchCoPilot: vi.fn(() => new Promise((r) => { resolveFill = r; })) });
+    const { api, emit } = mockApi({
+      startBatchCoPilot: vi.fn(
+        () =>
+          new Promise((r) => {
+            resolveFill = r;
+          })
+      ),
+    });
     const user = userEvent.setup();
     renderHarness();
     await user.click(screen.getByRole('button', { name: 'Start apply' }));
@@ -154,16 +246,40 @@ describe('apply run view', () => {
     expect(screen.getByText('0 of 2 forms prepared')).toBeTruthy();
     await waitFor(() => expect(api.onAutoApplyProgress).toHaveBeenCalled());
 
-    emit({ log: '', url: targets[0].url, statusEvent: { phase: 'filling', message: 'Filled "Email address"', colorState: 'green', formEvent: { type: 'field_filled', fieldId: 'f1', label: 'Email address', kind: 'text', value: 'asha@x.in', source: 'profile', attempt: 1 } } });
+    emit({
+      log: '',
+      url: targets[0].url,
+      statusEvent: {
+        phase: 'filling',
+        message: 'Filled "Email address"',
+        colorState: 'green',
+        formEvent: {
+          type: 'field_filled',
+          fieldId: 'f1',
+          label: 'Email address',
+          kind: 'text',
+          value: 'asha@x.in',
+          source: 'profile',
+          attempt: 1,
+        },
+      },
+    });
     const live = await screen.findByRole('list', { name: 'Fields filled so far' });
     expect(within(live).getByText('Email address')).toBeTruthy();
-    emit({ log: '', url: targets[0].url, statusEvent: { phase: 'user_input_required', message: 'x', colorState: 'green' }, snapshot: acme });
+    emit({
+      log: '',
+      url: targets[0].url,
+      statusEvent: { phase: 'user_input_required', message: 'x', colorState: 'green' },
+      snapshot: acme,
+    });
     expect(await screen.findByText('1 of 2 forms prepared')).toBeTruthy();
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(api.cancelAutonomousApply).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(screen.queryByText('Preparing 2 applications')).toBeNull());
-    await act(async () => { resolveFill({ success: true, snapshots: [acme, beta] }); });
+    await act(async () => {
+      resolveFill({ success: true, snapshots: [acme, beta] });
+    });
     expect(screen.queryByText('Review before submitting')).toBeNull();
     expect(api.submitAllBatchCoPilot).not.toHaveBeenCalled();
   });
@@ -189,7 +305,9 @@ describe('apply run view', () => {
   });
 
   it('reports pre-fill failure and submits nothing', async () => {
-    const { api } = mockApi({ startBatchCoPilot: vi.fn().mockResolvedValue({ success: false, error: 'Portal blocked.' }) });
+    const { api } = mockApi({
+      startBatchCoPilot: vi.fn().mockResolvedValue({ success: false, error: 'Portal blocked.' }),
+    });
     const user = userEvent.setup();
     renderHarness();
     await user.click(screen.getByRole('button', { name: 'Start apply' }));

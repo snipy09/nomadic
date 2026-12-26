@@ -20,11 +20,21 @@ export const CrashReportsCard: React.FC = () => {
             onCheckedChange={(v) => void t.setEnabled(v === true)}
             disabled={t.saving || unavailable}
             label="Send anonymous crash reports"
-            description={unavailable ? 'Not available in this build.' : t.state.crashReports && t.state.active ? 'On. Reports from the app window start after the next restart.' : 'Off.'}
+            description={
+              unavailable
+                ? 'Not available in this build.'
+                : t.state.crashReports && t.state.active
+                  ? 'On. Reports from the app window start after the next restart.'
+                  : 'Off.'
+            }
             labelPosition="start"
           />
         )}
-        {t.error && <p role="alert" className="text-body text-danger-fg">{t.error}</p>}
+        {t.error && (
+          <p role="alert" className="text-body text-danger-fg">
+            {t.error}
+          </p>
+        )}
       </CardContent>
     </Card>
   );

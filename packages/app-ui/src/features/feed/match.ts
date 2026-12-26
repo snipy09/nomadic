@@ -51,7 +51,13 @@ export function combinedMastery(profile: MasteryMap, learned: MasteryMap): Maste
 /** Whole words with simple suffixes removed, so "Development" and "Developer" both read as "develop". */
 function titleWords(title: string): Set<string> {
   const stem = (w: string) => w.replace(/(ment|ing|er|s)$/, '').replace(/(ment|ing|er)$/, '');
-  return new Set(title.toLowerCase().split(/[^a-z0-9+#.]+/).map((w) => stem(w.replace(/^\.+|\.+$/g, ''))).filter(Boolean));
+  return new Set(
+    title
+      .toLowerCase()
+      .split(/[^a-z0-9+#.]+/)
+      .map((w) => stem(w.replace(/^\.+|\.+$/g, '')))
+      .filter(Boolean)
+  );
 }
 
 /** Best role family for a title, by whole-word overlap with example titles; undefined when nothing fits. */
@@ -96,6 +102,10 @@ export function matchJob(job: Job, mastery: MasteryMap, role?: RoleFamilyId): Jo
   }
   if (ids.length === 0) return null;
   const r = jobMatch(catalogue as ContentBundle, ids, mastery, role);
-  const out: JobMatch = { score: r.score, matched: r.matched.map(skillName), missing: r.missing.map((m) => skillName(m.skill_id)) };
+  const out: JobMatch = {
+    score: r.score,
+    matched: r.matched.map(skillName),
+    missing: r.missing.map((m) => skillName(m.skill_id)),
+  };
   return estimated ? { ...out, estimated } : out;
 }

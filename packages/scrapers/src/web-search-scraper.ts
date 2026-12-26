@@ -25,7 +25,7 @@ export async function scrapeWebSearchIndexes(queryKeywords: string[]): Promise<R
                 description: item.description || '',
                 applyUrl,
                 source: 'Web Index Engine',
-                jobHash: hash
+                jobHash: hash,
               });
             }
           }

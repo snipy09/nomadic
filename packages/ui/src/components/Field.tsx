@@ -55,7 +55,18 @@ export interface FieldProps extends Omit<React.HTMLAttributes<HTMLDivElement>, '
 }
 
 /** Label + control + hint/error, with ids and aria wiring handled for you. */
-export function Field({ label, hint, error, required = false, disabled = false, id, labelAside, className, children, ...rest }: FieldProps) {
+export function Field({
+  label,
+  hint,
+  error,
+  required = false,
+  disabled = false,
+  id,
+  labelAside,
+  className,
+  children,
+  ...rest
+}: FieldProps) {
   const autoId = React.useId();
   const controlId = id ?? `nm-field-${autoId.replace(/:/g, '')}`;
   const hintId = `${controlId}-hint`;
@@ -65,7 +76,7 @@ export function Field({ label, hint, error, required = false, disabled = false, 
 
   const ctx = React.useMemo<FieldContextValue>(
     () => ({ id: controlId, describedBy, invalid: hasError, required, disabled }),
-    [controlId, describedBy, hasError, required, disabled],
+    [controlId, describedBy, hasError, required, disabled]
   );
 
   return (

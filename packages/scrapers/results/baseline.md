@@ -7,7 +7,7 @@ are recorded here rather than made-up ones.
 Generate it with either:
 
 - `npm run scrapers:bench` on a machine with internet access (overwrites this file), or
-- the **Scrape jobs** workflow → *Run workflow* → mode `bench`; the table is in the
+- the **Scrape jobs** workflow → _Run workflow_ → mode `bench`; the table is in the
   run summary and in the `scrape-report-*` artifact (`baseline.md`).
 
 The scoreboard has one row per source with: jobs returned, % schema-valid,

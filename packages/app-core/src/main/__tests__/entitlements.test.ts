@@ -4,7 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // fails closed when the server cannot be asked.
 
 const rpc = vi.fn();
-const session = { userId: 'u-1' as string | null, sessionToken: 'tok' as string | null, deviceFingerprint: 'fp' as string | null };
+const session = {
+  userId: 'u-1' as string | null,
+  sessionToken: 'tok' as string | null,
+  deviceFingerprint: 'fp' as string | null,
+};
 
 vi.mock('electron', () => ({ shell: { openExternal: vi.fn() }, app: { getPath: () => '/tmp/nomadic-test' } }));
 vi.mock('../services/app-context.js', () => ({ log: vi.fn() }));
@@ -28,9 +32,23 @@ import {
 import { buildCheckoutUrl } from '../services/checkout';
 
 const freeRow = {
-  ok: true, error: null, plan: 'free', stored_tier: 'trial', account_status: 'active', expires_at: null,
-  applies_per_day: 3, applies_used: 1, applies_remaining: 2, feed_jobs: 10, learn_tracks: 1, learn_tracks_active: 1,
-  practice_per_day: 10, autonomous_apply: false, resumes: 1, resets_at: '2026-10-03T18:30:00+00:00', server_time: '2026-10-03T10:00:00Z',
+  ok: true,
+  error: null,
+  plan: 'free',
+  stored_tier: 'trial',
+  account_status: 'active',
+  expires_at: null,
+  applies_per_day: 3,
+  applies_used: 1,
+  applies_remaining: 2,
+  feed_jobs: 10,
+  learn_tracks: 1,
+  learn_tracks_active: 1,
+  practice_per_day: 10,
+  autonomous_apply: false,
+  resumes: 1,
+  resets_at: '2026-10-03T18:30:00+00:00',
+  server_time: '2026-10-03T10:00:00Z',
 };
 
 beforeEach(() => {
@@ -46,8 +64,18 @@ describe('mapEntitlementsRow', () => {
   it('gives every account the Max plan during the beta', () => {
     const e = mapEntitlementsRow(freeRow, new Date('2026-10-03T10:00:00Z'));
     expect(e).toMatchObject({
-      plan: 'max', storedTier: 'trial', accountStatus: 'active', appliesRemaining: null,
-      limits: { appliesPerDay: null, feedJobs: null, learnTracks: null, practicePerDay: null, autonomousApply: true, resumes: null },
+      plan: 'max',
+      storedTier: 'trial',
+      accountStatus: 'active',
+      appliesRemaining: null,
+      limits: {
+        appliesPerDay: null,
+        feedJobs: null,
+        learnTracks: null,
+        practicePerDay: null,
+        autonomousApply: true,
+        resumes: null,
+      },
       usage: { appliesToday: 1, learnTracksActive: 1 },
       resetsAt: '2026-10-03T18:30:00.000Z',
     });
@@ -68,7 +96,11 @@ describe('getEntitlements', () => {
     expect(a.success && a.entitlements.plan).toBe('max');
     expect(b.success).toBe(true);
     expect(rpc).toHaveBeenCalledTimes(1);
-    expect(rpc).toHaveBeenCalledWith('get_entitlements', { p_user_id: 'u-1', p_session_token: 'tok', p_device_fingerprint: 'fp' });
+    expect(rpc).toHaveBeenCalledWith('get_entitlements', {
+      p_user_id: 'u-1',
+      p_session_token: 'tok',
+      p_device_fingerprint: 'fp',
+    });
     await getEntitlements({ fresh: true });
     expect(rpc).toHaveBeenCalledTimes(2);
   });
@@ -87,12 +119,32 @@ describe('getEntitlements', () => {
 
 describe('consumeApplyQuota', () => {
   it('counts one application and returns what is left', async () => {
-    rpc.mockResolvedValue({ data: [{ ok: true, error: null, plan: 'free', applies_per_day: 3, applies_used: 2, applies_remaining: 1 }], error: null });
+    rpc.mockResolvedValue({
+      data: [{ ok: true, error: null, plan: 'free', applies_per_day: 3, applies_used: 2, applies_remaining: 1 }],
+      error: null,
+    });
     expect(await consumeApplyQuota()).toEqual({ ok: true, appliesPerDay: 3, appliesUsed: 2, appliesRemaining: 1 });
-    expect(rpc).toHaveBeenCalledWith('consume_apply_quota', { p_user_id: 'u-1', p_session_token: 'tok', p_device_fingerprint: 'fp', p_count: 1 });
+    expect(rpc).toHaveBeenCalledWith('consume_apply_quota', {
+      p_user_id: 'u-1',
+      p_session_token: 'tok',
+      p_device_fingerprint: 'fp',
+      p_count: 1,
+    });
   });
   it('refuses with a clear message at the limit', async () => {
-    rpc.mockResolvedValue({ data: [{ ok: false, error: 'apply_limit_reached', plan: 'free', applies_per_day: 3, applies_used: 3, applies_remaining: 0 }], error: null });
+    rpc.mockResolvedValue({
+      data: [
+        {
+          ok: false,
+          error: 'apply_limit_reached',
+          plan: 'free',
+          applies_per_day: 3,
+          applies_used: 3,
+          applies_remaining: 0,
+        },
+      ],
+      error: null,
+    });
     const r = await consumeApplyQuota();
     expect(r).toMatchObject({ ok: false, limitReached: true, appliesRemaining: 0 });
     expect(r.error).toMatch(/daily apply limit reached \(3 of 3/i);

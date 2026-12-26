@@ -53,7 +53,11 @@ export async function readDocumentText(input: DocumentTextInput): Promise<Docume
   const fileName = path.basename(filePath);
   const ext = path.extname(filePath).toLowerCase();
   if (ext !== '.pdf' && ext !== '.txt') {
-    return { success: false, fileName, error: 'Nomadic can read PDF and TXT files. Save the document as a PDF and try again.' };
+    return {
+      success: false,
+      fileName,
+      error: 'Nomadic can read PDF and TXT files. Save the document as a PDF and try again.',
+    };
   }
   try {
     const stat = await fs.stat(filePath);
@@ -61,11 +65,20 @@ export async function readDocumentText(input: DocumentTextInput): Promise<Docume
     const buf = await fs.readFile(filePath);
     const text = cleanDocumentText(ext === '.pdf' ? await pdfText(buf) : buf.toString('utf8'));
     if (text.length < 40) {
-      return { success: false, fileName, error: 'No readable text was found. A scanned PDF has no text; export the document as a PDF from Word or Google Docs.' };
+      return {
+        success: false,
+        fileName,
+        error:
+          'No readable text was found. A scanned PDF has no text; export the document as a PDF from Word or Google Docs.',
+      };
     }
     return { success: true, text, fileName };
   } catch (err: unknown) {
     log(`[Documents] Could not read ${fileName}: ${err instanceof Error ? err.message : String(err)}`);
-    return { success: false, fileName, error: 'Nomadic could not read this file. Check that it opens on your computer.' };
+    return {
+      success: false,
+      fileName,
+      error: 'Nomadic could not read this file. Check that it opens on your computer.',
+    };
   }
 }

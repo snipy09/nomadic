@@ -11,10 +11,12 @@ export type NewsKind = (typeof NEWS_KINDS)[number];
 
 const CAMPUS =
   /\b(campus (hiring|placements?|recruitment|drive)|placement (season|drive)s?|off[\s-]?campus|hiring drive|recruitment drive|mega drive|walk[\s-]?in drive|nqt|national qualifier|infytq|hackwithinfy|nlth|genc|freshers? hiring|fresher hiring)\b/i;
-const LAYOFFS = /\b(lay[\s-]?offs?|laid off|lays off|laying off|job cuts?|cut[s]? [\d,]+ (jobs|employees|roles|staff)|retrench\w*|downsiz\w*|hiring freeze)\b/i;
+const LAYOFFS =
+  /\b(lay[\s-]?offs?|laid off|lays off|laying off|job cuts?|cut[s]? [\d,]+ (jobs|employees|roles|staff)|retrench\w*|downsiz\w*|hiring freeze)\b/i;
 const HIRING =
   /\b(hir(e|es|ed|ing)|recruit(s|ed|ing|ment)?|onboard(s|ed|ing)? [\d,]+|job openings?|openings for|vacanc(y|ies)|headcount|talent hunt|add(s|ed|ing)? [\d,]+ (employees|people|engineers|jobs|staff)|new jobs|jobs? for freshers|internships?)\b/i;
-const FUNDING = /\b(raises?|raised|bags|secures?|funding|series [a-f]\b|seed round|pre-series|valuation|unicorn|ipo)\b/i;
+const FUNDING =
+  /\b(raises?|raised|bags|secures?|funding|series [a-f]\b|seed round|pre-series|valuation|unicorn|ipo)\b/i;
 const EXPANSION =
   /\b(global capability cent(re|er)s?|gccs?|r&d cent(re|er)|innovation cent(re|er)|tech(nology)? cent(re|er)|development cent(re|er)|new (office|campus|cent(re|er)|hub|facility)|opens? (its |a |new )?(office|campus|cent(re|er)|hub|facility)|expands? (its )?(presence|operations|team|footprint))\b/i;
 
@@ -25,7 +27,8 @@ const PUBLIC_SECTOR =
 const EXECUTIVE =
   /\b(ceo|cto|cfo|coo|cmo|chro|chief|president|vice[\s-]?president|vp|svp|evp|md|managing director|chairman|chairperson|board|director|head of|executive|exec|top boss|leader|lead|poach(es|ed|ing)?|appoints?|appointed|names|elevates?|steps down|resigns?|quits)\b/i;
 /** Deals and markets: a hiring word in their text is incidental ("the buyer will retain all employees"). */
-const DEAL = /\b(sells?|sale of|selling|divest\w*|acquires?|acquisition|merger|stake|shares?|stock|sensex|nifty|q[1-4] results?|profit|revenue|earnings)\b/i;
+const DEAL =
+  /\b(sells?|sale of|selling|divest\w*|acquires?|acquisition|merger|stake|shares?|stock|sensex|nifty|q[1-4] results?|profit|revenue|earnings)\b/i;
 /** A summary only makes a plain headline count when it states a hiring plan, not a passing mention. */
 const SUMMARY_HIRING =
   /\b((plans?|set|looks?|aims?|expects?|intends?|will|to) (to )?(hire|recruit|onboard|add)\b|hiring (of|for|plans?|drive)|(hire|recruit|onboard)s? (over |more than |nearly |about |around |up to )?[\d,]+)/i;
@@ -63,10 +66,69 @@ interface Matcher {
 /** Names that are also common words or other things: matched only with their exact capitals. */
 const STRICT = new Set(
   [
-    'Apple', 'Meta', 'Oracle', 'Visa', 'Target', 'Grab', 'Porter', 'Elastic', 'Harness', 'Jupiter', 'Glance', 'Apna', 'Navi', 'Dhan',
-    'Jar', 'Plum', 'Leap', 'Setu', 'Titan', 'Discover', 'Citi', 'Arm', 'Zeta', 'Ola', 'Moj', 'Josh', 'Intel', 'Amazon', 'CRED',
-    'Uber', 'Dell', 'HP', 'ITC', 'SAP', 'HUL', 'EY', 'PwC', 'UST', 'WNS', 'EXL', 'KLA', 'MSCI', 'UBS', 'HPE', 'Jio', 'Fi', 'Uni',
-    'Open', 'PW', 'MPL', 'ADI', 'NXP', 'SBI', 'HRT', 'L&T', 'M&M', 'DXC', 'LTTS', 'KPIT', 'PRISM', 'Atos', 'Druva', 'Plum',
+    'Apple',
+    'Meta',
+    'Oracle',
+    'Visa',
+    'Target',
+    'Grab',
+    'Porter',
+    'Elastic',
+    'Harness',
+    'Jupiter',
+    'Glance',
+    'Apna',
+    'Navi',
+    'Dhan',
+    'Jar',
+    'Plum',
+    'Leap',
+    'Setu',
+    'Titan',
+    'Discover',
+    'Citi',
+    'Arm',
+    'Zeta',
+    'Ola',
+    'Moj',
+    'Josh',
+    'Intel',
+    'Amazon',
+    'CRED',
+    'Uber',
+    'Dell',
+    'HP',
+    'ITC',
+    'SAP',
+    'HUL',
+    'EY',
+    'PwC',
+    'UST',
+    'WNS',
+    'EXL',
+    'KLA',
+    'MSCI',
+    'UBS',
+    'HPE',
+    'Jio',
+    'Fi',
+    'Uni',
+    'Open',
+    'PW',
+    'MPL',
+    'ADI',
+    'NXP',
+    'SBI',
+    'HRT',
+    'L&T',
+    'M&M',
+    'DXC',
+    'LTTS',
+    'KPIT',
+    'PRISM',
+    'Atos',
+    'Druva',
+    'Plum',
   ].map((s) => s.toLowerCase())
 );
 
@@ -118,14 +180,15 @@ function matchers(): Matcher[] {
 }
 
 const NOT_A_COMPANY = new Set(
-  ('india indian indians it govt government centre center centre’s startups startup companies firms tech techies banks gccs gcc top big the this why how what here report survey study experts analysts jobs hiring freshers employees staff workers students engineers graduates mncs firms’ sector industry over nearly about around more fewer several many new us uk global major leading budget union state states ministry labour iit iits nasscom naukri’s ' +
+  (
+    'india indian indians it govt government centre center centre’s startups startup companies firms tech techies banks gccs gcc top big the this why how what here report survey study experts analysts jobs hiring freshers employees staff workers students engineers graduates mncs firms’ sector industry over nearly about around more fewer several many new us uk global major leading budget union state states ministry labour iit iits nasscom naukri’s ' +
     // Kinds of hiring and sectors: "Festive hiring to rise 20%", "Gig hiring", "AI hiring", "Fintech hiring".
     'festive seasonal gig contract contractual temporary temp white-collar blue-collar fresher campus women diversity ai genai gen ' +
     'retail fintech edtech healthtech healthcare pharma bfsi banking manufacturing e-commerce ecommerce quick-commerce q-commerce logistics ' +
     'telecom auto automobile ev semiconductor semiconductors chip it/ites ites bpo services saas deeptech hr recruitment placement placements ' +
     'police army railway railways defence public private overall annual monthly weekly diwali holiday summer winter march april may june ' +
-    'july august september october november december january february')
-    .split(' ')
+    'july august september october november december january february'
+  ).split(' ')
 );
 
 /** Company named at the start of a hiring headline ("Acme Labs to hire 500 ..."), when no known company matched. */
@@ -135,7 +198,10 @@ function headlineSubject(title: string): string | null {
   );
   if (!m) return null;
   const name = m[1].trim();
-  const first = name.split(/\s+/)[0].toLowerCase().replace(/['’]s$/, '');
+  const first = name
+    .split(/\s+/)[0]
+    .toLowerCase()
+    .replace(/['’]s$/, '');
   if (NOT_A_COMPANY.has(first) || name.length > 60) return null;
   return name;
 }
@@ -145,7 +211,8 @@ export interface CompanyMatch {
   name: string;
 }
 
-const INSTITUTION = /\b(IITs?|NITs?|IIMs?|IIITs?|BITS|AIIMS|colleges?|universit(y|ies)|institutes?|campus(es)?|placement cells?)\b/i;
+const INSTITUTION =
+  /\b(IITs?|NITs?|IIMs?|IIITs?|BITS|AIIMS|colleges?|universit(y|ies)|institutes?|campus(es)?|placement cells?)\b/i;
 
 /** Known companies named in the text, earliest first, one entry per company. */
 function companiesIn(text: string, both: string): Matcher[] {
@@ -181,7 +248,8 @@ export function matchCompany(title: string, summary: string): CompanyMatch | nul
 
 // ── Facts ────────────────────────────────────────────────────────────────────
 
-const PEOPLE = '(?:new\\s+)?(?:freshers?|graduates?|engineers?|employees?|people|professionals|techies|candidates|jobs|roles|positions|staff|interns?|workers|hires|developers|tech talent|students)';
+const PEOPLE =
+  '(?:new\\s+)?(?:freshers?|graduates?|engineers?|employees?|people|professionals|techies|candidates|jobs|roles|positions|staff|interns?|workers|hires|developers|tech talent|students)';
 const HEADCOUNT = new RegExp(
   `(?<![₹$€£\\d.,])(?:over |more than |nearly |about |around |up to |upto |at least )?(\\d{1,3}(?:,\\d{2,3})+|\\d+(?:\\.\\d+)?\\s*(?:lakh|lakhs|lk|k|thousand)?|\\d+)\\+?\\s+${PEOPLE}\\b`,
   'i'
@@ -205,7 +273,10 @@ const ROLE_RULES: [string, RegExp][] = [
   ['Developers', /\b(developers|full[\s-]?stack|front[\s-]?end|back[\s-]?end)\b/i],
   ['Data scientists', /\bdata scientists?\b/i],
   ['Data analysts', /\b(data analysts?|business analysts?|analytics)\b/i],
-  ['AI/ML engineers', /\b(ai|ml|machine learning|genai|gen ai|artificial intelligence)\b[\w\s-]{0,20}\b(engineers?|talent|roles|professionals|experts|specialists|jobs)\b/i],
+  [
+    'AI/ML engineers',
+    /\b(ai|ml|machine learning|genai|gen ai|artificial intelligence)\b[\w\s-]{0,20}\b(engineers?|talent|roles|professionals|experts|specialists|jobs)\b/i,
+  ],
   ['Cloud and DevOps', /\b(cloud|devops|sre|site reliability)\b/i],
   ['Cybersecurity', /\b(cyber[\s-]?security|security engineers?|infosec)\b/i],
   ['Testers', /\b(testers?|qa engineers?|quality assurance|sdets?)\b/i],
@@ -221,11 +292,14 @@ const ROLE_RULES: [string, RegExp][] = [
 export function roles(text: string): string[] {
   const found = ROLE_RULES.filter(([, re]) => re.test(text)).map(([label]) => label);
   const specific = found.filter((r) => r !== 'Engineers');
-  return (specific.some((r) => /engineer|developer|scientist|devops|cyber|tester|chip/i.test(r)) ? specific : found).slice(0, 5);
+  return (
+    specific.some((r) => /engineer|developer|scientist|devops|cyber|tester|chip/i.test(r)) ? specific : found
+  ).slice(0, 5);
 }
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-const MONTH = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+const MONTH =
+  '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
 const monthIndex = (m: string) => MONTHS.indexOf(m.slice(0, 3).toLowerCase());
 const iso = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 const lastDay = (y: number, m: number) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
@@ -242,7 +316,12 @@ export interface Period {
  * from the publishing date (the next such months, allowing two months back).
  */
 export function period(text: string, publishedAt: Date): Period | null {
-  const range = text.match(new RegExp(`\\b(?:from |between )?${MONTH}(?:\\s+(20\\d{2}))?\\s*(?:-|–|—|to|and|till|until|through)\\s*${MONTH}(?:\\s+(20\\d{2}))?\\b`, 'i'));
+  const range = text.match(
+    new RegExp(
+      `\\b(?:from |between )?${MONTH}(?:\\s+(20\\d{2}))?\\s*(?:-|–|—|to|and|till|until|through)\\s*${MONTH}(?:\\s+(20\\d{2}))?\\b`,
+      'i'
+    )
+  );
   if (range) {
     const [whole, m1, y1, m2, y2] = range;
     const a = monthIndex(m1);
@@ -255,10 +334,18 @@ export function period(text: string, publishedAt: Date): Period | null {
       return { text: whole.trim(), startsOn: iso(startY, a, 1), endsOn: iso(endY, b, lastDay(endY, b)) };
     }
   }
-  const fy = text.match(/\b(?:FY\s?'?(\d{2})(?:-(\d{2}))?|FY\s?(20\d{2})(?:-(\d{2,4}))?|fiscal (?:year )?(20\d{2})(?:-(\d{2,4}))?)\b/i);
+  const fy = text.match(
+    /\b(?:FY\s?'?(\d{2})(?:-(\d{2}))?|FY\s?(20\d{2})(?:-(\d{2,4}))?|fiscal (?:year )?(20\d{2})(?:-(\d{2,4}))?)\b/i
+  );
   if (fy) {
     const endShort = fy[2] ?? fy[1];
-    const endYear = fy[1] ? 2000 + Number(endShort) : fy[4] ? (fy[4].length === 2 ? 2000 + Number(fy[4]) : Number(fy[4])) : Number(fy[3] ?? fy[5]);
+    const endYear = fy[1]
+      ? 2000 + Number(endShort)
+      : fy[4]
+        ? fy[4].length === 2
+          ? 2000 + Number(fy[4])
+          : Number(fy[4])
+        : Number(fy[3] ?? fy[5]);
     // Indian fiscal year: FY27 = April 2026 to March 2027.
     return { text: fy[0].trim(), startsOn: iso(endYear - 1, 3, 1), endsOn: iso(endYear, 2, 31) };
   }
@@ -268,7 +355,9 @@ export function period(text: string, publishedAt: Date): Period | null {
     const y = Number(by[2]);
     return { text: by[0].trim(), startsOn: null, endsOn: iso(y, m, lastDay(y, m)) };
   }
-  const loose = text.match(/\b(this|next|the current|the coming) (quarter|fiscal|financial year|year|month|few months|six months)\b|\b(?:in |during )?(H[12]|Q[1-4]) (?:of )?(?:FY\s?\d{2}|20\d{2})\b/i);
+  const loose = text.match(
+    /\b(this|next|the current|the coming) (quarter|fiscal|financial year|year|month|few months|six months)\b|\b(?:in |during )?(H[12]|Q[1-4]) (?:of )?(?:FY\s?\d{2}|20\d{2})\b/i
+  );
   return loose ? { text: loose[0].trim(), startsOn: null, endsOn: null } : null;
 }
 
@@ -297,5 +386,7 @@ const CITIES: [string, RegExp][] = [
 ];
 
 export function cities(text: string): string[] {
-  return CITIES.filter(([, re]) => re.test(text)).map(([name]) => name).slice(0, 5);
+  return CITIES.filter(([, re]) => re.test(text))
+    .map(([name]) => name)
+    .slice(0, 5);
 }

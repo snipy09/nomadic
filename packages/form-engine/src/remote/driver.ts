@@ -23,7 +23,10 @@ export class RemoteDriver implements FormDriver {
   /** File names by file reference, for the verifier's "still attached" check. */
   private readonly fileNames = new Map<string, string>();
 
-  constructor(private readonly channel: AgentChannel, private readonly opts: RemoteDriverOptions = {}) {}
+  constructor(
+    private readonly channel: AgentChannel,
+    private readonly opts: RemoteDriverOptions = {}
+  ) {}
 
   url(): string {
     return this.channel.url();
@@ -45,7 +48,9 @@ export class RemoteDriver implements FormDriver {
     for (let i = 0; i < frames.length; i++) {
       const frame = frames[i];
       const raw = await this.channel.call(frame.id, 'scan', {}).catch(() => []);
-      raw.forEach((r, n) => fields.push({ ...r, id: `f${i}_${n}`, frameIndex: i, frameUrl: frame.url, frameId: frame.id }));
+      raw.forEach((r, n) =>
+        fields.push({ ...r, id: `f${i}_${n}`, frameIndex: i, frameUrl: frame.url, frameId: frame.id })
+      );
     }
     return fields;
   }
@@ -69,7 +74,8 @@ export class RemoteDriver implements FormDriver {
     const byFrame = new Map<string, VerifyItem[]>();
     for (const o of outcomes) {
       const expected = o.write?.actual ?? (o.answer?.status === 'answered' ? o.answer.value : '');
-      const fileName = o.field.kind === 'file' && o.answer?.status === 'answered' ? this.fileNames.get(o.answer.value) : undefined;
+      const fileName =
+        o.field.kind === 'file' && o.answer?.status === 'answered' ? this.fileNames.get(o.answer.value) : undefined;
       const item: VerifyItem = { field: o.field, status: o.status, expected, fileName };
       const key = o.field.frameId || '';
       byFrame.set(key, [...(byFrame.get(key) || []), item]);
@@ -81,8 +87,10 @@ export class RemoteDriver implements FormDriver {
       } catch {
         // The frame is gone (navigated away): nothing it held can be trusted any more.
         for (const it of items) {
-          if (it.status === 'filled') issues.push({ fieldId: it.field.id, kind: 'value_mismatch', message: 'the page changed; field is gone' });
-          else if (it.field.required && it.status !== 'skipped') issues.push({ fieldId: it.field.id, kind: 'required_empty', message: 'required field is empty' });
+          if (it.status === 'filled')
+            issues.push({ fieldId: it.field.id, kind: 'value_mismatch', message: 'the page changed; field is gone' });
+          else if (it.field.required && it.status !== 'skipped')
+            issues.push({ fieldId: it.field.id, kind: 'required_empty', message: 'required field is empty' });
         }
       }
     }
@@ -91,7 +99,8 @@ export class RemoteDriver implements FormDriver {
 
   async pageErrors(): Promise<string[]> {
     const out: string[] = [];
-    for (const f of this.channel.frames()) out.push(...(await this.channel.call(f.id, 'pageErrors', {}).catch(() => [] as string[])));
+    for (const f of this.channel.frames())
+      out.push(...(await this.channel.call(f.id, 'pageErrors', {}).catch(() => [] as string[])));
     return [...new Set(out)];
   }
 

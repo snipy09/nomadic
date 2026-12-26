@@ -56,13 +56,22 @@ export function mapUpiOrder(row: Record<string, unknown>): UpiOrder | null {
     reviewedAt: strOrNull(row['reviewed_at']),
     reviewNote: strOrNull(row['review_note']),
     couponApplied: row['coupon_applied'] === true,
-    listPriceInr: row['list_price_inr'] == null || !Number.isFinite(Number(row['list_price_inr'])) ? null : Number(row['list_price_inr']),
+    listPriceInr:
+      row['list_price_inr'] == null || !Number.isFinite(Number(row['list_price_inr']))
+        ? null
+        : Number(row['list_price_inr']),
   };
 }
 
 /** Builds the UPI intent link any UPI app opens (NPCI deep-link format). */
 export function upiIntentUrl(vpa: string, payeeName: string, amountInr: number, reference: string): string {
-  const q = new URLSearchParams({ pa: vpa, pn: payeeName, am: amountInr.toFixed(2), cu: 'INR', tn: `Nomadic ${reference}` });
+  const q = new URLSearchParams({
+    pa: vpa,
+    pn: payeeName,
+    am: amountInr.toFixed(2),
+    cu: 'INR',
+    tn: `Nomadic ${reference}`,
+  });
   return `upi://pay?${q.toString().replace(/\+/g, '%20')}`;
 }
 
@@ -83,7 +92,8 @@ async function call(fn: string, params: Record<string, unknown>): Promise<Rpc> {
     if (error) {
       const code = (error as { code?: string }).code;
       log(`[Billing] ${fn} failed: ${error.message}`);
-      const missing = code === 'PGRST202' || code === '42883' || /could not find the function/i.test(error.message ?? '');
+      const missing =
+        code === 'PGRST202' || code === '42883' || /could not find the function/i.test(error.message ?? '');
       return { ok: false, code: missing ? 'server_outdated' : 'offline' };
     }
     const body = (Array.isArray(data) ? data[0] : data) as Record<string, unknown> | null;
@@ -100,7 +110,10 @@ async function call(fn: string, params: Record<string, unknown>): Promise<Rpc> {
   }
 }
 
-export async function createUpiOrder(plan: Exclude<BillingPlanId, 'free'>, coupon?: string): Promise<UpiCreateOrderResult> {
+export async function createUpiOrder(
+  plan: Exclude<BillingPlanId, 'free'>,
+  coupon?: string
+): Promise<UpiCreateOrderResult> {
   const code = coupon?.replace(/\s/g, '').toUpperCase() ?? '';
   // The code is checked only on the server (037); it is never stored or logged here.
   const res = await call('billing_upi_create_order', code ? { p_plan: plan, p_coupon: code } : { p_plan: plan });
@@ -109,7 +122,10 @@ export async function createUpiOrder(plan: Exclude<BillingPlanId, 'free'>, coupo
   const vpa = strOrNull(res.body['vpa']);
   if (!order || !vpa) return fail('offline');
   const payeeName = strOrNull(res.body['payee_name']) ?? 'Nomadic';
-  return { success: true, payment: { order, vpa, payeeName, intentUrl: upiIntentUrl(vpa, payeeName, order.amountInr, order.reference) } };
+  return {
+    success: true,
+    payment: { order, vpa, payeeName, intentUrl: upiIntentUrl(vpa, payeeName, order.amountInr, order.reference) },
+  };
 }
 
 export async function submitUpiUtr(orderId: string, utr: string): Promise<UpiSubmitUtrResult> {

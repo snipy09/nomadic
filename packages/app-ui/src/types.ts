@@ -1,17 +1,60 @@
 import type {
-  AutoApplyProgressEvent, BatchOverrides, BatchSnapshot, BatchStartOptions, BatchSubmitResult, BatchTarget, CheckoutResult, EntitlementsResult, NomadicApi,
-  LearningEventInput, LearningEventRecord, LearningState, LearningSyncResult,
-  LearnAcceptResult, LearnAdjustProposal, LearnAdjustResult, LearnDraft, LearnGenerateResult, LearnNoteSaveResult,
-  LearnProjectHelpRequest, LearnProjectHelpResult, LearnProjectSaveResult, LearnRepoCheckRequest, LearnRepoCheckResult, SuccessResult,
-  LearnRoleRoadmapResult, LearnCapstoneHelpRequest,
+  AutoApplyProgressEvent,
+  BatchOverrides,
+  BatchSnapshot,
+  BatchStartOptions,
+  BatchSubmitResult,
+  BatchTarget,
+  CheckoutResult,
+  EntitlementsResult,
+  NomadicApi,
+  LearningEventInput,
+  LearningEventRecord,
+  LearningState,
+  LearningSyncResult,
+  LearnAcceptResult,
+  LearnAdjustProposal,
+  LearnAdjustResult,
+  LearnDraft,
+  LearnGenerateResult,
+  LearnNoteSaveResult,
+  LearnProjectHelpRequest,
+  LearnProjectHelpResult,
+  LearnProjectSaveResult,
+  LearnRepoCheckRequest,
+  LearnRepoCheckResult,
+  SuccessResult,
+  LearnRoleRoadmapResult,
+  LearnCapstoneHelpRequest,
 } from '@nomadic/app-core/shared/ipc';
-import type { IntakeInput, ProblemNote, Roadmap, RoleRoadmap, RoleRoadmapRequest, Schedule, UserProject } from '@job-automator/learning';
+import type {
+  IntakeInput,
+  ProblemNote,
+  Roadmap,
+  RoleRoadmap,
+  RoleRoadmapRequest,
+  Schedule,
+  UserProject,
+} from '@job-automator/learning';
 
 export type {
-  LearningEventInput, LearningEventRecord, LearningState, LearningSyncResult,
-  LearnAcceptResult, LearnAdjustProposal, LearnAdjustResult, LearnDraft, LearnGenerateResult, LearnNoteSaveResult,
-  LearnProjectHelpRequest, LearnProjectHelpResult, LearnProjectSaveResult, LearnRepoCheckRequest, LearnRepoCheckResult,
-  LearnRoleRoadmapResult, LearnCapstoneHelpRequest,
+  LearningEventInput,
+  LearningEventRecord,
+  LearningState,
+  LearningSyncResult,
+  LearnAcceptResult,
+  LearnAdjustProposal,
+  LearnAdjustResult,
+  LearnDraft,
+  LearnGenerateResult,
+  LearnNoteSaveResult,
+  LearnProjectHelpRequest,
+  LearnProjectHelpResult,
+  LearnProjectSaveResult,
+  LearnRepoCheckRequest,
+  LearnRepoCheckResult,
+  LearnRoleRoadmapResult,
+  LearnCapstoneHelpRequest,
 };
 
 export type WorkspaceMode = 'learner_only' | 'seeker_only' | 'unified';
@@ -184,14 +227,39 @@ export interface AppUser {
   onboardingCompleted?: boolean;
 }
 
-
 export type {
-  HiddenJob, HideJobInput, NewsItem, NewsKind, NewsResult, NewsSourceState, NewsTopic,
-  AppReviewInput, AppReviewStatus, FeedbackInput, FeedbackKind, FeedbackResult, TelemetryState, UpdateChannel, UpdatePolicyResult, UpdaterInfo, UpdaterStatus, WhatsNewInfo,
+  HiddenJob,
+  HideJobInput,
+  NewsItem,
+  NewsKind,
+  NewsResult,
+  NewsSourceState,
+  NewsTopic,
+  AppReviewInput,
+  AppReviewStatus,
+  FeedbackInput,
+  FeedbackKind,
+  FeedbackResult,
+  TelemetryState,
+  UpdateChannel,
+  UpdatePolicyResult,
+  UpdaterInfo,
+  UpdaterStatus,
+  WhatsNewInfo,
 } from '@nomadic/app-core/shared/ipc';
 import type {
-  HiddenJob, HideJobInput,
-  AppReviewInput, AppReviewStatus, FeedbackInput, FeedbackResult, TelemetryState, UpdateChannel, UpdatePolicyResult, UpdaterInfo, UpdaterStatus, WhatsNewInfo,
+  HiddenJob,
+  HideJobInput,
+  AppReviewInput,
+  AppReviewStatus,
+  FeedbackInput,
+  FeedbackResult,
+  TelemetryState,
+  UpdateChannel,
+  UpdatePolicyResult,
+  UpdaterInfo,
+  UpdaterStatus,
+  WhatsNewInfo,
 } from '@nomadic/app-core/shared/ipc';
 
 export interface ElectronAPI {
@@ -200,8 +268,12 @@ export interface ElectronAPI {
   /** Not exposed by the current preload; callers must feature-check before use. */
   updateMasterProfile?: (data: Partial<MasterProfile>) => Promise<{ success: boolean; error?: string }>;
   getResumes: () => Promise<ResumeRecord[]>;
-  saveResume: (resume: { name: string; targetRole: string; filePath: string; isDefault: boolean }) =>
-    Promise<{ success: boolean; id?: number; error?: string }>;
+  saveResume: (resume: {
+    name: string;
+    targetRole: string;
+    filePath: string;
+    isDefault: boolean;
+  }) => Promise<{ success: boolean; id?: number; error?: string }>;
   deleteResume: (id: number) => Promise<{ success: boolean; error?: string }>;
   setDefaultResume: (id: number) => Promise<{ success: boolean; error?: string }>;
   pickResumeFile: () => Promise<{ canceled: boolean; filePath?: string; fileName?: string }>;
@@ -213,7 +285,13 @@ export interface ElectronAPI {
   runScrapers: () => Promise<{ success: boolean; jobs: Job[]; error?: string }>;
   getCloudFeed: (userId: string) => Promise<{ success: boolean; jobs: Job[]; error?: string }>;
   getNews?: NomadicApi['getNews'];
-  getCloudFeedPage?: (options?: { page?: number; pageSize?: number; search?: string; filterTab?: string; source?: string }) => Promise<{ success: boolean; jobs: Job[]; totalCount?: number; error?: string }>;
+  getCloudFeedPage?: (options?: {
+    page?: number;
+    pageSize?: number;
+    search?: string;
+    filterTab?: string;
+    source?: string;
+  }) => Promise<{ success: boolean; jobs: Job[]; totalCount?: number; error?: string }>;
   launchSemiAuto: (jobUrls: string[]) => Promise<{ success: boolean; error?: string; incompleteProfile?: boolean }>;
   launchAutonomous: (jobUrls: string[]) => Promise<{
     success: boolean;
@@ -228,7 +306,10 @@ export interface ElectronAPI {
   }>;
   cancelAutonomousApply?: () => Promise<{ success: boolean }>;
   /** Fills each form for review and holds it open; never submits. */
-  startBatchCoPilot?: (targets: BatchTarget[], options?: BatchStartOptions) => Promise<{ success: boolean; snapshots?: BatchSnapshot[]; cancelled?: boolean; error?: string }>;
+  startBatchCoPilot?: (
+    targets: BatchTarget[],
+    options?: BatchStartOptions
+  ) => Promise<{ success: boolean; snapshots?: BatchSnapshot[]; cancelled?: boolean; error?: string }>;
   /** Submits only the reviewed snapshot ids, writing the reviewed values first. */
   submitAllBatchCoPilot?: (overrides?: BatchOverrides, ids?: string[]) => Promise<BatchSubmitResult>;
   /** Plan, limits and today's usage from the server (cached briefly in main). */
@@ -256,8 +337,7 @@ export interface ElectronAPI {
   outreachGetSmtp?: NomadicApi['outreachGetSmtp'];
   outreachSaveSmtp?: NomadicApi['outreachSaveSmtp'];
   outreachClearSmtp?: NomadicApi['outreachClearSmtp'];
-  startHeartbeat: (userId: string, sessionToken: string, deviceFingerprint: string) =>
-    Promise<{ success: boolean }>;
+  startHeartbeat: (userId: string, sessionToken: string, deviceFingerprint: string) => Promise<{ success: boolean }>;
   stopHeartbeat: () => Promise<{ success: boolean }>;
   syncCloudData: () => Promise<{ success: boolean; pulled?: boolean; error?: string }>;
   getDeviceInfo: () => Promise<{ deviceFingerprint: string; deviceName: string }>;
@@ -267,11 +347,26 @@ export interface ElectronAPI {
   onLog: (callback: (msg: string) => void) => () => void;
   onAutoApplyProgress?: (callback: (data: AutoApplyProgressEvent) => void) => () => void;
   getApplications: () => Promise<Application[]>;
-  saveApplication: (app: { company: string; title: string; apply_url?: string; status?: string; mode?: string; notes?: string }) =>
-    Promise<{ success: boolean; id?: number; error?: string }>;
-  updateApplicationStatus: (id: number | string, status: string) => Promise<{ success: boolean; error?: string; application?: Application }>;
-  updateApplicationNotes: (id: number | string, notes: string) => Promise<{ success: boolean; error?: string; application?: Application }>;
-  updateApplicationFollowUp?: (id: number | string, followUpAt: string | null) => Promise<{ success: boolean; error?: string; application?: Application }>;
+  saveApplication: (app: {
+    company: string;
+    title: string;
+    apply_url?: string;
+    status?: string;
+    mode?: string;
+    notes?: string;
+  }) => Promise<{ success: boolean; id?: number; error?: string }>;
+  updateApplicationStatus: (
+    id: number | string,
+    status: string
+  ) => Promise<{ success: boolean; error?: string; application?: Application }>;
+  updateApplicationNotes: (
+    id: number | string,
+    notes: string
+  ) => Promise<{ success: boolean; error?: string; application?: Application }>;
+  updateApplicationFollowUp?: (
+    id: number | string,
+    followUpAt: string | null
+  ) => Promise<{ success: boolean; error?: string; application?: Application }>;
   deleteApplication: (id: number | string) => Promise<{ success: boolean; error?: string }>;
   getSavedJobs: () => Promise<Job[]>;
   saveJob: (job: Job) => Promise<{ success: boolean; error?: string }>;
@@ -284,11 +379,17 @@ export interface ElectronAPI {
   openInApplyBrowser?: (url: string) => Promise<{ success: boolean; browser?: string; error?: string }>;
 
   // AI Generation & Assistant Handlers
-  askNomadicAssistant?: (data: { message: string; history?: Array<{ sender: string; text: string }> }) =>
-    Promise<{ success: boolean; reply: string; action?: { type: string; target?: string; payload?: Record<string, any> }; error?: string }>;
+  askNomadicAssistant?: (data: { message: string; history?: Array<{ sender: string; text: string }> }) => Promise<{
+    success: boolean;
+    reply: string;
+    action?: { type: string; target?: string; payload?: Record<string, any> };
+    error?: string;
+  }>;
   // Learn: append-only learning events and the v2 roadmap documents (local SQLite, synced to Supabase)
   learningGetState: () => Promise<LearningState>;
-  learningRecordEvents: (events: LearningEventInput[]) => Promise<{ success: boolean; events?: LearningEventRecord[]; error?: string }>;
+  learningRecordEvents: (
+    events: LearningEventInput[]
+  ) => Promise<{ success: boolean; events?: LearningEventRecord[]; error?: string }>;
   learningSync: () => Promise<LearningSyncResult>;
   learnRoadmapGenerate: (intake: IntakeInput) => Promise<LearnGenerateResult>;
   learnRoadmapAdjust: (instruction: string) => Promise<LearnAdjustResult>;
@@ -322,7 +423,13 @@ export interface ElectronAPI {
     sizeBytes: number | null;
   }>;
   copyDiagnostics?: () => Promise<{ success: boolean; error?: string; text?: string }>;
-  exportAccountData?: () => Promise<{ success: boolean; error?: string; canceled?: boolean; filePath?: string; serverIncluded?: boolean }>;
+  exportAccountData?: () => Promise<{
+    success: boolean;
+    error?: string;
+    canceled?: boolean;
+    filePath?: string;
+    serverIncluded?: boolean;
+  }>;
   deleteAccount?: (input: { confirmEmail: string; password: string }) => Promise<{ success: boolean; error?: string }>;
 
   // Auth Handlers
@@ -343,11 +450,7 @@ export interface ElectronAPI {
     user?: AppUser;
     error?: string;
   }>;
-  authSignup?: (credentials: {
-    email: string;
-    password?: string;
-    fullName?: string;
-  }) => Promise<{
+  authSignup?: (credentials: { email: string; password?: string; fullName?: string }) => Promise<{
     success: boolean;
     user?: AppUser;
     error?: string;
@@ -378,7 +481,6 @@ export interface ElectronAPI {
   practiceRecordAttempt: NomadicApi['practiceRecordAttempt'];
   /** AI rubric feedback through the Nomadic AI proxy (desktop only). */
   aiRubricFeedback?: NomadicApi['aiRubricFeedback'];
-
 
   // Updates, crash-report consent, what's new and feedback (F11). Absent in browser preview.
   updaterGetStatus?: () => Promise<UpdaterInfo>;

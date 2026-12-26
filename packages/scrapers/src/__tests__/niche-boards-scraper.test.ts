@@ -23,21 +23,21 @@ describe('scrapeNicheBoards', () => {
           title: 'Senior Full Stack Developer',
           location: 'Berlin, Germany',
           description: 'Full stack role with React and Node.js',
-          url: 'https://arbeitnow.com/jobs/123'
+          url: 'https://arbeitnow.com/jobs/123',
         },
         {
           company_name: 'Remote Corp',
           title: 'DevOps Engineer',
           location: 'Remote',
           description: 'AWS and Kubernetes',
-          url: 'https://arbeitnow.com/jobs/456'
-        }
-      ]
+          url: 'https://arbeitnow.com/jobs/456',
+        },
+      ],
     };
 
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => mockResponse
+      json: async () => mockResponse,
     });
 
     const result = await scrapeNicheBoards();
@@ -49,7 +49,7 @@ describe('scrapeNicheBoards', () => {
       location: 'Berlin, Germany',
       description: 'Full stack role with React and Node.js',
       applyUrl: 'https://arbeitnow.com/jobs/123',
-      source: 'Niche Board'
+      source: 'Niche Board',
     });
     expect(result[0].jobHash).toBeDefined();
     expect(typeof result[0].jobHash).toBe('string');
@@ -63,15 +63,15 @@ describe('scrapeNicheBoards', () => {
           title: 'Software Engineer',
           location: 'Remote',
           description: 'Job description',
-          url: 'https://arbeitnow.com/jobs/1'
+          url: 'https://arbeitnow.com/jobs/1',
           // No company_name
-        }
-      ]
+        },
+      ],
     };
 
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => mockResponse
+      json: async () => mockResponse,
     });
 
     const result = await scrapeNicheBoards();
@@ -86,15 +86,15 @@ describe('scrapeNicheBoards', () => {
           company_name: 'Test Company',
           title: 'Software Engineer',
           description: 'Job description',
-          url: 'https://arbeitnow.com/jobs/1'
+          url: 'https://arbeitnow.com/jobs/1',
           // No location
-        }
-      ]
+        },
+      ],
     };
 
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => mockResponse
+      json: async () => mockResponse,
     });
 
     const result = await scrapeNicheBoards();
@@ -109,15 +109,15 @@ describe('scrapeNicheBoards', () => {
           company_name: 'Test Company',
           title: 'Software Engineer',
           location: 'Remote',
-          url: 'https://arbeitnow.com/jobs/1'
+          url: 'https://arbeitnow.com/jobs/1',
           // No description
-        }
-      ]
+        },
+      ],
     };
 
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => mockResponse
+      json: async () => mockResponse,
     });
 
     const result = await scrapeNicheBoards();
@@ -128,7 +128,7 @@ describe('scrapeNicheBoards', () => {
   it('handles empty data array', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => ({ data: [] })
+      json: async () => ({ data: [] }),
     });
 
     const result = await scrapeNicheBoards();
@@ -139,7 +139,7 @@ describe('scrapeNicheBoards', () => {
   it('handles missing data property', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => ({})
+      json: async () => ({}),
     });
 
     const result = await scrapeNicheBoards();
@@ -150,7 +150,7 @@ describe('scrapeNicheBoards', () => {
   it('handles non-array data', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => ({ data: 'not an array' })
+      json: async () => ({ data: 'not an array' }),
     });
 
     const result = await scrapeNicheBoards();
@@ -162,7 +162,7 @@ describe('scrapeNicheBoards', () => {
     mockFetch.mockResolvedValueOnce({
       ok: false,
       status: 503,
-      json: async () => ({ data: [] })
+      json: async () => ({ data: [] }),
     });
 
     const result = await scrapeNicheBoards();
@@ -181,7 +181,9 @@ describe('scrapeNicheBoards', () => {
   it('handles malformed JSON response', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => { throw new Error('Invalid JSON'); }
+      json: async () => {
+        throw new Error('Invalid JSON');
+      },
     });
 
     const result = await scrapeNicheBoards();
@@ -192,7 +194,7 @@ describe('scrapeNicheBoards', () => {
   it('makes request to correct API endpoint', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => ({ data: [] })
+      json: async () => ({ data: [] }),
     });
 
     await scrapeNicheBoards();

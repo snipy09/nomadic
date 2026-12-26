@@ -1,7 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import initSqlJs from 'sql.js';
 import type { FieldOutcome, FormField } from '@job-automator/form-engine';
-import { answerKey, clearRememberedAnswers, listRememberedAnswers, rememberedAnswers, updateRememberedAnswer } from '../services/form-answers';
+import {
+  answerKey,
+  clearRememberedAnswers,
+  listRememberedAnswers,
+  rememberedAnswers,
+  updateRememberedAnswer,
+} from '../services/form-answers';
 
 const outcome = (label: string, extra: Partial<FormField> = {}): FieldOutcome => ({
   field: { id: label, kind: 'text', label, required: true, selector: '#x', frameIndex: 0, visible: true, ...extra },
@@ -26,7 +32,10 @@ describe('rememberedAnswers', () => {
   it('stores each typed answer under its fingerprint and its label', () => {
     const company = outcome('Current company*');
     const pairs = rememberedAnswers({ [key(company)]: 'Acme Labs' }, [company], key);
-    expect(pairs).toEqual([[key(company), 'Acme Labs'], ['Current company*', 'Acme Labs']]);
+    expect(pairs).toEqual([
+      [key(company), 'Acme Labs'],
+      ['Current company*', 'Acme Labs'],
+    ]);
   });
 
   it('skips blanks, files, long-form answers, secrets and over-long values', () => {
@@ -53,19 +62,36 @@ describe('rememberedAnswers', () => {
 
 describe('remembered answers on the Answers page', () => {
   let SQL: Awaited<ReturnType<typeof initSqlJs>>;
-  beforeAll(async () => { SQL = await initSqlJs(); });
+  beforeAll(async () => {
+    SQL = await initSqlJs();
+  });
   const seed = () => {
     const db = new SQL.Database();
-    db.run('CREATE TABLE cached_form_answers (id INTEGER PRIMARY KEY AUTOINCREMENT, question_key TEXT NOT NULL UNIQUE, answer_text TEXT NOT NULL, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)');
-    for (const [k, v] of [['q_0123456789abcdef', 'Acme'], ['current company', 'Acme'], ['notice period', '30 days'], ['q_fedcba9876543210', '30 days']]) {
+    db.run(
+      'CREATE TABLE cached_form_answers (id INTEGER PRIMARY KEY AUTOINCREMENT, question_key TEXT NOT NULL UNIQUE, answer_text TEXT NOT NULL, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)'
+    );
+    for (const [k, v] of [
+      ['q_0123456789abcdef', 'Acme'],
+      ['current company', 'Acme'],
+      ['notice period', '30 days'],
+      ['q_fedcba9876543210', '30 days'],
+    ]) {
       db.run('INSERT INTO cached_form_answers (question_key, answer_text) VALUES (?, ?)', [k, v]);
     }
     return db;
   };
-  const keys = (db: import('sql.js').Database) => db.exec('SELECT question_key FROM cached_form_answers ORDER BY question_key')[0]?.values.map((v) => v[0]) ?? [];
+  const keys = (db: import('sql.js').Database) =>
+    db.exec('SELECT question_key FROM cached_form_answers ORDER BY question_key')[0]?.values.map((v) => v[0]) ?? [];
 
   it('lists label rows only', () => {
-    expect(listRememberedAnswers(seed()).map((r) => [r.key, r.answer]).sort()).toEqual([['current company', 'Acme'], ['notice period', '30 days']]);
+    expect(
+      listRememberedAnswers(seed())
+        .map((r) => [r.key, r.answer])
+        .sort()
+    ).toEqual([
+      ['current company', 'Acme'],
+      ['notice period', '30 days'],
+    ]);
   });
 
   it('edits and forgets an answer together with the fingerprint rows holding it', () => {

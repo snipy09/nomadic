@@ -1,5 +1,11 @@
 import { handle } from './handle.js';
-import { feedbackArgs, openExternalUrlArgs, openInApplyBrowserArgs, telemetrySetArgs, updateChannelArgs } from './schemas.js';
+import {
+  feedbackArgs,
+  openExternalUrlArgs,
+  openInApplyBrowserArgs,
+  telemetrySetArgs,
+  updateChannelArgs,
+} from './schemas.js';
 import { openExternalUrl, openInApplyBrowser } from '../services/system.js';
 import { updates } from '../services/updates-runtime.js';
 import { dismissWhatsNew, getWhatsNew } from '../services/whats-new.js';

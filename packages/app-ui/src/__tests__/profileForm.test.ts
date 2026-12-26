@@ -20,7 +20,20 @@ describe('toForm never invents data', () => {
 });
 
 describe('toMasterProfile', () => {
-  const base = { firstName: 'A', lastName: 'B', email: 'x@y.zz', phone: '', linkedin: '', github: '', sponsorship: 'No', desiredSalary: '', noticePeriod: '', resumeText: 'RESUME', customAnswers: { q: 'a' }, groqApiKey: 'k' } as any;
+  const base = {
+    firstName: 'A',
+    lastName: 'B',
+    email: 'x@y.zz',
+    phone: '',
+    linkedin: '',
+    github: '',
+    sponsorship: 'No',
+    desiredSalary: '',
+    noticePeriod: '',
+    resumeText: 'RESUME',
+    customAnswers: { q: 'a' },
+    groqApiKey: 'k',
+  } as any;
   it('saves what the user entered and nothing more', () => {
     const f = toForm(base, null);
     const out = toMasterProfile({ ...f, fullName: 'Asha Kumari Rao', targetRole: 'SDE' }, base);
@@ -47,11 +60,31 @@ describe('toMasterProfile', () => {
 describe('profile facts kept in the answers map', () => {
   const base = { firstName: 'A', lastName: 'B', email: 'x@y.zz', customAnswers: { q: 'a' } } as any;
   it('saves location, country, preferred name, portfolio and years, and reads them back', () => {
-    const f = { ...toForm(base, null), location: 'Pune, Maharashtra', country: 'India', preferredName: 'Ash', portfolio: 'ash.dev', yearsOfExperience: 0 };
+    const f = {
+      ...toForm(base, null),
+      location: 'Pune, Maharashtra',
+      country: 'India',
+      preferredName: 'Ash',
+      portfolio: 'ash.dev',
+      yearsOfExperience: 0,
+    };
     const out = toMasterProfile(f, base);
-    expect(out.customAnswers).toMatchObject({ q: 'a', __profile_location: 'Pune, Maharashtra', __profile_country: 'India', __profile_preferred_name: 'Ash', __profile_portfolio: 'ash.dev', __profile_years: '0' });
+    expect(out.customAnswers).toMatchObject({
+      q: 'a',
+      __profile_location: 'Pune, Maharashtra',
+      __profile_country: 'India',
+      __profile_preferred_name: 'Ash',
+      __profile_portfolio: 'ash.dev',
+      __profile_years: '0',
+    });
     const back = toForm({ customAnswers: out.customAnswers } as any, null);
-    expect([back.location, back.country, back.preferredName, back.portfolio, back.yearsOfExperience]).toEqual(['Pune, Maharashtra', 'India', 'Ash', 'ash.dev', 0]);
+    expect([back.location, back.country, back.preferredName, back.portfolio, back.yearsOfExperience]).toEqual([
+      'Pune, Maharashtra',
+      'India',
+      'Ash',
+      'ash.dev',
+      0,
+    ]);
     expect(back.answers).toEqual({ q: 'a' });
   });
   it('drops cleared values instead of storing empty strings', () => {
@@ -63,14 +96,33 @@ describe('profile facts kept in the answers map', () => {
 
 describe('validate and completeness', () => {
   it('flags bad email, links and experience', () => {
-    const f = { ...toForm(null, null), fullName: 'A', email: 'nope', linkedin: 'example.com/in/a', github: 'github.com/a', yearsOfExperience: 99 };
+    const f = {
+      ...toForm(null, null),
+      fullName: 'A',
+      email: 'nope',
+      linkedin: 'example.com/in/a',
+      github: 'github.com/a',
+      yearsOfExperience: 99,
+    };
     expect(Object.keys(validate(f)).sort()).toEqual(['email', 'linkedin', 'yearsOfExperience']);
   });
   it('accepts links without a scheme', () => {
-    expect(validate({ ...toForm(null, null), fullName: 'A', email: 'a@b.co', linkedin: 'linkedin.com/in/a' })).toEqual({});
+    expect(validate({ ...toForm(null, null), fullName: 'A', email: 'a@b.co', linkedin: 'linkedin.com/in/a' })).toEqual(
+      {}
+    );
   });
   it('reports what is missing', () => {
-    expect(completeness(toForm(null, null))).toEqual({ percent: 0, missing: ['Name', 'Email', 'Target role', 'Skills', 'Profile link'] });
-    expect(completeness({ ...toForm(null, { fullName: 'A', email: 'a@b.co' }), targetRole: 'SDE', skills: ['C'], github: 'github.com/a' }).percent).toBe(100);
+    expect(completeness(toForm(null, null))).toEqual({
+      percent: 0,
+      missing: ['Name', 'Email', 'Target role', 'Skills', 'Profile link'],
+    });
+    expect(
+      completeness({
+        ...toForm(null, { fullName: 'A', email: 'a@b.co' }),
+        targetRole: 'SDE',
+        skills: ['C'],
+        github: 'github.com/a',
+      }).percent
+    ).toBe(100);
   });
 });

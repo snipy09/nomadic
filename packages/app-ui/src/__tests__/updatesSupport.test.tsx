@@ -19,22 +19,38 @@ afterEach(() => {
   delete (window as any).api;
 });
 
-const status = (over: Record<string, unknown> = {}) => ({ state: 'idle', currentVersion: '1.0.6', channel: 'stable', ...over });
+const status = (over: Record<string, unknown> = {}) => ({
+  state: 'idle',
+  currentVersion: '1.0.6',
+  channel: 'stable',
+  ...over,
+});
 
 function mockApi(over: Record<string, unknown> = {}) {
   let push: ((s: unknown) => void) | null = null;
   const api = {
     updaterGetStatus: vi.fn().mockResolvedValue(status()),
-    updaterCheck: vi.fn().mockResolvedValue(status({ state: 'available', version: '1.0.7', releaseNotes: 'Fixes login' })),
+    updaterCheck: vi
+      .fn()
+      .mockResolvedValue(status({ state: 'available', version: '1.0.7', releaseNotes: 'Fixes login' })),
     updaterDownload: vi.fn().mockResolvedValue(status({ state: 'downloading', version: '1.0.7', percent: 0 })),
     updaterInstall: vi.fn().mockResolvedValue({ success: true }),
     updaterSetChannel: vi.fn().mockImplementation(async (c: string) => status({ channel: c, state: 'up_to_date' })),
-    onUpdaterStatus: (cb: (s: unknown) => void) => { push = cb; return () => { push = null; }; },
+    onUpdaterStatus: (cb: (s: unknown) => void) => {
+      push = cb;
+      return () => {
+        push = null;
+      };
+    },
     getWhatsNew: vi.fn().mockResolvedValue(null),
     dismissWhatsNew: vi.fn().mockResolvedValue({ success: true }),
     getTelemetry: vi.fn().mockResolvedValue({ crashReports: false, available: true, active: false }),
     setTelemetry: vi.fn().mockImplementation(async (v: boolean) => ({ crashReports: v, available: true, active: v })),
-    sendFeedback: vi.fn().mockResolvedValue({ success: true, via: 'email', note: 'Your email app opened a message to sajalmishra0908@gmail.com. Press send there.' }),
+    sendFeedback: vi.fn().mockResolvedValue({
+      success: true,
+      via: 'email',
+      note: 'Your email app opened a message to sajalmishra0908@gmail.com. Press send there.',
+    }),
     openExternalUrl: vi.fn().mockResolvedValue({ success: true }),
     ...over,
   };
@@ -96,7 +112,12 @@ describe('TopBarUpdateButton', () => {
 });
 
 describe('UpdateRequiredScreen', () => {
-  const policy = { required: true, currentVersion: '1.0.6', minimumVersion: '1.0.7', message: 'This version has a security problem.' };
+  const policy = {
+    required: true,
+    currentVersion: '1.0.6',
+    minimumVersion: '1.0.7',
+    message: 'This version has a security problem.',
+  };
 
   it('blocks with the reason and the update action', async () => {
     mockApi({ updaterGetStatus: vi.fn().mockResolvedValue(status({ state: 'available', version: '1.0.7' })) });
@@ -116,7 +137,15 @@ describe('UpdateRequiredScreen', () => {
 
 describe('WhatsNewDialog', () => {
   it('shows the real notes once and dismisses', async () => {
-    const { api } = mockApi({ getWhatsNew: vi.fn().mockResolvedValue({ show: true, version: '1.0.7', previousVersion: '1.0.6', notes: 'Faster sign-in', releaseUrl: 'https://github.com/snipy09/nomadic/releases/tag/v1.0.7' }) });
+    const { api } = mockApi({
+      getWhatsNew: vi.fn().mockResolvedValue({
+        show: true,
+        version: '1.0.7',
+        previousVersion: '1.0.6',
+        notes: 'Faster sign-in',
+        releaseUrl: 'https://github.com/snipy09/nomadic/releases/tag/v1.0.7',
+      }),
+    });
     ui(<WhatsNewDialog />);
     expect(await screen.findByText('Faster sign-in')).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: /got it/i }));
@@ -125,7 +154,11 @@ describe('WhatsNewDialog', () => {
   });
 
   it('links to the release page instead of inventing notes', async () => {
-    mockApi({ getWhatsNew: vi.fn().mockResolvedValue({ show: true, version: '1.0.7', previousVersion: '1.0.6', notes: null, releaseUrl: 'u' }) });
+    mockApi({
+      getWhatsNew: vi
+        .fn()
+        .mockResolvedValue({ show: true, version: '1.0.7', previousVersion: '1.0.6', notes: null, releaseUrl: 'u' }),
+    });
     ui(<WhatsNewDialog />);
     expect(await screen.findByText(/notes for this release are on the release page/i)).toBeTruthy();
   });
@@ -148,14 +181,21 @@ describe('Help and feedback', () => {
 
     await userEvent.type(screen.getByLabelText(/^message/i), 'The feed is empty after sign in.');
     await userEvent.click(screen.getByRole('button', { name: /^send$/i }));
-    await waitFor(() => expect(api.sendFeedback).toHaveBeenCalledWith({
-      kind: 'bug', message: 'The feed is empty after sign in.', includeDiagnostics: true, contactEmail: undefined,
-    }));
+    await waitFor(() =>
+      expect(api.sendFeedback).toHaveBeenCalledWith({
+        kind: 'bug',
+        message: 'The feed is empty after sign in.',
+        includeDiagnostics: true,
+        contactEmail: undefined,
+      })
+    );
     expect(await screen.findByText(/press send there/i)).toBeTruthy();
   });
 
   it('checks the optional reply email', () => {
-    expect(validateFeedback({ kind: 'idea', message: 'A long enough idea', contactEmail: 'nope', includeDiagnostics: false })).toEqual({
+    expect(
+      validateFeedback({ kind: 'idea', message: 'A long enough idea', contactEmail: 'nope', includeDiagnostics: false })
+    ).toEqual({
       contactEmail: 'Enter a valid email, or leave it empty.',
     });
   });

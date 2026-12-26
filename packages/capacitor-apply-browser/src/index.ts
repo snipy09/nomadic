@@ -20,10 +20,18 @@ export const ApplyBrowser = registerPlugin<ApplyBrowserPlugin>('ApplyBrowser', {
 });
 
 /** BridgeTransport over the plugin: requests go out with postMessage, agent messages come in as 'message' events. */
-export function pluginTransport(plugin: Pick<ApplyBrowserPlugin, 'postMessage' | 'addListener'>): BridgeTransport & { ready: Promise<void> } {
+export function pluginTransport(
+  plugin: Pick<ApplyBrowserPlugin, 'postMessage' | 'addListener'>
+): BridgeTransport & { ready: Promise<void> } {
   const listeners = new Set<(data: string) => void>();
   let handle: PluginListenerHandle | null = null;
-  const ready = plugin.addListener('message', (e) => { for (const l of listeners) l(e.data); }).then((h) => { handle = h; });
+  const ready = plugin
+    .addListener('message', (e) => {
+      for (const l of listeners) l(e.data);
+    })
+    .then((h) => {
+      handle = h;
+    });
   return {
     ready,
     send: (frameId, data) => plugin.postMessage({ frameId, data }),
@@ -46,10 +54,17 @@ export interface ApplySession {
  * Open a job's application page in the apply WebView with the agent injected. The channel is
  * listening before the page starts loading, so no frame's hello is missed.
  */
-export async function openApplyBrowser(plugin: ApplyBrowserPlugin, url: string, opts: { title?: string; agentScript?: string } = {}): Promise<ApplySession> {
+export async function openApplyBrowser(
+  plugin: ApplyBrowserPlugin,
+  url: string,
+  opts: { title?: string; agentScript?: string } = {}
+): Promise<ApplySession> {
   if (!/^https?:\/\//i.test(url)) throw new Error('Only http(s) application links can be opened.');
   const support = await plugin.isSupported();
-  if (!support.supported) throw new Error(support.reason || 'This phone\'s WebView cannot run apply. Update "Android System WebView" from the Play Store.');
+  if (!support.supported)
+    throw new Error(
+      support.reason || 'This phone\'s WebView cannot run apply. Update "Android System WebView" from the Play Store.'
+    );
   const transport = pluginTransport(plugin);
   await transport.ready;
   const channel = new AgentChannel(transport);

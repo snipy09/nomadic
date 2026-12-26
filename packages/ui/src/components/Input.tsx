@@ -6,12 +6,13 @@ import { useFieldProps } from './Field';
 export const fieldShell = cn(
   'w-full rounded-md border border-line-strong/80 bg-surface text-fg',
   'transition-[border-color,box-shadow,background-color] duration-fast ease-standard',
-  'hover:border-line-strong',
+  'hover:border-line-strong'
 );
 export const fieldShellFocus = 'focus-within:border-accent/70 focus-within:ring-[3.5px] focus-within:ring-focus/25';
 export const fieldShellInvalid =
   'border-danger hover:border-danger focus-within:border-danger focus-within:ring-danger/20';
-export const fieldShellDisabled = 'cursor-not-allowed bg-surface-sunken text-fg-disabled shadow-none hover:border-line-strong';
+export const fieldShellDisabled =
+  'cursor-not-allowed bg-surface-sunken text-fg-disabled shadow-none hover:border-line-strong';
 
 export const fieldHeights: Record<Size, string> = {
   sm: 'h-ctl-sm text-label px-2 gap-1.5 [&_svg]:size-3.5',
@@ -32,9 +33,16 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Input(
   { size = 'md', invalid, leftIcon, rightSlot, className, wrapperClassName, disabled, required, id, ...rest },
-  ref,
+  ref
 ) {
-  const f = useFieldProps({ id, invalid, disabled, required, 'aria-describedby': rest['aria-describedby'], 'aria-invalid': rest['aria-invalid'] });
+  const f = useFieldProps({
+    id,
+    invalid,
+    disabled,
+    required,
+    'aria-describedby': rest['aria-describedby'],
+    'aria-invalid': rest['aria-invalid'],
+  });
   return (
     <div
       className={cn(
@@ -44,7 +52,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
         fieldHeights[size],
         f.invalid && fieldShellInvalid,
         f.disabled && fieldShellDisabled,
-        wrapperClassName,
+        wrapperClassName
       )}
       data-invalid={f.invalid || undefined}
       data-disabled={f.disabled || undefined}
@@ -65,7 +73,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
         className={cn(
           'h-full min-w-0 flex-1 bg-transparent text-inherit outline-none placeholder:text-fg-subtle',
           'disabled:cursor-not-allowed [&::-webkit-search-cancel-button]:hidden',
-          className,
+          className
         )}
       />
       {rightSlot && <span className="flex shrink-0 items-center text-fg-subtle">{rightSlot}</span>}
@@ -82,9 +90,16 @@ export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextArea
 
 export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
   { invalid, autoResize, maxRows = 12, className, disabled, required, id, rows = 3, onChange, ...rest },
-  forwardedRef,
+  forwardedRef
 ) {
-  const f = useFieldProps({ id, invalid, disabled, required, 'aria-describedby': rest['aria-describedby'], 'aria-invalid': rest['aria-invalid'] });
+  const f = useFieldProps({
+    id,
+    invalid,
+    disabled,
+    required,
+    'aria-describedby': rest['aria-describedby'],
+    'aria-invalid': rest['aria-invalid'],
+  });
   const innerRef = React.useRef<HTMLTextAreaElement | null>(null);
 
   const resize = React.useCallback(() => {
@@ -122,7 +137,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
         autoResize ? 'resize-none overflow-auto' : 'resize-y',
         f.invalid && 'border-danger hover:border-danger focus:border-danger focus:ring-danger/20',
         f.disabled && fieldShellDisabled,
-        className,
+        className
       )}
     />
   );

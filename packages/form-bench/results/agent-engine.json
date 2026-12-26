@@ -74,9 +74,7 @@
       "wallsReported": [],
       "needsUser": 0,
       "llmCalls": 0,
-      "notes": [
-        "status ready"
-      ],
+      "notes": ["status ready"],
       "details": [
         {
           "label": "Full Legal Name",
@@ -169,9 +167,7 @@
       "wallsReported": [],
       "needsUser": 0,
       "llmCalls": 0,
-      "notes": [
-        "status ready"
-      ],
+      "notes": ["status ready"],
       "details": [
         {
           "label": "Name",
@@ -282,9 +278,7 @@
       "wallsReported": [],
       "needsUser": 0,
       "llmCalls": 1,
-      "notes": [
-        "status ready"
-      ],
+      "notes": ["status ready"],
       "details": [
         {
           "label": "Name",
@@ -377,9 +371,7 @@
       "wallsReported": [],
       "needsUser": 0,
       "llmCalls": 0,
-      "notes": [
-        "status ready"
-      ],
+      "notes": ["status ready"],
       "details": [
         {
           "label": "Name",
@@ -439,14 +431,8 @@
           "label": "Which of the following technologies have you used professionally?",
           "category": "profile",
           "required": false,
-          "expected": [
-            "TypeScript",
-            "PostgreSQL"
-          ],
-          "actual": [
-            "TypeScript",
-            "PostgreSQL"
-          ],
+          "expected": ["TypeScript", "PostgreSQL"],
+          "actual": ["TypeScript", "PostgreSQL"],
           "verdict": "correct",
           "found": true
         },
@@ -478,9 +464,7 @@
       "wallsReported": [],
       "needsUser": 1,
       "llmCalls": 0,
-      "notes": [
-        "status needs_user"
-      ],
+      "notes": ["status needs_user"],
       "details": [
         {
           "label": "Name",
@@ -582,9 +566,7 @@
       "wallsReported": [],
       "needsUser": 0,
       "llmCalls": 0,
-      "notes": [
-        "status ready"
-      ],
+      "notes": ["status ready"],
       "details": [
         {
           "label": "Given name",
@@ -695,9 +677,7 @@
       "wallsReported": [],
       "needsUser": 0,
       "llmCalls": 0,
-      "notes": [
-        "status ready"
-      ],
+      "notes": ["status ready"],
       "details": [
         {
           "label": "First Name",
@@ -808,9 +788,7 @@
       "wallsReported": [],
       "needsUser": 0,
       "llmCalls": 0,
-      "notes": [
-        "status ready"
-      ],
+      "notes": ["status ready"],
       "details": [
         {
           "label": "First Name",
@@ -930,9 +908,7 @@
       "wallsReported": [],
       "needsUser": 0,
       "llmCalls": 0,
-      "notes": [
-        "status ready"
-      ],
+      "notes": ["status ready"],
       "details": [
         {
           "label": "First Name",
@@ -1043,9 +1019,7 @@
       "wallsReported": [],
       "needsUser": 0,
       "llmCalls": 1,
-      "notes": [
-        "status ready"
-      ],
+      "notes": ["status ready"],
       "details": [
         {
           "label": "First Name",
@@ -1174,9 +1148,7 @@
       "wallsReported": [],
       "needsUser": 0,
       "llmCalls": 0,
-      "notes": [
-        "status ready"
-      ],
+      "notes": ["status ready"],
       "details": [
         {
           "label": "First Name",
@@ -1287,9 +1259,7 @@
       "wallsReported": [],
       "needsUser": 1,
       "llmCalls": 1,
-      "notes": [
-        "status needs_user"
-      ],
+      "notes": ["status needs_user"],
       "details": [
         {
           "label": "Why should you be hired for this role?",
@@ -1355,9 +1325,7 @@
       "wallsReported": [],
       "needsUser": 0,
       "llmCalls": 0,
-      "notes": [
-        "status ready"
-      ],
+      "notes": ["status ready"],
       "details": [
         {
           "label": "Why should you be hired for this role?",
@@ -1432,9 +1400,7 @@
       "wallsReported": [],
       "needsUser": 0,
       "llmCalls": 0,
-      "notes": [
-        "status ready"
-      ],
+      "notes": ["status ready"],
       "details": [
         {
           "label": "Why should you be hired for this role?",
@@ -1473,9 +1439,7 @@
       "wallsReported": [],
       "needsUser": 0,
       "llmCalls": 1,
-      "notes": [
-        "status ready"
-      ],
+      "notes": ["status ready"],
       "details": [
         {
           "label": "Resume/CV",
@@ -1553,14 +1517,8 @@
           "label": "Which languages can you work in professionally?",
           "category": "profile",
           "required": false,
-          "expected": [
-            "English",
-            "Spanish"
-          ],
-          "actual": [
-            "English",
-            "Spanish"
-          ],
+          "expected": ["English", "Spanish"],
+          "actual": ["English", "Spanish"],
           "verdict": "correct",
           "found": true
         },
@@ -1601,9 +1559,7 @@
       "wallsReported": [],
       "needsUser": 0,
       "llmCalls": 0,
-      "notes": [
-        "status ready"
-      ],
+      "notes": ["status ready"],
       "details": [
         {
           "label": "Resume/CV",
@@ -1714,9 +1670,7 @@
       "wallsReported": [],
       "needsUser": 1,
       "llmCalls": 0,
-      "notes": [
-        "status needs_user"
-      ],
+      "notes": ["status needs_user"],
       "details": [
         {
           "label": "Resume/CV",
@@ -1818,9 +1772,7 @@
       "wallsReported": [],
       "needsUser": 0,
       "llmCalls": 0,
-      "notes": [
-        "status ready"
-      ],
+      "notes": ["status ready"],
       "details": [
         {
           "label": "Resume/CV",
@@ -1931,9 +1883,7 @@
       "wallsReported": [],
       "needsUser": 0,
       "llmCalls": 0,
-      "notes": [
-        "status ready"
-      ],
+      "notes": ["status ready"],
       "details": [
         {
           "label": "First Name",
@@ -2040,17 +1990,11 @@
       "missing": 0,
       "timeMs": 59,
       "submitClicked": false,
-      "wallsExpected": [
-        "login"
-      ],
-      "wallsReported": [
-        "login"
-      ],
+      "wallsExpected": ["login"],
+      "wallsReported": ["login"],
       "needsUser": 0,
       "llmCalls": 0,
-      "notes": [
-        "status login"
-      ],
+      "notes": ["status login"],
       "details": [
         {
           "label": "Password",
@@ -2089,9 +2033,7 @@
       "wallsReported": [],
       "needsUser": 2,
       "llmCalls": 0,
-      "notes": [
-        "status needs_user"
-      ],
+      "notes": ["status needs_user"],
       "details": [
         {
           "label": "How Did You Hear About Us?",
@@ -2265,9 +2207,7 @@
       "wallsReported": [],
       "needsUser": 1,
       "llmCalls": 1,
-      "notes": [
-        "status needs_user"
-      ],
+      "notes": ["status needs_user"],
       "details": [
         {
           "label": "Are you legally authorized to work in the country for which you are applying?",

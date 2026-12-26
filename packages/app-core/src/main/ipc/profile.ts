@@ -1,5 +1,12 @@
 import { handle } from './handle.js';
-import { documentTextArgs, draftAnswersArgs, rememberedAnswerUpdateArgs, resumeIdArgs, saveMasterProfileArgs, saveResumeArgs } from './schemas.js';
+import {
+  documentTextArgs,
+  draftAnswersArgs,
+  rememberedAnswerUpdateArgs,
+  resumeIdArgs,
+  saveMasterProfileArgs,
+  saveResumeArgs,
+} from './schemas.js';
 import { getDb, persistDb } from '../db.js';
 import { readDocumentText } from '../services/document-text.js';
 import { clearRememberedAnswers, listRememberedAnswers, updateRememberedAnswer } from '../services/form-answers.js';

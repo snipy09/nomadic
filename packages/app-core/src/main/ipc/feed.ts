@@ -1,7 +1,14 @@
 import { handle } from './handle.js';
 import { applyUrlArgs, cloudFeedArgs, cloudFeedPageArgs, hideJobArgs, saveJobArgs } from './schemas.js';
 import { getHiddenJobs, hideJob, unhideJob } from '../services/hidden-jobs.js';
-import { getCloudFeed, getCloudFeedPage, getSavedJobs, removeSavedJob, runScrapers, saveJob } from '../services/feed.js';
+import {
+  getCloudFeed,
+  getCloudFeedPage,
+  getSavedJobs,
+  removeSavedJob,
+  runScrapers,
+  saveJob,
+} from '../services/feed.js';
 import { getNews } from '../services/news.js';
 
 /** Job feed (Supabase cloud + local scrapers) and bookmarked jobs. */

@@ -120,10 +120,22 @@ function validateV2(b: ContentBundle, errors: string[], warnings: string[]): voi
       seen.add(id);
     }
   };
-  dup('module', b.modules.map((m) => m.id));
-  dup('topic', b.topics.map((t) => t.id));
-  dup('project', b.projects.map((p) => p.id));
-  dup('problem', b.problems.map((p) => p.ref));
+  dup(
+    'module',
+    b.modules.map((m) => m.id)
+  );
+  dup(
+    'topic',
+    b.topics.map((t) => t.id)
+  );
+  dup(
+    'project',
+    b.projects.map((p) => p.id)
+  );
+  dup(
+    'problem',
+    b.problems.map((p) => p.ref)
+  );
 
   for (const m of b.modules) {
     for (const p of m.prerequisites) {
@@ -140,8 +152,10 @@ function validateV2(b: ContentBundle, errors: string[], warnings: string[]): voi
     if (!moduleIds.has(t.module_id)) errors.push(`topic ${t.id} references unknown module ${t.module_id}`);
     if (!t.id.startsWith(`${t.module_id}.`)) errors.push(`topic ${t.id} must start with its module id ${t.module_id}`);
     for (const s of t.skill_ids) if (!skillIds.has(s)) errors.push(`topic ${t.id} references unknown skill ${s}`);
-    for (const r of t.resource_ids) if (!resourceIds.has(r)) errors.push(`topic ${t.id} references unknown resource ${r}`);
-    for (const q of t.quiz_item_ids) if (!itemIds.has(q)) errors.push(`topic ${t.id} references unknown practice item ${q}`);
+    for (const r of t.resource_ids)
+      if (!resourceIds.has(r)) errors.push(`topic ${t.id} references unknown resource ${r}`);
+    for (const q of t.quiz_item_ids)
+      if (!itemIds.has(q)) errors.push(`topic ${t.id} references unknown practice item ${q}`);
     const keys = new Set<string>();
     for (const k of t.tasks) {
       if (keys.has(k.key)) errors.push(`topic ${t.id} has duplicate task key ${k.key}`);
@@ -149,7 +163,8 @@ function validateV2(b: ContentBundle, errors: string[], warnings: string[]): voi
     }
     const all = [...t.problems.must, ...t.problems.good, ...t.problems.stretch];
     if (new Set(all).size !== all.length) errors.push(`topic ${t.id} lists a problem twice`);
-    for (const ref of all) if (!problems.has(ref)) errors.push(`topic ${t.id} references problem ${ref} that is not in the dataset`);
+    for (const ref of all)
+      if (!problems.has(ref)) errors.push(`topic ${t.id} references problem ${ref} that is not in the dataset`);
     for (const ref of [...t.problems.must, ...t.problems.good]) {
       if (problems.get(ref)?.paid_only === true) errors.push(`topic ${t.id} lists paid-only ${ref} outside stretch`);
     }
@@ -158,12 +173,21 @@ function validateV2(b: ContentBundle, errors: string[], warnings: string[]): voi
 
   for (const p of b.projects) {
     for (const s of p.skill_ids) if (!skillIds.has(s)) errors.push(`project ${p.id} references unknown skill ${s}`);
-    for (const m of p.prerequisite_modules) if (!moduleIds.has(m)) errors.push(`project ${p.id} requires unknown module ${m}`);
-    dup(`stage in ${p.id}`, p.stages.map((s) => s.id));
+    for (const m of p.prerequisite_modules)
+      if (!moduleIds.has(m)) errors.push(`project ${p.id} requires unknown module ${m}`);
+    dup(
+      `stage in ${p.id}`,
+      p.stages.map((s) => s.id)
+    );
     for (const st of p.stages) {
-      for (const t of st.topic_ids) if (!topicIds.has(t)) errors.push(`project ${p.id} stage ${st.id} references unknown topic ${t}`);
-      for (const r of st.resource_ids) if (!resourceIds.has(r)) errors.push(`project ${p.id} stage ${st.id} references unknown resource ${r}`);
-      dup(`acceptance in ${p.id}/${st.id}`, st.acceptance.map((a) => a.id));
+      for (const t of st.topic_ids)
+        if (!topicIds.has(t)) errors.push(`project ${p.id} stage ${st.id} references unknown topic ${t}`);
+      for (const r of st.resource_ids)
+        if (!resourceIds.has(r)) errors.push(`project ${p.id} stage ${st.id} references unknown resource ${r}`);
+      dup(
+        `acceptance in ${p.id}/${st.id}`,
+        st.acceptance.map((a) => a.id)
+      );
     }
   }
 }

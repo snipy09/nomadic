@@ -12,9 +12,7 @@ export function computeRelevanceScore(job: RawJob, keywords: string[]): number {
   const normTitle = (job.title ?? '').toLowerCase();
   const normDesc = (job.description ?? '').toLowerCase();
 
-  const validKeywords = keywords
-    .map(r => (r ?? '').toLowerCase().trim())
-    .filter(k => k.length > 0);
+  const validKeywords = keywords.map((r) => (r ?? '').toLowerCase().trim()).filter((k) => k.length > 0);
 
   if (validKeywords.length === 0) return 50;
 
@@ -63,7 +61,5 @@ export function extractProfileKeywords(profile?: Record<string, unknown>): strin
   }
 
   const seen = new Set<string>();
-  return collected
-    .map(k => k.trim().toLowerCase())
-    .filter(k => k.length >= 2 && !seen.has(k) && seen.add(k));
+  return collected.map((k) => k.trim().toLowerCase()).filter((k) => k.length >= 2 && !seen.has(k) && seen.add(k));
 }

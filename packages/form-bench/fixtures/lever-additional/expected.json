@@ -63,10 +63,7 @@
       "required": false
     },
     "Which languages can you work in professionally?": {
-      "expected": [
-        "English",
-        "Spanish"
-      ],
+      "expected": ["English", "Spanish"],
       "selector": "input[name=\"cards[8b48537c-f41b-44bc-a262-b262f60f8b48][field3]\"]",
       "read": "checkboxes",
       "category": "profile",

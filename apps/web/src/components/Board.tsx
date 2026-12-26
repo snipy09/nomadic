@@ -40,7 +40,7 @@ export default function Board() {
           { transform: `translate(${dx}px, ${dy}px)`, backgroundColor: arrived ? '#FFC21A' : 'transparent' },
           { transform: 'none', backgroundColor: 'transparent' },
         ],
-        { duration: arrived ? 640 : 480, easing: EASE },
+        { duration: arrived ? 640 : 480, easing: EASE }
       );
     });
   }, [cards]);

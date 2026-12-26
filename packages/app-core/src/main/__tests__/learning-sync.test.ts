@@ -12,18 +12,37 @@ const h = vi.hoisted(() => ({
 vi.mock('../db', () => ({ getDb: () => h.db, persistDb: () => {} }));
 vi.mock('../services/app-context', () => ({ log: () => {}, errorMessage: (e: unknown) => String(e) }));
 vi.mock('../services/session', () => ({
-  get session() { return { userId: h.active?.userId ?? null }; },
+  get session() {
+    return { userId: h.active?.userId ?? null };
+  },
   getActiveSyncSession: () => h.active,
 }));
 vi.mock('../services/supabase', () => ({ getAnonSupabase: () => ({ rpc: h.rpc }) }));
 
-import { migrateLearnV2Schema, migrateLearningSchema, listEvents, countUnsynced, getDoc, getPulledUntil, putDoc } from '../services/learning-store';
+import {
+  migrateLearnV2Schema,
+  migrateLearningSchema,
+  listEvents,
+  countUnsynced,
+  getDoc,
+  getPulledUntil,
+  putDoc,
+} from '../services/learning-store';
 import { getLearningState, recordLearningEvents, syncLearning } from '../services/learning';
 import { saveProblemNote } from '../services/learn-v2';
 
 let SQL: Awaited<ReturnType<typeof initSqlJs>>;
-interface ServerEvent extends Record<string, unknown> { id: string; received_at: string }
-let server: { events: ServerEvent[]; docs: Map<string, { value: unknown; updated_at: string }>; calls: string[]; clock: number; failPush: boolean };
+interface ServerEvent extends Record<string, unknown> {
+  id: string;
+  received_at: string;
+}
+let server: {
+  events: ServerEvent[];
+  docs: Map<string, { value: unknown; updated_at: string }>;
+  calls: string[];
+  clock: number;
+  failPush: boolean;
+};
 
 function fakeRpc(name: string, p: Record<string, any>) {
   server.calls.push(name);
@@ -40,10 +59,14 @@ function fakeRpc(name: string, p: Record<string, any>) {
       return Promise.resolve({ data: [{ accepted, rejected: 0, error: null }], error: null });
     }
     case 'learning_pull_events':
-      return Promise.resolve({ data: server.events.filter((e) => e.received_at > p.p_since).map((e) => ({ ...e, user_id: p.p_user_id })), error: null });
+      return Promise.resolve({
+        data: server.events.filter((e) => e.received_at > p.p_since).map((e) => ({ ...e, user_id: p.p_user_id })),
+        error: null,
+      });
     case 'learning_save_state': {
       const cur = server.docs.get(p.p_kind);
-      if (cur && cur.updated_at > p.p_updated_at) return Promise.resolve({ data: [{ ok: false, error: 'stale', updated_at: cur.updated_at }], error: null });
+      if (cur && cur.updated_at > p.p_updated_at)
+        return Promise.resolve({ data: [{ ok: false, error: 'stale', updated_at: cur.updated_at }], error: null });
       server.docs.set(p.p_kind, { value: p.p_value, updated_at: p.p_updated_at });
       return Promise.resolve({ data: [{ ok: true, error: null, updated_at: p.p_updated_at }], error: null });
     }
@@ -63,10 +86,18 @@ const ev = (n: number): LearningEventInput => ({
   created_at: `2026-10-01T10:00:0${n}.000Z`,
 });
 
-const signIn = () => { h.active = { userId: 'u1', sessionToken: 'tok', deviceFingerprint: 'fp' }; };
-const freshDevice = () => { h.db = new SQL.Database(); migrateLearningSchema(h.db); migrateLearnV2Schema(h.db); };
+const signIn = () => {
+  h.active = { userId: 'u1', sessionToken: 'tok', deviceFingerprint: 'fp' };
+};
+const freshDevice = () => {
+  h.db = new SQL.Database();
+  migrateLearningSchema(h.db);
+  migrateLearnV2Schema(h.db);
+};
 
-beforeAll(async () => { SQL = await initSqlJs(); });
+beforeAll(async () => {
+  SQL = await initSqlJs();
+});
 beforeEach(() => {
   freshDevice();
   h.active = null;
@@ -84,13 +115,20 @@ describe('learning sync', () => {
   });
 
   it('claims pre-sign-in progress, pushes documents and events, and is identical after a reinstall', async () => {
-    saveProblemNote('local', { ref: 'lc:two-sum', note: 'Use a map.', resolve_later: true, updated_at: '2026-10-01T09:00:00Z' });
+    saveProblemNote('local', {
+      ref: 'lc:two-sum',
+      note: 'Use a map.',
+      resolve_later: true,
+      updated_at: '2026-10-01T09:00:00Z',
+    });
     recordLearningEvents([ev(1), ev(2)]);
     signIn();
     const res = await syncLearning();
     expect(res).toMatchObject({ success: true, pushed: 3, rejected: 0 });
     expect(server.events.map((e) => e.id)).toEqual([ev(1).id, ev(2).id]);
-    expect(server.docs.get('notes')?.value).toEqual([expect.objectContaining({ ref: 'lc:two-sum', note: 'Use a map.' })]);
+    expect(server.docs.get('notes')?.value).toEqual([
+      expect.objectContaining({ ref: 'lc:two-sum', note: 'Use a map.' }),
+    ]);
     expect(countUnsynced(h.db, 'u1')).toBe(0);
     const before = getLearningState();
 
@@ -99,8 +137,23 @@ describe('learning sync', () => {
     const restore = await syncLearning();
     expect(restore).toMatchObject({ success: true, pulled: 3 });
     const after = getLearningState();
-    expect(after.events.map(({ id, type, item_id, duration_s, created_at }) => ({ id, type, item_id, duration_s, created_at })))
-      .toEqual(before.events.map(({ id, type, item_id, duration_s, created_at }) => ({ id, type, item_id, duration_s, created_at })));
+    expect(
+      after.events.map(({ id, type, item_id, duration_s, created_at }) => ({
+        id,
+        type,
+        item_id,
+        duration_s,
+        created_at,
+      }))
+    ).toEqual(
+      before.events.map(({ id, type, item_id, duration_s, created_at }) => ({
+        id,
+        type,
+        item_id,
+        duration_s,
+        created_at,
+      }))
+    );
     expect(after.notes).toEqual([expect.objectContaining({ ref: 'lc:two-sum', resolve_later: true })]);
     expect(after.pendingSync).toBe(0);
     expect(getPulledUntil(h.db, 'u1')).toBeTruthy();
@@ -111,11 +164,26 @@ describe('learning sync', () => {
 
   it('keeps the newer document on both sides', async () => {
     signIn();
-    server.docs.set('notes', { value: [{ ref: 'lc:3sum', note: 'cloud', resolve_later: false, updated_at: '2026-10-03T00:00:00Z' }], updated_at: '2026-10-03T00:00:00Z' });
-    putDoc(h.db, 'u1', 'notes', [{ ref: 'lc:3sum', note: 'old local', resolve_later: false, updated_at: '2026-10-01T00:00:00Z' }], '2026-10-01T00:00:00Z');
+    server.docs.set('notes', {
+      value: [{ ref: 'lc:3sum', note: 'cloud', resolve_later: false, updated_at: '2026-10-03T00:00:00Z' }],
+      updated_at: '2026-10-03T00:00:00Z',
+    });
+    putDoc(
+      h.db,
+      'u1',
+      'notes',
+      [{ ref: 'lc:3sum', note: 'old local', resolve_later: false, updated_at: '2026-10-01T00:00:00Z' }],
+      '2026-10-01T00:00:00Z'
+    );
     await syncLearning();
     expect(getDoc(h.db, 'u1', 'notes')?.value).toEqual([expect.objectContaining({ note: 'cloud' })]);
-    putDoc(h.db, 'u1', 'notes', [{ ref: 'lc:3sum', note: 'newer local', resolve_later: false, updated_at: '2026-10-05T00:00:00Z' }], '2026-10-05T00:00:00Z');
+    putDoc(
+      h.db,
+      'u1',
+      'notes',
+      [{ ref: 'lc:3sum', note: 'newer local', resolve_later: false, updated_at: '2026-10-05T00:00:00Z' }],
+      '2026-10-05T00:00:00Z'
+    );
     await syncLearning();
     expect(server.docs.get('notes')?.updated_at).toBe('2026-10-05T00:00:00Z');
   });
@@ -144,7 +212,11 @@ describe('learning sync', () => {
 
   it('drops malformed rows from the server instead of storing them', async () => {
     signIn();
-    server.events.push({ id: 'not-a-uuid', type: 'quiz_passed', received_at: '2026-10-01T00:00:01+00:00' } as ServerEvent);
+    server.events.push({
+      id: 'not-a-uuid',
+      type: 'quiz_passed',
+      received_at: '2026-10-01T00:00:01+00:00',
+    } as ServerEvent);
     server.events.push({ ...ev(4), payload: {}, received_at: '2026-10-01T00:00:02+00:00' } as unknown as ServerEvent);
     const res = await syncLearning();
     expect(res).toMatchObject({ success: true, pulled: 1 });

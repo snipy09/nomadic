@@ -24,7 +24,9 @@ export interface ProfileForm {
   answers: Record<string, string>;
 }
 
-export type FieldErrors = Partial<Record<'fullName' | 'email' | 'phone' | 'linkedin' | 'github' | 'portfolio' | 'yearsOfExperience', string>>;
+export type FieldErrors = Partial<
+  Record<'fullName' | 'email' | 'phone' | 'linkedin' | 'github' | 'portfolio' | 'yearsOfExperience', string>
+>;
 
 const AUTHORIZED_KEY = 'work_authorized';
 const asString = (v: unknown): string => (typeof v === 'string' ? v : '');
@@ -35,7 +37,10 @@ export function parseSkills(raw: unknown): string[] {
   const out: string[] = [];
   for (const s of list) {
     const t = typeof s === 'string' ? s.trim() : '';
-    if (t && !seen.has(t.toLowerCase())) { seen.add(t.toLowerCase()); out.push(t); }
+    if (t && !seen.has(t.toLowerCase())) {
+      seen.add(t.toLowerCase());
+      out.push(t);
+    }
   }
   return out;
 }
@@ -43,7 +48,7 @@ export function parseSkills(raw: unknown): string[] {
 export function toForm(
   profile: Partial<MasterProfile> | null,
   user?: Pick<AppUser, 'fullName' | 'email'> | null,
-  saved?: { workspaceMode?: WorkspaceMode | null; opportunityType?: OpportunityType | null },
+  saved?: { workspaceMode?: WorkspaceMode | null; opportunityType?: OpportunityType | null }
 ): ProfileForm {
   const p: Record<string, any> = profile ?? {};
   const joined = `${asString(p.firstName)} ${asString(p.lastName)}`.trim();
@@ -51,7 +56,8 @@ export function toForm(
   const authorized = answers[AUTHORIZED_KEY];
   delete answers[AUTHORIZED_KEY];
   const storedYears = extras.yearsOfExperience !== undefined ? Number(extras.yearsOfExperience) : p.yearsOfExperience;
-  const years = typeof storedYears === 'number' && Number.isFinite(storedYears) && storedYears >= 0 ? storedYears : null;
+  const years =
+    typeof storedYears === 'number' && Number.isFinite(storedYears) && storedYears >= 0 ? storedYears : null;
   return {
     fullName: joined || asString(p.fullName) || asString(user?.fullName),
     preferredName: extras.preferredName ?? asString(p.preferredName),
@@ -96,13 +102,16 @@ export function toMasterProfile(form: ProfileForm, base: Partial<MasterProfile> 
     country: form.country.trim(),
     portfolio: form.portfolio.trim(),
     yearsOfExperience: form.yearsOfExperience ?? undefined,
-    customAnswers: mergeProfileExtras({ ...form.answers, [AUTHORIZED_KEY]: form.workAuthorized ? 'Yes' : 'No' }, {
-      preferredName: form.preferredName,
-      location: form.location,
-      country: form.country,
-      portfolio: form.portfolio,
-      yearsOfExperience: form.yearsOfExperience === null ? '' : String(form.yearsOfExperience),
-    }),
+    customAnswers: mergeProfileExtras(
+      { ...form.answers, [AUTHORIZED_KEY]: form.workAuthorized ? 'Yes' : 'No' },
+      {
+        preferredName: form.preferredName,
+        location: form.location,
+        country: form.country,
+        portfolio: form.portfolio,
+        yearsOfExperience: form.yearsOfExperience === null ? '' : String(form.yearsOfExperience),
+      }
+    ),
     workspaceMode: form.workspaceMode,
     targetOpportunityType: form.targetOpportunityType,
     askBeforeSubmit: true, // Apply always waits for the user's review.
@@ -115,7 +124,9 @@ const hostOk = (v: string, hosts?: string[]) => {
   try {
     const u = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`);
     return u.hostname.includes('.') && (!hosts || hosts.some((h) => u.hostname === h || u.hostname.endsWith(`.${h}`)));
-  } catch { return false; }
+  } catch {
+    return false;
+  }
 };
 
 export function validate(form: ProfileForm): FieldErrors {
@@ -124,10 +135,12 @@ export function validate(form: ProfileForm): FieldErrors {
   if (!form.email.trim()) e.email = 'Enter your email.';
   else if (!EMAIL.test(form.email.trim())) e.email = 'Enter a valid email address.';
   if (form.phone.trim() && form.phone.replace(/\D/g, '').length < 7) e.phone = 'Enter a valid phone number.';
-  if (form.linkedin.trim() && !hostOk(form.linkedin.trim(), ['linkedin.com'])) e.linkedin = 'Enter a linkedin.com link.';
+  if (form.linkedin.trim() && !hostOk(form.linkedin.trim(), ['linkedin.com']))
+    e.linkedin = 'Enter a linkedin.com link.';
   if (form.github.trim() && !hostOk(form.github.trim(), ['github.com'])) e.github = 'Enter a github.com link.';
   if (form.portfolio.trim() && !hostOk(form.portfolio.trim())) e.portfolio = 'Enter a valid link.';
-  if (form.yearsOfExperience !== null && (form.yearsOfExperience < 0 || form.yearsOfExperience > 60)) e.yearsOfExperience = 'Enter 0 to 60.';
+  if (form.yearsOfExperience !== null && (form.yearsOfExperience < 0 || form.yearsOfExperience > 60))
+    e.yearsOfExperience = 'Enter 0 to 60.';
   return e;
 }
 

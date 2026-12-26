@@ -1,4 +1,11 @@
-import { baseDomain, decodeEntities, emailDomain, extractEmails, htmlToText, isFreeMailDomain } from '@job-automator/email-verifier';
+import {
+  baseDomain,
+  decodeEntities,
+  emailDomain,
+  extractEmails,
+  htmlToText,
+  isFreeMailDomain,
+} from '@job-automator/email-verifier';
 import { isIndiaEligible, mentionsIndia, type Region } from '../pipeline/region.js';
 import type { FetchLike } from '../sources/ats.js';
 import { contactsFromText } from './from-text.js';
@@ -13,7 +20,10 @@ import type { ContactCandidate } from './schema.js';
  */
 
 const ALGOLIA = 'https://hn.algolia.com/api/v1';
-const HEADERS = { Accept: 'application/json', 'User-Agent': 'NomadicContactBot/1.0 (+https://github.com/snipy09/nomadic)' };
+const HEADERS = {
+  Accept: 'application/json',
+  'User-Agent': 'NomadicContactBot/1.0 (+https://github.com/snipy09/nomadic)',
+};
 const THREAD_RE = /^Ask HN: Who is hiring\?/i;
 
 export interface HnThread {
@@ -54,7 +64,11 @@ async function getJson(fetchImpl: FetchLike, url: string, timeoutMs: number): Pr
 
 /** The latest `months` monthly threads, newest first. */
 export async function findHiringThreads(fetchImpl: FetchLike, months: number): Promise<HnThread[]> {
-  const data = await getJson(fetchImpl, `${ALGOLIA}/search_by_date?tags=story,author_whoishiring&hitsPerPage=30`, 20000);
+  const data = await getJson(
+    fetchImpl,
+    `${ALGOLIA}/search_by_date?tags=story,author_whoishiring&hitsPerPage=30`,
+    20000
+  );
   const hits: any[] = Array.isArray(data?.hits) ? data.hits : [];
   return hits
     .filter((h) => typeof h?.title === 'string' && THREAD_RE.test(h.title) && h.objectID)
@@ -66,9 +80,11 @@ export async function findHiringThreads(fetchImpl: FetchLike, months: number): P
 const ROLE_RE =
   /\b(engineers?|engineering|developers?|scientists?|designers?|analysts?|interns?|internships?|sre|devops|managers?|leads?|architects?|researchers?|product|frontend|front-end|backend|back-end|full[- ]?stack|ml|ai|data|mobile|ios|android|qa|sdet|sde|swe|programmers?|founding|staff|principal|senior|junior|graduate|new grad|platform|infrastructure|security|support)\b/i;
 const SALARY_RE = /[$€£₹]|\b\d+(?:\.\d+)?\s?k\b|\blpa\b|\bequity\b|\bsalary\b|\bcompensation\b|\bctc\b/i;
-const EMPLOYMENT_RE = /^(?:full[- ]?time|part[- ]?time|contract(?:or)?|freelance|permanent|temporary|ft|pt|visa(?: sponsorship)?(?: available| provided)?|no visa(?: sponsorship)?|.*\bvisa\b.*)$/i;
+const EMPLOYMENT_RE =
+  /^(?:full[- ]?time|part[- ]?time|contract(?:or)?|freelance|permanent|temporary|ft|pt|visa(?: sponsorship)?(?: available| provided)?|no visa(?: sponsorship)?|.*\bvisa\b.*)$/i;
 const URL_PART_RE = /^(?:https?:\/\/\S+|(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?:\/\S*)?)$/i;
-const LOCATION_WORD_RE = /\b(remote|onsite|on-site|hybrid|in[- ]office|wfh|anywhere|worldwide|global|usa?|uk|eu|europe|emea|apac|asia|americas|canada|germany|france|london|berlin|amsterdam|singapore|dubai|tokyo|sydney|toronto|new york|nyc|sf|bay area|san francisco|seattle|boston|austin|chicago|los angeles|la)\b/i;
+const LOCATION_WORD_RE =
+  /\b(remote|onsite|on-site|hybrid|in[- ]office|wfh|anywhere|worldwide|global|usa?|uk|eu|europe|emea|apac|asia|americas|canada|germany|france|london|berlin|amsterdam|singapore|dubai|tokyo|sydney|toronto|new york|nyc|sf|bay area|san francisco|seattle|boston|austin|chicago|los angeles|la)\b/i;
 
 export interface PostHeader {
   company: string;
@@ -98,7 +114,11 @@ export function parsePostHeader(html: string): PostHeader | null {
   parts = parts.map((p) => p.trim()).filter(Boolean);
   if (parts.length < 2) return null;
 
-  const urls = [...hrefs, ...parts.filter((p) => URL_PART_RE.test(p)), ...(parts[0].match(/\(([^)]+)\)/)?.slice(1) ?? [])];
+  const urls = [
+    ...hrefs,
+    ...parts.filter((p) => URL_PART_RE.test(p)),
+    ...(parts[0].match(/\(([^)]+)\)/)?.slice(1) ?? []),
+  ];
   const companyUrl = urls.map(toUrl).find((u): u is string => Boolean(u && !isJobBoardHost(hostOf(u) ?? ''))) ?? null;
 
   let company = parts[0]
@@ -132,12 +152,17 @@ export function parsePostHeader(html: string): PostHeader | null {
 function toUrl(value: string): string | null {
   const v = value.trim();
   if (!v) return null;
-  const withScheme = /^https?:\/\//i.test(v) ? v : /^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?:\/\S*)?$/i.test(v) ? `https://${v}` : null;
+  const withScheme = /^https?:\/\//i.test(v)
+    ? v
+    : /^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?:\/\S*)?$/i.test(v)
+      ? `https://${v}`
+      : null;
   if (!withScheme) return null;
   return hostOf(withScheme) ? withScheme : null;
 }
 
-const JOB_LINK_RE = /\b(jobs?|careers?|apply|hiring|join|openings|positions|greenhouse|lever\.co|ashbyhq|workable|wellfound|recruitee|breezy|smartrecruiters)\b/i;
+const JOB_LINK_RE =
+  /\b(jobs?|careers?|apply|hiring|join|openings|positions|greenhouse|lever\.co|ashbyhq|workable|wellfound|recruitee|breezy|smartrecruiters)\b/i;
 
 /** The first link in the post that looks like a job page. */
 export function jobLinkIn(html: string): string | null {
@@ -161,7 +186,11 @@ export function contactsFromPost(comment: HnComment, region: Region): PostResult
   const header = html ? parsePostHeader(html) : null;
   if (!header) return none;
   const text = htmlToText(html);
-  if (region === 'india' && !isIndiaEligible({ location: header.location ?? '', remote: header.remote }) && !mentionsIndia(text)) {
+  if (
+    region === 'india' &&
+    !isIndiaEligible({ location: header.location ?? '', remote: header.remote }) &&
+    !mentionsIndia(text)
+  ) {
     return { ...none, outOfRegion: true };
   }
   // A post without an address can still name the company's site for the company-page source.

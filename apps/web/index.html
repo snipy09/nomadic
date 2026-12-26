@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -127,27 +127,46 @@
         transition: opacity 240ms ease-out;
       }
       @keyframes pl-grow {
-        from { transform: scaleY(0); }
-        to   { transform: scaleY(1); }
+        from {
+          transform: scaleY(0);
+        }
+        to {
+          transform: scaleY(1);
+        }
       }
       @keyframes pl-wipe {
-        from { clip-path: inset(0 100% 100% 0); }
-        to   { clip-path: inset(0 0 0 0); }
+        from {
+          clip-path: inset(0 100% 100% 0);
+        }
+        to {
+          clip-path: inset(0 0 0 0);
+        }
       }
       @keyframes pl-draw {
-        from { stroke-dashoffset: 1; }
-        to   { stroke-dashoffset: 0; }
+        from {
+          stroke-dashoffset: 1;
+        }
+        to {
+          stroke-dashoffset: 0;
+        }
       }
       @keyframes pl-pop {
-        from { transform: scale(0); }
-        to   { transform: scale(1); }
+        from {
+          transform: scale(0);
+        }
+        to {
+          transform: scale(1);
+        }
       }
       @keyframes pl-line {
-        from { transform: scaleX(0); }
-        to   { transform: scaleX(1); }
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
       }
     </style>
-
 
     <!-- Title, description, canonical, share tags and structured data are written per page at build time. -->
     <!--seo-head-->

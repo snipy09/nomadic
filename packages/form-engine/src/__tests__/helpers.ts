@@ -5,7 +5,9 @@ import { DomFormReader } from '../reader.js';
 
 /** Launch Chromium if available (CI without browsers skips the DOM suites). */
 export async function tryLaunch(): Promise<Browser | null> {
-  const executablePath = [process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE, '/opt/pw-browsers/chromium'].find((p) => p && fs.existsSync(p));
+  const executablePath = [process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE, '/opt/pw-browsers/chromium'].find(
+    (p) => p && fs.existsSync(p)
+  );
   try {
     return await chromium.launch({ executablePath });
   } catch {
@@ -33,7 +35,9 @@ export async function newPage(browser: Browser, html: string): Promise<Page> {
   const ctx = await browser.newContext();
   await ctx.addInitScript({ content: 'window.__name = window.__name || ((f) => f);' });
   const page = await ctx.newPage();
-  await page.setContent(`<!doctype html><html><head><meta charset="utf-8">${MINI_REACT}</head><body>${html}</body></html>`);
+  await page.setContent(
+    `<!doctype html><html><head><meta charset="utf-8">${MINI_REACT}</head><body>${html}</body></html>`
+  );
   return page;
 }
 

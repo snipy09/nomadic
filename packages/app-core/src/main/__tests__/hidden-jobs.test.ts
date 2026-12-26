@@ -15,10 +15,13 @@ vi.mock('@job-automator/supabase', () => ({
   syncUnhideJob: (...a: unknown[]) => syncUnhideJob(...a),
 }));
 
-const { getHiddenJobs, hideJob, mergeCloudHiddenJobs, migrateHiddenJobsSchema, unhideJob } = await import('../services/hidden-jobs');
+const { getHiddenJobs, hideJob, mergeCloudHiddenJobs, migrateHiddenJobsSchema, unhideJob } =
+  await import('../services/hidden-jobs');
 
 let SQL: Awaited<ReturnType<typeof initSqlJs>>;
-beforeAll(async () => { SQL = await initSqlJs(); });
+beforeAll(async () => {
+  SQL = await initSqlJs();
+});
 beforeEach(() => {
   db = new SQL.Database();
   migrateHiddenJobsSchema(db);
@@ -37,7 +40,9 @@ describe('hidden jobs store', () => {
   it('hiding twice keeps one row and updates the title', () => {
     hideJob({ applyUrl: 'https://a.co/1', title: 'Old' });
     hideJob({ applyUrl: 'https://a.co/1', title: 'New', company: 'Acme' });
-    expect(getHiddenJobs()).toEqual([expect.objectContaining({ applyUrl: 'https://a.co/1', title: 'New', company: 'Acme' })]);
+    expect(getHiddenJobs()).toEqual([
+      expect.objectContaining({ applyUrl: 'https://a.co/1', title: 'New', company: 'Acme' }),
+    ]);
   });
 
   it('unhide removes the job; the migration is idempotent', () => {
@@ -55,7 +60,11 @@ describe('hidden jobs store', () => {
 });
 
 describe('hidden jobs account sync (026)', () => {
-  beforeEach(() => { syncHideJob.mockClear(); syncUnhideJob.mockClear(); session = null; });
+  beforeEach(() => {
+    syncHideJob.mockClear();
+    syncUnhideJob.mockClear();
+    session = null;
+  });
   const active = { userId: 'u', sessionToken: 't', deviceFingerprint: 'f' };
 
   it('pushes hide and unhide when signed in, and stays local when not', () => {
@@ -63,7 +72,11 @@ describe('hidden jobs account sync (026)', () => {
     expect(syncHideJob).not.toHaveBeenCalled();
     session = active;
     hideJob({ applyUrl: 'https://a.co/1', title: 'SDE', company: 'Acme' });
-    expect(syncHideJob).toHaveBeenCalledWith({}, 'u', 't', 'f', { apply_url: 'https://a.co/1', title: 'SDE', company: 'Acme' });
+    expect(syncHideJob).toHaveBeenCalledWith({}, 'u', 't', 'f', {
+      apply_url: 'https://a.co/1',
+      title: 'SDE',
+      company: 'Acme',
+    });
     unhideJob('https://a.co/1');
     expect(syncUnhideJob).toHaveBeenCalledWith({}, 'u', 't', 'f', 'https://a.co/1');
   });
@@ -76,7 +89,13 @@ describe('hidden jobs account sync (026)', () => {
       { apply_url: 'https://cloud.co/1', title: 'Cloud', company: 'C', hidden_at: '2026-10-02T00:00:00Z' },
       { apply_url: '', title: 'bad', company: '', hidden_at: '' },
     ]);
-    expect(getHiddenJobs().map((h) => h.applyUrl).sort()).toEqual(['https://both.co/1', 'https://cloud.co/1', 'https://local.co/1']);
-    expect(missing).toEqual([{ applyUrl: 'https://local.co/1', title: 'Local', company: 'L', hiddenAt: expect.any(String) }]);
+    expect(
+      getHiddenJobs()
+        .map((h) => h.applyUrl)
+        .sort()
+    ).toEqual(['https://both.co/1', 'https://cloud.co/1', 'https://local.co/1']);
+    expect(missing).toEqual([
+      { applyUrl: 'https://local.co/1', title: 'Local', company: 'L', hiddenAt: expect.any(String) },
+    ]);
   });
 });

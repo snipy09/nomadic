@@ -19,7 +19,10 @@ vi.mock('../services/app-settings.js', async (orig) => {
   return {
     ...real,
     getAppSettings: () => settingsStore.value ?? { ...real.DEFAULT_SETTINGS },
-    updateAppSettings: (patch: object) => { settingsStore.value = { ...(settingsStore.value ?? real.DEFAULT_SETTINGS), ...patch }; return settingsStore.value; },
+    updateAppSettings: (patch: object) => {
+      settingsStore.value = { ...(settingsStore.value ?? real.DEFAULT_SETTINGS), ...patch };
+      return settingsStore.value;
+    },
   };
 });
 vi.mock('../services/diagnostics.js', () => ({
@@ -65,7 +68,9 @@ describe('settings', () => {
     expect(parseSettings(null)).toEqual(DEFAULT_SETTINGS);
     expect(parseSettings({ updateChannel: 'nightly', crashReports: 'yes' })).toEqual(DEFAULT_SETTINGS);
     expect(parseSettings({ updateChannel: 'beta', crashReports: true, lastSeenVersion: '1.0.6' })).toMatchObject({
-      updateChannel: 'beta', crashReports: true, lastSeenVersion: '1.0.6',
+      updateChannel: 'beta',
+      crashReports: true,
+      lastSeenVersion: '1.0.6',
     });
     expect(DEFAULT_SETTINGS.crashReports).toBe(false);
   });
@@ -73,13 +78,21 @@ describe('settings', () => {
 
 describe('update policy (forced-update floor)', () => {
   it('parses only a valid policy', () => {
-    expect(parsePolicy({ minimumVersion: '1.0.7', message: ' Security fix ' })).toEqual({ minimumVersion: '1.0.7', message: 'Security fix' });
+    expect(parsePolicy({ minimumVersion: '1.0.7', message: ' Security fix ' })).toEqual({
+      minimumVersion: '1.0.7',
+      message: 'Security fix',
+    });
     expect(parsePolicy({ minimumVersion: 'latest' })).toBe(null);
     expect(parsePolicy('nope')).toBe(null);
   });
 
   it('requires an update only below the floor', () => {
-    expect(evaluatePolicy('1.0.6', { minimumVersion: '1.0.7', message: 'Fix' })).toEqual({ required: true, currentVersion: '1.0.6', minimumVersion: '1.0.7', message: 'Fix' });
+    expect(evaluatePolicy('1.0.6', { minimumVersion: '1.0.7', message: 'Fix' })).toEqual({
+      required: true,
+      currentVersion: '1.0.6',
+      minimumVersion: '1.0.7',
+      message: 'Fix',
+    });
     expect(evaluatePolicy('1.0.7', { minimumVersion: '1.0.7', message: 'Fix' }).required).toBe(false);
     expect(evaluatePolicy('1.0.7-beta.1', { minimumVersion: '1.0.7', message: null }).required).toBe(true);
     expect(evaluatePolicy('1.0.6', null).required).toBe(false);
@@ -104,8 +117,17 @@ class FakeUpdater extends EventEmitter implements UpdaterLike {
   allowPrerelease = false;
   allowDowngrade = true;
   channel: string | null = null;
-  checkForUpdates = vi.fn(async () => { this.emit('checking-for-update'); this.emit('update-available', { version: '1.0.7', releaseNotes: '<p>Fixes <b>login</b></p><ul><li>Faster</li></ul>' }); });
-  downloadUpdate = vi.fn(async () => { this.emit('download-progress', { percent: 42.4 }); this.emit('update-downloaded', { version: '1.0.7', releaseNotes: '<p>Fixes login</p>' }); });
+  checkForUpdates = vi.fn(async () => {
+    this.emit('checking-for-update');
+    this.emit('update-available', {
+      version: '1.0.7',
+      releaseNotes: '<p>Fixes <b>login</b></p><ul><li>Faster</li></ul>',
+    });
+  });
+  downloadUpdate = vi.fn(async () => {
+    this.emit('download-progress', { percent: 42.4 });
+    this.emit('update-downloaded', { version: '1.0.7', releaseNotes: '<p>Fixes login</p>' });
+  });
   quitAndInstall = vi.fn();
 }
 
@@ -114,7 +136,14 @@ describe('updater controller', () => {
     const updater = new FakeUpdater();
     const emitted: unknown[] = [];
     const onDownloaded = vi.fn();
-    const ctl = createUpdaterController({ updater, isPackaged, unsupportedReason, currentVersion: '1.0.6', emit: (s) => emitted.push(s), onDownloaded });
+    const ctl = createUpdaterController({
+      updater,
+      isPackaged,
+      unsupportedReason,
+      currentVersion: '1.0.6',
+      emit: (s) => emitted.push(s),
+      onDownloaded,
+    });
     return { updater, ctl, emitted, onDownloaded };
   };
 
@@ -140,7 +169,11 @@ describe('updater controller', () => {
     expect(ctl.install()).toEqual({ success: false, error: 'No downloaded update to install.' });
 
     await ctl.check();
-    expect(ctl.getStatus()).toMatchObject({ state: 'available', version: '1.0.7', releaseNotes: 'Fixes login\n• Faster' });
+    expect(ctl.getStatus()).toMatchObject({
+      state: 'available',
+      version: '1.0.7',
+      releaseNotes: 'Fixes login\n• Faster',
+    });
 
     await ctl.download();
     expect(ctl.getStatus()).toMatchObject({ state: 'downloaded', version: '1.0.7' });
@@ -187,8 +220,19 @@ describe('crash report scrubbing', () => {
     request: { url: 'https://x', data: 'secret' },
     server_name: 'ASHAS-LAPTOP',
     extra: { profile: { name: 'Asha' } },
-    breadcrumbs: [{ category: 'ui.input', message: 'typed' }, { category: 'navigation', message: 'to /home/asha/x', data: { from: 'a' } }],
-    exception: { values: [{ type: 'Error', value: 'token abcdefghijklmnopqrstuvwxyz0123456789abcd', stacktrace: { frames: [{ abs_path: '/home/asha/app/main.js', vars: { password: 'x' } }] } }] },
+    breadcrumbs: [
+      { category: 'ui.input', message: 'typed' },
+      { category: 'navigation', message: 'to /home/asha/x', data: { from: 'a' } },
+    ],
+    exception: {
+      values: [
+        {
+          type: 'Error',
+          value: 'token abcdefghijklmnopqrstuvwxyz0123456789abcd',
+          stacktrace: { frames: [{ abs_path: '/home/asha/app/main.js', vars: { password: 'x' } }] },
+        },
+      ],
+    },
   } as any;
 
   it('drops everything without consent', () => {
@@ -217,7 +261,11 @@ describe("what's new", () => {
     expect(computeWhatsNew('1.0.7', null, null).show).toBe(false);
     expect(computeWhatsNew('1.0.7', '1.0.7', null).show).toBe(false);
     expect(computeWhatsNew('1.0.7', '1.0.6', { version: '1.0.7', notes: 'Fixes' })).toEqual({
-      show: true, version: '1.0.7', previousVersion: '1.0.6', notes: 'Fixes', releaseUrl: releaseUrlFor('1.0.7'),
+      show: true,
+      version: '1.0.7',
+      previousVersion: '1.0.6',
+      notes: 'Fixes',
+      releaseUrl: releaseUrlFor('1.0.7'),
     });
   });
 
@@ -231,7 +279,7 @@ describe('feedback', () => {
 
   it('builds a mailto that stays short and says where the full diagnostics are', () => {
     const url = buildMailto(input, 'D'.repeat(5000), '1.0.6');
-    expect(url.startsWith('mailto:sajalmishra0908@gmail.com?subject=')).toBe(true);
+    expect(url.startsWith('mailto:support.nomadic@gmail.com?subject=')).toBe(true);
     const body = decodeURIComponent(url.split('&body=')[1]);
     expect(body.startsWith('The feed does not load')).toBe(true);
     expect(body.length).toBeLessThan(2000);

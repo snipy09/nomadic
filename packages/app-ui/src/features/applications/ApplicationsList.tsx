@@ -23,8 +23,12 @@ export function ApplicationsList({ apps, onOpen, onMove }: ApplicationsListProps
           <TableHead>Applied</TableHead>
           <TableHead>Last update</TableHead>
           <TableHead>How</TableHead>
-          <TableHead><span className="sr-only">Move</span></TableHead>
-          <TableHead align="right"><span className="sr-only">Actions</span></TableHead>
+          <TableHead>
+            <span className="sr-only">Move</span>
+          </TableHead>
+          <TableHead align="right">
+            <span className="sr-only">Actions</span>
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -39,13 +43,30 @@ export function ApplicationsList({ apps, onOpen, onMove }: ApplicationsListProps
                 </div>
               </div>
             </TableCell>
-            <TableCell><StatusBadge status={app.status} /></TableCell>
-            <TableCell muted className="whitespace-nowrap">{formatDate(app.applied_at)}</TableCell>
-            <TableCell muted className="whitespace-nowrap">{fmtMs(lastActivity(app))}</TableCell>
-            <TableCell muted className="whitespace-nowrap">{modeLabel(app.mode)}</TableCell>
-            <TableCell className="w-44"><MoveSelect app={app} onMove={(s) => onMove(app, s)} className="w-40" /></TableCell>
+            <TableCell>
+              <StatusBadge status={app.status} />
+            </TableCell>
+            <TableCell muted className="whitespace-nowrap">
+              {formatDate(app.applied_at)}
+            </TableCell>
+            <TableCell muted className="whitespace-nowrap">
+              {fmtMs(lastActivity(app))}
+            </TableCell>
+            <TableCell muted className="whitespace-nowrap">
+              {modeLabel(app.mode)}
+            </TableCell>
+            <TableCell className="w-44">
+              <MoveSelect app={app} onMove={(s) => onMove(app, s)} className="w-40" />
+            </TableCell>
             <TableCell align="right">
-              <Button size="sm" variant="ghost" onClick={() => onOpen(app)} aria-label={`Details for ${app.title} at ${app.company}`}>Details</Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => onOpen(app)}
+                aria-label={`Details for ${app.title} at ${app.company}`}
+              >
+                Details
+              </Button>
             </TableCell>
           </TableRow>
         ))}

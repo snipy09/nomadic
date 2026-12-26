@@ -140,12 +140,22 @@ export function createBaselineSchema(db: Database): void {
   `);
 
   // Migrate existing databases safely
-  try { db.run(`ALTER TABLE master_profile ADD COLUMN gemini_api_key TEXT`); } catch {}
-  try { db.run(`ALTER TABLE master_profile ADD COLUMN smtp_password TEXT`); } catch {}
-  try { db.run(`ALTER TABLE master_profile ADD COLUMN onboarding_completed INTEGER DEFAULT 0`); } catch {}
-  try { db.run(`ALTER TABLE master_profile ADD COLUMN desired_title TEXT`); } catch {}
-  try { db.run(`ALTER TABLE master_profile ADD COLUMN tech_stack TEXT`); } catch {}
-  
+  try {
+    db.run(`ALTER TABLE master_profile ADD COLUMN gemini_api_key TEXT`);
+  } catch {}
+  try {
+    db.run(`ALTER TABLE master_profile ADD COLUMN smtp_password TEXT`);
+  } catch {}
+  try {
+    db.run(`ALTER TABLE master_profile ADD COLUMN onboarding_completed INTEGER DEFAULT 0`);
+  } catch {}
+  try {
+    db.run(`ALTER TABLE master_profile ADD COLUMN desired_title TEXT`);
+  } catch {}
+  try {
+    db.run(`ALTER TABLE master_profile ADD COLUMN tech_stack TEXT`);
+  } catch {}
+
   try {
     db.run(`CREATE TABLE IF NOT EXISTS user_activity_log (
       id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -156,7 +166,9 @@ export function createBaselineSchema(db: Database): void {
   } catch {}
 
   // Legacy Learn tables (replaced by learning_events / learning_goal; no data to migrate).
-  try { db.run('DROP TABLE IF EXISTS custom_roadmaps; DROP TABLE IF EXISTS learner_progress;'); } catch {}
+  try {
+    db.run('DROP TABLE IF EXISTS custom_roadmaps; DROP TABLE IF EXISTS learner_progress;');
+  } catch {}
 
   try {
     migrateLearningSchema(db);

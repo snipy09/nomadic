@@ -27,8 +27,9 @@ export interface ScrapeJobResult {
 }
 
 const BROWSER_HEADERS = {
-  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
-  'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+  'User-Agent':
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
+  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
   'Accept-Language': 'en-US,en;q=0.9',
   'Sec-Ch-Ua': '"Chromium";v="128", "Not;A=Brand";v="24", "Google Chrome";v="128"',
   'Sec-Ch-Ua-Mobile': '?0',
@@ -65,7 +66,7 @@ export function normalizeInternshalaUrl(rawUrl: string): string | null {
 
     parsed.hash = '';
     const trackingParams = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'ref', 'source', 'view', 'from'];
-    trackingParams.forEach(p => parsed.searchParams.delete(p));
+    trackingParams.forEach((p) => parsed.searchParams.delete(p));
 
     parsed.pathname = parsed.pathname.replace(/\/+/g, '/');
 
@@ -100,7 +101,7 @@ export function isInternshala404Page(html: string, statusCode?: number): boolean
   if (!html || typeof html !== 'string') return false;
 
   const lower = html.toLowerCase();
-  
+
   if (lower.includes('error 404') && lower.includes('looks like you crashed')) return true;
   if (lower.includes('the page you are looking for could not be found')) return true;
   if (lower.includes('no such internship') || lower.includes('no such job')) return true;
@@ -157,17 +158,24 @@ export function parseInternshalaDetailPage(html: string, url: string): Internsha
     if (jsonLdMatches) {
       for (const block of jsonLdMatches) {
         try {
-          const raw = block.replace(/<script[^>]*>/i, '').replace(/<\/script>/i, '').trim();
+          const raw = block
+            .replace(/<script[^>]*>/i, '')
+            .replace(/<\/script>/i, '')
+            .trim();
           const parsed = JSON.parse(raw);
           const data = Array.isArray(parsed) ? parsed[0] : parsed;
 
           if (data && (data['@type'] === 'JobPosting' || data['@type'] === 'Internship' || data.title)) {
             const title = String(data.title || data.name || '').trim();
-            const company = typeof data.hiringOrganization === 'object'
-              ? String(data.hiringOrganization?.name || '').trim()
-              : String(data.hiringOrganization || '').trim() || 'Tech Innovator';
+            const company =
+              typeof data.hiringOrganization === 'object'
+                ? String(data.hiringOrganization?.name || '').trim()
+                : String(data.hiringOrganization || '').trim() || 'Tech Innovator';
             const location = data.jobLocation?.address?.addressLocality || 'India / Remote';
-            const description = String(data.description || '').replace(/<[^>]*>?/gm, ' ').slice(0, 3000).trim();
+            const description = String(data.description || '')
+              .replace(/<[^>]*>?/gm, ' ')
+              .slice(0, 3000)
+              .trim();
 
             let salary: string | undefined = undefined;
             if (data.baseSalary) {
@@ -203,21 +211,33 @@ export function parseInternshalaDetailPage(html: string, url: string): Internsha
       }
     }
 
-    const titleMatch = html.match(/<div[^>]*class=["'][^"']*profile_heading[^"']*["'][^>]*>([\s\S]*?)<\/div>/i) ||
-                       html.match(/<h1[^>]*class=["'][^"']*heading_4_5[^"']*["'][^>]*>([\s\S]*?)<\/h1>/i) ||
-                       html.match(/<title>([\s\S]*?)<\/title>/i);
+    const titleMatch =
+      html.match(/<div[^>]*class=["'][^"']*profile_heading[^"']*["'][^>]*>([\s\S]*?)<\/div>/i) ||
+      html.match(/<h1[^>]*class=["'][^"']*heading_4_5[^"']*["'][^>]*>([\s\S]*?)<\/h1>/i) ||
+      html.match(/<title>([\s\S]*?)<\/title>/i);
 
-    const rawTitle = titleMatch ? titleMatch[1].replace(/<[^>]*>?/gm, '').replace(/\|.*/, '').trim() : '';
-    if (!rawTitle || rawTitle.toLowerCase().includes('404') || rawTitle.toLowerCase().includes('looks like you crashed')) {
+    const rawTitle = titleMatch
+      ? titleMatch[1]
+          .replace(/<[^>]*>?/gm, '')
+          .replace(/\|.*/, '')
+          .trim()
+      : '';
+    if (
+      !rawTitle ||
+      rawTitle.toLowerCase().includes('404') ||
+      rawTitle.toLowerCase().includes('looks like you crashed')
+    ) {
       return null;
     }
 
-    const companyMatch = html.match(/<div[^>]*class=["'][^"']*company_name[^"']*["'][^>]*>([\s\S]*?)<\/div>/i) ||
-                         html.match(/<a[^>]*class=["'][^"']*link_display_like_text[^"']*["'][^>]*>([\s\S]*?)<\/a>/i);
+    const companyMatch =
+      html.match(/<div[^>]*class=["'][^"']*company_name[^"']*["'][^>]*>([\s\S]*?)<\/div>/i) ||
+      html.match(/<a[^>]*class=["'][^"']*link_display_like_text[^"']*["'][^>]*>([\s\S]*?)<\/a>/i);
     const company = companyMatch ? companyMatch[1].replace(/<[^>]*>?/gm, '').trim() : 'Tech Innovator';
 
-    const locationMatch = html.match(/<a[^>]*class=["'][^"']*location_link[^"']*["'][^>]*>([\s\S]*?)<\/a>/i) ||
-                          html.match(/<span[^>]*class=["'][^"']*location[^"']*["'][^>]*>([\s\S]*?)<\/span>/i);
+    const locationMatch =
+      html.match(/<a[^>]*class=["'][^"']*location_link[^"']*["'][^>]*>([\s\S]*?)<\/a>/i) ||
+      html.match(/<span[^>]*class=["'][^"']*location[^"']*["'][^>]*>([\s\S]*?)<\/span>/i);
     const location = locationMatch ? locationMatch[1].replace(/<[^>]*>?/gm, '').trim() : 'India / Remote';
 
     const stipendMatch = html.match(/<span[^>]*class=["'][^"']*stipend[^"']*["'][^>]*>([\s\S]*?)<\/span>/i);
@@ -250,10 +270,7 @@ export function parseInternshalaDetailPage(html: string, url: string): Internsha
 /**
  * 5. Fetch single Internshala detail page safely
  */
-export async function fetchInternshalaDetail(
-  url: string,
-  retries: number = 2
-): Promise<ScrapeJobResult> {
+export async function fetchInternshalaDetail(url: string, retries: number = 2): Promise<ScrapeJobResult> {
   const normalizedUrl = normalizeInternshalaUrl(url);
   if (!normalizedUrl) {
     return { status: 'unparsable', url, reason: 'invalid_url_structure' };
@@ -397,7 +414,13 @@ export function internshalaJobFromDetailUrl(detailUrl: string, createdAt: string
   const slug = detailUrl.split('/detail/')[1] || '';
   const at = slug.lastIndexOf('-at-');
   const rolePart = (at > 0 ? slug.slice(0, at) : slug).replace(/-/g, ' ');
-  const companyPart = at > 0 ? slug.slice(at + 4).replace(/[0-9]+$/, '').replace(/-/g, ' ') : '';
+  const companyPart =
+    at > 0
+      ? slug
+          .slice(at + 4)
+          .replace(/[0-9]+$/, '')
+          .replace(/-/g, ' ')
+      : '';
   const isJob = detailUrl.includes('/job/detail/');
   const place = rolePart.match(/^(.*?\b(?:internship|job|jobs))\s+in\s+([a-z ]+)$/);
   const role = (place ? place[1] : rolePart).replace(/^work from home\s+/, '').trim();
@@ -462,7 +485,9 @@ export async function scrapeInternshalaListings(
     }
   }
   const createdAt = new Date().toISOString();
-  return [...detailUrls].map((url) => internshalaJobFromDetailUrl(url, createdAt)).filter((job) => job.company && job.title);
+  return [...detailUrls]
+    .map((url) => internshalaJobFromDetailUrl(url, createdAt))
+    .filter((job) => job.company && job.title);
 }
 
 /**
@@ -501,7 +526,11 @@ export async function scrapeJobicy(count: number = 25): Promise<InternshalaJob[]
       applyUrl: item.url,
       canonicalUrl: item.url,
       source: 'Verified Placements Feed',
-      description: item.jobDescription ? String(item.jobDescription).replace(/<[^>]*>?/gm, '').slice(0, 3000) : '',
+      description: item.jobDescription
+        ? String(item.jobDescription)
+            .replace(/<[^>]*>?/gm, '')
+            .slice(0, 3000)
+        : '',
       jobHash: computeJobHash(item.companyName || 'Tech', item.jobTitle, item.url),
       employmentType: isIntern ? 'internship' : 'job',
       workplaceType: 'remote',
@@ -524,7 +553,10 @@ export async function scrapeInternshala(): Promise<InternshalaJob[]> {
     'https://internshala.com/internships/computer-science-internship/',
     'https://internshala.com/jobs/developer-jobs/',
   ];
-  const [internshala, jobicy] = await Promise.allSettled([scrapeInternshalaListings(legacyListings, { delayMs: 0 }), scrapeJobicy()]);
+  const [internshala, jobicy] = await Promise.allSettled([
+    scrapeInternshalaListings(legacyListings, { delayMs: 0 }),
+    scrapeJobicy(),
+  ]);
   const jobs: InternshalaJob[] = [];
   if (internshala.status === 'fulfilled') jobs.push(...internshala.value);
   else console.warn('[Internshala Live Parser] Warning:', internshala.reason?.message);

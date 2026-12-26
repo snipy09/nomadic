@@ -6,12 +6,22 @@
  * proxy. No model is ever called from the renderer and no feedback is produced
  * locally. Every reply is checked again here before it is shown.
  */
-import type { AiErrorCode, AiQuota, RubricCriterion, RubricFeedback, RubricFeedbackRequest } from '@nomadic/app-core/shared/ipc';
+import type {
+  AiErrorCode,
+  AiQuota,
+  RubricCriterion,
+  RubricFeedback,
+  RubricFeedbackRequest,
+} from '@nomadic/app-core/shared/ipc';
 import { getApi, type ElectronAPI } from '../../types';
 
 /** The rubric sent with every written answer. Scores are 0-4 per criterion. */
 export const ANSWER_RUBRIC: RubricCriterion[] = [
-  { id: 'correctness', label: 'Correctness', description: 'The answer is technically right and answers the question asked.' },
+  {
+    id: 'correctness',
+    label: 'Correctness',
+    description: 'The answer is technically right and answers the question asked.',
+  },
   { id: 'structure', label: 'Structure', description: 'Ideas come in a clear order: approach first, then details.' },
   { id: 'depth', label: 'Depth', description: 'Trade-offs, edge cases or complexity are discussed where they matter.' },
   { id: 'communication', label: 'Communication', description: 'Concise, specific wording an interviewer can follow.' },
@@ -20,9 +30,7 @@ export const ANSWER_RUBRIC: RubricCriterion[] = [
 export const RUBRIC_MAX_SCORE = 4;
 export const ANSWER_MAX_CHARS = 8000;
 
-export type FeedbackAvailability =
-  | { available: true }
-  | { available: false; reason: string };
+export type FeedbackAvailability = { available: true } | { available: false; reason: string };
 
 export interface RubricFeedbackClient {
   availability(): FeedbackAvailability;
@@ -70,7 +78,8 @@ export function ipcFeedbackClient(api: Pick<ElectronAPI, 'aiRubricFeedback'>): R
       if (!api.aiRubricFeedback) throw new FeedbackUnavailableError(UNAVAILABLE_REASON);
       const res = await api.aiRubricFeedback(req);
       if (!res.success) throw new FeedbackRequestError(res.code, res.error, res.quota ?? null);
-      if (validateRubricFeedback(req.answer, req.rubric, res.feedback).length) throw new FeedbackRequestError('failed', MISQUOTE_MESSAGE);
+      if (validateRubricFeedback(req.answer, req.rubric, res.feedback).length)
+        throw new FeedbackRequestError('failed', MISQUOTE_MESSAGE);
       return res.feedback;
     },
   };
@@ -97,8 +106,10 @@ export function validateRubricFeedback(answer: string, rubric: RubricCriterion[]
     if (!ids.has(item.criterionId)) problems.push(`Unknown criterion "${item.criterionId}".`);
     if (seen.has(item.criterionId)) problems.push(`Criterion "${item.criterionId}" scored twice.`);
     seen.add(item.criterionId);
-    if (!Number.isInteger(item.score) || item.score < 0 || item.score > RUBRIC_MAX_SCORE) problems.push(`Score for "${item.criterionId}" is out of range.`);
-    if (item.quote && !haystack.includes(norm(item.quote))) problems.push(`Quote for "${item.criterionId}" is not in the answer.`);
+    if (!Number.isInteger(item.score) || item.score < 0 || item.score > RUBRIC_MAX_SCORE)
+      problems.push(`Score for "${item.criterionId}" is out of range.`);
+    if (item.quote && !haystack.includes(norm(item.quote)))
+      problems.push(`Quote for "${item.criterionId}" is not in the answer.`);
   }
   for (const id of ids) if (!seen.has(id)) problems.push(`Criterion "${id}" was not scored.`);
   return problems;

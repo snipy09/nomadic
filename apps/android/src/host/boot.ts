@@ -83,11 +83,26 @@ export async function bootHost(options: BootOptions): Promise<void> {
     await options.openExternal(url);
     return { success: true };
   });
-  handle('check-dependencies', () => ({ sqliteReady: getLocalDbHealth() !== null, playwrightInstalled: false, internetOk: navigator.onLine, allReady: false }));
-  handle('read-document-text', documentTextArgs, () => ({ success: false, error: 'Reading resumes and PDFs works in the desktop app.' }));
-  handle('draft-profile-answers', draftAnswersArgs, () => ({ success: false, code: 'unavailable' as const, error: 'AI drafts of your answers are made in the desktop app.' }));
+  handle('check-dependencies', () => ({
+    sqliteReady: getLocalDbHealth() !== null,
+    playwrightInstalled: false,
+    internetOk: navigator.onLine,
+    allReady: false,
+  }));
+  handle('read-document-text', documentTextArgs, () => ({
+    success: false,
+    error: 'Reading resumes and PDFs works in the desktop app.',
+  }));
+  handle('draft-profile-answers', draftAnswersArgs, () => ({
+    success: false,
+    code: 'unavailable' as const,
+    error: 'AI drafts of your answers are made in the desktop app.',
+  }));
   handle('pick-resume-file', () => ({ canceled: true }));
-  handle('export-account-data', () => ({ success: false, error: 'Export your data from the desktop app (Settings → Data & privacy). It saves a file on your computer.' }));
+  handle('export-account-data', () => ({
+    success: false,
+    error: 'Export your data from the desktop app (Settings → Data & privacy). It saves a file on your computer.',
+  }));
   handle('copy-diagnostics', () => ({ success: false, error: DESKTOP_ONLY_ERROR }));
   handle('get-data-health', () => {
     const h = getLocalDbHealth();
@@ -99,7 +114,12 @@ export async function bootHost(options: BootOptions): Promise<void> {
     }
     return { success: true, health: h, backups: 0, latestBackupAt: null, sizeBytes: size };
   });
-  handle('get-update-policy', () => ({ required: false, currentVersion: options.version, minimumVersion: null, message: null }));
+  handle('get-update-policy', () => ({
+    required: false,
+    currentVersion: options.version,
+    minimumVersion: null,
+    message: null,
+  }));
   handle('whats-new-get', () => null);
   handle('whats-new-dismiss', () => ({ success: true }));
   // Crash reports are not built into the Android app: the choice is kept, nothing is sent.
@@ -128,7 +148,10 @@ function readTelemetry(): boolean {
 
 function writeTelemetry(on: boolean): void {
   try {
-    getDb().run('INSERT INTO local_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [TELEMETRY_KEY, on ? '1' : '0']);
+    getDb().run(
+      'INSERT INTO local_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+      [TELEMETRY_KEY, on ? '1' : '0']
+    );
   } catch {
     /* best effort */
   }

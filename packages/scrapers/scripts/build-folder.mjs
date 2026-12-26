@@ -23,7 +23,9 @@ await build({
   legalComments: 'none',
   logLevel: 'warning',
   // Some dependencies still call require(); give the ESM bundle one.
-  banner: { js: "import { createRequire as __nomadicRequire } from 'module'; const require = __nomadicRequire(import.meta.url);" },
+  banner: {
+    js: "import { createRequire as __nomadicRequire } from 'module'; const require = __nomadicRequire(import.meta.url);",
+  },
 });
 
 cpSync(join(root, 'scripts', 'scraper-folder'), out, { recursive: true });
@@ -45,6 +47,9 @@ try {
 } catch {
   /* not a git checkout */
 }
-writeFileSync(join(out, 'bin', 'VERSION.txt'), `Nomadic scrapers\r\nbuilt ${new Date().toISOString()} from commit ${commit}\r\n`);
+writeFileSync(
+  join(out, 'bin', 'VERSION.txt'),
+  `Nomadic scrapers\r\nbuilt ${new Date().toISOString()} from commit ${commit}\r\n`
+);
 const size = statSync(join(out, 'bin', 'nomadic-scrapers.mjs')).size;
 console.log(`[scraper-folder] ${out} (bundle ${(size / 1024 / 1024).toFixed(1)} MB, commit ${commit})`);

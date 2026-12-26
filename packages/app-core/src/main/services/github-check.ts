@@ -24,7 +24,10 @@ export interface RepoCheckOutcome {
 }
 
 class GithubError extends Error {
-  constructor(message: string, readonly rateLimited = false) {
+  constructor(
+    message: string,
+    readonly rateLimited = false
+  ) {
     super(message);
   }
 }
@@ -35,7 +38,11 @@ export function clearRepoCheckCache(): void {
   cache.clear();
 }
 
-async function getJson(fetchImpl: FetchFn, url: string, accept = 'application/vnd.github+json'): Promise<{ status: number; body: unknown; text: string }> {
+async function getJson(
+  fetchImpl: FetchFn,
+  url: string,
+  accept = 'application/vnd.github+json'
+): Promise<{ status: number; body: unknown; text: string }> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), GITHUB_TIMEOUT_MS);
   try {
@@ -46,7 +53,8 @@ async function getJson(fetchImpl: FetchFn, url: string, accept = 'application/vn
     const remaining = res.headers.get('x-ratelimit-remaining');
     if ((res.status === 403 || res.status === 429) && (remaining === '0' || res.status === 429)) {
       const reset = Number(res.headers.get('x-ratelimit-reset'));
-      const mins = Number.isFinite(reset) && reset > 0 ? Math.max(1, Math.ceil((reset * 1000 - Date.now()) / 60_000)) : null;
+      const mins =
+        Number.isFinite(reset) && reset > 0 ? Math.max(1, Math.ceil((reset * 1000 - Date.now()) / 60_000)) : null;
       throw new GithubError(
         `GitHub allows 60 checks an hour from one network and that limit is used up. Try again${mins ? ` in about ${mins} min` : ' later'}.`,
         true
@@ -62,7 +70,11 @@ async function getJson(fetchImpl: FetchFn, url: string, accept = 'application/vn
     return { status: res.status, body, text };
   } catch (err) {
     if (err instanceof GithubError) throw err;
-    throw new GithubError(ctrl.signal.aborted ? 'GitHub took too long to answer. Try again.' : 'Could not reach GitHub. Check your connection.');
+    throw new GithubError(
+      ctrl.signal.aborted
+        ? 'GitHub took too long to answer. Try again.'
+        : 'Could not reach GitHub. Check your connection.'
+    );
   } finally {
     clearTimeout(timer);
   }
@@ -79,7 +91,8 @@ export async function checkRepo(
   opts: { fetchImpl?: FetchFn; now?: () => number } = {}
 ): Promise<RepoCheckOutcome> {
   const parsed = parseGithubRepo(repoUrl);
-  if (!parsed) return { ok: false, error: 'Enter a public GitHub repository link, like https://github.com/you/project.' };
+  if (!parsed)
+    return { ok: false, error: 'Enter a public GitHub repository link, like https://github.com/you/project.' };
   const now = opts.now ?? Date.now;
   const key = `${parsed.owner}/${parsed.repo}`.toLowerCase() + `|${since ?? ''}|${JSON.stringify(rules)}`;
   const hit = cache.get(key);
@@ -90,7 +103,8 @@ export async function checkRepo(
   try {
     const repo = await getJson(fetchImpl, base);
     if (repo.status === 404) return { ok: false, error: 'That repository was not found. It must exist and be public.' };
-    if (repo.status !== 200 || !repo.body || typeof repo.body !== 'object') return { ok: false, error: `GitHub answered with an error (${repo.status}). Try again later.` };
+    if (repo.status !== 200 || !repo.body || typeof repo.body !== 'object')
+      return { ok: false, error: `GitHub answered with an error (${repo.status}). Try again later.` };
     const r = repo.body as { default_branch?: string; private?: boolean };
     if (r.private) return { ok: false, error: 'That repository is private. Make it public to check it.' };
     const branch = r.default_branch || 'main';
@@ -106,7 +120,10 @@ export async function checkRepo(
     let paths: string[] = [];
     if (rules.paths.length) {
       const t = await getJson(fetchImpl, `${base}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
-      const tree = t.status === 200 && t.body && typeof t.body === 'object' ? (t.body as { tree?: Array<{ path?: string }> }).tree : [];
+      const tree =
+        t.status === 200 && t.body && typeof t.body === 'object'
+          ? (t.body as { tree?: Array<{ path?: string }> }).tree
+          : [];
       paths = (tree ?? []).map((x) => x.path).filter((p): p is string => typeof p === 'string');
     }
 
@@ -117,7 +134,13 @@ export async function checkRepo(
     }
 
     const result = evaluateRepoRules(rules, { paths, readme, commits_since_stage_start: commits });
-    const value: RepoCheckOutcome = { ok: true, passed: result.ok, checks: result.checks, commits, checkedAt: new Date(now()).toISOString() };
+    const value: RepoCheckOutcome = {
+      ok: true,
+      passed: result.ok,
+      checks: result.checks,
+      commits,
+      checkedAt: new Date(now()).toISOString(),
+    };
     cache.set(key, { at: now(), value });
     return value;
   } catch (err) {

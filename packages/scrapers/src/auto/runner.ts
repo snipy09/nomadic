@@ -98,7 +98,17 @@ export function withBoardsFile(state: AutoState, boardsPath: string): AutoState 
     const ms = typeof at === 'string' ? Date.parse(at) : NaN;
     const last = state.discover.lastStartedAt ? Date.parse(state.discover.lastStartedAt) : 0;
     if (Number.isFinite(ms) && ms > last) {
-      return { ...state, discover: { ...state.discover, lastStartedAt: at, lastFinishedAt: at, lastOk: true, lastError: null, failures: 0 } };
+      return {
+        ...state,
+        discover: {
+          ...state.discover,
+          lastStartedAt: at,
+          lastFinishedAt: at,
+          lastOk: true,
+          lastError: null,
+          failures: 0,
+        },
+      };
     }
   } catch {
     /* an unreadable boards file only means discovery is due */
@@ -173,7 +183,17 @@ export function taskArgs(task: TaskId, settings: AutoSettings, paths: FolderPath
         join(paths.state, 'jobs-report.json'),
       ];
     case 'companies':
-      return ['feed', '--sources', 'companies', ...publish, '--region', settings.region, '--max-pages', String(settings.jobs.careersPages), ...summary];
+      return [
+        'feed',
+        '--sources',
+        'companies',
+        ...publish,
+        '--region',
+        settings.region,
+        '--max-pages',
+        String(settings.jobs.careersPages),
+        ...summary,
+      ];
     case 'hackathons':
       return ['feed', '--sources', 'hackathons', ...publish, '--region', settings.region, ...summary];
     case 'news':
@@ -229,12 +249,19 @@ export async function runAuto(options: AutoOptions): Promise<AutoResult> {
           : due;
     if (options.force === 'all' && settings.every.discover > 0 && !tasks.includes('discover')) {
       const next = nextDueAt('discover', settings, state);
-      log(`[auto] ${TASK_LABEL.discover}: skipped, last run ${istTime(new Date(state.discover.lastStartedAt!))}${next ? `; next at ${istTime(next)}` : ''}.`);
+      log(
+        `[auto] ${TASK_LABEL.discover}: skipped, last run ${istTime(new Date(state.discover.lastStartedAt!))}${next ? `; next at ${istTime(next)}` : ''}.`
+      );
     }
     if (!tasks.length) {
-      const next = TASK_IDS.map((id) => ({ id, at: nextDueAt(id, settings, state) })).filter((x) => x.at) as { id: TaskId; at: Date }[];
+      const next = TASK_IDS.map((id) => ({ id, at: nextDueAt(id, settings, state) })).filter((x) => x.at) as {
+        id: TaskId;
+        at: Date;
+      }[];
       next.sort((a, b) => a.at.getTime() - b.at.getTime());
-      log(`[auto] nothing due${next[0] ? `; next: ${TASK_LABEL[next[0].id]} at ${istTime(next[0].at)}` : ' (every scraper is turned off)'}.`);
+      log(
+        `[auto] nothing due${next[0] ? `; next: ${TASK_LABEL[next[0].id]} at ${istTime(next[0].at)}` : ' (every scraper is turned off)'}.`
+      );
     }
     for (const task of tasks) {
       const started = now();
@@ -255,14 +282,25 @@ export async function runAuto(options: AutoOptions): Promise<AutoResult> {
       const ok = code === 0 && !error;
       const seconds = Math.round((finished.getTime() - started.getTime()) / 1000);
       result.ran.push({ task, ok, seconds, error });
-      log(`[auto] ${TASK_LABEL[task]}: ${ok ? 'done' : `FAILED: ${error}`} in ${Math.floor(seconds / 60)}m ${seconds % 60}s`);
+      log(
+        `[auto] ${TASK_LABEL[task]}: ${ok ? 'done' : `FAILED: ${error}`} in ${Math.floor(seconds / 60)}m ${seconds % 60}s`
+      );
       if (!options.dryRun) {
         const prev = state[task];
-        state[task] = { ...prev, lastFinishedAt: finished.toISOString(), lastOk: ok, lastError: error, failures: ok ? 0 : (prev.failures ?? 0) + 1 };
+        state[task] = {
+          ...prev,
+          lastFinishedAt: finished.toISOString(),
+          lastOk: ok,
+          lastError: error,
+          failures: ok ? 0 : (prev.failures ?? 0) + 1,
+        };
         saveState(paths.stateFile, state);
         const history = join(paths.reports, 'history.csv');
         if (!existsSync(history)) writeFileSync(history, 'started_ist,scraper,result,seconds,error\n');
-        appendFileSync(history, `${istTime(started)},${task},${ok ? 'ok' : 'failed'},${seconds},"${(error ?? '').replace(/"/g, "'")}"\n`);
+        appendFileSync(
+          history,
+          `${istTime(started)},${task},${ok ? 'ok' : 'failed'},${seconds},"${(error ?? '').replace(/"/g, "'")}"\n`
+        );
       }
     }
   } finally {
@@ -272,7 +310,15 @@ export async function runAuto(options: AutoOptions): Promise<AutoResult> {
 }
 
 export const istTime = (d: Date) =>
-  d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+  d.toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
 
 /** The table `status` prints: every scraper, its interval, last run and result, and when it runs next. */
 export function formatStatus(home: string, now: Date): string {
@@ -280,7 +326,9 @@ export function formatStatus(home: string, now: Date): string {
   const { settings, warnings } = readSettings(existsSync(paths.settings) ? readFileSync(paths.settings, 'utf8') : null);
   const state = withBoardsFile(loadState(paths.stateFile), paths.boards);
   const lines = ['NOMADIC SCRAPERS - STATUS', `Folder: ${home}`, `Now:    ${istTime(now)} IST`, ''];
-  lines.push(`${'Scraper'.padEnd(26)} ${'Every'.padEnd(8)} ${'Last run (IST)'.padEnd(20)} ${'Result'.padEnd(8)} Next run (IST)`);
+  lines.push(
+    `${'Scraper'.padEnd(26)} ${'Every'.padEnd(8)} ${'Last run (IST)'.padEnd(20)} ${'Result'.padEnd(8)} Next run (IST)`
+  );
   for (const id of TASK_IDS) {
     const t = state[id];
     const next = nextDueAt(id, settings, state);

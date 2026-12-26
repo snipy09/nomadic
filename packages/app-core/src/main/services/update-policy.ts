@@ -9,7 +9,8 @@ import { log } from './app-context.js';
 // blocks anyone.
 
 // Injected at build time (build-main.mjs); defaults to the latest GitHub release asset.
-const POLICY_URL = process.env.UPDATE_POLICY_URL || 'https://github.com/snipy09/nomadic/releases/latest/download/update-policy.json';
+const POLICY_URL =
+  process.env.UPDATE_POLICY_URL || 'https://github.com/snipy09/nomadic/releases/latest/download/update-policy.json';
 
 export interface UpdatePolicy {
   minimumVersion: string;
@@ -40,7 +41,10 @@ export function evaluatePolicy(currentVersion: string, policy: UpdatePolicy | nu
 }
 
 /** Fetches the policy (falls back to the last one seen) and decides whether this version must update. */
-export async function checkUpdatePolicy(currentVersion: string, fetchImpl: typeof fetch = fetch): Promise<UpdatePolicyResult> {
+export async function checkUpdatePolicy(
+  currentVersion: string,
+  fetchImpl: typeof fetch = fetch
+): Promise<UpdatePolicyResult> {
   let policy: UpdatePolicy | null = null;
   try {
     const res = await fetchImpl(POLICY_URL, { signal: AbortSignal.timeout(10_000) });

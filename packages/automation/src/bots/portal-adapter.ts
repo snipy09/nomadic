@@ -56,14 +56,23 @@ async function clickFirstVisible(page: Page, selectors: string[], waitMs = 500):
         await page.waitForTimeout(waitMs);
         return true;
       }
-    } catch { /* try next */ }
+    } catch {
+      /* try next */
+    }
   }
   return false;
 }
 
 async function anyVisible(page: Page, selectors: string[]): Promise<boolean> {
   for (const sel of selectors) {
-    if (await page.locator(sel).first().isVisible({ timeout: 100 }).catch(() => false)) return true;
+    if (
+      await page
+        .locator(sel)
+        .first()
+        .isVisible({ timeout: 100 })
+        .catch(() => false)
+    )
+      return true;
   }
   return false;
 }
@@ -104,7 +113,13 @@ export const internshalaAdapter = fromSpec(adapterSpecById('internshala'));
 export const workdayAdapter = fromSpec(adapterSpecById('workday'));
 export const genericAdapter = fromSpec(adapterSpecById('generic'));
 
-export const PORTAL_ADAPTERS: PortalAdapter[] = [ashbyAdapter, greenhouseAdapter, leverAdapter, internshalaAdapter, workdayAdapter];
+export const PORTAL_ADAPTERS: PortalAdapter[] = [
+  ashbyAdapter,
+  greenhouseAdapter,
+  leverAdapter,
+  internshalaAdapter,
+  workdayAdapter,
+];
 
 export function adapterFor(url: string): PortalAdapter {
   return PORTAL_ADAPTERS.find((a) => a.matches(url)) || genericAdapter;
@@ -115,13 +130,20 @@ export function adapterById(id: PortalId | string): PortalAdapter {
 }
 
 /** navigate (adapter.prepare) -> FormEngine.fill / fillSteps -> optional explicit submit. */
-export async function runPortalAdapter(page: Page, profile: MasterProfile, adapter: PortalAdapter, opts: BotApplyOptions = {}): Promise<{ report: FillReport; submit?: SubmitOutcome; engine: FormEngine }> {
+export async function runPortalAdapter(
+  page: Page,
+  profile: MasterProfile,
+  adapter: PortalAdapter,
+  opts: BotApplyOptions = {}
+): Promise<{ report: FillReport; submit?: SubmitOutcome; engine: FormEngine }> {
   const engine = opts.engine || new FormEngine(opts.engineOptions);
   const listener = opts.onEvent;
   if (listener) engine.on('event', listener);
   try {
     await adapter.prepare(page);
-    const report = adapter.multiStep ? await engine.fillSteps(page, profile, { ctx: opts.ctx }) : await engine.fill(page, profile, opts.ctx);
+    const report = adapter.multiStep
+      ? await engine.fillSteps(page, profile, { ctx: opts.ctx })
+      : await engine.fill(page, profile, opts.ctx);
     let submit: SubmitOutcome | undefined;
     if (opts.submit) submit = await engine.submit(page, report);
     return { report, submit, engine };
@@ -130,7 +152,12 @@ export async function runPortalAdapter(page: Page, profile: MasterProfile, adapt
   }
 }
 
-export async function applyWithAdapter(page: Page, profile: MasterProfile, adapter: PortalAdapter, opts: BotApplyOptions = {}): Promise<SpecializedBotResult> {
+export async function applyWithAdapter(
+  page: Page,
+  profile: MasterProfile,
+  adapter: PortalAdapter,
+  opts: BotApplyOptions = {}
+): Promise<SpecializedBotResult> {
   try {
     const { report, submit } = await runPortalAdapter(page, profile, adapter, opts);
     return {

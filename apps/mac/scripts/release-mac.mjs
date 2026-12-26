@@ -40,7 +40,7 @@ if (arches.includes('universal')) {
 if (process.platform !== 'darwin') {
   console.error(
     'The DMG must be built on macOS (hdiutil, codesign and lipo exist only there).\n' +
-      'No Mac? GitHub → Actions → "Release macOS" → Run workflow builds the same DMGs on a free macOS runner.',
+      'No Mac? GitHub → Actions → "Release macOS" → Run workflow builds the same DMGs on a free macOS runner.'
   );
   process.exit(1);
 }
@@ -51,7 +51,9 @@ const env = {
   // Never pick up a certificate from the keychain: this is an honest ad-hoc build.
   CSC_IDENTITY_AUTO_DISCOVERY: 'false',
   PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1',
-  PATH: [path.join(appDir, 'node_modules/.bin'), path.join(rootDir, 'node_modules/.bin'), process.env.PATH].join(path.delimiter),
+  PATH: [path.join(appDir, 'node_modules/.bin'), path.join(rootDir, 'node_modules/.bin'), process.env.PATH].join(
+    path.delimiter
+  ),
 };
 
 function step(title, cmd, args) {
@@ -83,7 +85,8 @@ if (missing.length) {
 }
 
 let failures = 0;
-for (const dmg of dmgs) failures += (await validateDmg(dmg, { launch: process.argv.includes('--launch') })).failures.length;
+for (const dmg of dmgs)
+  failures += (await validateDmg(dmg, { launch: process.argv.includes('--launch') })).failures.length;
 
 const sums = dmgs
   .map((d) => `${crypto.createHash('sha256').update(fs.readFileSync(d)).digest('hex')}  ${path.basename(d)}`)

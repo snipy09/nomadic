@@ -12,17 +12,30 @@ export class SelectWriter implements FieldWriter {
     const h = await resolveField(page, field);
     if (!h) return fail(field, 'element not found');
     try {
-      const options = await h.evaluate((el: Element) => Array.from((el as HTMLSelectElement).options).map((o) => ({ text: o.text.replace(/\s+/g, ' ').trim(), value: o.value })));
+      const options = await h.evaluate((el: Element) =>
+        Array.from((el as HTMLSelectElement).options).map((o) => ({
+          text: o.text.replace(/\s+/g, ' ').trim(),
+          value: o.value,
+        }))
+      );
       const usable = options.map((o, i) => ({ ...o, i })).filter((o) => o.value !== '');
-      let idx = pickOption(usable.map((o) => o.text), answer);
-      if (idx < 0) idx = pickOption(usable.map((o) => o.value), answer);
+      let idx = pickOption(
+        usable.map((o) => o.text),
+        answer
+      );
+      if (idx < 0)
+        idx = pickOption(
+          usable.map((o) => o.value),
+          answer
+        );
       if (idx < 0) return fail(field, `no option matches "${answer.value}"`);
       const target = usable[idx];
       await h.evaluate((el: Element, value: string) => {
         const sel = el as HTMLSelectElement;
         sel.focus();
         const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
-        if (desc?.set) desc.set.call(sel, value); else sel.value = value;
+        if (desc?.set) desc.set.call(sel, value);
+        else sel.value = value;
         sel.dispatchEvent(new Event('input', { bubbles: true }));
         sel.dispatchEvent(new Event('change', { bubbles: true }));
         sel.blur();
@@ -33,7 +46,9 @@ export class SelectWriter implements FieldWriter {
         await h.selectOption({ value: target.value }, { timeout: 1500, force: true }).catch(() => {});
         actual = await readFieldValue(page, field);
       }
-      return norm(actual) === norm(target.text) ? success(field, actual) : fail(field, 'selection did not stick', actual);
+      return norm(actual) === norm(target.text)
+        ? success(field, actual)
+        : fail(field, 'selection did not stick', actual);
     } finally {
       await h.dispose().catch(() => {});
     }

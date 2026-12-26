@@ -19,7 +19,8 @@ export const UpdateRequiredScreen: React.FC<{ policy: UpdatePolicyResult }> = ({
           <div className="flex flex-col gap-1">
             <h1 className="text-title font-strong text-fg">Update required</h1>
             <p className="text-body text-fg-muted">
-              {policy.message || 'This version of Nomadic has a problem fixed in a newer release. Update to keep using it.'}
+              {policy.message ||
+                'This version of Nomadic has a problem fixed in a newer release. Update to keep using it.'}
             </p>
             <p className="text-caption text-fg-subtle">
               You have {policy.currentVersion}; the minimum is {policy.minimumVersion}.
@@ -29,7 +30,9 @@ export const UpdateRequiredScreen: React.FC<{ policy: UpdatePolicyResult }> = ({
         {canAutoUpdate ? (
           <UpdateStatus updater={updater} />
         ) : (
-          <Button variant="primary" onClick={() => void getApi().openExternalUrl?.(RELEASES_URL)}>Download the latest version</Button>
+          <Button variant="primary" onClick={() => void getApi().openExternalUrl?.(RELEASES_URL)}>
+            Download the latest version
+          </Button>
         )}
       </Card>
     </main>

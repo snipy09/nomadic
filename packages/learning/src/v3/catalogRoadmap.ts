@@ -70,7 +70,11 @@ function covers(t: LearnTopic): string {
   return out;
 }
 
-const LEVEL: Record<Project['level'], RoleProject['level']> = { beginner: 'starter', intermediate: 'intermediate', advanced: 'stretch' };
+const LEVEL: Record<Project['level'], RoleProject['level']> = {
+  beginner: 'starter',
+  intermediate: 'intermediate',
+  advanced: 'stretch',
+};
 
 export function catalogRoleRoadmap(
   req: RoleRoadmapRequest,
@@ -86,7 +90,10 @@ export function catalogRoleRoadmap(
     (m.role_families.length === 0 || m.role_families.includes(family)) &&
     (m.language === null || m.language === language) &&
     (m.aims.length === 0 || m.aims.includes('offcampus') || m.aims.includes('campus'));
-  const ordered = orderModules(index, index.catalog.modules.filter(fits).map((m) => m.id));
+  const ordered = orderModules(
+    index,
+    index.catalog.modules.filter(fits).map((m) => m.id)
+  );
   const tiers = new Set(TIERS[req.level]);
   const moduleIds = new Set<string>();
   const subjects: RoleSubject[] = [];
@@ -99,8 +106,15 @@ export function catalogRoleRoadmap(
         const topicIds = new Set<string>();
         const topics = (index.topicsByModule.get(m.id) ?? [])
           .filter((t) => tiers.has(t.tier))
-          .map((t) => ({ id: uniqueSlug(t.title, topicIds, 'topic'), title: t.title, covers: covers(t), search: `${t.title} ${m.title}`.slice(0, 120) }));
-        return topics.length ? { id: uniqueSlug(m.title, moduleIds, 'module'), title: m.title, summary: m.summary.slice(0, 240), topics } : null;
+          .map((t) => ({
+            id: uniqueSlug(t.title, topicIds, 'topic'),
+            title: t.title,
+            covers: covers(t),
+            search: `${t.title} ${m.title}`.slice(0, 120),
+          }));
+        return topics.length
+          ? { id: uniqueSlug(m.title, moduleIds, 'module'), title: m.title, summary: m.summary.slice(0, 240), topics }
+          : null;
       })
       .filter((m): m is NonNullable<typeof m> => !!m);
     if (!modules.length) continue;
@@ -124,7 +138,10 @@ export function catalogRoleRoadmap(
       deliverable: p.outcome.slice(0, 300),
       level: LEVEL[p.level],
       hours: Math.max(1, Math.round(projectMinutes(p) / 60)),
-      uses: p.prerequisite_modules.map((id) => byCatalog.get(index.modules.get(id)?.title ?? '')).filter((x): x is string => !!x).slice(0, 8),
+      uses: p.prerequisite_modules
+        .map((id) => byCatalog.get(index.modules.get(id)?.title ?? ''))
+        .filter((x): x is string => !!x)
+        .slice(0, 8),
       source: 'curated' as const,
     }));
   const parsed = RoleRoadmapSchema.safeParse({
@@ -154,10 +171,15 @@ export function catalogCapstone(project: Project, projectId: string, now: Date):
       id: uniqueSlug(s.title, stepIds, 'step'),
       title: s.title.slice(0, 140),
       detail: s.detail.slice(0, 400),
-      done_when: (i === st.steps.length - 1 ? st.acceptance[0]?.text ?? st.goal : st.goal).slice(0, 240),
+      done_when: (i === st.steps.length - 1 ? (st.acceptance[0]?.text ?? st.goal) : st.goal).slice(0, 240),
       search: `${s.title} ${project.stacks[0] ?? ''}`.trim().slice(0, 120),
     })),
   }));
-  const parsed = CapstoneSchema.safeParse({ project_id: projectId, created_at: now.toISOString(), source: 'curated', milestones });
+  const parsed = CapstoneSchema.safeParse({
+    project_id: projectId,
+    created_at: now.toISOString(),
+    source: 'curated',
+    milestones,
+  });
   return parsed.success ? parsed.data : null;
 }

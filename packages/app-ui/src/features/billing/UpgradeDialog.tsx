@@ -25,7 +25,14 @@ type Checkout =
   | { state: 'idle' }
   | { state: 'opening'; plan: PlanId }
   | { state: 'waiting'; plan: PlanId; fromPlan: PlanId | null; fromExpiry: string | null }
-  | { state: 'upi'; plan: PlanId; payment: UpiPayment; fromPlan: PlanId | null; fromExpiry: string | null; submitted: boolean }
+  | {
+      state: 'upi';
+      plan: PlanId;
+      payment: UpiPayment;
+      fromPlan: PlanId | null;
+      fromExpiry: string | null;
+      submitted: boolean;
+    }
   | { state: 'manual'; plan: PlanId }
   | { state: 'done'; plan: PlanId };
 
@@ -84,11 +91,19 @@ export function UpgradeDialogInner({ open, onOpenChange, feature, email }: Upgra
       else if ('notConfigured' in res && res.notConfigured) await startUpi(plan);
       else {
         setCheckout({ state: 'idle' });
-        toast({ title: 'Could not open checkout', description: ('error' in res && res.error) || undefined, tone: 'danger' });
+        toast({
+          title: 'Could not open checkout',
+          description: ('error' in res && res.error) || undefined,
+          tone: 'danger',
+        });
       }
     } catch (e) {
       setCheckout({ state: 'idle' });
-      toast({ title: 'Could not open checkout', description: e instanceof Error ? e.message : undefined, tone: 'danger' });
+      toast({
+        title: 'Could not open checkout',
+        description: e instanceof Error ? e.message : undefined,
+        tone: 'danger',
+      });
     }
   };
 
@@ -97,14 +112,28 @@ export function UpgradeDialogInner({ open, onOpenChange, feature, email }: Upgra
     const api = getApi();
     const code = coupon.trim();
     const res = api.upiCreateOrder ? await (code ? api.upiCreateOrder(plan, code) : api.upiCreateOrder(plan)) : null;
-    if (res && !res.success && code && (res.code === 'invalid_coupon' || res.code === 'coupon_used' || res.code === 'coupon_not_eligible')) {
+    if (
+      res &&
+      !res.success &&
+      code &&
+      (res.code === 'invalid_coupon' || res.code === 'coupon_used' || res.code === 'coupon_not_eligible')
+    ) {
       setCheckout({ state: 'idle' });
       setCouponError(res.error);
     } else if (code && (!res || (!res.success && (res.code === 'not_configured' || res.code === 'server_outdated')))) {
       setCheckout({ state: 'idle' });
       setCouponError('Coupons are not available right now. Remove the code to pay the normal price.');
-    } else if (res?.success) setCheckout({ state: 'upi', plan, payment: res.payment, fromPlan: current, fromExpiry: expiry, submitted: res.payment.order.status !== 'awaiting_payment' });
-    else if (!res || res.code === 'not_configured' || res.code === 'server_outdated') setCheckout({ state: 'manual', plan });
+    } else if (res?.success)
+      setCheckout({
+        state: 'upi',
+        plan,
+        payment: res.payment,
+        fromPlan: current,
+        fromExpiry: expiry,
+        submitted: res.payment.order.status !== 'awaiting_payment',
+      });
+    else if (!res || res.code === 'not_configured' || res.code === 'server_outdated')
+      setCheckout({ state: 'manual', plan });
     else {
       setCheckout({ state: 'idle' });
       toast({ title: 'Could not start the payment', description: res.error, tone: 'danger' });
@@ -113,7 +142,9 @@ export function UpgradeDialogInner({ open, onOpenChange, feature, email }: Upgra
 
   const openWhatsApp = (plan: PlanId) => {
     const p = getPlan(plan);
-    const text = encodeURIComponent(`Hi, I want to upgrade to Nomadic ${p.name} (${formatPrice(p.priceInr)}/month). My account email is ${email || '(not signed in)'}.`);
+    const text = encodeURIComponent(
+      `Hi, I want to upgrade to Nomadic ${p.name} (${formatPrice(p.priceInr)}/month). My account email is ${email || '(not signed in)'}.`
+    );
     void getApi().openExternalUrl?.(`https://wa.me/${SUPPORT_WHATSAPP}?text=${text}`);
   };
 
@@ -123,13 +154,19 @@ export function UpgradeDialogInner({ open, onOpenChange, feature, email }: Upgra
         size="xl"
         title={feature ? `Upgrade for ${feature}` : 'Plans'}
         description="Prices in Indian rupees, billed monthly. Your plan changes as soon as the payment is confirmed."
-        footer={<Button variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>}
+        footer={
+          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+            Close
+          </Button>
+        }
       >
         <div className="flex flex-col gap-4">
           {checkout.state === 'waiting' && (
             <Card variant="sunken" padding="sm" role="status" className="text-body text-fg">
               Finish the payment in your browser. This window updates by itself once Razorpay confirms it.
-              <Button variant="ghost" size="sm" className="ml-2" onClick={() => void ent.refresh()}>Check now</Button>
+              <Button variant="ghost" size="sm" className="ml-2" onClick={() => void ent.refresh()}>
+                Check now
+              </Button>
             </Card>
           )}
           {checkout.state === 'done' && (
@@ -146,42 +183,72 @@ export function UpgradeDialogInner({ open, onOpenChange, feature, email }: Upgra
             />
           )}
           {checkout.state === 'manual' && (
-            <Card variant="sunken" padding="sm" role="status" className="flex flex-wrap items-center gap-3 text-body text-fg">
-              <span className="mr-auto">Online checkout is not set up in this build. Message us and we will activate {getPlan(checkout.plan).name} on your account.</span>
-              <Button size="sm" leftIcon={<MessageSquare />} onClick={() => openWhatsApp(checkout.plan)}>Message on WhatsApp</Button>
+            <Card
+              variant="sunken"
+              padding="sm"
+              role="status"
+              className="flex flex-wrap items-center gap-3 text-body text-fg"
+            >
+              <span className="mr-auto">
+                Online checkout is not set up in this build. Message us and we will activate{' '}
+                {getPlan(checkout.plan).name} on your account.
+              </span>
+              <Button size="sm" leftIcon={<MessageSquare />} onClick={() => openWhatsApp(checkout.plan)}>
+                Message on WhatsApp
+              </Button>
             </Card>
           )}
           {ent.status === 'unknown' && (
-            <p className="text-caption text-fg-subtle">Could not load your current plan. You can still upgrade; your plan updates once you are back online.</p>
+            <p className="text-caption text-fg-subtle">
+              Could not load your current plan. You can still upgrade; your plan updates once you are back online.
+            </p>
           )}
 
-          {checkout.state !== 'upi' && checkout.state !== 'done' && (
-            couponOpen ? (
+          {checkout.state !== 'upi' &&
+            checkout.state !== 'done' &&
+            (couponOpen ? (
               <form
                 className="flex flex-wrap items-end gap-3"
                 onSubmit={(e) => e.preventDefault()}
                 aria-label="Coupon code"
               >
-                <Field label="Coupon code" hint="Applied when you choose a plan above." error={couponError} className="min-w-[14rem] max-w-sm flex-1">
+                <Field
+                  label="Coupon code"
+                  hint="Applied when you choose a plan above."
+                  error={couponError}
+                  className="min-w-[14rem] max-w-sm flex-1"
+                >
                   <Input
                     value={coupon}
                     autoComplete="off"
                     autoCapitalize="characters"
                     spellCheck={false}
                     maxLength={40}
-                    onChange={(e) => { setCoupon(e.target.value); setCouponError(null); }}
+                    onChange={(e) => {
+                      setCoupon(e.target.value);
+                      setCouponError(null);
+                    }}
                   />
                 </Field>
-                <Button type="button" variant="ghost" onClick={() => { setCoupon(''); setCouponError(null); setCouponOpen(false); }}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setCoupon('');
+                    setCouponError(null);
+                    setCouponOpen(false);
+                  }}
+                >
                   Remove coupon
                 </Button>
               </form>
             ) : (
               <div>
-                <Button variant="secondary" size="sm" onClick={() => setCouponOpen(true)}>Have a coupon code?</Button>
+                <Button variant="secondary" size="sm" onClick={() => setCouponOpen(true)}>
+                  Have a coupon code?
+                </Button>
               </div>
-            )
-          )}
+            ))}
           <ul className="grid gap-3 md:grid-cols-3" aria-label="Plans">
             {PLANS.map((plan) => {
               const isCurrent = current === plan.id;
@@ -189,7 +256,12 @@ export function UpgradeDialogInner({ open, onOpenChange, feature, email }: Upgra
               const busy = checkout.state === 'opening' && checkout.plan === plan.id;
               return (
                 <li key={plan.id} className="flex">
-                  <Card variant={plan.featured ? 'raised' : 'outline'} selected={isCurrent} padding="md" className="flex w-full flex-col gap-3">
+                  <Card
+                    variant={plan.featured ? 'raised' : 'outline'}
+                    selected={isCurrent}
+                    padding="md"
+                    className="flex w-full flex-col gap-3"
+                  >
                     <div className="flex items-center gap-2">
                       <h3 className="text-heading font-strong text-fg">{plan.name}</h3>
                       {isCurrent && <Badge tone="accent">Current plan</Badge>}
@@ -225,7 +297,8 @@ export function UpgradeDialogInner({ open, onOpenChange, feature, email }: Upgra
             })}
           </ul>
           <p className="text-caption text-fg-subtle">
-            Payments go through Razorpay or straight to our UPI ID. Paying again before your paid period ends adds another month.
+            Payments go through Razorpay or straight to our UPI ID. Paying again before your paid period ends adds
+            another month.
           </p>
         </div>
       </DialogContent>

@@ -37,7 +37,10 @@ describe('ideas and stacks', () => {
       expect(idea.why.length, where).toBeLessThanOrEqual(160);
       expect(idea.entity.fields.length, where).toBeGreaterThanOrEqual(3);
       expect(idea.entity.fields.length, where).toBeLessThanOrEqual(6);
-      expect(idea.entity.fields.some((f) => f.type === 'text'), where).toBe(true);
+      expect(
+        idea.entity.fields.some((f) => f.type === 'text'),
+        where
+      ).toBe(true);
       for (const f of idea.entity.fields) {
         expect(f.name, where).toMatch(/^[a-z][a-zA-Z0-9]*$/);
         if (f.type === 'enum') {
@@ -80,10 +83,12 @@ describe('generated library', () => {
       const p = generatedProject(s.id, { strict: true });
       expect(p, s.id).not.toBeNull();
       const parsed = ProjectSchema.safeParse(p);
-      if (!parsed.success) throw new Error(`${s.id}: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`);
+      if (!parsed.success)
+        throw new Error(`${s.id}: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`);
       expect(projectMinutes(parsed.data), s.id).toBe(s.minutes);
       expect(parsed.data.stages.length, s.id).toBe(s.stages);
-      for (const st of parsed.data.stages) for (const t of st.topic_ids) expect(topicIds.has(t), `${s.id} ${st.id} topic ${t}`).toBe(true);
+      for (const st of parsed.data.stages)
+        for (const t of st.topic_ids) expect(topicIds.has(t), `${s.id} ${st.id} topic ${t}`).toBe(true);
       expect(new Set(parsed.data.stages.map((x) => x.id)).size, s.id).toBe(parsed.data.stages.length);
       built++;
     }

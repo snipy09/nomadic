@@ -52,7 +52,12 @@ export function transportOptions(s: SmtpSettings): Record<string, unknown> {
   };
 }
 
-const addr = (v: unknown) => (typeof v === 'string' ? v : v && typeof v === 'object' && 'address' in v ? String((v as { address: unknown }).address) : String(v));
+const addr = (v: unknown) =>
+  typeof v === 'string'
+    ? v
+    : v && typeof v === 'object' && 'address' in v
+      ? String((v as { address: unknown }).address)
+      : String(v);
 
 export class SmtpSender {
   private readonly transport: MailTransport;

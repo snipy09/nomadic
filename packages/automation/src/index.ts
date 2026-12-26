@@ -1,9 +1,4 @@
-import {
-  AutoApplyEngine,
-  type MasterProfile,
-  type ApplyResult,
-  type ResumeItem,
-} from './auto-apply-engine.ts';
+import { AutoApplyEngine, type MasterProfile, type ApplyResult, type ResumeItem } from './auto-apply-engine.ts';
 import {
   answerCustomQuestion,
   answerCustomQuestionWithGroq,
@@ -28,12 +23,7 @@ import {
   executeNomadicSelect,
   executeNomadicClick,
 } from './ai-vision-inspector.ts';
-import {
-  injectStealthScripts,
-  humanType,
-  humanClick,
-  handleCloudflareTurnstile,
-} from './stealth-evasion.ts';
+import { injectStealthScripts, humanType, humanClick, handleCloudflareTurnstile } from './stealth-evasion.ts';
 import { enableFastRouteInterception } from './fast-route-interceptor.ts';
 import { runFastLocalNavMatcher } from './fast-nav-matcher.ts';
 import { ATS_FIELD_ALIASES } from './alias-dictionary.ts';

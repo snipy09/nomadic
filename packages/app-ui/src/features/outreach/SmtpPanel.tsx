@@ -40,13 +40,24 @@ export function SmtpPanel({ smtp, onChanged }: SmtpPanelProps) {
     setBusy('save');
     setError(null);
     try {
-      const r = await a.outreachSaveSmtp({ host: host.trim(), port: portNum, secure, user: user.trim(), password: password || undefined, fromName: fromName.trim() });
+      const r = await a.outreachSaveSmtp({
+        host: host.trim(),
+        port: portNum,
+        secure,
+        user: user.trim(),
+        password: password || undefined,
+        fromName: fromName.trim(),
+      });
       if (!r.success) {
         setError(r.error || 'Nomadic could not sign in to that account.');
         return;
       }
       setPassword('');
-      toast({ title: 'Email account connected', description: 'Nomadic signed in to it successfully.', tone: 'success' });
+      toast({
+        title: 'Email account connected',
+        description: 'Nomadic signed in to it successfully.',
+        tone: 'success',
+      });
       onChanged();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Nomadic could not sign in to that account.');
@@ -87,18 +98,32 @@ export function SmtpPanel({ smtp, onChanged }: SmtpPanelProps) {
             <Field label="Email address">
               <Input type="email" value={user} onChange={(e) => setUser(e.target.value)} />
             </Field>
-            <Field label="App password" hint={smtp?.configured ? 'Leave empty to keep the saved one.' : 'Stored only on this computer.'}>
-              <Input type="password" value={password} autoComplete="off" onChange={(e) => setPassword(e.target.value)} />
+            <Field
+              label="App password"
+              hint={smtp?.configured ? 'Leave empty to keep the saved one.' : 'Stored only on this computer.'}
+            >
+              <Input
+                type="password"
+                value={password}
+                autoComplete="off"
+                onChange={(e) => setPassword(e.target.value)}
+              />
             </Field>
             <Field label="Name shown to recipients">
               <Input value={fromName} onChange={(e) => setFromName(e.target.value)} placeholder="Optional" />
             </Field>
           </div>
           <Checkbox label="Use SSL (port 465)" checked={secure} onCheckedChange={(c) => setSecure(c === true)} />
-          {error && <p role="alert" className="text-caption text-danger-fg">{error}</p>}
+          {error && (
+            <p role="alert" className="text-caption text-danger-fg">
+              {error}
+            </p>
+          )}
           <div className="flex justify-end gap-2">
             {smtp?.configured && (
-              <Button type="button" variant="ghost" loading={busy === 'clear'} onClick={clear}>Disconnect</Button>
+              <Button type="button" variant="ghost" loading={busy === 'clear'} onClick={clear}>
+                Disconnect
+              </Button>
             )}
             <Button type="submit" disabled={!canSave} loading={busy === 'save'} loadingText="Signing in">
               {smtp?.configured ? 'Save and test' : 'Connect and test'}

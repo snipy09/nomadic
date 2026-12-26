@@ -49,7 +49,10 @@ export function readInPage(spec: { selector: string; read: string; shadow?: stri
   const els = Array.from(root.querySelectorAll(spec.selector)) as HTMLElement[];
   if (!els.length) return { missing: true, value: '' };
   const el = els[0] as any;
-  const clean = (s: string | null | undefined) => String(s || '').replace(/\s+/g, ' ').trim();
+  const clean = (s: string | null | undefined) =>
+    String(s || '')
+      .replace(/\s+/g, ' ')
+      .trim();
   const labelOf = (inp: HTMLInputElement): string => {
     if (inp.id) {
       const l = (root as any).querySelector(`label[for="${CSS.escape(inp.id)}"]`);
@@ -60,7 +63,8 @@ export function readInPage(spec: { selector: string; read: string; shadow?: stri
     return clean(inp.value);
   };
   switch (spec.read) {
-    case 'value': return { value: String(el.value ?? '') };
+    case 'value':
+      return { value: String(el.value ?? '') };
     case 'select': {
       const s = el as HTMLSelectElement;
       if (!s.value) return { value: '' };
@@ -71,9 +75,12 @@ export function readInPage(spec: { selector: string; read: string; shadow?: stri
       const c = (els as HTMLInputElement[]).find((r) => r.checked);
       return c ? { value: labelOf(c), alt: c.value } : { value: '' };
     }
-    case 'checkbox': return { value: String(!!el.checked) };
-    case 'checkboxes': return { value: (els as HTMLInputElement[]).filter((c) => c.checked).map(labelOf) };
-    case 'file': return { value: el.files && el.files.length ? '@file' : '' };
+    case 'checkbox':
+      return { value: String(!!el.checked) };
+    case 'checkboxes':
+      return { value: (els as HTMLInputElement[]).filter((c) => c.checked).map(labelOf) };
+    case 'file':
+      return { value: el.files && el.files.length ? '@file' : '' };
     case 'pressed': {
       const b = el.querySelector('[aria-pressed="true"]');
       return { value: b ? clean(b.textContent) : '' };
@@ -82,16 +89,21 @@ export function readInPage(spec: { selector: string; read: string; shadow?: stri
       const v = el.querySelector('.select__single-value');
       return { value: v ? clean(v.textContent) : '' };
     }
-    case 'wdselect': return { value: clean(el.getAttribute('value')) };
-    case 'text': return { value: clean(el.innerText) };
-    default: return { value: '' };
+    case 'wdselect':
+      return { value: clean(el.getAttribute('value')) };
+    case 'text':
+      return { value: clean(el.innerText) };
+    default:
+      return { value: '' };
   }
 }
 
 export async function readActual(page: Page, entry: KeyEntry): Promise<ActualValue> {
   const frame = frameFor(page, entry);
   if (!frame) return { missing: true, value: '' };
-  return frame.evaluate(readInPage, { selector: entry.selector, read: entry.read, shadow: entry.shadow }).catch(() => ({ missing: true, value: '' }));
+  return frame
+    .evaluate(readInPage, { selector: entry.selector, read: entry.read, shadow: entry.shadow })
+    .catch(() => ({ missing: true, value: '' }));
 }
 
 /** Which answer-key fields correspond to a field reported by the engine's reader. */
@@ -101,24 +113,39 @@ export async function matchFound(page: Page, entry: KeyEntry, refs: EngineFieldR
   const frameIndex = page.frames().indexOf(frame);
   const candidates = refs.filter((r) => r.frameIndex === frameIndex);
   if (!candidates.length) return false;
-  return frame.evaluate(({ key, cands }) => {
-    const resolve = (sel: string, shadow?: string[]): Element[] => {
-      let root: Document | ShadowRoot = document;
-      for (const h of shadow || []) {
-        const host: Element | null = root.querySelector(h);
-        if (!host || !host.shadowRoot) return [];
-        root = host.shadowRoot;
-      }
-      try { return Array.from(root.querySelectorAll(sel)); } catch { return []; }
-    };
-    const keyEls = resolve(key.selector, key.shadow);
-    if (!keyEls.length) return false;
-    for (const c of cands) {
-      const els = [...resolve(c.selector, c.shadowHostPath), ...(c.optionSelectors || []).flatMap((s) => resolve(s, c.shadowHostPath))];
-      for (const e of els) for (const k of keyEls) if (e === k || k.contains(e) || (e.contains(k) && e.tagName !== 'FORM' && e.tagName !== 'BODY')) return true;
-    }
-    return false;
-  }, { key: { selector: entry.selector, shadow: entry.shadow }, cands: candidates }).catch(() => false);
+  return frame
+    .evaluate(
+      ({ key, cands }) => {
+        const resolve = (sel: string, shadow?: string[]): Element[] => {
+          let root: Document | ShadowRoot = document;
+          for (const h of shadow || []) {
+            const host: Element | null = root.querySelector(h);
+            if (!host || !host.shadowRoot) return [];
+            root = host.shadowRoot;
+          }
+          try {
+            return Array.from(root.querySelectorAll(sel));
+          } catch {
+            return [];
+          }
+        };
+        const keyEls = resolve(key.selector, key.shadow);
+        if (!keyEls.length) return false;
+        for (const c of cands) {
+          const els = [
+            ...resolve(c.selector, c.shadowHostPath),
+            ...(c.optionSelectors || []).flatMap((s) => resolve(s, c.shadowHostPath)),
+          ];
+          for (const e of els)
+            for (const k of keyEls)
+              if (e === k || k.contains(e) || (e.contains(k) && e.tagName !== 'FORM' && e.tagName !== 'BODY'))
+                return true;
+        }
+        return false;
+      },
+      { key: { selector: entry.selector, shadow: entry.shadow }, cands: candidates }
+    )
+    .catch(() => false);
 }
 
 // ── Scoring ─────────────────────────────────────────────────────────────
@@ -128,14 +155,24 @@ const isEmptyActual = (a: string | string[]) => (Array.isArray(a) ? a.length ===
 export function normalize(s: string, expected?: string): string {
   let v = String(s).toLowerCase().replace(/\s+/g, ' ').trim().replace(/[.]$/, '');
   const e = String(expected ?? s).trim();
-  if (/^(https?:\/\/|www\.)/i.test(e)) v = v.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '');
+  if (/^(https?:\/\/|www\.)/i.test(e))
+    v = v
+      .replace(/^https?:\/\//, '')
+      .replace(/^www\./, '')
+      .replace(/\/+$/, '');
   else if (/^\+?[\d\s().-]{7,}$/.test(e) || /^\$[\d,.]+$/.test(e)) v = v.replace(/[^\d]/g, '');
   v = v.replace(/[‘’]/g, "'");
   return v;
 }
 
 export function scoreField(label: string, entry: KeyEntry, actual: ActualValue): FieldScore {
-  const base = { label, category: entry.category, required: !!entry.required, expected: entry.expected, actual: actual.value };
+  const base = {
+    label,
+    category: entry.category,
+    required: !!entry.required,
+    expected: entry.expected,
+    actual: actual.value,
+  };
   if (actual.missing) return { ...base, verdict: 'missing' };
   const a = actual.value;
   const exp = entry.expected;

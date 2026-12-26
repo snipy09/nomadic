@@ -13,7 +13,7 @@ describe('Nomadic Assistant on Steroids Parser Suite', () => {
   it('parses structured action directives from assistant responses', () => {
     const rawAiOutput = JSON.stringify({
       reply: 'Navigating to your Job Board and filtering for full-time positions.',
-      action: { type: 'NAVIGATE', target: 'feed' }
+      action: { type: 'NAVIGATE', target: 'feed' },
     });
     const parsed = parseAssistantResponse(rawAiOutput);
     expect(parsed.reply).toContain('Navigating');

@@ -33,7 +33,12 @@ export function usePractice(): PracticeData {
   const [nonce, setNonce] = useState(0);
   const mounted = useRef(true);
 
-  useEffect(() => () => { mounted.current = false; }, []);
+  useEffect(
+    () => () => {
+      mounted.current = false;
+    },
+    []
+  );
 
   useEffect(() => {
     let live = true;
@@ -44,7 +49,8 @@ export function usePractice(): PracticeData {
       try {
         const [cat, st] = await Promise.all([api.practiceGetCatalog(), api.practiceGetState().catch(() => null)]);
         if (!live) return;
-        if (!cat || cat.success !== true) throw new Error(cat?.success === false ? cat.error : 'The practice question sets did not load.');
+        if (!cat || cat.success !== true)
+          throw new Error(cat?.success === false ? cat.error : 'The practice question sets did not load.');
         setCatalog(cat.catalog);
         if (st && st.success) {
           setAttempts(st.state.attempts);
@@ -60,7 +66,9 @@ export function usePractice(): PracticeData {
         if (live) setLoading(false);
       }
     })();
-    return () => { live = false; };
+    return () => {
+      live = false;
+    };
   }, [nonce]);
 
   const retry = useCallback(() => setNonce((n) => n + 1), []);

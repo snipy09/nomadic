@@ -16,7 +16,9 @@ export function WeakTopicsCard({ attempts, signedIn, onPractice }: WeakTopicsCar
     <Card padding="md" className="flex flex-col gap-3" aria-labelledby="weak-topics-title">
       <div className="flex items-center gap-2">
         <TrendingDown className="size-4 text-fg-muted" aria-hidden="true" />
-        <h2 id="weak-topics-title" className="text-body font-strong text-fg">Weak topics</h2>
+        <h2 id="weak-topics-title" className="text-body font-strong text-fg">
+          Weak topics
+        </h2>
       </div>
       {weak.length === 0 ? (
         <p className="text-caption text-fg-muted">
@@ -31,8 +33,17 @@ export function WeakTopicsCard({ attempts, signedIn, onPractice }: WeakTopicsCar
           {weak.map((w) => (
             <li key={w.topic} className="flex items-center gap-3">
               <span className="min-w-0 flex-1 truncate text-body text-fg">{w.topic}</span>
-              <span className="text-caption tabular-nums text-fg-subtle">{Math.round(w.score * 100)}% over {w.attempts}</span>
-              <Button size="sm" variant="secondary" aria-label={`Practise ${w.topic}`} onClick={() => onPractice(w.topic)}>Practise</Button>
+              <span className="text-caption tabular-nums text-fg-subtle">
+                {Math.round(w.score * 100)}% over {w.attempts}
+              </span>
+              <Button
+                size="sm"
+                variant="secondary"
+                aria-label={`Practise ${w.topic}`}
+                onClick={() => onPractice(w.topic)}
+              >
+                Practise
+              </Button>
             </li>
           ))}
         </ul>

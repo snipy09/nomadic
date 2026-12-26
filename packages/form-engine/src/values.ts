@@ -9,7 +9,12 @@ import { norm } from './dom.js';
 export function valuesMatch(actual: string, expected: string, inputType?: string): boolean {
   if (norm(actual) === norm(expected)) return true;
   const digits = (s: string) => s.replace(/\D/g, '');
-  if ((inputType === 'tel' || /^\+?[\d\s().-]{7,}$/.test(expected)) && digits(actual) === digits(expected) && digits(expected).length >= 7) return true;
+  if (
+    (inputType === 'tel' || /^\+?[\d\s().-]{7,}$/.test(expected)) &&
+    digits(actual) === digits(expected) &&
+    digits(expected).length >= 7
+  )
+    return true;
   if (inputType === 'number' && parseFloat(actual) === parseFloat(expected)) return true;
   return false;
 }
@@ -49,8 +54,13 @@ export function sameValue(field: FormField, actual: string, expected: string): b
     const e = new Set(expected.split('|').filter(Boolean).map(norm));
     return a.size === e.size && [...e].every((x) => a.has(x));
   }
-  if (['select', 'radio', 'combobox'].includes(field.kind)) return actual !== '' && (norm(actual) === norm(expected) || norm(actual).includes(norm(expected)) || norm(expected).includes(norm(actual)));
+  if (['select', 'radio', 'combobox'].includes(field.kind))
+    return (
+      actual !== '' &&
+      (norm(actual) === norm(expected) ||
+        norm(actual).includes(norm(expected)) ||
+        norm(expected).includes(norm(actual)))
+    );
   if (field.kind === 'richtext') return norm(actual).includes(norm(expected).slice(0, 40));
   return valuesMatch(actual, expected, field.inputType);
 }
-

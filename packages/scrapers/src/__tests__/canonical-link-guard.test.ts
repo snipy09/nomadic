@@ -21,7 +21,9 @@ describe('Canonical Link Guard (Stage 1 Strict Validator)', () => {
   });
 
   it('accepts valid Internshala direct detail URLs', () => {
-    const res = validateCanonicalJobUrl('https://internshala.com/internship/detail/fullstack-developer-internship-in-bangalore-17254890');
+    const res = validateCanonicalJobUrl(
+      'https://internshala.com/internship/detail/fullstack-developer-internship-in-bangalore-17254890'
+    );
     expect(res.isValid).toBe(true);
     expect(res.platform).toBe('internshala');
   });

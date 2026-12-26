@@ -30,7 +30,10 @@ function allTags(block: string, name: string): string[] {
 }
 
 const text = (s: string | null, max: number) =>
-  htmlToText(decodeEntities(s ?? '').replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16))), max)
+  htmlToText(
+    decodeEntities(s ?? '').replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16))),
+    max
+  )
     .replace(/\s+/g, ' ')
     .trim();
 
@@ -61,7 +64,10 @@ export function parseFeed(xml: string): FeedEntry[] {
       link,
       publishedAt: date(tag(block, ['pubDate', 'published', 'updated', 'dc:date'])),
       summary: text(tag(block, ['description', 'summary', 'content:encoded', 'content']), 600),
-      categories: allTags(block, 'category').map((c) => text(c, 60)).filter(Boolean).slice(0, 10),
+      categories: allTags(block, 'category')
+        .map((c) => text(c, 60))
+        .filter(Boolean)
+        .slice(0, 10),
     });
   }
   return out;

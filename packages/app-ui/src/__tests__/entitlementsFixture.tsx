@@ -10,7 +10,14 @@ export function entitlements(over: Partial<Entitlements> = {}): Entitlements {
     storedTier: 'pro',
     accountStatus: 'active',
     expiresAt: '2026-11-02T10:00:00.000Z',
-    limits: { appliesPerDay: 10, feedJobs: null, learnTracks: null, practicePerDay: null, autonomousApply: false, resumes: 5 },
+    limits: {
+      appliesPerDay: 10,
+      feedJobs: null,
+      learnTracks: null,
+      practicePerDay: null,
+      autonomousApply: false,
+      resumes: 5,
+    },
     usage: { appliesToday: 2, learnTracksActive: 1 },
     appliesRemaining: 8,
     resetsAt: '2026-10-03T18:30:00.000Z',
@@ -21,7 +28,9 @@ export function entitlements(over: Partial<Entitlements> = {}): Entitlements {
 
 export const freeEntitlements = (over: Partial<Entitlements> = {}) =>
   entitlements({
-    plan: 'free', storedTier: 'trial', expiresAt: null,
+    plan: 'free',
+    storedTier: 'trial',
+    expiresAt: null,
     limits: { appliesPerDay: 3, feedJobs: 10, learnTracks: 1, practicePerDay: 10, autonomousApply: false, resumes: 1 },
     usage: { appliesToday: 0, learnTracksActive: 0 },
     appliesRemaining: 3,

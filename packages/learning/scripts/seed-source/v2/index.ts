@@ -20,7 +20,14 @@ import linkStatus from './link-status.json';
 export { V2_SKILL_DEFS };
 
 export function allModuleDefs(): ModuleDef[] {
-  return [...LANGUAGE_MODULES, ...DSA_MODULES, ...CORE_MODULES, ...APTITUDE_MODULES, ...INTERVIEW_MODULES, ...buildDevModules()];
+  return [
+    ...LANGUAGE_MODULES,
+    ...DSA_MODULES,
+    ...CORE_MODULES,
+    ...APTITUDE_MODULES,
+    ...INTERVIEW_MODULES,
+    ...buildDevModules(),
+  ];
 }
 
 /** Every curated problem slug (must, good and stretch), in catalogue order. */
@@ -33,9 +40,16 @@ export function curatedSlugs(defs: ModuleDef[] = allModuleDefs()): string[] {
   return out;
 }
 
-const refs = (s?: string) => (s ?? '').split(/\s+/).filter(Boolean).map((x) => `lc:${x}`);
+const refs = (s?: string) =>
+  (s ?? '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((x) => `lc:${x}`);
 
-type LinkStatus = Record<string, { status: LearningResource['status']; http_status: number | null; last_checked: string }>;
+type LinkStatus = Record<
+  string,
+  { status: LearningResource['status']; http_status: number | null; last_checked: string }
+>;
 
 /** v2 resources with any link-check results applied. */
 export function v2Resources() {

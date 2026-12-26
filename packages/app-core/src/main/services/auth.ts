@@ -17,7 +17,7 @@ export function claimLocalData(userId: string, email?: string): void {
   try {
     if (claimLocalDataFor(getDb(), userId, email)) {
       persistDb();
-      log('[Auth] A different account signed in: cleared the previous account\'s data on this computer.');
+      log("[Auth] A different account signed in: cleared the previous account's data on this computer.");
     }
   } catch (err: unknown) {
     log(`[Auth] Could not check the local data owner: ${err instanceof Error ? err.message : String(err)}`);
@@ -36,15 +36,14 @@ export type CanonicalTier = 'free' | 'lite' | 'pro' | 'max';
 
 // sha256("email:password") — identical to the server-side jobmaxxer_hash_login().
 export function hashLogin(email: string, password: string): string {
-  return crypto
-    .createHash('sha256')
-    .update(`${email.trim().toLowerCase()}:${password}`)
-    .digest('hex');
+  return crypto.createHash('sha256').update(`${email.trim().toLowerCase()}:${password}`).digest('hex');
 }
 
 // Normalize and preserve all Nomadic subscription tiers
 export function normalizeTier(t: unknown): CanonicalTier {
-  const s = String(t ?? 'free').toLowerCase().trim();
+  const s = String(t ?? 'free')
+    .toLowerCase()
+    .trim();
   if (s === 'lite' || s === 'learner_pro' || s === 'learner') return 'lite';
   if (s === 'pro' || s === 'seeker_pro' || s === 'seeker') return 'pro';
   if (s === 'max' || s === 'seeker_max' || s === 'lifetime' || s === 'enterprise' || s === 'turbo') return 'max';
@@ -69,7 +68,11 @@ export async function getVerifiedServerUserTier(email?: string): Promise<string>
         const serverTier = BETA_ALL_MAX_PLAN ? 'max' : normalizeTier(data.subscription_tier || 'free');
         try {
           const db = getDb();
-          db.run('UPDATE user_cache SET tier = ?, status = ? WHERE email = ?', [serverTier, data.status || 'active', normEmail]);
+          db.run('UPDATE user_cache SET tier = ?, status = ? WHERE email = ?', [
+            serverTier,
+            data.status || 'active',
+            normEmail,
+          ]);
           persistDb();
         } catch {}
         return serverTier;
@@ -100,9 +103,18 @@ export function cacheValidatedUser(u: ValidatedUser, passwordHash: string): void
           status, apps_count, created_at, expires_at, last_login, cached_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`,
       [
-        u.email.toLowerCase(), u.id, passwordHash, u.fullName, u.role, u.tier,
-        u.licenseKey, u.status, u.appsCount, u.createdAt,
-        u.expiresAt ?? null, u.lastLogin ?? null,
+        u.email.toLowerCase(),
+        u.id,
+        passwordHash,
+        u.fullName,
+        u.role,
+        u.tier,
+        u.licenseKey,
+        u.status,
+        u.appsCount,
+        u.createdAt,
+        u.expiresAt ?? null,
+        u.lastLogin ?? null,
       ]
     );
     persistDb();
@@ -111,10 +123,7 @@ export function cacheValidatedUser(u: ValidatedUser, passwordHash: string): void
   }
 }
 
-export function tryOfflineLogin(
-  email: string,
-  passwordHash: string
-): ValidatedUser | { error: string } | null {
+export function tryOfflineLogin(email: string, passwordHash: string): ValidatedUser | { error: string } | null {
   try {
     const db = getDb();
     const res = db.exec('SELECT * FROM user_cache WHERE email = ?', [email.toLowerCase()]);
@@ -190,8 +199,11 @@ export function identifyDevice(): { deviceFingerprint: string; deviceName: strin
  * Role, tier and status come only from the server row, never from the client.
  */
 export function userFromServerRow(row: Record<string, any>): ValidatedUser {
-  const tier: ValidatedUser['tier'] =
-    BETA_ALL_MAX_PLAN ? 'max' : ['trial', 'pro', 'max', 'lifetime'].includes(row.tier) ? row.tier : 'pro';
+  const tier: ValidatedUser['tier'] = BETA_ALL_MAX_PLAN
+    ? 'max'
+    : ['trial', 'pro', 'max', 'lifetime'].includes(row.tier)
+      ? row.tier
+      : 'pro';
   return {
     id: String(row.id),
     email: String(row.email),
@@ -290,7 +302,9 @@ export async function startServerSession(
 /** Business logic behind the `auth-login` channel. */
 export async function loginWithCredentials(credentials: AuthCredentials): Promise<AuthResult> {
   try {
-    const email = String(credentials['email'] ?? credentials['username'] ?? '').trim().toLowerCase();
+    const email = String(credentials['email'] ?? credentials['username'] ?? '')
+      .trim()
+      .toLowerCase();
     const password = String(credentials['password'] ?? credentials['licenseKey'] ?? '').trim();
     const forceTakeover = Boolean(credentials['forceTakeover']);
 
@@ -350,7 +364,7 @@ export async function loginWithCredentials(credentials: AuthCredentials): Promis
           sessionToken: offlineSessionToken,
           deviceFingerprint,
           deviceName,
-        }
+        },
       };
     }
 
@@ -370,7 +384,9 @@ export async function loginWithCredentials(credentials: AuthCredentials): Promis
 /** Business logic behind the `auth-signup` channel. */
 export async function signupLocalAccount(credentials: AuthCredentials): Promise<AuthResult> {
   try {
-    const email = String(credentials['email'] ?? '').trim().toLowerCase();
+    const email = String(credentials['email'] ?? '')
+      .trim()
+      .toLowerCase();
     const password = String(credentials['password'] ?? '').trim();
     const fullName = String(credentials['fullName'] ?? '').trim() || email.split('@')[0];
 
@@ -386,7 +402,10 @@ export async function signupLocalAccount(credentials: AuthCredentials): Promise<
 
     const supabase = getAnonSupabase();
     if (!supabase) {
-      return { success: false, error: 'Sign-up needs the licensing server, which is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY.' };
+      return {
+        success: false,
+        error: 'Sign-up needs the licensing server, which is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY.',
+      };
     }
 
     const { deviceFingerprint, deviceName } = identifyDevice();
@@ -404,7 +423,10 @@ export async function signupLocalAccount(credentials: AuthCredentials): Promise<
     } catch (rpcErr: unknown) {
       const msg = rpcErr instanceof Error ? rpcErr.message : String(rpcErr);
       log(`[Auth] Sign-up could not reach server: ${msg}`);
-      return { success: false, error: 'Could not reach the server to create your account. Check your connection and try again.' };
+      return {
+        success: false,
+        error: 'Could not reach the server to create your account. Check your connection and try again.',
+      };
     }
     if (!row) return { success: false, error: 'Sign-up failed. Please try again.' };
     if (!row['ok']) return { success: false, error: String(row['reason'] || 'Sign-up failed.') };
@@ -429,7 +451,14 @@ export async function signupLocalAccount(credentials: AuthCredentials): Promise<
     const sessionToken = crypto.randomUUID();
     const loginTicket = await obtainLoginTicket(supabase, email, password, appUser.id);
     const devReg = await registerDeviceSession(
-      supabase, appUser.id, sessionToken, deviceFingerprint, deviceName, clientIp, false, loginTicket
+      supabase,
+      appUser.id,
+      sessionToken,
+      deviceFingerprint,
+      deviceName,
+      clientIp,
+      false,
+      loginTicket
     );
     if (!devReg.ok && !devReg.conflict) {
       log(`[Auth] Device registration after sign-up failed: ${devReg.reason ?? 'unknown'}`);

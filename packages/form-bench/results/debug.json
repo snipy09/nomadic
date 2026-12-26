@@ -50,9 +50,7 @@
       "wallsReported": [],
       "needsUser": null,
       "llmCalls": null,
-      "notes": [
-        "legacy interactions reported: 14"
-      ],
+      "notes": ["legacy interactions reported: 14"],
       "details": [
         {
           "label": "Name",

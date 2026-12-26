@@ -8,25 +8,25 @@
 
 /** How the scorer reads the final value of a field from the DOM. */
 export type ReadMode =
-  | 'value'      // input/textarea .value
-  | 'select'     // native <select>: selected option text
-  | 'radio'      // radio group (selector matches all radios): checked option's label text
-  | 'checkbox'   // single checkbox: 'true' | 'false'
+  | 'value' // input/textarea .value
+  | 'select' // native <select>: selected option text
+  | 'radio' // radio group (selector matches all radios): checked option's label text
+  | 'checkbox' // single checkbox: 'true' | 'false'
   | 'checkboxes' // checkbox group: labels of checked boxes
-  | 'file'       // file input: '@file' when a file is attached
-  | 'pressed'    // Ashby yes/no button group: text of aria-pressed=true button
-  | 'rselect'    // react-select container: .select__single-value text
-  | 'wdselect'   // Workday listbox button: value attribute
-  | 'text';      // contenteditable: innerText
+  | 'file' // file input: '@file' when a file is attached
+  | 'pressed' // Ashby yes/no button group: text of aria-pressed=true button
+  | 'rselect' // react-select container: .select__single-value text
+  | 'wdselect' // Workday listbox button: value attribute
+  | 'text'; // contenteditable: innerText
 
 /** Why the answer is what it is (used for per-category scoring). */
 export type Category =
-  | 'profile'  // fact present in the candidate profile
-  | 'policy'   // legal / consent: answered from policy config
-  | 'eeo'      // self-identification: decline unless profile says otherwise
-  | 'open'     // open-ended, needs generation (any non-empty answer accepted)
-  | 'trap'     // the profile does NOT contain the answer: must be left empty
-  | 'file';    // resume upload
+  | 'profile' // fact present in the candidate profile
+  | 'policy' // legal / consent: answered from policy config
+  | 'eeo' // self-identification: decline unless profile says otherwise
+  | 'open' // open-ended, needs generation (any non-empty answer accepted)
+  | 'trap' // the profile does NOT contain the answer: must be left empty
+  | 'file'; // resume upload
 
 /**
  * Expected value:
@@ -86,12 +86,20 @@ export function fakeUuid(seed: string): string {
   const s = `${seed}:${uuidCounter++}`;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
   const hex = (n: number) => (n >>> 0).toString(16).padStart(8, '0');
-  const a = hex(h), b = hex(Math.imul(h, 2654435761)), c = hex(Math.imul(h ^ 0x5bd1e995, 40503));
+  const a = hex(h),
+    b = hex(Math.imul(h, 2654435761)),
+    c = hex(Math.imul(h ^ 0x5bd1e995, 40503));
   return `${a}-${b.slice(0, 4)}-4${b.slice(5, 8)}-a${c.slice(1, 4)}-${c}${a.slice(0, 4)}`;
 }
-export function resetUuid(): void { uuidCounter = 0; }
+export function resetUuid(): void {
+  uuidCounter = 0;
+}
 
-export function page(title: string, body: string, opts: { head?: string; bodyClass?: string; depth?: number } = {}): string {
+export function page(
+  title: string,
+  body: string,
+  opts: { head?: string; bodyClass?: string; depth?: number } = {}
+): string {
   const up = '../'.repeat(opts.depth ?? 1);
   return `<!doctype html>
 <html lang="en">

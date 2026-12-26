@@ -1,5 +1,17 @@
-import { learningPullEvents, learningPullState, learningRecordEvents, learningSaveState } from '@job-automator/supabase';
-import { LearningEventSchema, ProblemNoteSchema, RoadmapSchema, RoleRoadmapSchema, ScheduleSchema, UserProjectSchema } from '@job-automator/learning';
+import {
+  learningPullEvents,
+  learningPullState,
+  learningRecordEvents,
+  learningSaveState,
+} from '@job-automator/supabase';
+import {
+  LearningEventSchema,
+  ProblemNoteSchema,
+  RoadmapSchema,
+  RoleRoadmapSchema,
+  ScheduleSchema,
+  UserProjectSchema,
+} from '@job-automator/learning';
 import type { LearningEventInput, LearningEventRecord, LearningState, LearningSyncResult } from '../../shared/ipc.js';
 import { getDb, persistDb } from '../db.js';
 import { errorMessage, log } from './app-context.js';
@@ -98,10 +110,16 @@ let queued: Promise<LearningSyncResult> | null = null;
  */
 export function syncLearning(): Promise<LearningSyncResult> {
   if (!inFlight) {
-    inFlight = runSync().finally(() => { inFlight = null; });
+    inFlight = runSync().finally(() => {
+      inFlight = null;
+    });
     return inFlight;
   }
-  if (!queued) queued = inFlight.then(() => { queued = null; return syncLearning(); });
+  if (!queued)
+    queued = inFlight.then(() => {
+      queued = null;
+      return syncLearning();
+    });
   return queued;
 }
 
@@ -143,15 +161,23 @@ async function runSync(): Promise<LearningSyncResult> {
       const batch = unsyncedEvents(db, userId, 500);
       if (!batch.length) break;
       const res = await learningRecordEvents(
-        supabase, userId, sessionToken, deviceFingerprint,
+        supabase,
+        userId,
+        sessionToken,
+        deviceFingerprint,
         batch.map(({ user_id: _u, ...e }) => e)
       );
       if (!res.ok) throw new Error(res.error || 'Push failed');
-      markEventsSynced(db, batch.map((e) => e.id), now());
+      markEventsSynced(
+        db,
+        batch.map((e) => e.id),
+        now()
+      );
       result.pushed += res.accepted;
       result.rejected += res.rejected;
     }
-    if (result.rejected) log(`[Learn] ${result.rejected} practice attempts were over the daily limit and stay on this device only.`);
+    if (result.rejected)
+      log(`[Learn] ${result.rejected} practice attempts were over the daily limit and stay on this device only.`);
 
     // 3. Pull events received since the last pull.
     let since = getPulledUntil(db, userId) ?? '1970-01-01T00:00:00Z';
@@ -179,6 +205,9 @@ async function runSync(): Promise<LearningSyncResult> {
   } catch (err) {
     persistDb();
     log(`[Learn] Sync failed: ${errorMessage(err)}`);
-    return { ...result, error: 'Could not reach the server. Your progress is saved on this device and will sync later.' };
+    return {
+      ...result,
+      error: 'Could not reach the server. Your progress is saved on this device and will sync later.',
+    };
   }
 }

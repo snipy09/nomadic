@@ -60,7 +60,7 @@ export function jsonLd(id: PageId): object | null {
           '@id': `${SITE}/#software`,
           name: 'Nomadic',
           applicationCategory: 'BusinessApplication',
-          operatingSystem: 'Windows, macOS, Android',
+          operatingSystem: 'Windows, macOS, Android, Linux',
           description: PAGES.home.description,
           url: `${SITE}/`,
           image: OG_IMAGE,

@@ -8,7 +8,11 @@ import { parseFeed } from '../news/rss.js';
 import { MemoryNewsStore } from '../news/store.js';
 
 const NOW = new Date('2026-10-07T06:00:00Z');
-const feed = { id: 'et-jobs', name: 'Economic Times', url: 'https://economictimes.indiatimes.com/jobs/rssfeeds/107115.cms' };
+const feed = {
+  id: 'et-jobs',
+  name: 'Economic Times',
+  url: 'https://economictimes.indiatimes.com/jobs/rssfeeds/107115.cms',
+};
 
 const RSS = `<?xml version="1.0"?><rss version="2.0"><channel><title>Jobs</title>
 <item><title><![CDATA[Google to hire 1,200 freshers from September to December for SDE and data roles]]></title>
@@ -35,7 +39,10 @@ describe('feed parsing', () => {
       publishedAt: '2026-10-05T03:30:00.000Z',
       summary: 'The roles are in Bengaluru and Hyderabad.',
     });
-    expect(parseFeed(ATOM)[0]).toMatchObject({ title: 'Razorpay lays off 70 employees', link: 'https://example.in/a?x=1&y=2' });
+    expect(parseFeed(ATOM)[0]).toMatchObject({
+      title: 'Razorpay lays off 70 employees',
+      link: 'https://example.in/a?x=1&y=2',
+    });
     expect(parseFeed('<html>not a feed</html>')).toEqual([]);
   });
 });
@@ -53,10 +60,15 @@ describe('reading facts', () => {
   it('drops public-sector recruitment, executive moves and deals that only mention staff', () => {
     expect(classifyArticle('Punjab, Haryana police recruitment 2026: 1,700 constable posts', '')).toBeNull();
     expect(classifyArticle('FSSAI recruitment 2026: apply for 200 posts', '')).toBeNull();
-    expect(classifyArticle('OpenAI poaches SpaceX sales lead to run enterprise push', 'OpenAI hires a senior executive.')).toBeNull();
+    expect(
+      classifyArticle('OpenAI poaches SpaceX sales lead to run enterprise push', 'OpenAI hires a senior executive.')
+    ).toBeNull();
     expect(classifyArticle('OpenAI hires former SpaceX executive as sales chief', '')).toBeNull();
     expect(
-      classifyArticle('Accenture to sell its China business to local buyer', 'The buyer will hire all 3,000 employees of the unit.')
+      classifyArticle(
+        'Accenture to sell its China business to local buyer',
+        'The buyer will hire all 3,000 employees of the unit.'
+      )
     ).toBeNull();
     expect(classifyArticle('Infosys hires 2,000 engineers for its Pune centre', '')).toBe('hiring');
     expect(classifyArticle('Acme opens Pune office', 'The company plans to hire 500 engineers there.')).toBe('hiring');
@@ -75,9 +87,13 @@ describe('reading facts', () => {
     expect(matchCompany('IT firms to hire 2 lakh freshers', '')).toBeNull();
     expect(matchCompany('Festive hiring to rise 20% this year', '')).toBeNull();
     expect(matchCompany('Gig hiring jumps in metros', '')).toBeNull();
-    expect(matchCompany('IIT bars firm from campus placements for revoking offers', 'Oracle and others recruited there.')).toBeNull();
+    expect(
+      matchCompany('IIT bars firm from campus placements for revoking offers', 'Oracle and others recruited there.')
+    ).toBeNull();
     expect(matchCompany('Placement season opens', 'Google, Microsoft and Oracle are among recruiters.')).toBeNull();
-    expect(matchCompany('Tech giant to hire 500 in Hyderabad', 'Oracle will add the roles at its campus.')?.slug).toBe('oracle');
+    expect(matchCompany('Tech giant to hire 500 in Hyderabad', 'Oracle will add the roles at its campus.')?.slug).toBe(
+      'oracle'
+    );
   });
 
   it('reads headcount as written and skips batch years and money', () => {
@@ -89,17 +105,41 @@ describe('reading facts', () => {
   });
 
   it('reads roles named in the text', () => {
-    expect(roles('to hire 1,200 freshers for SDE and data scientist roles')).toEqual(['Freshers', 'Software engineers', 'Data scientists']);
+    expect(roles('to hire 1,200 freshers for SDE and data scientist roles')).toEqual([
+      'Freshers',
+      'Software engineers',
+      'Data scientists',
+    ]);
     expect(roles('plans to hire engineers')).toEqual(['Engineers']);
   });
 
   it('reads hiring periods and dates only when the text pins them', () => {
-    expect(period('from September to December', NOW)).toEqual({ text: 'from September to December', startsOn: '2026-09-01', endsOn: '2026-12-31' });
-    expect(period('Sept–Dec 2026', NOW)).toEqual({ text: 'Sept–Dec 2026', startsOn: '2026-09-01', endsOn: '2026-12-31' });
-    expect(period('between November and February', NOW)).toEqual({ text: 'between November and February', startsOn: '2026-11-01', endsOn: '2027-02-28' });
+    expect(period('from September to December', NOW)).toEqual({
+      text: 'from September to December',
+      startsOn: '2026-09-01',
+      endsOn: '2026-12-31',
+    });
+    expect(period('Sept–Dec 2026', NOW)).toEqual({
+      text: 'Sept–Dec 2026',
+      startsOn: '2026-09-01',
+      endsOn: '2026-12-31',
+    });
+    expect(period('between November and February', NOW)).toEqual({
+      text: 'between November and February',
+      startsOn: '2026-11-01',
+      endsOn: '2027-02-28',
+    });
     expect(period('January to March', NOW)?.startsOn).toBe('2027-01-01');
-    expect(period('campus hiring of 40,000 in FY27', NOW)).toEqual({ text: 'FY27', startsOn: '2026-04-01', endsOn: '2027-03-31' });
-    expect(period('hire 5,000 by March 2027', NOW)).toEqual({ text: 'by March 2027', startsOn: null, endsOn: '2027-03-31' });
+    expect(period('campus hiring of 40,000 in FY27', NOW)).toEqual({
+      text: 'FY27',
+      startsOn: '2026-04-01',
+      endsOn: '2027-03-31',
+    });
+    expect(period('hire 5,000 by March 2027', NOW)).toEqual({
+      text: 'by March 2027',
+      startsOn: null,
+      endsOn: '2027-03-31',
+    });
     expect(period('hiring this quarter', NOW)).toEqual({ text: 'this quarter', startsOn: null, endsOn: null });
     expect(period('hiring soon', NOW)).toBeNull();
   });
@@ -119,7 +159,9 @@ describe('reading facts', () => {
       endsOn: '2026-12-31',
       locations: ['Bengaluru', 'Hyderabad'],
     });
-    expect(articleFacts(a)).toBe('from September to December · 1,200 freshers · Freshers, Software engineers · Bengaluru, Hyderabad');
+    expect(articleFacts(a)).toBe(
+      'from September to December · 1,200 freshers · Freshers, Software engineers · Bengaluru, Hyderabad'
+    );
     expect(articleFrom(feed, parseFeed(RSS)[4], NOW)).toBeNull();
   });
 });
@@ -136,7 +178,11 @@ describe('news run', () => {
     const report = await runNewsScrape({
       publish: true,
       store,
-      feeds: [feed, { id: 'copy', name: 'Copy', url: 'https://example.in/feed' }, { id: 'down', name: 'Down', url: 'https://down.example/rss' }],
+      feeds: [
+        feed,
+        { id: 'copy', name: 'Copy', url: 'https://example.in/feed' },
+        { id: 'down', name: 'Down', url: 'https://down.example/rss' },
+      ],
       fetchImpl,
       sleep: async () => undefined,
       clock: () => NOW,
@@ -155,7 +201,8 @@ describe('news run', () => {
     const report = await runNewsScrape({
       publish: false,
       feeds: [{ id: 'old', name: 'Old', url: 'https://old.example/rss' }],
-      fetchImpl: async (url: string) => (url.endsWith('/robots.txt') ? new Response('', { status: 404 }) : new Response(old, { status: 200 })),
+      fetchImpl: async (url: string) =>
+        url.endsWith('/robots.txt') ? new Response('', { status: 404 }) : new Response(old, { status: 200 }),
       sleep: async () => undefined,
       clock: () => NOW,
     });
@@ -174,28 +221,69 @@ describe('news run', () => {
 describe('more event sources', () => {
   it('keeps Codeforces contests that start within 30 days, as online contests', () => {
     const start = Math.floor(NOW.getTime() / 1000) + 3 * 86_400;
-    const c = normalizeCodeforces({ id: 2150, name: 'Codeforces Round 1050 (Div. 2)', phase: 'BEFORE', startTimeSeconds: start, durationSeconds: 7200 }, NOW)!;
-    expect(c).toMatchObject({ source: 'codeforces', kind: 'contest', mode: 'online', url: 'https://codeforces.com/contests/2150', organiser: 'Codeforces' });
+    const c = normalizeCodeforces(
+      {
+        id: 2150,
+        name: 'Codeforces Round 1050 (Div. 2)',
+        phase: 'BEFORE',
+        startTimeSeconds: start,
+        durationSeconds: 7200,
+      },
+      NOW
+    )!;
+    expect(c).toMatchObject({
+      source: 'codeforces',
+      kind: 'contest',
+      mode: 'online',
+      url: 'https://codeforces.com/contests/2150',
+      organiser: 'Codeforces',
+    });
     expect(Date.parse(c.endsAt!) - Date.parse(c.startsAt!)).toBe(7_200_000);
     expect(parseHackathon(c).ok).toBe(true);
     expect(normalizeCodeforces({ id: 1, name: 'Old', phase: 'FINISHED', startTimeSeconds: start }, NOW)).toBeNull();
-    expect(normalizeCodeforces({ id: 2, name: 'Far', phase: 'BEFORE', startTimeSeconds: start + 60 * 86_400 }, NOW)).toBeNull();
+    expect(
+      normalizeCodeforces({ id: 2, name: 'Far', phase: 'BEFORE', startTimeSeconds: start + 60 * 86_400 }, NOW)
+    ).toBeNull();
   });
 
   it('reads JSON-LD events with online or Indian venues', () => {
     const html = `<script type="application/ld+json">${JSON.stringify({
       '@context': 'https://schema.org',
       '@graph': [
-        { '@type': 'Event', name: 'HackBLR', url: '/event/hackblr', startDate: '2026-11-14', endDate: '2026-11-15', location: { '@type': 'Place', address: { addressLocality: 'Bengaluru', addressCountry: 'India' } }, organizer: { name: 'Acme' } },
-        { '@type': 'Event', name: 'Global Hack', url: 'https://x.io/g', startDate: '2026-12-01', eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode', location: { '@type': 'VirtualLocation' } },
+        {
+          '@type': 'Event',
+          name: 'HackBLR',
+          url: '/event/hackblr',
+          startDate: '2026-11-14',
+          endDate: '2026-11-15',
+          location: { '@type': 'Place', address: { addressLocality: 'Bengaluru', addressCountry: 'India' } },
+          organizer: { name: 'Acme' },
+        },
+        {
+          '@type': 'Event',
+          name: 'Global Hack',
+          url: 'https://x.io/g',
+          startDate: '2026-12-01',
+          eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+          location: { '@type': 'VirtualLocation' },
+        },
         { '@type': 'Organization', name: 'Not an event' },
       ],
     })}</script>`;
     const events = eventsFromHtml(html, 'https://hack2skill.com/');
     expect(events.map((e) => e.name)).toEqual(['HackBLR', 'Global Hack']);
     const blr = pageEventToHackathon(events[0], 'hack2skill', 'https://hack2skill.com/')!;
-    expect(blr).toMatchObject({ url: 'https://hack2skill.com/event/hackblr', mode: 'in_person', city: 'Bengaluru', inIndia: true, organiser: 'Acme' });
-    expect(pageEventToHackathon(events[1], 'hack2skill', 'https://hack2skill.com/')).toMatchObject({ mode: 'online', inIndia: false });
+    expect(blr).toMatchObject({
+      url: 'https://hack2skill.com/event/hackblr',
+      mode: 'in_person',
+      city: 'Bengaluru',
+      inIndia: true,
+      organiser: 'Acme',
+    });
+    expect(pageEventToHackathon(events[1], 'hack2skill', 'https://hack2skill.com/')).toMatchObject({
+      mode: 'online',
+      inIndia: false,
+    });
     expect(parseHackathon(blr).ok).toBe(true);
   });
 
@@ -212,7 +300,11 @@ describe('more event sources', () => {
       ['HackX', 'https://hackx.in/', 'Delhi, India'],
       ['Remote Jam', 'https://remote.dev/', ''],
     ]);
-    expect(pageEventToHackathon(events[0], 'mlh', 'https://mlh.io/')).toMatchObject({ inIndia: true, mode: 'in_person', organiser: 'MLH' });
+    expect(pageEventToHackathon(events[0], 'mlh', 'https://mlh.io/')).toMatchObject({
+      inIndia: true,
+      mode: 'in_person',
+      organiser: 'MLH',
+    });
     expect(pageEventToHackathon(events[1], 'mlh', 'https://mlh.io/')).toMatchObject({ mode: 'online' });
     expect(mlhSeason(NOW)).toBe(2027);
     expect(mlhSeason(new Date('2027-03-01T00:00:00Z'))).toBe(2027);

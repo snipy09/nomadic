@@ -1,12 +1,27 @@
 import React, { useState, useMemo } from 'react';
 import {
-  BookOpen, ExternalLink, FileText, Code2, ChevronRight,
-  X, Sparkles, Search, Building, ArrowUpRight, Flame,
-  Youtube, Globe, CheckCircle2, ShieldCheck, Play
+  BookOpen,
+  ExternalLink,
+  FileText,
+  Code2,
+  ChevronRight,
+  X,
+  Sparkles,
+  Search,
+  Building,
+  ArrowUpRight,
+  Flame,
+  Youtube,
+  Globe,
+  CheckCircle2,
+  ShieldCheck,
+  Play,
 } from 'lucide-react';
 import {
-  VAULT_TEXTBOOKS, VAULT_CHEATSHEETS,
-  VaultTextbook, VaultCheatsheet
+  VAULT_TEXTBOOKS,
+  VAULT_CHEATSHEETS,
+  VaultTextbook,
+  VaultCheatsheet,
 } from '@nomadic/app-core/shared/data/resourceVault';
 import { useCompanySets, type CompanyProblem } from '../features/practice/useCompanySets';
 import { AppUser, getApi } from '../types';
@@ -19,21 +34,30 @@ interface ResourceVaultViewProps {
 }
 
 const POPULAR_COMPANIES = [
-  'Google', 'Meta', 'Amazon', 'Microsoft', 'Apple', 'Uber', 'Netflix',
-  'Adobe', 'Atlassian', 'Stripe', 'Airbnb', 'Bloomberg', 'Goldman Sachs',
-  'Salesforce', 'ByteDance', 'Oracle'
+  'Google',
+  'Meta',
+  'Amazon',
+  'Microsoft',
+  'Apple',
+  'Uber',
+  'Netflix',
+  'Adobe',
+  'Atlassian',
+  'Stripe',
+  'Airbnb',
+  'Bloomberg',
+  'Goldman Sachs',
+  'Salesforce',
+  'ByteDance',
+  'Oracle',
 ];
 
-export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
-  currentUser,
-  onOpenUpgrade,
-  onLog
-}) => {
+export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({ currentUser, onOpenUpgrade, onLog }) => {
   const leetcodeCompaniesData = useCompanySets();
   const [activeVaultSection, setActiveVaultSection] = useState<'questions' | 'textbooks' | 'cheatsheets'>('questions');
   const [selectedTextbook, setSelectedTextbook] = useState<VaultTextbook | null>(null);
   const [selectedProblem, setSelectedProblem] = useState<CompanyProblem | null>(null);
-  
+
   // Company-Wise Questions State
   const [selectedCompany, setSelectedCompany] = useState<string>('Google');
   const [companySearch, setCompanySearch] = useState<string>('');
@@ -56,7 +80,10 @@ export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
   };
 
   const handleOpenLeetCodeAll = () => {
-    handleOpenExternal('https://leetcode.com/problemset/all/', '[Resource Vault] Opened All LeetCode Questions in browser.');
+    handleOpenExternal(
+      'https://leetcode.com/problemset/all/',
+      '[Resource Vault] Opened All LeetCode Questions in browser.'
+    );
   };
 
   const allCompanyNames = useMemo(() => {
@@ -66,7 +93,7 @@ export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
   const filteredCompanyNames = useMemo(() => {
     if (!companySearch.trim()) return allCompanyNames;
     const q = companySearch.toLowerCase().trim();
-    return allCompanyNames.filter(c => c.toLowerCase().includes(q));
+    return allCompanyNames.filter((c) => c.toLowerCase().includes(q));
   }, [allCompanyNames, companySearch]);
 
   const activeCompanyData = useMemo(() => {
@@ -76,16 +103,15 @@ export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
   const displayedProblems = useMemo(() => {
     if (!activeCompanyData) return [];
     let list = activeCompanyData.problems || [];
-    
+
     if (difficultyFilter !== 'ALL') {
-      list = list.filter(p => p.difficulty.toUpperCase() === difficultyFilter);
+      list = list.filter((p) => p.difficulty.toUpperCase() === difficultyFilter);
     }
 
     if (problemSearch.trim()) {
       const q = problemSearch.toLowerCase().trim();
-      list = list.filter(p => 
-        p.title.toLowerCase().includes(q) || 
-        (p.topics || []).some(t => t.toLowerCase().includes(q))
+      list = list.filter(
+        (p) => p.title.toLowerCase().includes(q) || (p.topics || []).some((t) => t.toLowerCase().includes(q))
       );
     }
 
@@ -97,12 +123,14 @@ export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
       const parts = link.split('/problems/')[1]?.split('/')[0];
       if (parts) return parts;
     } catch {}
-    return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    return title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
   };
 
   return (
     <div className="space-y-6 font-sans max-w-6xl mx-auto pb-20">
-      
       {/* ── TOP HEADER & MAIN VAULT TABS ───────────────────────────────────── */}
       <div className="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl p-5 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -119,7 +147,12 @@ export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => handleOpenExternal('https://leetcode.com/problemset/all/', '[Resource Vault] Opened All LeetCode Questions in browser.')}
+              onClick={() =>
+                handleOpenExternal(
+                  'https://leetcode.com/problemset/all/',
+                  '[Resource Vault] Opened All LeetCode Questions in browser.'
+                )
+              }
               className="px-4 py-2 bg-black hover:opacity-90 text-white dark:bg-white dark:text-black rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs"
             >
               <span>All LeetCode Questions</span>
@@ -171,7 +204,6 @@ export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
       {/* ── QUESTION BANK: 428+ COMPANY WISE EXPLORER ───────────────────────── */}
       {activeVaultSection === 'questions' && (
         <div className="space-y-5 animate-in fade-in duration-150">
-          
           {/* Upcoming Full Native Questions & Premium Vault Notice */}
           <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-slate-50 via-powder-50/40 to-slate-50 dark:from-zinc-900 dark:via-powder-950/20 dark:to-zinc-900 border border-slate-200/80 dark:border-zinc-800 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
@@ -188,7 +220,9 @@ export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-zinc-400 leading-relaxed max-w-2xl">
-                  We are building an embedded in-app code execution workspace with all paid LeetCode Premium questions and verified editorials. Till then, practice with these curated, 100% free company-wise question sets below.
+                  We are building an embedded in-app code execution workspace with all paid LeetCode Premium questions
+                  and verified editorials. Till then, practice with these curated, 100% free company-wise question sets
+                  below.
                 </p>
               </div>
             </div>
@@ -202,7 +236,7 @@ export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
               <ExternalLink className="w-3.5 h-3.5" />
             </button>
           </div>
-          
+
           {/* Quick Popular Company Pills */}
           <div className="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl p-4 shadow-xs space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -248,16 +282,18 @@ export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
                       isSelected
                         ? 'bg-slate-950 dark:bg-white text-white dark:text-slate-950 shadow-xs'
                         : isCompanyLocked
-                        ? 'bg-slate-50 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 hover:border-emerald-400 border border-slate-200/80 dark:border-zinc-700'
-                        : 'bg-slate-50 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-700 border border-slate-200/80 dark:border-zinc-700'
+                          ? 'bg-slate-50 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 hover:border-emerald-400 border border-slate-200/80 dark:border-zinc-700'
+                          : 'bg-slate-50 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-700 border border-slate-200/80 dark:border-zinc-700'
                     }`}
                   >
                     <span>{isCompanyLocked ? `🔒 ${comp}` : comp}</span>
-                    <span className={`text-[10px] font-mono px-1 rounded ${
-                      isSelected
-                        ? 'bg-white/20 dark:bg-black/20 text-white dark:text-black'
-                        : 'bg-slate-200/70 dark:bg-zinc-700 text-slate-600 dark:text-zinc-400'
-                    }`}>
+                    <span
+                      className={`text-[10px] font-mono px-1 rounded ${
+                        isSelected
+                          ? 'bg-white/20 dark:bg-black/20 text-white dark:text-black'
+                          : 'bg-slate-200/70 dark:bg-zinc-700 text-slate-600 dark:text-zinc-400'
+                      }`}
+                    >
                       {count}
                     </span>
                   </button>
@@ -273,12 +309,8 @@ export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
                 {selectedCompany.slice(0, 2).toUpperCase()}
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
-                  {selectedCompany} Problem Set
-                </h3>
-                <div className="text-[11px] text-slate-500 font-mono">
-                  Showing {displayedProblems.length} questions
-                </div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100">{selectedCompany} Problem Set</h3>
+                <div className="text-[11px] text-slate-500 font-mono">Showing {displayedProblems.length} questions</div>
               </div>
             </div>
 
@@ -323,8 +355,8 @@ export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
                 diff === 'EASY'
                   ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                   : diff === 'MEDIUM'
-                  ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-800'
-                  : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200 dark:border-rose-800';
+                    ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                    : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200 dark:border-rose-800';
 
               return (
                 <div
@@ -337,7 +369,9 @@ export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
                       <h4 className="text-xs font-bold text-slate-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors line-clamp-1">
                         {prob.title}
                       </h4>
-                      <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border shrink-0 ${diffBadgeClass}`}>
+                      <span
+                        className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border shrink-0 ${diffBadgeClass}`}
+                      >
                         {diff}
                       </span>
                     </div>
@@ -405,9 +439,7 @@ export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300">
                       {t.category}
                     </span>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100 mt-2">
-                      {t.title}
-                    </h3>
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100 mt-2">{t.title}</h3>
                     <div className="text-xs text-slate-500 font-mono mt-0.5">by {t.author}</div>
                   </div>
                   {!isLocked && <BookOpen className="w-5 h-5 text-slate-400 shrink-0 mt-1" />}
@@ -466,22 +498,23 @@ export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300">
                       {c.category}
                     </span>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100 mt-2">
-                      {c.title}
-                    </h3>
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100 mt-2">{c.title}</h3>
                   </div>
                   <FileText className="w-5 h-5 text-slate-400 shrink-0 mt-1" />
                 </div>
 
-                <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
-                  {c.description}
-                </p>
+                <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">{c.description}</p>
 
                 <div className="space-y-1.5 pt-1">
-                  <span className="text-[10px] font-mono text-slate-400 uppercase font-bold">Key Architectural Sections:</span>
+                  <span className="text-[10px] font-mono text-slate-400 uppercase font-bold">
+                    Key Architectural Sections:
+                  </span>
                   <div className="flex flex-wrap gap-1.5">
                     {(c.highlights || []).map((k, kIdx) => (
-                      <span key={kIdx} className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-300">
+                      <span
+                        key={kIdx}
+                        className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-300"
+                      >
                         {k}
                       </span>
                     ))}
@@ -497,17 +530,26 @@ export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
       {selectedProblem && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl animate-in fade-in duration-200 font-sans">
-            
             <div className="flex items-start justify-between border-b border-slate-100 dark:border-zinc-800 pb-4">
               <div>
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-[10px] font-mono font-bold mb-1 text-slate-800 dark:text-zinc-200">
                   <span>{selectedCompany} Problem Portal</span>
                 </div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white mt-1">
-                  {selectedProblem.title}
-                </h3>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white mt-1">{selectedProblem.title}</h3>
                 <div className="text-xs text-slate-500 font-mono mt-0.5">
-                  Difficulty: <strong className={selectedProblem.difficulty.toUpperCase() === 'HARD' ? 'text-rose-500' : selectedProblem.difficulty.toUpperCase() === 'MEDIUM' ? 'text-amber-500' : 'text-emerald-500'}>{selectedProblem.difficulty}</strong> · Frequency: {selectedProblem.frequency || '95.0'}
+                  Difficulty:{' '}
+                  <strong
+                    className={
+                      selectedProblem.difficulty.toUpperCase() === 'HARD'
+                        ? 'text-rose-500'
+                        : selectedProblem.difficulty.toUpperCase() === 'MEDIUM'
+                          ? 'text-amber-500'
+                          : 'text-emerald-500'
+                    }
+                  >
+                    {selectedProblem.difficulty}
+                  </strong>{' '}
+                  · Frequency: {selectedProblem.frequency || '95.0'}
                 </div>
               </div>
 
@@ -522,14 +564,20 @@ export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
 
             <div className="space-y-3 text-xs">
               <p className="text-slate-600 dark:text-zinc-400 leading-relaxed">
-                If this question is locked under <strong>LeetCode Premium</strong> on leetcode.com, you can view the complete problem description, test cases, and clean solutions for free via our mirrors:
+                If this question is locked under <strong>LeetCode Premium</strong> on leetcode.com, you can view the
+                complete problem description, test cases, and clean solutions for free via our mirrors:
               </p>
 
               <div className="space-y-2 pt-1">
                 {/* 1. Official LeetCode */}
                 <button
                   type="button"
-                  onClick={() => handleOpenExternal(selectedProblem.link, `[Resource Vault] Opened Official LeetCode link: ${selectedProblem.title}`)}
+                  onClick={() =>
+                    handleOpenExternal(
+                      selectedProblem.link,
+                      `[Resource Vault] Opened Official LeetCode link: ${selectedProblem.title}`
+                    )
+                  }
                   className="w-full p-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-800/60 hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center justify-between transition group shadow-2xs"
                 >
                   <div className="flex items-center gap-2.5">
@@ -547,7 +595,10 @@ export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
                   type="button"
                   onClick={() => {
                     const slug = getProblemSlug(selectedProblem.link, selectedProblem.title);
-                    handleOpenExternal(`https://walkccc.me/LeetCode/problems/${slug}/`, `[Resource Vault] Opened Free Solution Mirror for: ${selectedProblem.title}`);
+                    handleOpenExternal(
+                      `https://walkccc.me/LeetCode/problems/${slug}/`,
+                      `[Resource Vault] Opened Free Solution Mirror for: ${selectedProblem.title}`
+                    );
                   }}
                   className="w-full p-3 rounded-xl border border-emerald-200 dark:border-emerald-800/80 bg-emerald-50/70 dark:bg-emerald-950/40 hover:bg-emerald-100/70 text-emerald-950 dark:text-emerald-200 flex items-center justify-between transition group shadow-2xs"
                 >
@@ -555,7 +606,9 @@ export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
                     <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     <div className="text-left">
                       <div className="font-bold">Free Solution &amp; Editorial (No Paywall)</div>
-                      <div className="text-[10px] opacity-80">Full problem statement, Java/Python/C++ code, and complexity analysis</div>
+                      <div className="text-[10px] opacity-80">
+                        Full problem statement, Java/Python/C++ code, and complexity analysis
+                      </div>
                     </div>
                   </div>
                   <ArrowUpRight className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform" />
@@ -564,14 +617,21 @@ export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
                 {/* 3. YouTube Video Explanation */}
                 <button
                   type="button"
-                  onClick={() => handleOpenExternal(`https://www.youtube.com/results?search_query=leetcode+${encodeURIComponent(selectedProblem.title)}`, `[Resource Vault] Opened YouTube Solution for: ${selectedProblem.title}`)}
+                  onClick={() =>
+                    handleOpenExternal(
+                      `https://www.youtube.com/results?search_query=leetcode+${encodeURIComponent(selectedProblem.title)}`,
+                      `[Resource Vault] Opened YouTube Solution for: ${selectedProblem.title}`
+                    )
+                  }
                   className="w-full p-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-800/60 hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center justify-between transition group shadow-2xs"
                 >
                   <div className="flex items-center gap-2.5">
                     <Youtube className="w-4 h-4 text-rose-500" />
                     <div className="text-left">
                       <div className="font-bold text-slate-900 dark:text-zinc-100">Video Walkthrough (YouTube)</div>
-                      <div className="text-[10px] text-slate-400">Step-by-step intuition, whiteboard diagrams, and code</div>
+                      <div className="text-[10px] text-slate-400">
+                        Step-by-step intuition, whiteboard diagrams, and code
+                      </div>
                     </div>
                   </div>
                   <Play className="w-3.5 h-3.5 text-slate-400 group-hover:text-rose-500" />
@@ -580,14 +640,23 @@ export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
                 {/* 4. Google Discussions */}
                 <button
                   type="button"
-                  onClick={() => handleOpenExternal(`https://www.google.com/search?q=leetcode+${encodeURIComponent(selectedProblem.title)}+solution`, `[Resource Vault] Opened Google Discussions for: ${selectedProblem.title}`)}
+                  onClick={() =>
+                    handleOpenExternal(
+                      `https://www.google.com/search?q=leetcode+${encodeURIComponent(selectedProblem.title)}+solution`,
+                      `[Resource Vault] Opened Google Discussions for: ${selectedProblem.title}`
+                    )
+                  }
                   className="w-full p-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-800/60 hover:bg-slate-50 dark:hover:bg-zinc-800 flex items-center justify-between transition group shadow-2xs"
                 >
                   <div className="flex items-center gap-2.5">
                     <Globe className="w-4 h-4 text-blue-500" />
                     <div className="text-left">
-                      <div className="font-bold text-slate-900 dark:text-zinc-100">Discussions &amp; Alternative Approaches</div>
-                      <div className="text-[10px] text-slate-400">Community forums, edge cases, and optimal algorithms</div>
+                      <div className="font-bold text-slate-900 dark:text-zinc-100">
+                        Discussions &amp; Alternative Approaches
+                      </div>
+                      <div className="text-[10px] text-slate-400">
+                        Community forums, edge cases, and optimal algorithms
+                      </div>
                     </div>
                   </div>
                   <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-500" />
@@ -618,10 +687,10 @@ export const ResourceVaultView: React.FC<ResourceVaultViewProps> = ({
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300">
                   {selectedTextbook.category}
                 </span>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white mt-1.5">
-                  {selectedTextbook.title}
-                </h3>
-                <div className="text-xs text-slate-500 font-mono">by {selectedTextbook.author} · {selectedTextbook.pages} Pages</div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white mt-1.5">{selectedTextbook.title}</h3>
+                <div className="text-xs text-slate-500 font-mono">
+                  by {selectedTextbook.author} · {selectedTextbook.pages} Pages
+                </div>
               </div>
               <button
                 type="button"

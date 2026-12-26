@@ -37,7 +37,10 @@ export function weeksBetween(start: string, end: string): number {
 
 /** Minutes per week the student said they have. */
 export function weeklyMinutes(intake: Pick<Intake, 'study_days' | 'weekday_minutes' | 'weekend_minutes'>): number {
-  return intake.study_days.reduce((n, d) => n + (d === 0 || d === 6 ? intake.weekend_minutes : intake.weekday_minutes), 0);
+  return intake.study_days.reduce(
+    (n, d) => n + (d === 0 || d === 6 ? intake.weekend_minutes : intake.weekday_minutes),
+    0
+  );
 }
 
 export interface Feasibility {
@@ -82,9 +85,19 @@ export function feasibility(intake: Intake, index: CatalogIndex): Feasibility {
   } else if (status === 'core') {
     message =
       `Full coverage needs about ${h(needed.standard)} h. You have about ${h(usable)} h, so the plan covers the core of every module and leaves out the rest.` +
-      (weeks_for_full ? ` For full coverage, pick ${weeks_for_full} weeks or about ${Math.round(((weekly_minutes_for_full ?? 0) / 60) * 10) / 10} h a week.` : '');
+      (weeks_for_full
+        ? ` For full coverage, pick ${weeks_for_full} weeks or about ${Math.round(((weekly_minutes_for_full ?? 0) / 60) * 10) / 10} h a week.`
+        : '');
   } else {
     message = `Even the core needs about ${h(needed.light)} h and you have about ${h(usable)} h. Add time or a later end date, or some modules will not fit.`;
   }
-  return { available_minutes: available, usable_minutes: usable, needed, status, weeks_for_full, weekly_minutes_for_full, message };
+  return {
+    available_minutes: available,
+    usable_minutes: usable,
+    needed,
+    status,
+    weeks_for_full,
+    weekly_minutes_for_full,
+    message,
+  };
 }

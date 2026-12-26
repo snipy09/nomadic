@@ -27,8 +27,13 @@ function fakeTransport() {
   const listeners = new Set<(d: string) => void>();
   const sent: Array<{ frameId: string; data: string }> = [];
   const t: BridgeTransport = {
-    send: (frameId, data) => { sent.push({ frameId, data }); },
-    onMessage: (cb) => { listeners.add(cb); return () => listeners.delete(cb); },
+    send: (frameId, data) => {
+      sent.push({ frameId, data });
+    },
+    onMessage: (cb) => {
+      listeners.add(cb);
+      return () => listeners.delete(cb);
+    },
   };
   const emit = (m: object) => listeners.forEach((l) => l(JSON.stringify(m)));
   return { t, sent, emit };
@@ -82,24 +87,49 @@ describe('agent bundle', () => {
   });
 
   it('the Android entry imports nothing from Node or Playwright', async () => {
-    const r = await build({ entryPoints: [path.resolve(here, '../remote/index.ts')], bundle: true, write: false, format: 'esm', platform: 'browser', metafile: true, logLevel: 'silent' });
-    const outside = Object.keys(r.metafile.inputs).filter((i) => !i.includes('form-engine/src/') && !/node_modules\/zod\//.test(i));
+    const r = await build({
+      entryPoints: [path.resolve(here, '../remote/index.ts')],
+      bundle: true,
+      write: false,
+      format: 'esm',
+      platform: 'browser',
+      metafile: true,
+      logLevel: 'silent',
+    });
+    const outside = Object.keys(r.metafile.inputs).filter(
+      (i) => !i.includes('form-engine/src/') && !/node_modules\/zod\//.test(i)
+    );
     expect(outside).toEqual([]);
   });
 });
 
 const browser: Browser | null = await tryLaunch();
-afterAll(async () => { await browser?.close(); });
+afterAll(async () => {
+  await browser?.close();
+});
 
 describe.skipIf(!browser)('Android agent in a phone-sized page under strict CSP', () => {
   let servers: FixtureServers;
-  beforeAll(async () => { servers = await startFixtureServers(FIXTURES, { csp: CSP }); });
-  afterAll(async () => { await servers?.close(); });
+  beforeAll(async () => {
+    servers = await startFixtureServers(FIXTURES, { csp: CSP });
+  });
+  afterAll(async () => {
+    await servers?.close();
+  });
 
-  const profile = () => ({ ...JSON.parse(fs.readFileSync(path.join(PROFILES, 'sample.json'), 'utf8')), resumeFilePath: path.join(PROFILES, 'sample-resume.pdf') });
-  const loadFile = async (ref: string) => (fs.existsSync(ref) ? { name: path.basename(ref), mimeType: 'application/pdf', base64: fs.readFileSync(ref).toString('base64') } : null);
+  const profile = () => ({
+    ...JSON.parse(fs.readFileSync(path.join(PROFILES, 'sample.json'), 'utf8')),
+    resumeFilePath: path.join(PROFILES, 'sample-resume.pdf'),
+  });
+  const loadFile = async (ref: string) =>
+    fs.existsSync(ref)
+      ? { name: path.basename(ref), mimeType: 'application/pdf', base64: fs.readFileSync(ref).toString('base64') }
+      : null;
 
-  async function open(fixture: string, withAgent = true): Promise<{ ctx: BrowserContext; page: Page; channel: AgentChannel | null }> {
+  async function open(
+    fixture: string,
+    withAgent = true
+  ): Promise<{ ctx: BrowserContext; page: Page; channel: AgentChannel | null }> {
     const ctx = await browser!.newContext({ ...devices['Pixel 7'] });
     await ctx.addInitScript({ content: VIOLATIONS });
     const channel = withAgent ? new AgentChannel(await attachPlaywrightBridge(ctx)) : null;
@@ -117,7 +147,10 @@ describe.skipIf(!browser)('Android agent in a phone-sized page under strict CSP'
     // The page's own script trying eval is refused (DevTools-evaluated code would bypass CSP, so use a real script).
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'csp-'));
     fs.writeFileSync(path.join(dir, 'index.html'), '<!doctype html><script src="check.js"></script>');
-    fs.writeFileSync(path.join(dir, 'check.js'), "try { eval('1'); window.__ev = 'ran'; } catch (e) { window.__ev = 'blocked'; }");
+    fs.writeFileSync(
+      path.join(dir, 'check.js'),
+      "try { eval('1'); window.__ev = 'ran'; } catch (e) { window.__ev = 'blocked'; }"
+    );
     const s2 = await startFixtureServers(dir, { csp: CSP });
     const ctx2 = await browser!.newContext();
     const p2 = await ctx2.newPage();
@@ -129,11 +162,24 @@ describe.skipIf(!browser)('Android agent in a phone-sized page under strict CSP'
 
   it('fills a cross-origin iframe form, holds it for review and submits only after "reviewed"', async () => {
     const { ctx, page, channel } = await open('greenhouse-iframe-embed');
-    const res = await fillApplication(channel!, { profile: profile(), portal: 'greenhouse', llm: null, resolveResume: (p) => p.resumeFilePath || null, loadFile });
+    const res = await fillApplication(channel!, {
+      profile: profile(),
+      portal: 'greenhouse',
+      llm: null,
+      resolveResume: (p) => p.resumeFilePath || null,
+      loadFile,
+    });
     expect(res.report!.filled).toBeGreaterThan(5);
     expect(res.report!.fields.some((o) => o.field.frameIndex === 1 && o.status === 'filled')).toBe(true);
     expect(res.handle).toBeDefined();
-    const submitted = () => Promise.all(page.frames().map((f) => f.evaluate(() => Boolean((window as unknown as { __submitted?: boolean }).__submitted)).catch(() => false))).then((v) => v.some(Boolean));
+    const submitted = () =>
+      Promise.all(
+        page
+          .frames()
+          .map((f) =>
+            f.evaluate(() => Boolean((window as unknown as { __submitted?: boolean }).__submitted)).catch(() => false)
+          )
+      ).then((v) => v.some(Boolean));
     expect(await submitted()).toBe(false);
 
     const refused = await submitReviewed(res.handle!, {}, { reviewed: false });
@@ -142,7 +188,9 @@ describe.skipIf(!browser)('Android agent in a phone-sized page under strict CSP'
 
     // The candidate fills what the engine left for them, edits one value, ticks "reviewed".
     const overrides: Record<string, string> = {};
-    for (const o of res.report!.fields) if (o.field.required && o.status !== 'filled' && o.field.kind !== 'file') overrides[outcomeKey(o)] = o.field.options?.[0]?.label || 'Reviewed answer';
+    for (const o of res.report!.fields)
+      if (o.field.required && o.status !== 'filled' && o.field.kind !== 'file')
+        overrides[outcomeKey(o)] = o.field.options?.[0]?.label || 'Reviewed answer';
     const phone = res.report!.fields.find((o) => /phone/i.test(o.field.label));
     if (phone) overrides[outcomeKey(phone)] = '+91 98765 43210';
     const done = await submitReviewed(res.handle!, overrides, { reviewed: true });
@@ -151,7 +199,13 @@ describe.skipIf(!browser)('Android agent in a phone-sized page under strict CSP'
     expect(await submitted()).toBe(true);
     if (phone) expect(phone.status).toBe('filled');
     // The agent never did anything the page's CSP had to block.
-    const violations = await Promise.all(page.frames().map((f) => f.evaluate(() => (window as unknown as { __cspViolations?: string[] }).__cspViolations || []).catch(() => [])));
+    const violations = await Promise.all(
+      page
+        .frames()
+        .map((f) =>
+          f.evaluate(() => (window as unknown as { __cspViolations?: string[] }).__cspViolations || []).catch(() => [])
+        )
+    );
     expect(violations.flat()).toEqual([]);
     channel!.close();
     await ctx.close();
@@ -159,9 +213,17 @@ describe.skipIf(!browser)('Android agent in a phone-sized page under strict CSP'
 
   it('walks a multi-step Workday flow and reports the sign-in wall on the login fixture', async () => {
     const multi = await open('workday-multistep');
-    const res = await fillApplication(multi.channel!, { profile: profile(), portal: 'workday', llm: null, resolveResume: (p) => p.resumeFilePath || null, loadFile });
+    const res = await fillApplication(multi.channel!, {
+      profile: profile(),
+      portal: 'workday',
+      llm: null,
+      resolveResume: (p) => p.resumeFilePath || null,
+      loadFile,
+    });
     expect(res.report!.filled).toBeGreaterThan(10);
-    expect(await multi.page.evaluate(() => Boolean((window as unknown as { __submitted?: boolean }).__submitted))).toBe(false);
+    expect(await multi.page.evaluate(() => Boolean((window as unknown as { __submitted?: boolean }).__submitted))).toBe(
+      false
+    );
     multi.channel!.close();
     await multi.ctx.close();
 

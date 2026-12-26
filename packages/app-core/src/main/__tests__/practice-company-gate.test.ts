@@ -20,12 +20,42 @@ const catalog = (): PracticeCatalog => ({
   version: '1',
   companies: [{ name: 'Google', problemCount: 1 }],
   entries: [
-    { id: 'lc:two-sum', kind: 'problem', title: 'Two Sum', prompt: '', difficulty: 'easy', topics: [], roles: [], companies: [{ name: 'Google', frequency: 90 }], link: 'https://leetcode.com/problems/two-sum/', skillId: 'dsa', referenceAnswer: null, quiz: null, source: 'x' },
-    { id: 'roleq:x', kind: 'written', title: 'Q', prompt: 'Why?', difficulty: null, topics: [], roles: [], companies: [], link: null, skillId: null, referenceAnswer: null, quiz: null, source: 'y' },
+    {
+      id: 'lc:two-sum',
+      kind: 'problem',
+      title: 'Two Sum',
+      prompt: '',
+      difficulty: 'easy',
+      topics: [],
+      roles: [],
+      companies: [{ name: 'Google', frequency: 90 }],
+      link: 'https://leetcode.com/problems/two-sum/',
+      skillId: 'dsa',
+      referenceAnswer: null,
+      quiz: null,
+      source: 'x',
+    },
+    {
+      id: 'roleq:x',
+      kind: 'written',
+      title: 'Q',
+      prompt: 'Why?',
+      difficulty: null,
+      topics: [],
+      roles: [],
+      companies: [],
+      link: null,
+      skillId: null,
+      referenceAnswer: null,
+      quiz: null,
+      source: 'y',
+    },
   ] as PracticeCatalog['entries'],
 });
 
-beforeEach(() => { h.catalog = catalog(); });
+beforeEach(() => {
+  h.catalog = catalog();
+});
 
 describe('company question sets are gated in main by the server plan', () => {
   it.each([

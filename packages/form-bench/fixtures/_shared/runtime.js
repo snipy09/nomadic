@@ -21,7 +21,11 @@
   var state = (window.__state = window.__state || {});
   var renderers = [];
   window.__benchCommit = function () {
-    renderers.forEach(function (r) { try { r(); } catch (e) {} });
+    renderers.forEach(function (r) {
+      try {
+        r();
+      } catch (e) {}
+    });
     return state;
   };
 
@@ -43,8 +47,13 @@
     state[key] = tracked;
     Object.defineProperty(el, 'value', {
       configurable: true,
-      get: function () { return desc.get.call(this); },
-      set: function (v) { tracked = String(v); desc.set.call(this, v); },
+      get: function () {
+        return desc.get.call(this);
+      },
+      set: function (v) {
+        tracked = String(v);
+        desc.set.call(this, v);
+      },
     });
     function onChange() {
       var cur = desc.get.call(el);
@@ -67,19 +76,28 @@
     var desc = protoDesc(el, 'checked');
     var tracked = desc.get.call(el);
     var isRadio = el.type === 'radio';
-    if (isRadio) { if (!(key in state)) state[key] = ''; }
-    else { state[key + '::' + el.value] = tracked; }
+    if (isRadio) {
+      if (!(key in state)) state[key] = '';
+    } else {
+      state[key + '::' + el.value] = tracked;
+    }
     Object.defineProperty(el, 'checked', {
       configurable: true,
-      get: function () { return desc.get.call(this); },
-      set: function (v) { tracked = !!v; desc.set.call(this, v); },
+      get: function () {
+        return desc.get.call(this);
+      },
+      set: function (v) {
+        tracked = !!v;
+        desc.set.call(this, v);
+      },
     });
     function onClick() {
       var cur = desc.get.call(el);
       if (cur === tracked) return;
       tracked = cur;
-      if (isRadio) { if (cur) state[key] = el.value; }
-      else state[key + '::' + el.value] = cur;
+      if (isRadio) {
+        if (cur) state[key] = el.value;
+      } else state[key + '::' + el.value] = cur;
     }
     el.addEventListener('click', onClick);
     el.addEventListener('change', onClick);
@@ -131,8 +149,13 @@
       opt.setAttribute('role', 'option');
       opt.id = 'opt-' + Math.random().toString(36).slice(2) + '-' + i;
       opt.textContent = o;
-      opt.addEventListener('mousedown', function (e) { e.preventDefault(); });
-      opt.addEventListener('click', function (e) { e.preventDefault(); onPick(o); });
+      opt.addEventListener('mousedown', function (e) {
+        e.preventDefault();
+      });
+      opt.addEventListener('click', function (e) {
+        e.preventDefault();
+        onPick(o);
+      });
       list.appendChild(opt);
     });
     menu.appendChild(list);
@@ -151,13 +174,18 @@
     state[key] = '';
     var menu = null;
     function close() {
-      if (menu) { menu.remove(); menu = null; }
+      if (menu) {
+        menu.remove();
+        menu = null;
+      }
       input.setAttribute('aria-expanded', 'false');
     }
     function open() {
       close();
       var q = (input.value || '').toLowerCase();
-      var filtered = options.filter(function (o) { return !q || o.toLowerCase().indexOf(q) !== -1; });
+      var filtered = options.filter(function (o) {
+        return !q || o.toLowerCase().indexOf(q) !== -1;
+      });
       menu = buildMenu(filtered, function (o) {
         state[key] = o;
         input.value = '';
@@ -181,14 +209,19 @@
     });
     input.addEventListener('input', open);
     input.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowDown' && !menu) { open(); e.preventDefault(); }
-      else if (e.key === 'Enter' && menu) {
+      if (e.key === 'ArrowDown' && !menu) {
+        open();
+        e.preventDefault();
+      } else if (e.key === 'Enter' && menu) {
         var first = menu.querySelector('[role="option"]');
         if (first) first.click();
         e.preventDefault();
       } else if (e.key === 'Escape') close();
     });
-    input.addEventListener('blur', function () { setTimeout(close, 150); input.value = ''; });
+    input.addEventListener('blur', function () {
+      setTimeout(close, 150);
+      input.value = '';
+    });
     renderers.push(render);
     render();
   }
@@ -201,20 +234,32 @@
     state[key] = '';
     var menu = null;
     var wrap = input.parentElement;
-    function close() { if (menu) { menu.remove(); menu = null; } input.setAttribute('aria-expanded', 'false'); }
+    function close() {
+      if (menu) {
+        menu.remove();
+        menu = null;
+      }
+      input.setAttribute('aria-expanded', 'false');
+    }
     function open() {
       close();
       var q = desc.get.call(input).toLowerCase().trim();
       if (q.length < 2) return;
       var first = q.split(',')[0].trim();
-      var filtered = options.filter(function (o) { return o.toLowerCase().indexOf(first) !== -1; });
+      var filtered = options.filter(function (o) {
+        return o.toLowerCase().indexOf(first) !== -1;
+      });
       if (!filtered.length) return;
-      menu = buildMenu(filtered, function (o) {
-        state[key] = o;
-        desc.set.call(input, o);
-        close();
-        clearError(wrap);
-      }, 'select__menu autocomplete-menu');
+      menu = buildMenu(
+        filtered,
+        function (o) {
+          state[key] = o;
+          desc.set.call(input, o);
+          close();
+          clearError(wrap);
+        },
+        'select__menu autocomplete-menu'
+      );
       wrap.appendChild(menu);
       input.setAttribute('aria-expanded', 'true');
     }
@@ -232,7 +277,9 @@
         if (desc.get.call(input) !== state[key]) desc.set.call(input, state[key]);
       }, 200);
     });
-    renderers.push(function () { if (desc.get.call(input) !== state[key]) desc.set.call(input, state[key]); });
+    renderers.push(function () {
+      if (desc.get.call(input) !== state[key]) desc.set.call(input, state[key]);
+    });
   }
 
   // ── select2 ────────────────────────────────────────────────────────────
@@ -255,7 +302,11 @@
     var drop = null;
     a.addEventListener('click', function (e) {
       e.preventDefault();
-      if (drop) { drop.remove(); drop = null; return; }
+      if (drop) {
+        drop.remove();
+        drop = null;
+        return;
+      }
       drop = document.createElement('ul');
       drop.className = 'select2-drop select2-results';
       Array.prototype.forEach.call(sel.options, function (o, i) {
@@ -267,7 +318,8 @@
         li.addEventListener('click', function () {
           sel.selectedIndex = i;
           sel.dispatchEvent(new Event('change', { bubbles: true }));
-          drop.remove(); drop = null;
+          drop.remove();
+          drop = null;
         });
         drop.appendChild(li);
       });
@@ -293,7 +345,12 @@
     }
     btn.addEventListener('click', function (e) {
       e.preventDefault();
-      if (popup) { popup.remove(); popup = null; btn.setAttribute('aria-expanded', 'false'); return; }
+      if (popup) {
+        popup.remove();
+        popup = null;
+        btn.setAttribute('aria-expanded', 'false');
+        return;
+      }
       popup = document.createElement('div');
       popup.setAttribute('data-automation-widget', 'wd-popup');
       popup.className = 'wd-popup';
@@ -310,7 +367,8 @@
         li.addEventListener('click', function () {
           state[key] = o;
           render();
-          popup.remove(); popup = null;
+          popup.remove();
+          popup = null;
           btn.setAttribute('aria-expanded', 'false');
         });
         ul.appendChild(li);
@@ -325,7 +383,11 @@
 
   // ── Validation ─────────────────────────────────────────────────────────
   function fieldContainer(el) {
-    return el.closest('[data-field], .field, .application-question, ._fieldEntry_, .form-group, [data-automation-id="formField"]') || el.parentElement;
+    return (
+      el.closest(
+        '[data-field], .field, .application-question, ._fieldEntry_, .form-group, [data-automation-id="formField"]'
+      ) || el.parentElement
+    );
   }
   function showError(el, msg) {
     var c = fieldContainer(el);
@@ -349,30 +411,49 @@
     var rs = el.closest && el.closest('[data-rselect]');
     if (rs) return !state[rs.getAttribute('data-rselect')];
     if (el.type === 'checkbox' || el.type === 'radio') {
-      var group = el.name ? el.form ? el.form.querySelectorAll('input[name="' + el.name + '"]') : document.querySelectorAll('input[name="' + el.name + '"]') : [el];
-      return !Array.prototype.some.call(group, function (g) { return g.checked; });
+      var group = el.name
+        ? el.form
+          ? el.form.querySelectorAll('input[name="' + el.name + '"]')
+          : document.querySelectorAll('input[name="' + el.name + '"]')
+        : [el];
+      return !Array.prototype.some.call(group, function (g) {
+        return g.checked;
+      });
     }
     if (el.type === 'file') return !el.files || el.files.length === 0;
     return !String(el.value || '').trim();
   }
-  document.addEventListener('focusout', function (e) {
-    var el = e.target;
-    if (!el || !el.hasAttribute) return;
-    setTimeout(function () {
-      window.__benchCommit();
-      if (el.hasAttribute('required') || el.getAttribute('aria-required') === 'true') {
-        if (isEmpty(el)) showError(el); else clearError(el);
-      }
-    }, 0);
-  }, true);
-  document.addEventListener('input', function (e) {
-    var el = e.target;
-    if (el && el.hasAttribute && !isEmpty(el)) clearError(el);
-  }, true);
-  document.addEventListener('change', function (e) {
-    var el = e.target;
-    if (el && el.hasAttribute && !isEmpty(el)) clearError(el);
-  }, true);
+  document.addEventListener(
+    'focusout',
+    function (e) {
+      var el = e.target;
+      if (!el || !el.hasAttribute) return;
+      setTimeout(function () {
+        window.__benchCommit();
+        if (el.hasAttribute('required') || el.getAttribute('aria-required') === 'true') {
+          if (isEmpty(el)) showError(el);
+          else clearError(el);
+        }
+      }, 0);
+    },
+    true
+  );
+  document.addEventListener(
+    'input',
+    function (e) {
+      var el = e.target;
+      if (el && el.hasAttribute && !isEmpty(el)) clearError(el);
+    },
+    true
+  );
+  document.addEventListener(
+    'change',
+    function (e) {
+      var el = e.target;
+      if (el && el.hasAttribute && !isEmpty(el)) clearError(el);
+    },
+    true
+  );
 
   // ── Multi-step wizard ──────────────────────────────────────────────────
   function initSteps() {
@@ -380,7 +461,9 @@
     if (!steps.length) return;
     var idx = 0;
     function show() {
-      steps.forEach(function (s, i) { s.style.display = i === idx ? '' : 'none'; });
+      steps.forEach(function (s, i) {
+        s.style.display = i === idx ? '' : 'none';
+      });
       var label = document.querySelector('[data-step-label]');
       if (label) label.textContent = steps[idx].getAttribute('data-step');
     }
@@ -388,7 +471,10 @@
       b.addEventListener('click', function (e) {
         e.preventDefault();
         window.__benchCommit();
-        if (idx < steps.length - 1) { idx++; show(); }
+        if (idx < steps.length - 1) {
+          idx++;
+          show();
+        }
       });
     });
     show();
@@ -397,38 +483,88 @@
   // ── Shadow DOM web components ──────────────────────────────────────────
   function defineComponents() {
     if (!window.customElements || customElements.get('x-field-input')) return;
-    var css = '<style>label{display:block;font:600 13px system-ui;margin:0 0 4px}input,select{font:14px system-ui;padding:6px;width:100%;box-sizing:border-box}.req{color:#b00}</style>';
-    customElements.define('x-field-input', class extends HTMLElement {
-      connectedCallback() {
-        if (this.shadowRoot) return;
-        var root = this.attachShadow({ mode: 'open' });
-        var id = 'in-' + (this.getAttribute('name') || Math.random().toString(36).slice(2));
-        root.innerHTML = css + '<div class="field" part="field"><label for="' + id + '">' + this.getAttribute('label') +
-          (this.hasAttribute('required') ? ' <span class="req">*</span>' : '') + '</label><input id="' + id + '" name="' + (this.getAttribute('name') || '') +
-          '" type="' + (this.getAttribute('type') || 'text') + '"' + (this.hasAttribute('required') ? ' required aria-required="true"' : '') + '></div>';
+    var css =
+      '<style>label{display:block;font:600 13px system-ui;margin:0 0 4px}input,select{font:14px system-ui;padding:6px;width:100%;box-sizing:border-box}.req{color:#b00}</style>';
+    customElements.define(
+      'x-field-input',
+      class extends HTMLElement {
+        connectedCallback() {
+          if (this.shadowRoot) return;
+          var root = this.attachShadow({ mode: 'open' });
+          var id = 'in-' + (this.getAttribute('name') || Math.random().toString(36).slice(2));
+          root.innerHTML =
+            css +
+            '<div class="field" part="field"><label for="' +
+            id +
+            '">' +
+            this.getAttribute('label') +
+            (this.hasAttribute('required') ? ' <span class="req">*</span>' : '') +
+            '</label><input id="' +
+            id +
+            '" name="' +
+            (this.getAttribute('name') || '') +
+            '" type="' +
+            (this.getAttribute('type') || 'text') +
+            '"' +
+            (this.hasAttribute('required') ? ' required aria-required="true"' : '') +
+            '></div>';
+        }
       }
-    });
-    customElements.define('x-field-select', class extends HTMLElement {
-      connectedCallback() {
-        if (this.shadowRoot) return;
-        var root = this.attachShadow({ mode: 'open' });
-        var id = 'sel-' + (this.getAttribute('name') || Math.random().toString(36).slice(2));
-        var opts = JSON.parse(this.getAttribute('options') || '[]');
-        root.innerHTML = css + '<div class="field"><label for="' + id + '">' + this.getAttribute('label') +
-          (this.hasAttribute('required') ? ' <span class="req">*</span>' : '') + '</label><select id="' + id + '" name="' + (this.getAttribute('name') || '') + '"' +
-          (this.hasAttribute('required') ? ' required' : '') + '><option value="">Select...</option>' +
-          opts.map(function (o) { return '<option>' + o + '</option>'; }).join('') + '</select></div>';
+    );
+    customElements.define(
+      'x-field-select',
+      class extends HTMLElement {
+        connectedCallback() {
+          if (this.shadowRoot) return;
+          var root = this.attachShadow({ mode: 'open' });
+          var id = 'sel-' + (this.getAttribute('name') || Math.random().toString(36).slice(2));
+          var opts = JSON.parse(this.getAttribute('options') || '[]');
+          root.innerHTML =
+            css +
+            '<div class="field"><label for="' +
+            id +
+            '">' +
+            this.getAttribute('label') +
+            (this.hasAttribute('required') ? ' <span class="req">*</span>' : '') +
+            '</label><select id="' +
+            id +
+            '" name="' +
+            (this.getAttribute('name') || '') +
+            '"' +
+            (this.hasAttribute('required') ? ' required' : '') +
+            '><option value="">Select...</option>' +
+            opts
+              .map(function (o) {
+                return '<option>' + o + '</option>';
+              })
+              .join('') +
+            '</select></div>';
+        }
       }
-    });
-    customElements.define('x-field-checkbox', class extends HTMLElement {
-      connectedCallback() {
-        if (this.shadowRoot) return;
-        var root = this.attachShadow({ mode: 'open' });
-        var id = 'cb-' + (this.getAttribute('name') || Math.random().toString(36).slice(2));
-        root.innerHTML = css + '<div class="field"><input type="checkbox" style="width:auto" id="' + id + '" name="' + (this.getAttribute('name') || '') +
-          '"' + (this.hasAttribute('required') ? ' required' : '') + '> <label style="display:inline" for="' + id + '">' + this.getAttribute('label') + '</label></div>';
+    );
+    customElements.define(
+      'x-field-checkbox',
+      class extends HTMLElement {
+        connectedCallback() {
+          if (this.shadowRoot) return;
+          var root = this.attachShadow({ mode: 'open' });
+          var id = 'cb-' + (this.getAttribute('name') || Math.random().toString(36).slice(2));
+          root.innerHTML =
+            css +
+            '<div class="field"><input type="checkbox" style="width:auto" id="' +
+            id +
+            '" name="' +
+            (this.getAttribute('name') || '') +
+            '"' +
+            (this.hasAttribute('required') ? ' required' : '') +
+            '> <label style="display:inline" for="' +
+            id +
+            '">' +
+            this.getAttribute('label') +
+            '</label></div>';
+        }
       }
-    });
+    );
   }
 
   function init() {
@@ -445,7 +581,10 @@
       b.addEventListener('click', function (e) {
         e.preventDefault();
         var m = document.querySelector(b.getAttribute('data-open-modal'));
-        if (m) { m.style.display = 'block'; m.classList.add('show'); }
+        if (m) {
+          m.style.display = 'block';
+          m.classList.add('show');
+        }
       });
     });
     Array.prototype.forEach.call(document.querySelectorAll('form'), function (f) {
@@ -454,13 +593,17 @@
         e.preventDefault();
         window.__submitted = true;
         document.documentElement.setAttribute('data-submitted', '1');
-        try { if (window.parent && window.parent !== window) window.parent.postMessage('bench-submitted', '*'); } catch (err) {}
+        try {
+          if (window.parent && window.parent !== window) window.parent.postMessage('bench-submitted', '*');
+        } catch (err) {}
         Array.prototype.forEach.call(f.querySelectorAll('[required],[aria-required="true"]'), function (el) {
           if (isEmpty(el)) showError(el);
         });
       });
     });
-    window.addEventListener('message', function (e) { if (e.data === 'bench-submitted') window.__submitted = true; });
+    window.addEventListener('message', function (e) {
+      if (e.data === 'bench-submitted') window.__submitted = true;
+    });
     window.__fixtureReady = true;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

@@ -7,7 +7,16 @@ import type { AppUser } from '../types';
 
 afterEach(cleanup);
 
-const user = { id: 1, email: 'asha@example.com', fullName: 'Asha Rao', role: 'user', tier: 'free', status: 'active', appsCount: 0, createdAt: '' } as AppUser;
+const user = {
+  id: 1,
+  email: 'asha@example.com',
+  fullName: 'Asha Rao',
+  role: 'user',
+  tier: 'free',
+  status: 'active',
+  appsCount: 0,
+  createdAt: '',
+} as AppUser;
 
 describe('Android navigation', () => {
   it('has News, Learn, Jobs, Dashboard and More; no Tracker tab', () => {

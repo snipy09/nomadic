@@ -3,7 +3,13 @@ import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { COMPANIES } from '@job-automator/scrapers/src/feed/companies';
-import { baseDomain, companyKey, companyLogoDomain, companyLogoUrl, knownCompanyDomain } from '../features/feed/companyLogoDomain';
+import {
+  baseDomain,
+  companyKey,
+  companyLogoDomain,
+  companyLogoUrl,
+  knownCompanyDomain,
+} from '../features/feed/companyLogoDomain';
 import { CompanyLogo, resetCompanyLogoCache } from '../features/feed/CompanyLogo';
 
 afterEach(() => {
@@ -37,7 +43,9 @@ describe('companyLogoDomain', () => {
   });
 
   it("uses the company's own careers host when the name is not known", () => {
-    expect(companyLogoDomain('Acme Robotics', 'https://careers.acme-robotics.co.in/jobs/42')).toBe('acme-robotics.co.in');
+    expect(companyLogoDomain('Acme Robotics', 'https://careers.acme-robotics.co.in/jobs/42')).toBe(
+      'acme-robotics.co.in'
+    );
     expect(companyLogoDomain('Acme Robotics', 'https://www.acmerobotics.com/careers')).toBe('acmerobotics.com');
   });
 
@@ -93,7 +101,9 @@ describe('CompanyLogo', () => {
   });
 
   it('shows only the monogram when the company has no known domain', () => {
-    const { container } = render(<CompanyLogo company="Acme Robotics" url="https://boards.greenhouse.io/acme/jobs/1" />);
+    const { container } = render(
+      <CompanyLogo company="Acme Robotics" url="https://boards.greenhouse.io/acme/jobs/1" />
+    );
     expect(img(container)).toBeNull();
     expect(container.textContent).toBe('A');
   });

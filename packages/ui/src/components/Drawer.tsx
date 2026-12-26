@@ -9,8 +9,10 @@ export const DrawerClose = DialogPrimitive.Close;
 
 const widths = { sm: 'max-w-[360px]', md: 'max-w-[440px]', lg: 'max-w-[600px]', xl: 'max-w-[800px]' };
 
-export interface DrawerContentProps
-  extends Omit<React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>, 'title'> {
+export interface DrawerContentProps extends Omit<
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>,
+  'title'
+> {
   title: React.ReactNode;
   description?: React.ReactNode;
   /** 'bottom' is a phone bottom sheet (full width, up to 90% of the screen). */
@@ -26,8 +28,20 @@ export interface DrawerContentProps
 
 /** Side sheet for detail views and review flows. Same focus/escape behaviour as Dialog. */
 export const DrawerContent = React.forwardRef<HTMLDivElement, DrawerContentProps>(function DrawerContent(
-  { title, description, side = 'right', size = 'md', footer, headerExtra, hideOverlay, bodyClassName, className, children, ...rest },
-  ref,
+  {
+    title,
+    description,
+    side = 'right',
+    size = 'md',
+    footer,
+    headerExtra,
+    hideOverlay,
+    bodyClassName,
+    className,
+    children,
+    ...rest
+  },
+  ref
 ) {
   return (
     <DialogPrimitive.Portal>
@@ -44,7 +58,7 @@ export const DrawerContent = React.forwardRef<HTMLDivElement, DrawerContentProps
               ? 'left-2 data-[state=open]:animate-nm-drawer-in-left data-[state=closed]:animate-nm-drawer-out-left'
               : 'inset-x-0 bottom-0 top-auto max-h-[90dvh] w-full rounded-b-none rounded-t-2xl border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] data-[state=open]:animate-nm-sheet-in data-[state=closed]:animate-nm-sheet-out',
           side === 'bottom' ? 'max-w-none' : widths[size],
-          className,
+          className
         )}
         {...rest}
       >
@@ -53,7 +67,9 @@ export const DrawerContent = React.forwardRef<HTMLDivElement, DrawerContentProps
             <div className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5">
               <DialogPrimitive.Title className="text-title font-bold text-fg">{title}</DialogPrimitive.Title>
               {description && (
-                <DialogPrimitive.Description className="text-body text-fg-muted">{description}</DialogPrimitive.Description>
+                <DialogPrimitive.Description className="text-body text-fg-muted">
+                  {description}
+                </DialogPrimitive.Description>
               )}
             </div>
             <CloseButton className="-mr-2" />

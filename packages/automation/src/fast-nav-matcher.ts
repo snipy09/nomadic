@@ -99,12 +99,14 @@ export async function runFastLocalNavMatcher(
   for (const frame of frames) {
     try {
       // 0. Remove promotional native ad banners and course widgets from DOM
-      await frame.evaluate(() => {
-        const adElements = document.querySelectorAll(
-          '[class*="native_ad"], [class*="launchpad"], [class*="specialization"], [class*="banner_container"], [id*="native_ad"], a[href*="trainings.internshala.com"], [class*="training_container"]'
-        );
-        adElements.forEach(el => el.remove());
-      }).catch(() => {});
+      await frame
+        .evaluate(() => {
+          const adElements = document.querySelectorAll(
+            '[class*="native_ad"], [class*="launchpad"], [class*="specialization"], [class*="banner_container"], [id*="native_ad"], a[href*="trainings.internshala.com"], [class*="training_container"]'
+          );
+          adElements.forEach((el) => el.remove());
+        })
+        .catch(() => {});
 
       // 1. High-Priority "Apply" Button Scanner (Always check if page has an Apply CTA first!)
       const primaryApplySelectors = isInternshala
@@ -189,7 +191,11 @@ export async function runFastLocalNavMatcher(
           if (
             text.length >= 4 &&
             text.length <= 60 &&
-            (text.startsWith('apply') || text.includes('apply for') || text.includes('apply to') || text.includes('apply now') || text === 'apply') &&
+            (text.startsWith('apply') ||
+              text.includes('apply for') ||
+              text.includes('apply to') ||
+              text.includes('apply now') ||
+              text === 'apply') &&
             !isPromotionalElement(text, href)
           ) {
             const isVis = typeof el.isVisible === 'function' ? await el.isVisible().catch(() => false) : true;
@@ -202,17 +208,23 @@ export async function runFastLocalNavMatcher(
       }
 
       // 2. Check if a real job application form / modal is already open
-      const isFormVisible = await frame.evaluate(() => {
-        const hasResumeUpload = document.querySelector('input[type="file"]');
-        const hasEmail = document.querySelector('input[type="email"], input[name*="email"]');
-        const hasName = document.querySelector('input[name*="first_name"], input[name*="last_name"], input[name*="full_name"], input[id*="first_name"], input[id*="last_name"]');
-        const hasAppContainer = document.querySelector('#application-form, form[action*="apply"], #application_form, .application-form, [data-qa="application-form"]');
+      const isFormVisible = await frame
+        .evaluate(() => {
+          const hasResumeUpload = document.querySelector('input[type="file"]');
+          const hasEmail = document.querySelector('input[type="email"], input[name*="email"]');
+          const hasName = document.querySelector(
+            'input[name*="first_name"], input[name*="last_name"], input[name*="full_name"], input[id*="first_name"], input[id*="last_name"]'
+          );
+          const hasAppContainer = document.querySelector(
+            '#application-form, form[action*="apply"], #application_form, .application-form, [data-qa="application-form"]'
+          );
 
-        if (hasAppContainer || (hasEmail && hasName) || (hasResumeUpload && hasEmail)) {
-          return true;
-        }
-        return false;
-      }).catch(() => false);
+          if (hasAppContainer || (hasEmail && hasName) || (hasResumeUpload && hasEmail)) {
+            return true;
+          }
+          return false;
+        })
+        .catch(() => false);
 
       if (isFormVisible) {
         return { triggered: true, action: 'form_already_present' };
@@ -226,7 +238,7 @@ export async function runFastLocalNavMatcher(
       // 3. Exact / Partial Job Title Link Scanner (ONLY for Directory/Index Pages)
       if (targetTitle && targetTitle.trim().length > 2) {
         const titleClean = targetTitle.toLowerCase().trim();
-        const titleKeywords = titleClean.split(/\s+/).filter(w => w.length > 2);
+        const titleKeywords = titleClean.split(/\s+/).filter((w) => w.length > 2);
 
         const linkElements = await frame.$$('a[href], [role="link"]').catch(() => []);
         for (const el of linkElements) {
@@ -241,7 +253,10 @@ export async function runFastLocalNavMatcher(
 
             if (text.length > 3) {
               // Exact match or contains significant title keywords
-              if (text.includes(titleClean) || (titleKeywords.length >= 2 && titleKeywords.every(k => text.includes(k)))) {
+              if (
+                text.includes(titleClean) ||
+                (titleKeywords.length >= 2 && titleKeywords.every((k) => text.includes(k)))
+              ) {
                 const isVis = typeof el.isVisible === 'function' ? await el.isVisible().catch(() => false) : true;
                 if (isVis) {
                   await humanClick(frame, el);
@@ -253,12 +268,15 @@ export async function runFastLocalNavMatcher(
         }
 
         // 4. Search Bar Auto-Fill (if on a search portal / careers catalog)
-        const searchInput = await frame.$(
-          'input[type="search"], input[placeholder*="search" i], input[placeholder*="title" i], input[placeholder*="role" i], input[name*="search" i]'
-        ).catch(() => null);
+        const searchInput = await frame
+          .$(
+            'input[type="search"], input[placeholder*="search" i], input[placeholder*="title" i], input[placeholder*="role" i], input[name*="search" i]'
+          )
+          .catch(() => null);
 
         if (searchInput) {
-          const isVis = typeof searchInput.isVisible === 'function' ? await searchInput.isVisible().catch(() => false) : true;
+          const isVis =
+            typeof searchInput.isVisible === 'function' ? await searchInput.isVisible().catch(() => false) : true;
           if (isVis) {
             await humanType(frame, searchInput, targetTitle);
             if ('keyboard' in page && page.keyboard) {

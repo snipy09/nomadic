@@ -15,14 +15,25 @@ export class MockLlm implements LlmClient {
   calls = 0;
   async completeJson(_system: string, user: string): Promise<unknown> {
     this.calls++;
-    const payload = JSON.parse(user) as { CANDIDATE: { summary?: string }; QUESTIONS: Array<{ id: string; question: string }> };
+    const payload = JSON.parse(user) as {
+      CANDIDATE: { summary?: string };
+      QUESTIONS: Array<{ id: string; question: string }>;
+    };
     const answers: Record<string, string> = {};
-    for (const q of payload.QUESTIONS) answers[q.id] = `${payload.CANDIDATE.summary || 'Experienced engineer.'} (answer to: ${q.question})`;
+    for (const q of payload.QUESTIONS)
+      answers[q.id] = `${payload.CANDIDATE.summary || 'Experienced engineer.'} (answer to: ${q.question})`;
     return { answers };
   }
 }
 
-const ADAPTER_FOR_ATS: Record<string, string> = { ashby: 'ashby', greenhouse: 'greenhouse', lever: 'lever', internshala: 'internshala', workday: 'workday', other: 'generic' };
+const ADAPTER_FOR_ATS: Record<string, string> = {
+  ashby: 'ashby',
+  greenhouse: 'greenhouse',
+  lever: 'lever',
+  internshala: 'internshala',
+  workday: 'workday',
+  other: 'generic',
+};
 
 export function createNewEngine(opts: { llm: 'mock' | 'none' }): BenchEngine {
   return {

@@ -52,7 +52,13 @@ describe('project progress', () => {
   it('counts steps and criteria per stage', () => {
     let u = setStepDone(up(), 'setup', 0, true, NOW);
     u = setCriterionDone(u, 'setup', 'a1', true, NOW);
-    expect(stageProgress(P, u)[0]).toMatchObject({ steps_done: 1, steps_total: 3, criteria_done: 1, criteria_total: 3, ready: false });
+    expect(stageProgress(P, u)[0]).toMatchObject({
+      steps_done: 1,
+      steps_total: 3,
+      criteria_done: 1,
+      criteria_total: 3,
+      ready: false,
+    });
   });
   it('unticks a step', () => {
     const u = setStepDone(setStepDone(up(), 'setup', 0, true, NOW), 'setup', 0, false, NOW);
@@ -90,9 +96,15 @@ describe('project progress', () => {
   });
   it('unknown stage errors', () => expect(completeStage(P, up(), 'nope', NOW).error).toBeTruthy());
   it('project progress reports the current stage', () => {
-    expect(projectProgress(P, up())).toMatchObject({ stages_done: 0, stages_total: 3, current_stage_id: 'setup', percent: 0 });
+    expect(projectProgress(P, up())).toMatchObject({
+      stages_done: 0,
+      stages_total: 3,
+      current_stage_id: 'setup',
+      percent: 0,
+    });
   });
-  it('project progress without a user project', () => expect(projectProgress(P, null).minutes_left).toBe(projectMinutes(P)));
+  it('project progress without a user project', () =>
+    expect(projectProgress(P, null).minutes_left).toBe(projectMinutes(P)));
   it('criterion keys are stage-scoped', () => expect(criterionKey('core', 'a1')).toBe('core:a1'));
 });
 
@@ -102,21 +114,29 @@ describe('project limits', () => {
     expect(canStartProject(PROJECTS[1], [], { active: 1, beginnerOnly: true })).toMatchObject({ ok: false });
   });
   it('free plan: one active project', () => {
-    expect(canStartProject(PROJECTS[2], [active('todo-app')], { active: 1, beginnerOnly: true })).toMatchObject({ ok: false });
+    expect(canStartProject(PROJECTS[2], [active('todo-app')], { active: 1, beginnerOnly: true })).toMatchObject({
+      ok: false,
+    });
   });
   it('resuming an active project is allowed', () => {
     expect(canStartProject(PROJECTS[0], [active('todo-app')], { active: 1, beginnerOnly: true })).toEqual({ ok: true });
   });
   it('done projects do not count', () => {
-    expect(canStartProject(PROJECTS[2], [{ ...active('todo-app'), status: 'done' }], { active: 1, beginnerOnly: true })).toEqual({ ok: true });
+    expect(
+      canStartProject(PROJECTS[2], [{ ...active('todo-app'), status: 'done' }], { active: 1, beginnerOnly: true })
+    ).toEqual({ ok: true });
   });
   it('pro: three active', () => {
     const mine = ['a', 'b'].map(active);
     expect(canStartProject(PROJECTS[1], mine, { active: 3, beginnerOnly: false })).toEqual({ ok: true });
-    expect(canStartProject(PROJECTS[1], [...mine, active('c')], { active: 3, beginnerOnly: false })).toMatchObject({ ok: false });
+    expect(canStartProject(PROJECTS[1], [...mine, active('c')], { active: 3, beginnerOnly: false })).toMatchObject({
+      ok: false,
+    });
   });
   it('max: unlimited', () => {
-    expect(canStartProject(PROJECTS[1], ['a', 'b', 'c', 'd'].map(active), { active: Infinity, beginnerOnly: false })).toEqual({ ok: true });
+    expect(
+      canStartProject(PROJECTS[1], ['a', 'b', 'c', 'd'].map(active), { active: Infinity, beginnerOnly: false })
+    ).toEqual({ ok: true });
   });
 });
 
@@ -141,8 +161,10 @@ describe('repo check', () => {
     ['src/?.ts', 'src/a.ts', true],
   ])('glob %s vs %s', (glob, path, ok) => expect(globToRegExp(glob).test(path)).toBe(ok));
 
-  it('matches a directory pattern via its files', () => expect(matchGlob('src/routes', ['src/routes/index.ts'])).toBe(true));
-  it('reads README headings', () => expect(readmeHeadings('# Title\n\n## Setup ##\ntext\n### API')).toEqual(['title', 'setup', 'api']));
+  it('matches a directory pattern via its files', () =>
+    expect(matchGlob('src/routes', ['src/routes/index.ts'])).toBe(true));
+  it('reads README headings', () =>
+    expect(readmeHeadings('# Title\n\n## Setup ##\ntext\n### API')).toEqual(['title', 'setup', 'api']));
   it('passes when every rule holds', () => {
     const r = evaluateRepoRules(
       { paths: ['src/**/*.ts'], readme_sections: ['Setup'], min_commits: 1 },
@@ -152,13 +174,28 @@ describe('repo check', () => {
     expect(r.checks).toHaveLength(3);
   });
   it('fails a missing path', () => {
-    expect(evaluateRepoRules({ paths: ['tests/**'], readme_sections: [], min_commits: 0 }, { paths: ['src/a.ts'], readme: null, commits_since_stage_start: 0 }).ok).toBe(false);
+    expect(
+      evaluateRepoRules(
+        { paths: ['tests/**'], readme_sections: [], min_commits: 0 },
+        { paths: ['src/a.ts'], readme: null, commits_since_stage_start: 0 }
+      ).ok
+    ).toBe(false);
   });
   it('fails a missing README section', () => {
-    expect(evaluateRepoRules({ paths: [], readme_sections: ['API'], min_commits: 0 }, { paths: [], readme: '# x', commits_since_stage_start: 0 }).ok).toBe(false);
+    expect(
+      evaluateRepoRules(
+        { paths: [], readme_sections: ['API'], min_commits: 0 },
+        { paths: [], readme: '# x', commits_since_stage_start: 0 }
+      ).ok
+    ).toBe(false);
   });
   it('fails too few commits', () => {
-    expect(evaluateRepoRules({ paths: [], readme_sections: [], min_commits: 2 }, { paths: [], readme: null, commits_since_stage_start: 1 }).ok).toBe(false);
+    expect(
+      evaluateRepoRules(
+        { paths: [], readme_sections: [], min_commits: 2 },
+        { paths: [], readme: null, commits_since_stage_start: 1 }
+      ).ok
+    ).toBe(false);
   });
 });
 
@@ -184,15 +221,47 @@ describe('problems', () => {
     Amazon: {
       company: 'Amazon',
       problems: [
-        { title: 'Two Sum', difficulty: 'EASY', link: 'https://leetcode.com/problems/two-sum', frequency: '90', topics: ['Array', 'Hash Table'] },
-        { title: 'Valid Anagram', difficulty: 'EASY', link: 'https://leetcode.com/problems/valid-anagram', frequency: '80', topics: ['Hash Table', 'String'] },
-        { title: 'Alien Dictionary', difficulty: 'HARD', link: 'https://leetcode.com/problems/alien-dictionary', frequency: '70', topics: ['Graph'] },
-        { title: 'Course Schedule', difficulty: 'MEDIUM', link: 'https://leetcode.com/problems/course-schedule', frequency: '60', topics: ['Graph'] },
+        {
+          title: 'Two Sum',
+          difficulty: 'EASY',
+          link: 'https://leetcode.com/problems/two-sum',
+          frequency: '90',
+          topics: ['Array', 'Hash Table'],
+        },
+        {
+          title: 'Valid Anagram',
+          difficulty: 'EASY',
+          link: 'https://leetcode.com/problems/valid-anagram',
+          frequency: '80',
+          topics: ['Hash Table', 'String'],
+        },
+        {
+          title: 'Alien Dictionary',
+          difficulty: 'HARD',
+          link: 'https://leetcode.com/problems/alien-dictionary',
+          frequency: '70',
+          topics: ['Graph'],
+        },
+        {
+          title: 'Course Schedule',
+          difficulty: 'MEDIUM',
+          link: 'https://leetcode.com/problems/course-schedule',
+          frequency: '60',
+          topics: ['Graph'],
+        },
       ],
     },
     'Goldman Sachs': {
       company: 'Goldman Sachs',
-      problems: [{ title: 'Two Sum', difficulty: 'EASY', link: 'https://leetcode.com/problems/two-sum/', frequency: '50', topics: ['Array'] }],
+      problems: [
+        {
+          title: 'Two Sum',
+          difficulty: 'EASY',
+          link: 'https://leetcode.com/problems/two-sum/',
+          frequency: '50',
+          topics: ['Array'],
+        },
+      ],
     },
   };
   it('slug from link', () => {
@@ -210,16 +279,29 @@ describe('problems', () => {
     expect(idx.find((p) => p.ref === 'lc:alien-dictionary')!.paid_only).toBe(true);
     expect(idx.find((p) => p.ref === 'lc:course-schedule')!.paid_only).toBeNull();
   });
-  it('index links end with a slash', () => expect(buildProblemIndex(dataset)[0].link).toBe('https://leetcode.com/problems/two-sum/'));
+  it('index links end with a slash', () =>
+    expect(buildProblemIndex(dataset)[0].link).toBe('https://leetcode.com/problems/two-sum/'));
   it('boosts pick tagged company problems not already curated', () => {
-    const b = companyBoosts({ dataset, index: INDEX, topicIds: ['dsa.arrays.hashing', 'dsa.graphs.bfs'], companies: ['amazon'] });
+    const b = companyBoosts({
+      dataset,
+      index: INDEX,
+      topicIds: ['dsa.arrays.hashing', 'dsa.graphs.bfs'],
+      companies: ['amazon'],
+    });
     expect(b.map((x) => x.topic_id)).toEqual([]);
   });
   it('boosts skip paid-only problems and label the company', () => {
-    const b = companyBoosts({ dataset, index: INDEX, topicIds: ['dsa.graphs.bfs'], companies: ['Amazon'], perCompany: 2 });
+    const b = companyBoosts({
+      dataset,
+      index: INDEX,
+      topicIds: ['dsa.graphs.bfs'],
+      companies: ['Amazon'],
+      perCompany: 2,
+    });
     expect(b.flatMap((x) => x.problems.map((p) => p.ref))).not.toContain('lc:alien-dictionary');
   });
-  it('no boosts without known companies', () => expect(companyBoosts({ dataset, index: INDEX, topicIds: ['dsa.graphs.bfs'], companies: ['nope'] })).toEqual([]));
+  it('no boosts without known companies', () =>
+    expect(companyBoosts({ dataset, index: INDEX, topicIds: ['dsa.graphs.bfs'], companies: ['nope'] })).toEqual([]));
 });
 
 describe('intake', () => {
@@ -228,8 +310,10 @@ describe('intake', () => {
     expect(i).toMatchObject({ role: 'backend', start_date: '2026-10-05', end_date: '2026-12-27', weekday_minutes: 60 });
   });
   it('end date for weeks', () => expect(endDateForWeeks('2026-10-05', 4)).toBe('2026-11-01'));
-  it('weekly minutes', () => expect(weeklyMinutes({ study_days: [1, 2, 6], weekday_minutes: 60, weekend_minutes: 120 })).toBe(240));
-  it('feasibility: full when standard fits', () => expect(feasibility(intake({ end_date: '2027-06-30' }), INDEX).status).toBe('full'));
+  it('weekly minutes', () =>
+    expect(weeklyMinutes({ study_days: [1, 2, 6], weekday_minutes: 60, weekend_minutes: 120 })).toBe(240));
+  it('feasibility: full when standard fits', () =>
+    expect(feasibility(intake({ end_date: '2027-06-30' }), INDEX).status).toBe('full'));
   it('feasibility: short when nothing fits', () => {
     const f = feasibility(intake({ end_date: '2026-10-07', weekday_minutes: 30, weekend_minutes: 30 }), INDEX);
     expect(f.status).toBe('short');
@@ -267,14 +351,30 @@ describe('progress', () => {
     expect(done.has('a')).toBe(true);
   });
   it('doneEntries: a topic quiz pass completes the quiz task', () => {
-    expect(doneEntries([ev('quiz_passed', '2026-10-05T10:00:00Z', { payload: { topic_id: 'dsa.basics.complexity' } })]).has('dsa.basics.complexity/quiz')).toBe(true);
+    expect(
+      doneEntries([ev('quiz_passed', '2026-10-05T10:00:00Z', { payload: { topic_id: 'dsa.basics.complexity' } })]).has(
+        'dsa.basics.complexity/quiz'
+      )
+    ).toBe(true);
   });
   it('doneTaskIds: split task needs every part', () => {
     const schedule = {
       ...fit.schedule,
       days: [
-        { date: '2026-10-05', kind: 'study' as const, capacity: 60, review_minutes: 0, tasks: [{ task_id: 'x', minutes: 30, stream: 'dsa' as const, part: 1, parts: 2 }] },
-        { date: '2026-10-06', kind: 'study' as const, capacity: 60, review_minutes: 0, tasks: [{ task_id: 'x', minutes: 30, stream: 'dsa' as const, part: 2, parts: 2 }] },
+        {
+          date: '2026-10-05',
+          kind: 'study' as const,
+          capacity: 60,
+          review_minutes: 0,
+          tasks: [{ task_id: 'x', minutes: 30, stream: 'dsa' as const, part: 1, parts: 2 }],
+        },
+        {
+          date: '2026-10-06',
+          kind: 'study' as const,
+          capacity: 60,
+          review_minutes: 0,
+          tasks: [{ task_id: 'x', minutes: 30, stream: 'dsa' as const, part: 2, parts: 2 }],
+        },
       ],
     };
     expect(doneTaskIds(new Set(['x@1']), schedule).has('x')).toBe(false);
@@ -291,14 +391,18 @@ describe('progress', () => {
     expect(sp.every((s) => s.percent === 0)).toBe(true);
     expect(sp.map((s) => s.stream)).toContain('dsa');
   });
-  it('forecast: on track at the start', () => expect(forecast(fit.schedule, new Set(), '2026-10-05').status).toBe('on_track'));
+  it('forecast: on track at the start', () =>
+    expect(forecast(fit.schedule, new Set(), '2026-10-05').status).toBe('on_track'));
   it('forecast: behind after missing days', () => {
     const f = forecast(fit.schedule, new Set(), '2026-10-12');
     expect(f.status).toBe('behind');
     expect(f.projected_finish! >= f.planned_finish!).toBe(true);
   });
   it('forecast: ahead after doing future work', () => {
-    const future = fit.schedule.days.filter((d) => d.date > '2026-10-05').slice(0, 3).flatMap((d) => d.tasks.map((t) => (t.parts > 1 ? `${t.task_id}@${t.part}` : t.task_id)));
+    const future = fit.schedule.days
+      .filter((d) => d.date > '2026-10-05')
+      .slice(0, 3)
+      .flatMap((d) => d.tasks.map((t) => (t.parts > 1 ? `${t.task_id}@${t.part}` : t.task_id)));
     expect(forecast(fit.schedule, new Set(future), '2026-10-05').status).toBe('ahead');
   });
   it('forecast reports the day index', () => expect(forecast(fit.schedule, new Set(), '2026-10-07').day_index).toBe(3));
@@ -309,11 +413,15 @@ describe('progress', () => {
     expect(s.planned).toBeGreaterThan(1);
   });
   it('re-solve reviews from solve tasks', () => {
-    const r = resolveReviews([ev('task_done', '2026-10-05T10:00:00Z', { item_id: 'dsa.arrays.hashing/solve/two-sum' })]);
+    const r = resolveReviews([
+      ev('task_done', '2026-10-05T10:00:00Z', { item_id: 'dsa.arrays.hashing/solve/two-sum' }),
+    ]);
     expect(r.get('lc:two-sum')).toMatchObject({ repetitions: 1, interval_days: 1, last_quality: 4 });
   });
   it('a hint lowers the quality to 3', () => {
-    const r = resolveReviews([ev('problem_attempted', '2026-10-05T10:00:00Z', { item_id: 'lc:3sum', payload: { hint: true } })]);
+    const r = resolveReviews([
+      ev('problem_attempted', '2026-10-05T10:00:00Z', { item_id: 'lc:3sum', payload: { hint: true } }),
+    ]);
     expect(r.get('lc:3sum')!.last_quality).toBe(3);
   });
   it('repeated solves grow the interval', () => {
@@ -335,7 +443,10 @@ describe('progress', () => {
     expect(m.oop).toBeLessThan(1);
   });
   it('mastery: learn alone does not complete a topic with core tasks', () => {
-    expect(masteryFromProgress(INDEX, [ev('task_done', '2026-10-05T10:00:00Z', { item_id: 'dev.react.components/learn' })]).react).toBeUndefined();
+    expect(
+      masteryFromProgress(INDEX, [ev('task_done', '2026-10-05T10:00:00Z', { item_id: 'dev.react.components/learn' })])
+        .react
+    ).toBeUndefined();
   });
   it('mastery: a solve under another topic id still counts', () => {
     const at = '2026-10-05T10:00:00Z';
@@ -347,7 +458,10 @@ describe('progress', () => {
     expect(m.dsa).toBeGreaterThan(0);
   });
   it('mastery: project_done raises the floor to 0.8', () => {
-    expect(masteryFromProgress(INDEX, [ev('project_done', '2026-10-05T10:00:00Z', { payload: { skill_ids: ['react'] } })]).react).toBe(0.8);
+    expect(
+      masteryFromProgress(INDEX, [ev('project_done', '2026-10-05T10:00:00Z', { payload: { skill_ids: ['react'] } })])
+        .react
+    ).toBe(0.8);
   });
   it('merges mastery by max', () => expect(mergeMastery({ a: 0.5, b: 0.9 }, { a: 0.7 })).toEqual({ a: 0.7, b: 0.9 }));
 });

@@ -10,16 +10,19 @@ export function devToolsAllowed(): boolean {
 }
 
 function firstExisting(candidates: string[]): string | undefined {
-  return candidates.find(p => {
-    try { return fs.existsSync(p); } catch { return false; }
+  return candidates.find((p) => {
+    try {
+      return fs.existsSync(p);
+    } catch {
+      return false;
+    }
   });
 }
 
 export function createWindow(): void {
-  const preloadPath = firstExisting([
-    path.join(__dirname, 'preload.cjs'),
-    path.join(app.getAppPath(), 'out/main/preload.cjs'),
-  ]) || path.join(__dirname, 'preload.cjs');
+  const preloadPath =
+    firstExisting([path.join(__dirname, 'preload.cjs'), path.join(app.getAppPath(), 'out/main/preload.cjs')]) ||
+    path.join(__dirname, 'preload.cjs');
 
   const appIcon = firstExisting([
     path.join(__dirname, '../../assets/icon.ico'),
@@ -89,11 +92,12 @@ export function createWindow(): void {
   if (process.env.VITE_DEV_SERVER_URL) {
     mainWindow.loadURL(process.env.VITE_DEV_SERVER_URL);
   } else {
-    const htmlPath = firstExisting([
-      path.join(__dirname, '../renderer/index.html'),
-      path.join(app.getAppPath(), 'out/renderer/index.html'),
-      path.join(process.resourcesPath || '', 'app.asar/out/renderer/index.html'),
-    ]) || path.join(__dirname, '../renderer/index.html');
+    const htmlPath =
+      firstExisting([
+        path.join(__dirname, '../renderer/index.html'),
+        path.join(app.getAppPath(), 'out/renderer/index.html'),
+        path.join(process.resourcesPath || '', 'app.asar/out/renderer/index.html'),
+      ]) || path.join(__dirname, '../renderer/index.html');
 
     mainWindow.loadFile(htmlPath).catch((err) => {
       console.error('[Window] loadFile error:', err);
@@ -104,7 +108,10 @@ export function createWindow(): void {
   mainWindow.webContents.on('before-input-event', (event, input) => {
     if (input.type === 'keyDown') {
       // F12 or Ctrl+Shift+I -> Toggle DevTools (only where DevTools are allowed)
-      if (devToolsAllowed() && (input.key === 'F12' || (input.control && input.shift && input.key.toLowerCase() === 'i'))) {
+      if (
+        devToolsAllowed() &&
+        (input.key === 'F12' || (input.control && input.shift && input.key.toLowerCase() === 'i'))
+      ) {
         mainWindow.webContents.toggleDevTools();
         event.preventDefault();
       }

@@ -17,14 +17,34 @@ import {
 } from '../features/apply/runModel';
 
 const field = (over: Partial<BatchSnapshotField> = {}): BatchSnapshotField => ({
-  fieldKey: 'q_email', label: 'Email', value: 'a@b.co', fieldType: 'text', required: true, status: 'filled', source: 'profile', confidence: 0.95, ...over,
+  fieldKey: 'q_email',
+  label: 'Email',
+  value: 'a@b.co',
+  fieldType: 'text',
+  required: true,
+  status: 'filled',
+  source: 'profile',
+  confidence: 0.95,
+  ...over,
 });
 
 const snap = (url: string, over: Partial<BatchSnapshot> = {}): BatchSnapshot => ({
-  id: `id-${url}`, company: 'Acme', jobTitle: 'Dev', applyUrl: url, fields: [field()], status: 'ready', submittable: true, walls: [], pageErrors: [], ...over,
+  id: `id-${url}`,
+  company: 'Acme',
+  jobTitle: 'Dev',
+  applyUrl: url,
+  fields: [field()],
+  status: 'ready',
+  submittable: true,
+  walls: [],
+  pageErrors: [],
+  ...over,
 });
 
-const targets = [{ url: 'https://a.co/1', company: 'Acme' }, { url: 'https://b.co/2', company: 'Beta' }];
+const targets = [
+  { url: 'https://a.co/1', company: 'Acme' },
+  { url: 'https://b.co/2', company: 'Beta' },
+];
 
 function reviewState(snaps: BatchSnapshot[]): RunState {
   return runReducer(startRun(targets), { type: 'fillDone', snapshots: snaps });
@@ -42,24 +62,60 @@ describe('apply run model', () => {
     let s = startRun(targets);
     s = runReducer(s, {
       type: 'progress',
-      event: { log: '', url: 'https://b.co/2', statusEvent: { phase: 'filling', message: 'Filled "Email"', colorState: 'green', formEvent: { type: 'field_filled', fieldId: 'f1', label: 'Email', kind: 'text', value: 'a@b.co', source: 'profile', attempt: 1 } } },
+      event: {
+        log: '',
+        url: 'https://b.co/2',
+        statusEvent: {
+          phase: 'filling',
+          message: 'Filled "Email"',
+          colorState: 'green',
+          formEvent: {
+            type: 'field_filled',
+            fieldId: 'f1',
+            label: 'Email',
+            kind: 'text',
+            value: 'a@b.co',
+            source: 'profile',
+            attempt: 1,
+          },
+        },
+      },
     });
     expect(appStatus(s.apps[0])).toBe('queued');
     expect(appStatus(s.apps[1])).toBe('filling');
-    expect(s.apps[1].live).toEqual([{ key: 'f1', label: 'Email', state: 'filled', value: 'a@b.co', source: 'profile' }]);
+    expect(s.apps[1].live).toEqual([
+      { key: 'f1', label: 'Email', state: 'filled', value: 'a@b.co', source: 'profile' },
+    ]);
     expect(finishedCount(s)).toBe(0);
   });
 
   it('records a wall the portal puts in front of the user while filling', () => {
     const s = runReducer(startRun(targets), {
       type: 'progress',
-      event: { log: '', url: 'https://a.co/1', statusEvent: { phase: 'user_input_required', message: 'Account Required', colorState: 'red', actionRequired: 'Sign in to Workday' } },
+      event: {
+        log: '',
+        url: 'https://a.co/1',
+        statusEvent: {
+          phase: 'user_input_required',
+          message: 'Account Required',
+          colorState: 'red',
+          actionRequired: 'Sign in to Workday',
+        },
+      },
     });
     expect(s.apps[0].waitingOnUser).toBe('Sign in to Workday');
   });
 
   it('takes a snapshot pushed with a progress event before the whole run ends', () => {
-    const s = runReducer(startRun(targets), { type: 'progress', event: { log: '', url: 'https://a.co/1', statusEvent: { phase: 'user_input_required', message: 'x', colorState: 'green' }, snapshot: snap('https://a.co/1') } });
+    const s = runReducer(startRun(targets), {
+      type: 'progress',
+      event: {
+        log: '',
+        url: 'https://a.co/1',
+        statusEvent: { phase: 'user_input_required', message: 'x', colorState: 'green' },
+        snapshot: snap('https://a.co/1'),
+      },
+    });
     expect(appStatus(s.apps[0])).toBe('ready');
     expect(finishedCount(s)).toBe(1);
     expect(s.stage).toBe('filling');
@@ -73,8 +129,18 @@ describe('apply run model', () => {
   });
 
   it('never lets an application be approved while required fields need the user', () => {
-    const needs = field({ fieldKey: 'q_notice', label: 'Notice period', value: '', status: 'needs_user', source: undefined, reason: 'no saved answer' });
-    let s = reviewState([snap('https://a.co/1', { status: 'needs_attention', fields: [field(), needs] }), snap('https://b.co/2')]);
+    const needs = field({
+      fieldKey: 'q_notice',
+      label: 'Notice period',
+      value: '',
+      status: 'needs_user',
+      source: undefined,
+      reason: 'no saved answer',
+    });
+    let s = reviewState([
+      snap('https://a.co/1', { status: 'needs_attention', fields: [field(), needs] }),
+      snap('https://b.co/2'),
+    ]);
     expect(appStatus(s.apps[0])).toBe('needs_you');
     expect(unresolvedFields(s.apps[0]).map((f) => f.label)).toEqual(['Notice period']);
 
@@ -92,7 +158,13 @@ describe('apply run model', () => {
   });
 
   it('requires a required checkbox to be ticked', () => {
-    const consent = field({ fieldKey: 'q_consent', label: 'I agree', value: '', fieldType: 'checkbox', status: 'needs_user' });
+    const consent = field({
+      fieldKey: 'q_consent',
+      label: 'I agree',
+      value: '',
+      fieldType: 'checkbox',
+      status: 'needs_user',
+    });
     let s = reviewState([snap('https://a.co/1', { fields: [consent] }), snap('https://b.co/2')]);
     s = runReducer(s, { type: 'edit', url: 'https://a.co/1', key: 'q_consent', value: 'false' });
     expect(appStatus(s.apps[0])).toBe('needs_you');
@@ -101,7 +173,10 @@ describe('apply run model', () => {
   });
 
   it('treats walls and forms that are no longer held as needing the user', () => {
-    const s = reviewState([snap('https://a.co/1', { walls: ['captcha'], submittable: false, status: 'needs_attention' }), snap('https://b.co/2', { submittable: false })]);
+    const s = reviewState([
+      snap('https://a.co/1', { walls: ['captcha'], submittable: false, status: 'needs_attention' }),
+      snap('https://b.co/2', { submittable: false }),
+    ]);
     expect(s.apps.map(appStatus)).toEqual(['needs_you', 'needs_you']);
     expect(attentionMessage(s.apps[0])).toMatch(/solve the CAPTCHA/);
   });
@@ -123,7 +198,10 @@ describe('apply run model', () => {
   });
 
   it('cannot submit while a retry is still filling', () => {
-    let s = reviewState([snap('https://a.co/1'), snap('https://b.co/2', { status: 'failed', submittable: false, fields: [] })]);
+    let s = reviewState([
+      snap('https://a.co/1'),
+      snap('https://b.co/2', { status: 'failed', submittable: false, fields: [] }),
+    ]);
     s = runReducer(s, { type: 'approve', url: 'https://a.co/1', approved: true });
     s = runReducer(s, { type: 'retryStart', url: 'https://b.co/2' });
     expect(appStatus(s.apps[1])).toBe('filling');
@@ -144,7 +222,9 @@ describe('apply run model', () => {
     s = runReducer(s, { type: 'edit', url: 'https://a.co/1', key: 'q_city', value: 'Mumbai' });
     s = runReducer(s, { type: 'edit', url: 'https://a.co/1', key: 'q_notice', value: '15 days' });
     s = runReducer(s, { type: 'edit', url: 'https://a.co/1', key: 'q_cv', value: 'other.pdf' });
-    expect(buildOverrides(s, ['id-https://a.co/1', 'id-https://b.co/2'])).toEqual({ 'id-https://a.co/1': { q_city: 'Mumbai', q_notice: '15 days' } });
+    expect(buildOverrides(s, ['id-https://a.co/1', 'id-https://b.co/2'])).toEqual({
+      'id-https://a.co/1': { q_city: 'Mumbai', q_notice: '15 days' },
+    });
     expect(buildOverrides(s, ['id-https://b.co/2'])).toEqual({});
   });
 
@@ -157,14 +237,27 @@ describe('apply run model', () => {
     expect(submitting.apps.map(appStatus)).toEqual(['submitting', 'submitting']);
 
     const done = runReducer(submitting, {
-      type: 'submitDone', ids,
-      result: { success: true, applied: 1, failed: 1, results: [{ id: ids[0], submitted: true, confirmed: true }, { id: ids[1], submitted: false, confirmed: false, error: 'Required fields still need you: Phone' }] },
+      type: 'submitDone',
+      ids,
+      result: {
+        success: true,
+        applied: 1,
+        failed: 1,
+        results: [
+          { id: ids[0], submitted: true, confirmed: true },
+          { id: ids[1], submitted: false, confirmed: false, error: 'Required fields still need you: Phone' },
+        ],
+      },
     });
     expect(done.stage).toBe('done');
     expect(done.apps.map(appStatus)).toEqual(['submitted', 'not_submitted']);
     expect(done.apps[1].result?.error).toMatch(/Phone/);
 
-    const failed = runReducer(submitting, { type: 'submitDone', ids, result: { success: false, error: 'No master profile saved.' } });
+    const failed = runReducer(submitting, {
+      type: 'submitDone',
+      ids,
+      result: { success: false, error: 'No master profile saved.' },
+    });
     expect(failed.apps.map((a) => a.result?.error)).toEqual(['No master profile saved.', 'No master profile saved.']);
   });
 
@@ -182,7 +275,10 @@ describe('apply run model', () => {
       event: { log: '', url: 'https://b.co/2', statusEvent: { phase: 'filling', message: 'x', colorState: 'green' } },
     });
     expect(focusApp(s)?.url).toBe('https://b.co/2');
-    const r = reviewState([snap('https://a.co/1'), snap('https://b.co/2', { fields: [field({ status: 'needs_user', value: '' })] })]);
+    const r = reviewState([
+      snap('https://a.co/1'),
+      snap('https://b.co/2', { fields: [field({ status: 'needs_user', value: '' })] }),
+    ]);
     expect(focusApp(r)?.url).toBe('https://b.co/2');
     expect(nextToReview(r, 'https://b.co/2')?.url).toBe('https://a.co/1');
     const approved = runReducer(r, { type: 'approve', url: 'https://a.co/1', approved: true });

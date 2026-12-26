@@ -44,7 +44,7 @@ export async function capturePageVisionAndDOM(page: Page): Promise<PageVisionCap
           '[class*="select"]',
           '[class*="dropdown"]',
           '[class*="apply"]',
-          '[class*="button"]'
+          '[class*="button"]',
         ].join(', ');
 
         const nodes = document.querySelectorAll(selector);
@@ -76,12 +76,14 @@ export async function capturePageVisionAndDOM(page: Page): Promise<PageVisionCap
               if (parentLabel) labelText = parentLabel.textContent || '';
             }
             if (!labelText) {
-              labelText = node.getAttribute('aria-label') ||
-                          node.getAttribute('placeholder') ||
-                          node.name ||
-                          node.innerText ||
-                          node.textContent ||
-                          node.getAttribute('title') || '';
+              labelText =
+                node.getAttribute('aria-label') ||
+                node.getAttribute('placeholder') ||
+                node.name ||
+                node.innerText ||
+                node.textContent ||
+                node.getAttribute('title') ||
+                '';
             }
 
             const options: string[] = [];
@@ -133,10 +135,12 @@ export async function executeNomadicFill(page: Page, nomadicId: string, value: s
             await el.scrollIntoViewIfNeeded().catch(() => {});
           }
           if (typeof el.evaluate === 'function') {
-            await el.evaluate((node: any) => {
-              node.style.outline = '2px solid #22c55e';
-              node.style.boxShadow = '0 0 8px rgba(34,197,94,0.3)';
-            }).catch(() => {});
+            await el
+              .evaluate((node: any) => {
+                node.style.outline = '2px solid #22c55e';
+                node.style.boxShadow = '0 0 8px rgba(34,197,94,0.3)';
+              })
+              .catch(() => {});
           }
           return await humanType(frame, el, value);
         }
@@ -170,18 +174,25 @@ export async function executeNomadicSelect(page: Page, nomadicId: string, option
 
       // 1. Standard <select> element
       if (tagName === 'select') {
-        const options = await el.$$eval('option', (opts: any[]) =>
-          opts.map(o => ({ value: o.value, text: (o.textContent || '').trim().toLowerCase() }))
-        ).catch(() => []);
+        const options = await el
+          .$$eval('option', (opts: any[]) =>
+            opts.map((o) => ({ value: o.value, text: (o.textContent || '').trim().toLowerCase() }))
+          )
+          .catch(() => []);
 
         if (options.length > 0) {
-          const matched = options.find(o => o.text.includes(optLower) || o.value.toLowerCase() === optLower || optLower.includes(o.text));
+          const matched = options.find(
+            (o) => o.text.includes(optLower) || o.value.toLowerCase() === optLower || optLower.includes(o.text)
+          );
           if (matched && matched.value) {
             await (el as any).selectOption(matched.value).catch(() => {});
             return true;
           } else if (options.length > 1) {
             // Pick first non-empty option
-            const firstValid = options.find(o => o.value && o.value !== '' && !o.text.includes('select') && !o.text.includes('choose')) || options[1];
+            const firstValid =
+              options.find(
+                (o) => o.value && o.value !== '' && !o.text.includes('select') && !o.text.includes('choose')
+              ) || options[1];
             if (firstValid) {
               await (el as any).selectOption(firstValid.value).catch(() => {});
               return true;
@@ -207,7 +218,7 @@ export async function executeNomadicSelect(page: Page, nomadicId: string, option
         'button.dropdown-item',
         'li.dropdown-item',
         'div[role="listbox"] div',
-        'ul[role="listbox"] li'
+        'ul[role="listbox"] li',
       ];
 
       for (const sel of optionSelectors) {
@@ -253,7 +264,8 @@ export async function executeNomadicCheckbox(page: Page, nomadicId: string, chec
       if (el) {
         const isVisible = typeof el.isVisible === 'function' ? await el.isVisible().catch(() => false) : true;
         if (isVisible) {
-          const isCurrentlyChecked = typeof el.isChecked === 'function' ? await el.isChecked().catch(() => false) : false;
+          const isCurrentlyChecked =
+            typeof el.isChecked === 'function' ? await el.isChecked().catch(() => false) : false;
           if (isCurrentlyChecked !== checked) {
             return await humanClick(frame, el);
           }
@@ -278,9 +290,11 @@ export async function executeNomadicClick(page: Page, nomadicId: string): Promis
         const isEnabled = typeof el.isEnabled === 'function' ? await el.isEnabled().catch(() => false) : true;
         if (isVisible && isEnabled) {
           if (typeof el.evaluate === 'function') {
-            await el.evaluate((node: any) => {
-              node.style.outline = '2px solid #38bdf8';
-            }).catch(() => {});
+            await el
+              .evaluate((node: any) => {
+                node.style.outline = '2px solid #38bdf8';
+              })
+              .catch(() => {});
           }
           return await humanClick(frame, el);
         }

@@ -41,7 +41,10 @@ export function useOutreach() {
     }
     setLoading(true);
     try {
-      const [s, m] = await Promise.all([a.outreachGetState(), a.outreachGetSmtp ? a.outreachGetSmtp() : Promise.resolve(null)]);
+      const [s, m] = await Promise.all([
+        a.outreachGetState(),
+        a.outreachGetSmtp ? a.outreachGetSmtp() : Promise.resolve(null),
+      ]);
       if (id !== req.current) return;
       setState(s);
       setSmtp(m);
@@ -68,7 +71,7 @@ export function useOutreach() {
         return { ok: false, error: e instanceof Error ? e.message : 'That did not work. Try again.' };
       }
     },
-    [reload],
+    [reload]
   );
 
   const savePerson = (input: OutreachPersonInput) => {

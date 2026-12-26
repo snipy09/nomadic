@@ -66,7 +66,7 @@ describe('Career Onboarding Engine', () => {
 
   it('handles multi-skill chip toggling seamlessly', () => {
     let skills = new Set(['React', 'TypeScript']);
-    
+
     // Add Node.js
     skills = toggleSkillSet(skills, 'Node.js');
     expect(skills.has('Node.js')).toBe(true);
@@ -123,11 +123,14 @@ describe('Career Onboarding Engine', () => {
     const { searchRoleTitles } = await import('../../shared/data/jobRolesDataset');
     const reactSuggestions = searchRoleTitles('react', 5);
     expect(reactSuggestions.length).toBeGreaterThan(0);
-    expect(reactSuggestions.some(t => t.toLowerCase().includes('react') || t.toLowerCase().includes('frontend'))).toBe(true);
+    expect(
+      reactSuggestions.some((t) => t.toLowerCase().includes('react') || t.toLowerCase().includes('frontend'))
+    ).toBe(true);
 
     const aiSuggestions = searchRoleTitles('ai', 5);
     expect(aiSuggestions.length).toBeGreaterThan(0);
-    expect(aiSuggestions.some(t => t.toLowerCase().includes('ai') || t.toLowerCase().includes('machine learning'))).toBe(true);
+    expect(
+      aiSuggestions.some((t) => t.toLowerCase().includes('ai') || t.toLowerCase().includes('machine learning'))
+    ).toBe(true);
   });
 });
-

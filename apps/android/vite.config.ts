@@ -21,11 +21,16 @@ const pkg = JSON.parse(fs.readFileSync(path.join(here, 'package.json'), 'utf-8')
 // Google sign-in: the OAuth "Web application" client id that Credential Manager issues ID tokens to (not a secret;
 // the same project needs an "Android" client for com.nomadic.career + the signing key's SHA-1). From the environment
 // or the gitignored apps/android/.env. Without it the Google button is hidden.
-const GOOGLE_WEB_CLIENT_ID = (process.env.GOOGLE_ANDROID_WEB_CLIENT_ID || readDotEnv('GOOGLE_ANDROID_WEB_CLIENT_ID')).trim();
+const GOOGLE_WEB_CLIENT_ID = (
+  process.env.GOOGLE_ANDROID_WEB_CLIENT_ID || readDotEnv('GOOGLE_ANDROID_WEB_CLIENT_ID')
+).trim();
 
 function readDotEnv(key: string): string {
   try {
-    const line = fs.readFileSync(path.join(here, '.env'), 'utf-8').split(/\r?\n/).find((l) => l.startsWith(`${key}=`));
+    const line = fs
+      .readFileSync(path.join(here, '.env'), 'utf-8')
+      .split(/\r?\n/)
+      .find((l) => l.startsWith(`${key}=`));
     return line ? line.slice(key.length + 1).replace(/^["']|["']$/g, '') : '';
   } catch {
     return '';
@@ -69,7 +74,14 @@ const cspMeta: Plugin = {
   name: 'nomadic-csp-meta',
   apply: 'build',
   transformIndexHtml: () => [
-    { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: buildContentSecurityPolicy(undefined, { wasm: true }) }, injectTo: 'head-prepend' },
+    {
+      tag: 'meta',
+      attrs: {
+        'http-equiv': 'Content-Security-Policy',
+        content: buildContentSecurityPolicy(undefined, { wasm: true }),
+      },
+      injectTo: 'head-prepend',
+    },
   ],
 };
 

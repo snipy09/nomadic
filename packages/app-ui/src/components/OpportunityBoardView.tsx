@@ -8,9 +8,7 @@ interface OpportunityBoardViewProps {
   onLog?: (msg: string) => void;
 }
 
-export const OpportunityBoardView: React.FC<OpportunityBoardViewProps> = ({
-  onLog
-}) => {
+export const OpportunityBoardView: React.FC<OpportunityBoardViewProps> = ({ onLog }) => {
   const [isWaitlisted, setIsWaitlisted] = useState<boolean>(() => {
     try {
       return prefs.getOppWaitlist();
@@ -30,7 +28,6 @@ export const OpportunityBoardView: React.FC<OpportunityBoardViewProps> = ({
   return (
     <div className="min-h-[70vh] flex items-center justify-center font-sans select-none p-4">
       <div className="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-3xl p-8 sm:p-12 text-center max-w-lg w-full space-y-5 shadow-xs animate-in fade-in duration-300">
-        
         {/* Monotone Coming Soon Badge */}
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-mono font-bold text-slate-800 dark:text-zinc-200">
           <Sparkles className="w-3.5 h-3.5 text-slate-700 dark:text-zinc-300" />
@@ -44,7 +41,8 @@ export const OpportunityBoardView: React.FC<OpportunityBoardViewProps> = ({
 
         {/* Simple single line */}
         <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed max-w-md mx-auto">
-          Curated paid research fellowships, global hackathons, open-source grants, and builder residencies will appear here.
+          Curated paid research fellowships, global hackathons, open-source grants, and builder residencies will appear
+          here.
         </p>
 
         {/* Action button */}
@@ -65,7 +63,6 @@ export const OpportunityBoardView: React.FC<OpportunityBoardViewProps> = ({
             </button>
           )}
         </div>
-
       </div>
     </div>
   );

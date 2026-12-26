@@ -20,7 +20,12 @@ export default class BasicReporter {
           hasFailure = true;
           console.log(` FAIL  ${test.fullName}`);
           for (const err of test.result().errors ?? []) {
-            console.log(`       ${String(err.message ?? err).split('\n').slice(0, 6).join('\n       ')}`);
+            console.log(
+              `       ${String(err.message ?? err)
+                .split('\n')
+                .slice(0, 6)
+                .join('\n       ')}`
+            );
           }
         } else skipped++;
       }
@@ -30,8 +35,12 @@ export default class BasicReporter {
       }
       if (fileFailed || hasFailure) console.log(` FAIL  ${mod.moduleId}`);
     }
-    console.log(`\n Test Files  ${failedFiles ? `${failedFiles} failed | ` : ''}${passedFiles} passed (${testModules.length})`);
-    console.log(`      Tests  ${failed ? `${failed} failed | ` : ''}${passed} passed${skipped ? ` | ${skipped} skipped` : ''} (${passed + failed + skipped})`);
+    console.log(
+      `\n Test Files  ${failedFiles ? `${failedFiles} failed | ` : ''}${passedFiles} passed (${testModules.length})`
+    );
+    console.log(
+      `      Tests  ${failed ? `${failed} failed | ` : ''}${passed} passed${skipped ? ` | ${skipped} skipped` : ''} (${passed + failed + skipped})`
+    );
     if (unhandledErrors?.length) {
       console.log(` Unhandled Errors  ${unhandledErrors.length}`);
       for (const err of unhandledErrors) console.log(`       ${String(err).split('\n')[0]}`);

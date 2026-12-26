@@ -15,7 +15,11 @@ const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const outDir = here('./screenshots/');
 mkdirSync(outDir, { recursive: true });
 
-const server = await createServer({ configFile: here('./vite.config.ts'), server: { port: 5199, strictPort: false }, logLevel: 'warn' });
+const server = await createServer({
+  configFile: here('./vite.config.ts'),
+  server: { port: 5199, strictPort: false },
+  logLevel: 'warn',
+});
 await server.listen();
 const base = server.resolvedUrls.local[0];
 
@@ -23,8 +27,16 @@ const fallback = '/opt/pw-browsers/chromium';
 const executablePath = process.env.CHROMIUM_PATH ?? (existsSync(fallback) ? fallback : undefined);
 const browser = await chromium.launch({ executablePath });
 
-async function shot(name, { theme, open, fullPage = true, width = 1440, height = 900, action, reducedMotion = 'reduce' }) {
-  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion, colorScheme: theme });
+async function shot(
+  name,
+  { theme, open, fullPage = true, width = 1440, height = 900, action, reducedMotion = 'reduce' }
+) {
+  const page = await browser.newPage({
+    viewport: { width, height },
+    deviceScaleFactor: 1,
+    reducedMotion,
+    colorScheme: theme,
+  });
   const q = new URLSearchParams({ theme, ...(open ? { open } : {}) });
   await page.goto(`${base}?${q}`, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);

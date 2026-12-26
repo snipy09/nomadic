@@ -7,15 +7,15 @@ Last updated: 31 October 2026 (Learn v3; split into shared packages + three apps
 Three apps, one product. Code that every app uses lives **once** in `packages/`; each app folder holds only what is
 specific to its platform. So:
 
-| You want to change… | Edit here | What else it affects |
-|---|---|---|
-| Windows only (startup flags, sandbox fallback, installer, icon) | `apps/desktop/` | nothing else |
-| macOS only (menu, window behaviour, DMG, signing) | `apps/mac/` | nothing else |
-| Android only (WebView host, Capacitor, native project, touch sizes) | `apps/android/` | nothing else |
-| A screen or UI behaviour on every platform | `packages/app-ui/src/` | all three apps (CI builds all three) |
-| A main-process service, IPC channel, local database | `packages/app-core/src/` | Windows + Mac; Android reuses most services |
-| Design tokens / components | `packages/ui/` | every app + nothing on the website |
-| Prices, limits, flags, legal text | `packages/config/` | every app + website + SQL parity tests |
+| You want to change…                                                 | Edit here                | What else it affects                        |
+| ------------------------------------------------------------------- | ------------------------ | ------------------------------------------- |
+| Windows only (startup flags, sandbox fallback, installer, icon)     | `apps/desktop/`          | nothing else                                |
+| macOS only (menu, window behaviour, DMG, signing)                   | `apps/mac/`              | nothing else                                |
+| Android only (WebView host, Capacitor, native project, touch sizes) | `apps/android/`          | nothing else                                |
+| A screen or UI behaviour on every platform                          | `packages/app-ui/src/`   | all three apps (CI builds all three)        |
+| A main-process service, IPC channel, local database                 | `packages/app-core/src/` | Windows + Mac; Android reuses most services |
+| Design tokens / components                                          | `packages/ui/`           | every app + nothing on the website          |
+| Prices, limits, flags, legal text                                   | `packages/config/`       | every app + website + SQL parity tests      |
 
 A screen that differs by platform reads `PLATFORM` / `IS_MOBILE` / `IS_MAC` from `packages/app-ui/src/platform.ts`
 (set at build time by each app's `VITE_PLATFORM`). Prefer moving a platform-only screen into its app folder over adding

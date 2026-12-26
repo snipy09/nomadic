@@ -2,7 +2,13 @@
  * Pure logic for the Answers page: the stored application answers, the candidate's own
  * question/answer pairs and search. Nothing here fills a value in for the candidate.
  */
-import { APP_ANSWERS, ownAnswers, readAppAnswers, writeAppAnswers, type AppAnswerDef } from '@nomadic/app-core/shared/applicationAnswers';
+import {
+  APP_ANSWERS,
+  ownAnswers,
+  readAppAnswers,
+  writeAppAnswers,
+  type AppAnswerDef,
+} from '@nomadic/app-core/shared/applicationAnswers';
 
 export interface OwnRow {
   /** Stable row id for React keys (not stored). */
@@ -33,7 +39,10 @@ export function toDraft(customAnswers: Record<string, string> | null | undefined
  * kept as they are; own answers are replaced by the rows (blank questions dropped, the later of
  * two equal questions wins); the application answers are written over.
  */
-export function fromDraft(customAnswers: Record<string, string> | null | undefined, draft: AnswersDraft): Record<string, string> {
+export function fromDraft(
+  customAnswers: Record<string, string> | null | undefined,
+  draft: AnswersDraft
+): Record<string, string> {
   const all = customAnswers ?? {};
   const own = ownAnswers(all);
   const kept = Object.fromEntries(Object.entries(all).filter(([k]) => !(k in own)));

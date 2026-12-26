@@ -26,6 +26,9 @@ export function isIndiaEligible(job: { location: string; remote: boolean }): boo
   if (INDIA.test(location)) return true;
   if (!job.remote) return false;
   // "Remote", "" or "Remote - Worldwide": open to India. "Remote (US only)", "Remote, Europe": not.
-  const place = location.replace(/\b(remote|fully remote|work from home|wfh)\b/gi, '').replace(/[\s,;:/()|–-]+/g, ' ').trim();
+  const place = location
+    .replace(/\b(remote|fully remote|work from home|wfh)\b/gi, '')
+    .replace(/[\s,;:/()|–-]+/g, ' ')
+    .trim();
   return place === '' || OPEN_REMOTE.test(place);
 }

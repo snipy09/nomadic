@@ -10,7 +10,12 @@ import './touch.css';
 declare const __APP_VERSION__: string;
 
 // A few reused modules read `process` (env values are replaced at build time).
-(globalThis as unknown as { process?: unknown }).process ??= { env: {}, platform: 'android', versions: {}, cwd: () => '/' };
+(globalThis as unknown as { process?: unknown }).process ??= {
+  env: {},
+  platform: 'android',
+  versions: {},
+  cwd: () => '/',
+};
 
 async function openExternal(url: string): Promise<void> {
   if (Capacitor.isNativePlatform()) await Browser.open({ url, presentationStyle: 'popover' });

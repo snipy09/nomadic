@@ -1,4 +1,11 @@
-import { addressType, baseDomain, emailDomain, extractEmails, isFreeMailDomain, snippetAround } from '@job-automator/email-verifier';
+import {
+  addressType,
+  baseDomain,
+  emailDomain,
+  extractEmails,
+  isFreeMailDomain,
+  snippetAround,
+} from '@job-automator/email-verifier';
 import { classifyContact, nameBeforeEmail } from './classify.js';
 import { isJobBoardHost } from './hosts.js';
 import { clipText, type ContactCandidate, type ContactSource } from './schema.js';
@@ -29,7 +36,12 @@ export interface TextSource {
  */
 export function nearText(text: string, index: number, length: number): { before: string; after: string } {
   let before = text.slice(Math.max(0, index - 80), index);
-  const cut = Math.max(before.lastIndexOf('\n'), before.lastIndexOf('. '), before.lastIndexOf('! '), before.lastIndexOf('? '));
+  const cut = Math.max(
+    before.lastIndexOf('\n'),
+    before.lastIndexOf('. '),
+    before.lastIndexOf('! '),
+    before.lastIndexOf('? ')
+  );
   if (cut >= 0) before = before.slice(cut + 1);
   let after = text.slice(index + length, index + length + 50);
   const stop = after.search(/\n|[.!?](?:\s|$)/);
@@ -38,7 +50,8 @@ export function nearText(text: string, index: number, length: number): { before:
 }
 
 /** "We are hiring a Head of Design" or "looking for an engineering manager" is not the poster's title. */
-const HIRING_VERB_RE = /\b(?:hiring|looking for|seeking|need|needs|want|wants|join(?:ing)? as|for (?:the|a|an|our)|role of|position of)\s+(?:a|an|the|our)?\s*$/i;
+const HIRING_VERB_RE =
+  /\b(?:hiring|looking for|seeking|need|needs|want|wants|join(?:ing)? as|for (?:the|a|an|our)|role of|position of)\s+(?:a|an|the|our)?\s*$/i;
 
 export function contactsFromText(src: TextSource): ContactCandidate[] {
   const { text, found } = extractEmails(src.text);

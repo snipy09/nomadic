@@ -1,4 +1,9 @@
-import { attemptToEvent, attemptsFromEvents, type LearningEventInput, type PracticeAttempt } from '@job-automator/learning';
+import {
+  attemptToEvent,
+  attemptsFromEvents,
+  type LearningEventInput,
+  type PracticeAttempt,
+} from '@job-automator/learning';
 import type {
   PracticeCatalog,
   PracticeCatalogResult,
@@ -54,7 +59,12 @@ export function interpretRecordReply(data: unknown): 'accepted' | 'daily_limit' 
 }
 
 // Per-run view of the server log: practice events already counted (id -> received_at).
-const server = { userId: null as string | null, since: null as string | null, pulled: false, counted: new Map<string, string>() };
+const server = {
+  userId: null as string | null,
+  since: null as string | null,
+  pulled: false,
+  counted: new Map<string, string>(),
+};
 
 function resetFor(userId: string): void {
   if (server.userId === userId) return;
@@ -85,7 +95,11 @@ export function lockCompanySets(catalog: PracticeCatalog): PracticeCatalog {
 /** Company sets only for plans that include them, as reported by the server; signed out or offline = locked. */
 async function companySetsAllowed(): Promise<boolean> {
   const res = await getEntitlements();
-  return res.success && res.entitlements.accountStatus === 'active' && getPlan(res.entitlements.plan).limits.companyQuestionSets;
+  return (
+    res.success &&
+    res.entitlements.accountStatus === 'active' &&
+    getPlan(res.entitlements.plan).limits.companyQuestionSets
+  );
 }
 
 export async function getPracticeCatalog(): Promise<PracticeCatalogResult> {
@@ -159,12 +173,24 @@ export async function recordPracticeAttempt(attempt: PracticeAttempt): Promise<P
       case 'accepted': {
         if (saveAttempt(getDb(), active.userId, attempt)) persistDb();
         server.counted.set(attempt.id, new Date().toISOString());
-        return { success: true, attempt, usedToday: server.pulled ? countPracticeToday(server.counted, new Date()) : null };
+        return {
+          success: true,
+          attempt,
+          usedToday: server.pulled ? countPracticeToday(server.counted, new Date()) : null,
+        };
       }
       case 'daily_limit':
-        return { success: false, code: 'daily_limit', error: 'You have used today’s free practice attempts. They reset at 05:30 IST.' };
+        return {
+          success: false,
+          code: 'daily_limit',
+          error: 'You have used today’s free practice attempts. They reset at 05:30 IST.',
+        };
       case 'unauthorized':
-        return { success: false, code: 'unauthorized', error: 'Your session has ended. Sign in again to save attempts.' };
+        return {
+          success: false,
+          code: 'unauthorized',
+          error: 'Your session has ended. Sign in again to save attempts.',
+        };
       default:
         return { success: false, code: 'network', error: 'The server did not confirm the attempt. Try again.' };
     }

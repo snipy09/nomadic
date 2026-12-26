@@ -43,11 +43,15 @@ export const DEFAULT_POLICY: FormPolicy = {
 
 /** Option patterns used to pick the right choice for each policy decision. */
 export const POLICY_OPTION_PATTERNS = {
-  accept: ['^(i )?(acknowledge|agree|accept|consent|certify|confirm)', '\\b(acknowledge|agree|accept|consent|certify|confirm)\\b', '^yes\\b'],
-  decline: ['^no\\b', '\\b(do not|don\'t|decline|opt out|unsubscribe)\\b'],
+  accept: [
+    '^(i )?(acknowledge|agree|accept|consent|certify|confirm)',
+    '\\b(acknowledge|agree|accept|consent|certify|confirm)\\b',
+    '^yes\\b',
+  ],
+  decline: ['^no\\b', "\\b(do not|don't|decline|opt out|unsubscribe)\\b"],
   /** Ordered from most to least specific. */
   selfIdDecline: [
-    "decline to (self[- ]?identify|answer|state|disclose)",
+    'decline to (self[- ]?identify|answer|state|disclose)',
     "(do not|don't|dont) wish to (self[- ]?identify|answer|disclose|provide)",
     'prefer not to (say|answer|disclose|self[- ]?identify)',
     'choose not to (disclose|answer|self[- ]?identify)',

@@ -22,9 +22,13 @@ function DocBody({ doc }: { doc: LegalDoc }) {
     <ol className="flex flex-col gap-4">
       {doc.sections.map((s, i) => (
         <li key={s.title} className="flex flex-col gap-1">
-          <h3 className="text-body font-strong text-fg">{i + 1}. {s.title}</h3>
+          <h3 className="text-body font-strong text-fg">
+            {i + 1}. {s.title}
+          </h3>
           {s.paragraphs.map((p) => (
-            <p key={p.slice(0, 40)} className="text-body text-fg-muted">{p}</p>
+            <p key={p.slice(0, 40)} className="text-body text-fg-muted">
+              {p}
+            </p>
           ))}
         </li>
       ))}
@@ -43,7 +47,9 @@ export const TermsDialog: React.FC<TermsDialogProps> = ({ open, onOpenChange, on
         size="lg"
         footer={
           <>
-            <Button variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
+            <Button variant="secondary" onClick={() => onOpenChange(false)}>
+              Close
+            </Button>
             {onAccept && !accepted && (
               <Button
                 variant="primary"
@@ -60,7 +66,11 @@ export const TermsDialog: React.FC<TermsDialogProps> = ({ open, onOpenChange, on
       >
         <Tabs value={tab} onValueChange={(v) => setTab(v as DocId)} className="gap-4">
           <TabsList aria-label="Document">
-            {ORDER.map((d) => <TabsTrigger key={d.id} value={d.id}>{d.label}</TabsTrigger>)}
+            {ORDER.map((d) => (
+              <TabsTrigger key={d.id} value={d.id}>
+                {d.label}
+              </TabsTrigger>
+            ))}
           </TabsList>
           <DocBody doc={LEGAL_DOCS[tab]} />
         </Tabs>

@@ -2,10 +2,7 @@ import { describe, it, expect } from 'vitest';
 import crypto from 'crypto';
 
 function verifyRazorpaySignature(body: string, signature: string, secret: string): boolean {
-  const expectedSignature = crypto
-    .createHmac('sha256', secret)
-    .update(body)
-    .digest('hex');
+  const expectedSignature = crypto.createHmac('sha256', secret).update(body).digest('hex');
   return expectedSignature === signature;
 }
 

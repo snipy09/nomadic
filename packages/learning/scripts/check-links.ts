@@ -40,8 +40,10 @@ async function main() {
   const update = process.argv.includes('--update');
   const writeSeed = process.argv.includes('--write-seed');
   const statusUrl = new URL('./seed-source/v2/link-status.json', import.meta.url);
-  const seedStatus: Record<string, { status: string; http_status: number | null; last_checked: string; fail_count?: number }> =
-    writeSeed && existsSync(statusUrl) ? JSON.parse(readFileSync(statusUrl, 'utf8')) : {};
+  const seedStatus: Record<
+    string,
+    { status: string; http_status: number | null; last_checked: string; fail_count?: number }
+  > = writeSeed && existsSync(statusUrl) ? JSON.parse(readFileSync(statusUrl, 'utf8')) : {};
   const resources = buildSeedBundle().resources;
   let client: any = null;
   let rows: LearningResource[] = resources;
@@ -61,7 +63,10 @@ async function main() {
     console.log(`${next.status.padEnd(10)} ${String(v.http_status ?? '-').padEnd(4)} ${r.url}`);
     if (writeSeed && r.source.startsWith('learn-v2')) {
       const prev = seedStatus[r.id];
-      const state = nextResourceState({ status: (prev?.status as LearningResource['status']) ?? 'unverified', fail_count: prev?.fail_count ?? 0 }, v);
+      const state = nextResourceState(
+        { status: (prev?.status as LearningResource['status']) ?? 'unverified', fail_count: prev?.fail_count ?? 0 },
+        v
+      );
       seedStatus[r.id] = { ...state, http_status: v.http_status, last_checked: new Date().toISOString() };
     }
     if (client) {

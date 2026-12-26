@@ -7,7 +7,8 @@ import path from 'path';
 import { BENCH_ROOT } from './fixtures/build.ts';
 
 const R = path.join(BENCH_ROOT, 'results');
-const load = (n: string) => (fs.existsSync(path.join(R, `${n}.json`)) ? JSON.parse(fs.readFileSync(path.join(R, `${n}.json`), 'utf8')) : null);
+const load = (n: string) =>
+  fs.existsSync(path.join(R, `${n}.json`)) ? JSON.parse(fs.readFileSync(path.join(R, `${n}.json`), 'utf8')) : null;
 const pct = (x: number) => `${(100 * x).toFixed(1)}%`;
 
 const old = load('baseline');
@@ -18,7 +19,10 @@ if (!old || !neu) throw new Error('run the old and new benchmarks first');
 const row = (name: string, s: any) =>
   `| ${name} | ${s.fields} | ${s.found ?? 'n/a'} | ${s.filled} | ${s.correct} | ${s.wrong} | ${s.skipped + s.missing} | ${pct(s.accuracy)} | ${pct(s.wrongRate)} | ${pct(s.wrongPerFilled)} | ${s.submitClicked}/${s.forms} | ${s.wallsDetected}/${s.wallsExpected} | ${(s.totalTimeMs / 1000).toFixed(1)}s |`;
 
-const gatePass = neu.summary.accuracy >= old.summary.accuracy && neu.summary.wrongRate < 0.02 && (!noLlm || (noLlm.summary.wrongRate < 0.02 && noLlm.summary.accuracy >= old.summary.accuracy));
+const gatePass =
+  neu.summary.accuracy >= old.summary.accuracy &&
+  neu.summary.wrongRate < 0.02 &&
+  (!noLlm || (noLlm.summary.wrongRate < 0.02 && noLlm.summary.accuracy >= old.summary.accuracy));
 const cats = Object.keys({ ...old.summary.byCategory, ...neu.summary.byCategory });
 const catRows = cats.map((c) => {
   const o = old.summary.byCategory[c] || { n: 0, correct: 0, wrong: 0 };
@@ -47,7 +51,9 @@ const section = [
     `(legacy ${pct(old.summary.accuracy)} / ${pct(old.summary.wrongRate)} wrong; new ${pct(neu.summary.accuracy)} / ${pct(neu.summary.wrongRate)} wrong` +
     `${noLlm ? `; new without LLM ${pct(noLlm.summary.accuracy)} / ${pct(noLlm.summary.wrongRate)} wrong` : ''}).`,
   '',
-  gatePass ? '**Step 1.7 done:** the legacy solvers (`fast-batch-filler`, `form-filler`, `deterministic-form-solver`, `omni-form-solver`, `ai-fallback`), the legacy bot bodies, the dead fill helpers in `auto-apply-engine.ts`, their tests and the `NOMADIC_FORM_ENGINE=old` flag were deleted. These numbers were re-measured after the deletion. The baseline was measured at commit `14b3480`, the last commit with the legacy code.' : '**Step 1.7 not done:** the gate failed, legacy code kept.',
+  gatePass
+    ? '**Step 1.7 done:** the legacy solvers (`fast-batch-filler`, `form-filler`, `deterministic-form-solver`, `omni-form-solver`, `ai-fallback`), the legacy bot bodies, the dead fill helpers in `auto-apply-engine.ts`, their tests and the `NOMADIC_FORM_ENGINE=old` flag were deleted. These numbers were re-measured after the deletion. The baseline was measured at commit `14b3480`, the last commit with the legacy code.'
+    : '**Step 1.7 not done:** the gate failed, legacy code kept.',
   '',
   '### Caveats',
   '',

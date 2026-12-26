@@ -25,12 +25,39 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Excel tables (Ctrl+T): structured references like Sales[Amount] that expand automatically as rows are added',
       ],
       tasks: [
-        { key: 'practice-sales-sheet', kind: 'practice', title: 'Build a monthly sales sheet for a small kirana store with region-wise totals using SUMIFS and COUNTIFS', minutes: 30 },
-        { key: 'practice-marks-grader', kind: 'practice', title: 'Grade a class marks table with IFS, flag students below 40 in any subject and count them per section', minutes: 20, optional: true },
+        {
+          key: 'practice-sales-sheet',
+          kind: 'practice',
+          title:
+            'Build a monthly sales sheet for a small kirana store with region-wise totals using SUMIFS and COUNTIFS',
+          minutes: 30,
+        },
+        {
+          key: 'practice-marks-grader',
+          kind: 'practice',
+          title: 'Grade a class marks table with IFS, flag students below 40 in any subject and count them per section',
+          minutes: 20,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'You fill the formula =B2*$E$1 down from row 2 to row 3. What does row 3 contain?', options: ['=B3*$E$2', '=B3*$E$1', '=B2*$E$1', '=C2*$E$1'], answer: 1, why: 'B2 is relative so it moves to B3; $E$1 is absolute in both row and column, so it stays fixed.' },
-        { q: 'Which formula totals column C only where column A is "North" and column B is "2026"?', options: ['=SUMIF(A:A,"North",C:C)', '=COUNTIFS(A:A,"North",B:B,"2026")', '=SUMIFS(A:A,"North",B:B,"2026",C:C)', '=SUMIFS(C:C,A:A,"North",B:B,"2026")'], answer: 3, why: 'SUMIFS takes the range to add first, then criteria range and criterion pairs. COUNTIFS counts rows instead of adding.' },
+        {
+          q: 'You fill the formula =B2*$E$1 down from row 2 to row 3. What does row 3 contain?',
+          options: ['=B3*$E$2', '=B3*$E$1', '=B2*$E$1', '=C2*$E$1'],
+          answer: 1,
+          why: 'B2 is relative so it moves to B3; $E$1 is absolute in both row and column, so it stays fixed.',
+        },
+        {
+          q: 'Which formula totals column C only where column A is "North" and column B is "2026"?',
+          options: [
+            '=SUMIF(A:A,"North",C:C)',
+            '=COUNTIFS(A:A,"North",B:B,"2026")',
+            '=SUMIFS(A:A,"North",B:B,"2026",C:C)',
+            '=SUMIFS(C:C,A:A,"North",B:B,"2026")',
+          ],
+          answer: 3,
+          why: 'SUMIFS takes the range to add first, then criteria range and criterion pairs. COUNTIFS counts rows instead of adding.',
+        },
       ],
     },
     {
@@ -54,12 +81,37 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Slicers and pivot charts: add a slicer to filter one or more pivot tables and build a chart from a pivot',
       ],
       tasks: [
-        { key: 'practice-lookup-orders', kind: 'practice', title: 'Join an e-commerce orders sheet to a product price list with XLOOKUP and compute revenue per order', minutes: 25 },
-        { key: 'practice-ipl-pivot', kind: 'practice', title: 'Pivot an IPL match results table to show wins per team per season, with a slicer for venue', minutes: 30 },
+        {
+          key: 'practice-lookup-orders',
+          kind: 'practice',
+          title: 'Join an e-commerce orders sheet to a product price list with XLOOKUP and compute revenue per order',
+          minutes: 25,
+        },
+        {
+          key: 'practice-ipl-pivot',
+          kind: 'practice',
+          title: 'Pivot an IPL match results table to show wins per team per season, with a slicer for venue',
+          minutes: 30,
+        },
       ],
       quiz: [
-        { q: 'A VLOOKUP returns wrong values for IDs that are missing from the lookup table instead of #N/A. What is the most likely cause?', options: ['The lookup column is sorted', 'The last argument is TRUE or omitted, so it does an approximate match', 'The return column is to the left', 'The workbook is set to manual calculation'], answer: 1, why: 'Without FALSE (or 0), VLOOKUP does an approximate match and returns the nearest smaller key, which silently gives wrong results.' },
-        { q: 'You want each region’s share of total sales in a pivot table. Which option do you use?', options: ['Show Values As: % of Grand Total', 'Summarise Values By: Count', 'Group Selection', 'Refresh All'], answer: 0, why: 'Show Values As % of Grand Total divides each value by the overall total; the other options count, group or reload data.' },
+        {
+          q: 'A VLOOKUP returns wrong values for IDs that are missing from the lookup table instead of #N/A. What is the most likely cause?',
+          options: [
+            'The lookup column is sorted',
+            'The last argument is TRUE or omitted, so it does an approximate match',
+            'The return column is to the left',
+            'The workbook is set to manual calculation',
+          ],
+          answer: 1,
+          why: 'Without FALSE (or 0), VLOOKUP does an approximate match and returns the nearest smaller key, which silently gives wrong results.',
+        },
+        {
+          q: 'You want each region’s share of total sales in a pivot table. Which option do you use?',
+          options: ['Show Values As: % of Grand Total', 'Summarise Values By: Count', 'Group Selection', 'Refresh All'],
+          answer: 0,
+          why: 'Show Values As % of Grand Total divides each value by the overall total; the other options count, group or reload data.',
+        },
       ],
     },
     {
@@ -84,12 +136,45 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Power Query: import a CSV, change types, split columns, remove duplicates, unpivot and load back as a table',
       ],
       tasks: [
-        { key: 'practice-filter-report', kind: 'practice', title: 'Build a one-sheet report on a state-wise rainfall table using UNIQUE, FILTER and SORT driven by a drop-down', minutes: 30 },
-        { key: 'build-power-query-clean', kind: 'build', title: 'Use Power Query to combine three monthly bank statement CSVs into one cleaned, typed table that refreshes', minutes: 40, optional: true },
+        {
+          key: 'practice-filter-report',
+          kind: 'practice',
+          title:
+            'Build a one-sheet report on a state-wise rainfall table using UNIQUE, FILTER and SORT driven by a drop-down',
+          minutes: 30,
+        },
+        {
+          key: 'build-power-query-clean',
+          kind: 'build',
+          title:
+            'Use Power Query to combine three monthly bank statement CSVs into one cleaned, typed table that refreshes',
+          minutes: 40,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'A cell shows #SPILL! after you type =UNIQUE(A2:A100). What usually fixes it?', options: ['Wrap the formula in IFERROR', 'Convert the range to text', 'Clear the cells below the formula that already hold values', 'Sort column A first'], answer: 2, why: 'A dynamic array needs empty cells to spill into; any value in the spill range blocks it and causes #SPILL!.' },
-        { q: 'Why use Power Query instead of cleaning a monthly export by hand?', options: ['It makes the file smaller than a CSV', 'The cleaning steps are recorded and replayed on the next file with a refresh', 'It replaces the need for pivot tables', 'It runs formulas faster'], answer: 1, why: 'Power Query records each transformation, so the same cleaning runs again on new data and is repeatable.' },
+        {
+          q: 'A cell shows #SPILL! after you type =UNIQUE(A2:A100). What usually fixes it?',
+          options: [
+            'Wrap the formula in IFERROR',
+            'Convert the range to text',
+            'Clear the cells below the formula that already hold values',
+            'Sort column A first',
+          ],
+          answer: 2,
+          why: 'A dynamic array needs empty cells to spill into; any value in the spill range blocks it and causes #SPILL!.',
+        },
+        {
+          q: 'Why use Power Query instead of cleaning a monthly export by hand?',
+          options: [
+            'It makes the file smaller than a CSV',
+            'The cleaning steps are recorded and replayed on the next file with a refresh',
+            'It replaces the need for pivot tables',
+            'It runs formulas faster',
+          ],
+          answer: 1,
+          why: 'Power Query records each transformation, so the same cleaning runs again on new data and is repeatable.',
+        },
       ],
     },
   ],
@@ -116,11 +201,27 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Types of data: categorical (nominal, ordinal) and numerical (discrete, continuous) and which summaries fit each',
       ],
       tasks: [
-        { key: 'practice-salary-summary', kind: 'practice', title: 'Summarise a table of fresher job offers in ₹ LPA: mean, median, SD, IQR and outliers, then explain which to report', minutes: 30 },
+        {
+          key: 'practice-salary-summary',
+          kind: 'practice',
+          title:
+            'Summarise a table of fresher job offers in ₹ LPA: mean, median, SD, IQR and outliers, then explain which to report',
+          minutes: 30,
+        },
       ],
       quiz: [
-        { q: 'Five offers in ₹ LPA are 4, 5, 5, 6 and 40. Which summary best describes a typical offer?', options: ['Mean, 12', 'Median, 5', 'Range, 36', 'Standard deviation'], answer: 1, why: 'The single 40 LPA offer pulls the mean to 12. The median of 5 is not affected by that outlier and reflects a typical offer.' },
-        { q: 'Q1 is 20 and Q3 is 40. Above which value is a point flagged by the 1.5 × IQR rule?', options: ['50', '60', '70', '80'], answer: 2, why: 'IQR = 40 − 20 = 20. Upper fence = Q3 + 1.5 × 20 = 40 + 30 = 70.' },
+        {
+          q: 'Five offers in ₹ LPA are 4, 5, 5, 6 and 40. Which summary best describes a typical offer?',
+          options: ['Mean, 12', 'Median, 5', 'Range, 36', 'Standard deviation'],
+          answer: 1,
+          why: 'The single 40 LPA offer pulls the mean to 12. The median of 5 is not affected by that outlier and reflects a typical offer.',
+        },
+        {
+          q: 'Q1 is 20 and Q3 is 40. Above which value is a point flagged by the 1.5 × IQR rule?',
+          options: ['50', '60', '70', '80'],
+          answer: 2,
+          why: 'IQR = 40 − 20 = 20. Upper fence = Q3 + 1.5 × 20 = 40 + 30 = 70.',
+        },
       ],
     },
     {
@@ -145,12 +246,35 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Normal distribution: shape, the 68–95–99.7 rule and using z-scores to find a probability',
       ],
       tasks: [
-        { key: 'practice-bayes-table', kind: 'practice', title: 'Work out the chance a flagged UPI transaction is really fraud from a hypothetical base rate and detector accuracy', minutes: 25 },
-        { key: 'practice-distribution-sim', kind: 'practice', title: 'Simulate 10,000 rounds of 10 coin tosses in Python or a sheet and compare the histogram with the binomial formula', minutes: 30, optional: true },
+        {
+          key: 'practice-bayes-table',
+          kind: 'practice',
+          title:
+            'Work out the chance a flagged UPI transaction is really fraud from a hypothetical base rate and detector accuracy',
+          minutes: 25,
+        },
+        {
+          key: 'practice-distribution-sim',
+          kind: 'practice',
+          title:
+            'Simulate 10,000 rounds of 10 coin tosses in Python or a sheet and compare the histogram with the binomial formula',
+          minutes: 30,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'A fair die is rolled twice. What is the probability of getting two sixes?', options: ['1/6', '1/12', '1/36', '2/6'], answer: 2, why: 'The rolls are independent, so multiply: 1/6 × 1/6 = 1/36.' },
-        { q: 'Which distribution best models the number of support tickets arriving per hour at a known average rate?', options: ['Poisson', 'Normal', 'Uniform', 'Binomial with n = 1'], answer: 0, why: 'Poisson models counts of independent events in a fixed interval when the average rate is known.' },
+        {
+          q: 'A fair die is rolled twice. What is the probability of getting two sixes?',
+          options: ['1/6', '1/12', '1/36', '2/6'],
+          answer: 2,
+          why: 'The rolls are independent, so multiply: 1/6 × 1/6 = 1/36.',
+        },
+        {
+          q: 'Which distribution best models the number of support tickets arriving per hour at a known average rate?',
+          options: ['Poisson', 'Normal', 'Uniform', 'Binomial with n = 1'],
+          answer: 0,
+          why: 'Poisson models counts of independent events in a fixed interval when the average rate is known.',
+        },
       ],
     },
     {
@@ -174,12 +298,39 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Interpreting intervals: what 95% confidence does and does not mean, and how width depends on n and spread',
       ],
       tasks: [
-        { key: 'practice-clt-sim', kind: 'practice', title: 'Draw repeated samples from a skewed list of auto-rickshaw fares and plot how the sample means become normal as n grows', minutes: 30 },
-        { key: 'practice-ci-survey', kind: 'practice', title: 'Compute a 95% confidence interval for the share of students in a campus survey who prefer remote internships', minutes: 20 },
+        {
+          key: 'practice-clt-sim',
+          kind: 'practice',
+          title:
+            'Draw repeated samples from a skewed list of auto-rickshaw fares and plot how the sample means become normal as n grows',
+          minutes: 30,
+        },
+        {
+          key: 'practice-ci-survey',
+          kind: 'practice',
+          title:
+            'Compute a 95% confidence interval for the share of students in a campus survey who prefer remote internships',
+          minutes: 20,
+        },
       ],
       quiz: [
-        { q: 'You increase a sample from 100 to 400 people. What happens to the standard error of the mean?', options: ['It doubles', 'It stays the same', 'It falls to a quarter', 'It halves'], answer: 3, why: 'SE = SD / √n. √400 is twice √100, so the standard error halves.' },
-        { q: 'Which statement about a 95% confidence interval is correct?', options: ['The true value has a 95% chance of being in this particular interval', 'If we repeated the sampling many times, about 95% of the intervals would contain the true value', '95% of the data lies inside the interval', 'The sample mean is 95% accurate'], answer: 1, why: 'The 95% describes the long-run success rate of the method; a single computed interval either contains the value or not.' },
+        {
+          q: 'You increase a sample from 100 to 400 people. What happens to the standard error of the mean?',
+          options: ['It doubles', 'It stays the same', 'It falls to a quarter', 'It halves'],
+          answer: 3,
+          why: 'SE = SD / √n. √400 is twice √100, so the standard error halves.',
+        },
+        {
+          q: 'Which statement about a 95% confidence interval is correct?',
+          options: [
+            'The true value has a 95% chance of being in this particular interval',
+            'If we repeated the sampling many times, about 95% of the intervals would contain the true value',
+            '95% of the data lies inside the interval',
+            'The sample mean is 95% accurate',
+          ],
+          answer: 1,
+          why: 'The 95% describes the long-run success rate of the method; a single computed interval either contains the value or not.',
+        },
       ],
     },
     {
@@ -205,12 +356,44 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Multiple testing: why 20 tests at 0.05 expect about one false positive, and the Bonferroni correction',
       ],
       tasks: [
-        { key: 'practice-ttest-marks', kind: 'practice', title: 'Test whether two sections of a class have different mean exam marks with Welch’s t-test and report the p-value and interval', minutes: 30 },
-        { key: 'practice-chisq-placement', kind: 'practice', title: 'Use a chi-square test on a branch × placed/not placed table to see if placement depends on branch', minutes: 25, optional: true },
+        {
+          key: 'practice-ttest-marks',
+          kind: 'practice',
+          title:
+            'Test whether two sections of a class have different mean exam marks with Welch’s t-test and report the p-value and interval',
+          minutes: 30,
+        },
+        {
+          key: 'practice-chisq-placement',
+          kind: 'practice',
+          title: 'Use a chi-square test on a branch × placed/not placed table to see if placement depends on branch',
+          minutes: 25,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'A test gives p = 0.03 at alpha = 0.05. Which conclusion is correct?', options: ['There is a 3% chance the null is true', 'The effect is large', 'Reject the null: data this extreme would be rare if the null were true', 'Accept the alternative with 97% certainty'], answer: 2, why: 'p < alpha means we reject the null. The p-value is computed assuming the null is true; it is not the probability that the null is true.' },
-        { q: 'Which test suits comparing mean weight of the same 30 people before and after a diet plan?', options: ['Paired t-test', 'Chi-square test of independence', 'Two-proportion z-test', 'Two-sample t-test on independent groups'], answer: 0, why: 'Each person is measured twice, so the samples are paired; the paired t-test works on the per-person differences.' },
+        {
+          q: 'A test gives p = 0.03 at alpha = 0.05. Which conclusion is correct?',
+          options: [
+            'There is a 3% chance the null is true',
+            'The effect is large',
+            'Reject the null: data this extreme would be rare if the null were true',
+            'Accept the alternative with 97% certainty',
+          ],
+          answer: 2,
+          why: 'p < alpha means we reject the null. The p-value is computed assuming the null is true; it is not the probability that the null is true.',
+        },
+        {
+          q: 'Which test suits comparing mean weight of the same 30 people before and after a diet plan?',
+          options: [
+            'Paired t-test',
+            'Chi-square test of independence',
+            'Two-proportion z-test',
+            'Two-sample t-test on independent groups',
+          ],
+          answer: 0,
+          why: 'Each person is measured twice, so the samples are paired; the paired t-test works on the per-person differences.',
+        },
       ],
     },
     {
@@ -235,11 +418,32 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Multiple regression: holding other variables constant, and the danger of extrapolating beyond the data',
       ],
       tasks: [
-        { key: 'practice-regression-houses', kind: 'practice', title: 'Fit a line predicting flat rent from carpet area on a city rentals table, then interpret slope, R² and residuals', minutes: 35 },
+        {
+          key: 'practice-regression-houses',
+          kind: 'practice',
+          title:
+            'Fit a line predicting flat rent from carpet area on a city rentals table, then interpret slope, R² and residuals',
+          minutes: 35,
+        },
       ],
       quiz: [
-        { q: 'A simple linear regression has R² = 0.64. What is the absolute value of the correlation r?', options: ['0.32', '0.64', '0.41', '0.8'], answer: 3, why: 'For simple linear regression R² = r², so |r| = √0.64 = 0.8.' },
-        { q: 'Ice cream sales and drowning deaths are positively correlated. What is the best explanation?', options: ['A confounder, hot weather, drives both', 'Ice cream causes drowning', 'The correlation must be a calculation error', 'Drowning causes ice cream sales'], answer: 0, why: 'Hot weather raises both swimming and ice cream sales. A shared cause creates the correlation without either causing the other.' },
+        {
+          q: 'A simple linear regression has R² = 0.64. What is the absolute value of the correlation r?',
+          options: ['0.32', '0.64', '0.41', '0.8'],
+          answer: 3,
+          why: 'For simple linear regression R² = r², so |r| = √0.64 = 0.8.',
+        },
+        {
+          q: 'Ice cream sales and drowning deaths are positively correlated. What is the best explanation?',
+          options: [
+            'A confounder, hot weather, drives both',
+            'Ice cream causes drowning',
+            'The correlation must be a calculation error',
+            'Drowning causes ice cream sales',
+          ],
+          answer: 0,
+          why: 'Hot weather raises both swimming and ice cream sales. A shared cause creates the correlation without either causing the other.',
+        },
       ],
     },
   ],
@@ -266,11 +470,37 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Validation rules: ranges, allowed values and unique keys checked after every cleaning step',
       ],
       tasks: [
-        { key: 'practice-clean-listings', kind: 'practice', title: 'Profile and clean a messy restaurant listings table: costs as text, city spellings, duplicate outlets and mixed dates', minutes: 40 },
+        {
+          key: 'practice-clean-listings',
+          kind: 'practice',
+          title:
+            'Profile and clean a messy restaurant listings table: costs as text, city spellings, duplicate outlets and mixed dates',
+          minutes: 40,
+        },
       ],
       quiz: [
-        { q: 'A cost column holds values like "₹1,200". Why does its average fail?', options: ['The column has too many rows', 'The values are stored as text and must be stripped of symbols and converted to numbers', 'Averages need a date column', 'The rupee symbol is a null value'], answer: 1, why: 'Symbols and commas make the column text. Remove them and convert the type before any numeric summary.' },
-        { q: 'The same student appears three times with different phone numbers and update dates. What is the best deduplication rule?', options: ['Keep a random row', 'Delete all three rows', 'Keep all rows; duplicates do no harm', 'Deduplicate on student ID and keep the most recently updated row'], answer: 3, why: 'Pick a business key and an explicit rule for which record wins, such as the latest update, so the result is predictable.' },
+        {
+          q: 'A cost column holds values like "₹1,200". Why does its average fail?',
+          options: [
+            'The column has too many rows',
+            'The values are stored as text and must be stripped of symbols and converted to numbers',
+            'Averages need a date column',
+            'The rupee symbol is a null value',
+          ],
+          answer: 1,
+          why: 'Symbols and commas make the column text. Remove them and convert the type before any numeric summary.',
+        },
+        {
+          q: 'The same student appears three times with different phone numbers and update dates. What is the best deduplication rule?',
+          options: [
+            'Keep a random row',
+            'Delete all three rows',
+            'Keep all rows; duplicates do no harm',
+            'Deduplicate on student ID and keep the most recently updated row',
+          ],
+          answer: 3,
+          why: 'Pick a business key and an explicit rule for which record wins, such as the latest update, so the result is predictable.',
+        },
       ],
     },
     {
@@ -295,12 +525,44 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Reproducibility: a scripted pipeline, assertions after each step and a cleaning log with row counts',
       ],
       tasks: [
-        { key: 'practice-missing-weather', kind: 'practice', title: 'Clean a daily city weather table with gaps and 999 placeholders: decide per column to drop, impute or flag', minutes: 30 },
-        { key: 'build-cleaning-log', kind: 'build', title: 'Write a rerunnable cleaning script for a hostel fee payments file with assertions and a cleaning log', minutes: 45, optional: true },
+        {
+          key: 'practice-missing-weather',
+          kind: 'practice',
+          title:
+            'Clean a daily city weather table with gaps and 999 placeholders: decide per column to drop, impute or flag',
+          minutes: 30,
+        },
+        {
+          key: 'build-cleaning-log',
+          kind: 'build',
+          title: 'Write a rerunnable cleaning script for a hostel fee payments file with assertions and a cleaning log',
+          minutes: 45,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'A sensor column shows many readings of exactly −999. What should you do first?', options: ['Average them with the other readings', 'Delete the column', 'Treat −999 as a missing-value placeholder and convert it to null', 'Cap them at the 1st percentile'], answer: 2, why: '−999 is a common placeholder for missing readings. Convert it to null before computing any statistics.' },
-        { q: 'An order amount of ₹9,50,000 appears in a food delivery table. What is the right next step?', options: ['Delete it because it is an outlier', 'Check whether it is an entry error or a real bulk order before deciding', 'Replace it with the mean', 'Ignore it; outliers never matter'], answer: 1, why: 'Outliers can be errors or real events. Investigate first; removing a real value biases the analysis.' },
+        {
+          q: 'A sensor column shows many readings of exactly −999. What should you do first?',
+          options: [
+            'Average them with the other readings',
+            'Delete the column',
+            'Treat −999 as a missing-value placeholder and convert it to null',
+            'Cap them at the 1st percentile',
+          ],
+          answer: 2,
+          why: '−999 is a common placeholder for missing readings. Convert it to null before computing any statistics.',
+        },
+        {
+          q: 'An order amount of ₹9,50,000 appears in a food delivery table. What is the right next step?',
+          options: [
+            'Delete it because it is an outlier',
+            'Check whether it is an entry error or a real bulk order before deciding',
+            'Replace it with the mean',
+            'Ignore it; outliers never matter',
+          ],
+          answer: 1,
+          why: 'Outliers can be errors or real events. Investigate first; removing a real value biases the analysis.',
+        },
       ],
     },
   ],
@@ -328,11 +590,27 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Reshaping: reshape, ravel, transpose (.T) and adding an axis with np.newaxis',
       ],
       tasks: [
-        { key: 'practice-marks-array', kind: 'practice', title: 'Load a 2-D array of marks (students × subjects) and compute subject averages, toppers and students below 40 without loops', minutes: 30 },
+        {
+          key: 'practice-marks-array',
+          kind: 'practice',
+          title:
+            'Load a 2-D array of marks (students × subjects) and compute subject averages, toppers and students below 40 without loops',
+          minutes: 30,
+        },
       ],
       quiz: [
-        { q: 'For an array a with shape (4, 3), what is the shape of a.mean(axis=0)?', options: ['(4,)', '(3,)', '(4, 3)', '(1,)'], answer: 1, why: 'axis=0 collapses the rows, leaving one mean per column, so the result has shape (3,).' },
-        { q: 'Which expression selects values of a that are between 10 and 20 inclusive?', options: ['a[a >= 10 and a <= 20]', 'a[10:20]', 'a[(a >= 10) & (a <= 20)]', 'a[a >= 10 or a <= 20]'], answer: 2, why: 'NumPy masks combine with & and |, and each comparison needs brackets. Python and/or fail on arrays; a[10:20] slices by position.' },
+        {
+          q: 'For an array a with shape (4, 3), what is the shape of a.mean(axis=0)?',
+          options: ['(4,)', '(3,)', '(4, 3)', '(1,)'],
+          answer: 1,
+          why: 'axis=0 collapses the rows, leaving one mean per column, so the result has shape (3,).',
+        },
+        {
+          q: 'Which expression selects values of a that are between 10 and 20 inclusive?',
+          options: ['a[a >= 10 and a <= 20]', 'a[10:20]', 'a[(a >= 10) & (a <= 20)]', 'a[a >= 10 or a <= 20]'],
+          answer: 2,
+          why: 'NumPy masks combine with & and |, and each comparison needs brackets. Python and/or fail on arrays; a[10:20] slices by position.',
+        },
       ],
     },
     {
@@ -358,12 +636,40 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Matrix maths: the @ operator for matrix multiplication versus * for element-wise multiplication',
       ],
       tasks: [
-        { key: 'practice-standardise', kind: 'practice', title: 'Standardise every column of a city air-quality readings array to z-scores with broadcasting and np.nanmean', minutes: 25 },
-        { key: 'practice-dice-sim', kind: 'practice', title: 'Simulate one million dice rolls with a seeded generator and compare the frequencies with the expected 1/6', minutes: 20, optional: true },
+        {
+          key: 'practice-standardise',
+          kind: 'practice',
+          title:
+            'Standardise every column of a city air-quality readings array to z-scores with broadcasting and np.nanmean',
+          minutes: 25,
+        },
+        {
+          key: 'practice-dice-sim',
+          kind: 'practice',
+          title:
+            'Simulate one million dice rolls with a seeded generator and compare the frequencies with the expected 1/6',
+          minutes: 20,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'Which pair of shapes can be broadcast together?', options: ['(4, 3) and (4,)', '(4, 3) and (2, 3)', '(4, 3) and (3, 4)', '(4, 3) and (3,)'], answer: 3, why: 'Aligned from the right, (3,) matches the last dimension 3. (4,) would align with 3 and fail; the others differ in a non-1 dimension.' },
-        { q: 'What does np.where(a > 0, a, 0) return?', options: ['A copy of a with negative values replaced by 0', 'The indices of positive values', 'A boolean array', 'Only the positive values'], answer: 0, why: 'With three arguments, np.where picks a where the condition holds and 0 elsewhere, keeping the shape of a.' },
+        {
+          q: 'Which pair of shapes can be broadcast together?',
+          options: ['(4, 3) and (4,)', '(4, 3) and (2, 3)', '(4, 3) and (3, 4)', '(4, 3) and (3,)'],
+          answer: 3,
+          why: 'Aligned from the right, (3,) matches the last dimension 3. (4,) would align with 3 and fail; the others differ in a non-1 dimension.',
+        },
+        {
+          q: 'What does np.where(a > 0, a, 0) return?',
+          options: [
+            'A copy of a with negative values replaced by 0',
+            'The indices of positive values',
+            'A boolean array',
+            'Only the positive values',
+          ],
+          answer: 0,
+          why: 'With three arguments, np.where picks a where the condition holds and 0 elsewhere, keeping the shape of a.',
+        },
       ],
     },
   ],
@@ -391,11 +697,32 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Assignment rules: why chained assignment fails under pandas copy-on-write and how .loc fixes it',
       ],
       tasks: [
-        { key: 'practice-ipl-explore', kind: 'practice', title: 'Load an IPL ball-by-ball CSV, inspect it, and list the top 10 run scorers in one season using filters and sorting', minutes: 35 },
+        {
+          key: 'practice-ipl-explore',
+          kind: 'practice',
+          title:
+            'Load an IPL ball-by-ball CSV, inspect it, and list the top 10 run scorers in one season using filters and sorting',
+          minutes: 35,
+        },
       ],
       quiz: [
-        { q: 'With a default integer index, how many rows does df.loc[0:3] return?', options: ['3', '2', '4', '5'], answer: 2, why: '.loc slices by label and includes the end label, so it returns labels 0, 1, 2 and 3. df.iloc[0:3] would return 3 rows.' },
-        { q: 'Which line correctly sets "status" to "high" for rows where amount exceeds 1000?', options: ['df.loc[df["amount"] > 1000, "status"] = "high"', 'df[df["amount"] > 1000]["status"] = "high"', 'df.status[df.amount > 1000] == "high"', 'df.iloc[df["amount"] > 1000, "status"] = "high"'], answer: 0, why: 'A single .loc call with a mask and a column label writes to the original DataFrame. Chained indexing writes to a temporary copy.' },
+        {
+          q: 'With a default integer index, how many rows does df.loc[0:3] return?',
+          options: ['3', '2', '4', '5'],
+          answer: 2,
+          why: '.loc slices by label and includes the end label, so it returns labels 0, 1, 2 and 3. df.iloc[0:3] would return 3 rows.',
+        },
+        {
+          q: 'Which line correctly sets "status" to "high" for rows where amount exceeds 1000?',
+          options: [
+            'df.loc[df["amount"] > 1000, "status"] = "high"',
+            'df[df["amount"] > 1000]["status"] = "high"',
+            'df.status[df.amount > 1000] == "high"',
+            'df.iloc[df["amount"] > 1000, "status"] = "high"',
+          ],
+          answer: 0,
+          why: 'A single .loc call with a mask and a column label writes to the original DataFrame. Chained indexing writes to a temporary copy.',
+        },
       ],
     },
     {
@@ -420,12 +747,44 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Category counts: value_counts with normalize=True and pd.crosstab for two-way counts',
       ],
       tasks: [
-        { key: 'practice-orders-groupby', kind: 'practice', title: 'From an e-commerce orders table, compute revenue, order count and average order value per city and month', minutes: 35 },
-        { key: 'practice-share-transform', kind: 'practice', title: 'Add a column giving each product’s share of its category’s revenue using groupby and transform', minutes: 20, optional: true },
+        {
+          key: 'practice-orders-groupby',
+          kind: 'practice',
+          title:
+            'From an e-commerce orders table, compute revenue, order count and average order value per city and month',
+          minutes: 35,
+        },
+        {
+          key: 'practice-share-transform',
+          kind: 'practice',
+          title: 'Add a column giving each product’s share of its category’s revenue using groupby and transform',
+          minutes: 20,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'You need each order’s amount divided by its customer’s total spend, as a new column. Which method fits?', options: ['groupby("customer")["amount"].agg("sum")', 'groupby("customer")["amount"].transform("sum")', 'groupby("customer").filter(len)', 'df.pivot_table(values="amount")'], answer: 1, why: 'transform returns a value for every original row, so df["amount"] / that result gives each order’s share. agg returns one row per customer.' },
-        { q: 'What does df["city"].value_counts(normalize=True) return?', options: ['The number of distinct cities', 'Counts of each city sorted alphabetically', 'A boolean for missing cities', 'The share of rows for each city, summing to 1'], answer: 3, why: 'normalize=True divides each count by the total number of non-null values, giving proportions.' },
+        {
+          q: 'You need each order’s amount divided by its customer’s total spend, as a new column. Which method fits?',
+          options: [
+            'groupby("customer")["amount"].agg("sum")',
+            'groupby("customer")["amount"].transform("sum")',
+            'groupby("customer").filter(len)',
+            'df.pivot_table(values="amount")',
+          ],
+          answer: 1,
+          why: 'transform returns a value for every original row, so df["amount"] / that result gives each order’s share. agg returns one row per customer.',
+        },
+        {
+          q: 'What does df["city"].value_counts(normalize=True) return?',
+          options: [
+            'The number of distinct cities',
+            'Counts of each city sorted alphabetically',
+            'A boolean for missing cities',
+            'The share of rows for each city, summing to 1',
+          ],
+          answer: 3,
+          why: 'normalize=True divides each count by the total number of non-null values, giving proportions.',
+        },
       ],
     },
     {
@@ -450,12 +809,45 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Rolling windows: rolling(7).mean() for a 7-period moving average, and pct_change for growth',
       ],
       tasks: [
-        { key: 'practice-merge-customers', kind: 'practice', title: 'Merge an orders table with a customers table, find orders without a customer, and pivot revenue by state and month', minutes: 35 },
-        { key: 'build-upi-trend', kind: 'build', title: 'Reshape a wide table of monthly UPI transaction counts by bank into long format and plot a 3-month rolling average', minutes: 40, optional: true },
+        {
+          key: 'practice-merge-customers',
+          kind: 'practice',
+          title:
+            'Merge an orders table with a customers table, find orders without a customer, and pivot revenue by state and month',
+          minutes: 35,
+        },
+        {
+          key: 'build-upi-trend',
+          kind: 'build',
+          title:
+            'Reshape a wide table of monthly UPI transaction counts by bank into long format and plot a 3-month rolling average',
+          minutes: 40,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'After a left merge of 1,000 orders with a products table, the result has 1,150 rows. What is the most likely cause?', options: ['Some product IDs appear more than once in the products table', 'Some orders have no matching product', 'A left merge always adds rows', 'The orders table has missing values'], answer: 0, why: 'Duplicate keys on the right side multiply matching rows. Unmatched orders are kept once with nulls, so they do not add rows.' },
-        { q: 'Which call turns columns Jan, Feb and Mar into two columns, month and sales?', options: ['df.pivot_table(index="month")', 'df.groupby("month").sum()', 'df.melt(id_vars="store", var_name="month", value_name="sales")', 'pd.concat([df.Jan, df.Feb, df.Mar])'], answer: 2, why: 'melt converts wide columns into long rows, with the old column names in var_name and their values in value_name.' },
+        {
+          q: 'After a left merge of 1,000 orders with a products table, the result has 1,150 rows. What is the most likely cause?',
+          options: [
+            'Some product IDs appear more than once in the products table',
+            'Some orders have no matching product',
+            'A left merge always adds rows',
+            'The orders table has missing values',
+          ],
+          answer: 0,
+          why: 'Duplicate keys on the right side multiply matching rows. Unmatched orders are kept once with nulls, so they do not add rows.',
+        },
+        {
+          q: 'Which call turns columns Jan, Feb and Mar into two columns, month and sales?',
+          options: [
+            'df.pivot_table(index="month")',
+            'df.groupby("month").sum()',
+            'df.melt(id_vars="store", var_name="month", value_name="sales")',
+            'pd.concat([df.Jan, df.Feb, df.Mar])',
+          ],
+          answer: 2,
+          why: 'melt converts wide columns into long rows, with the old column names in var_name and their values in value_name.',
+        },
       ],
     },
   ],
@@ -484,12 +876,38 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Accessibility: colour-blind-safe palettes, enough contrast and never colour as the only cue',
       ],
       tasks: [
-        { key: 'practice-chart-critique', kind: 'practice', title: 'Pick a chart type for five questions about Indian state population and literacy data and justify each in one line', minutes: 25 },
-        { key: 'practice-redesign', kind: 'practice', title: 'Redesign a cluttered 3D pie chart of a college budget into a sorted bar chart with direct labels', minutes: 25 },
+        {
+          key: 'practice-chart-critique',
+          kind: 'practice',
+          title:
+            'Pick a chart type for five questions about Indian state population and literacy data and justify each in one line',
+          minutes: 25,
+        },
+        {
+          key: 'practice-redesign',
+          kind: 'practice',
+          title: 'Redesign a cluttered 3D pie chart of a college budget into a sorted bar chart with direct labels',
+          minutes: 25,
+        },
       ],
       quiz: [
-        { q: 'Which chart best shows how monthly UPI transaction counts changed over three years?', options: ['Pie chart', 'Scatter plot', 'Histogram', 'Line chart'], answer: 3, why: 'A line chart shows change over a continuous time axis. Pie and histogram show composition and distribution, not trends.' },
-        { q: 'A bar chart’s y-axis starts at 90 instead of 0. Why is that a problem?', options: ['It exaggerates differences because bar length no longer matches the value', 'Bar charts cannot have numeric axes', 'It makes the bars thinner', 'It removes the legend'], answer: 0, why: 'Readers compare bar lengths. A truncated baseline makes small differences look huge.' },
+        {
+          q: 'Which chart best shows how monthly UPI transaction counts changed over three years?',
+          options: ['Pie chart', 'Scatter plot', 'Histogram', 'Line chart'],
+          answer: 3,
+          why: 'A line chart shows change over a continuous time axis. Pie and histogram show composition and distribution, not trends.',
+        },
+        {
+          q: 'A bar chart’s y-axis starts at 90 instead of 0. Why is that a problem?',
+          options: [
+            'It exaggerates differences because bar length no longer matches the value',
+            'Bar charts cannot have numeric axes',
+            'It makes the bars thinner',
+            'It removes the legend',
+          ],
+          answer: 0,
+          why: 'Readers compare bar lengths. A truncated baseline makes small differences look huge.',
+        },
       ],
     },
     {
@@ -514,11 +932,27 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Exporting: fig.tight_layout, savefig with dpi and a format (PNG for slides, SVG for the web)',
       ],
       tasks: [
-        { key: 'practice-ipl-charts', kind: 'practice', title: 'Make three finished charts from an IPL season table: runs per team, strike rate distribution, and runs versus balls faced', minutes: 40 },
+        {
+          key: 'practice-ipl-charts',
+          kind: 'practice',
+          title:
+            'Make three finished charts from an IPL season table: runs per team, strike rate distribution, and runs versus balls faced',
+          minutes: 40,
+        },
       ],
       quiz: [
-        { q: 'In seaborn, which argument splits a scatter plot’s points by a categorical column such as "city"?', options: ['col_wrap', 'hue', 'bins', 'order'], answer: 1, why: 'hue maps a column to colour, drawing each group in a different colour on the same axes.' },
-        { q: 'What does fig, ax = plt.subplots(2, 2) create?', options: ['Two figures', 'One axes with four lines', 'One figure with a 2 × 2 grid of axes', 'A 2 × 2 table'], answer: 2, why: 'subplots(2, 2) returns one figure and a 2 × 2 array of Axes objects, one per panel.' },
+        {
+          q: 'In seaborn, which argument splits a scatter plot’s points by a categorical column such as "city"?',
+          options: ['col_wrap', 'hue', 'bins', 'order'],
+          answer: 1,
+          why: 'hue maps a column to colour, drawing each group in a different colour on the same axes.',
+        },
+        {
+          q: 'What does fig, ax = plt.subplots(2, 2) create?',
+          options: ['Two figures', 'One axes with four lines', 'One figure with a 2 × 2 grid of axes', 'A 2 × 2 table'],
+          answer: 2,
+          why: 'subplots(2, 2) returns one figure and a 2 × 2 array of Axes objects, one per panel.',
+        },
       ],
     },
   ],
@@ -545,11 +979,32 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Publishing: publish to the web service, share with specific people and set a scheduled refresh',
       ],
       tasks: [
-        { key: 'build-first-report', kind: 'build', title: 'Build a one-page report on a public Indian vehicle registrations table with KPI cards, a trend line and a state slicer', minutes: 45 },
+        {
+          key: 'build-first-report',
+          kind: 'build',
+          title:
+            'Build a one-page report on a public Indian vehicle registrations table with KPI cards, a trend line and a state slicer',
+          minutes: 45,
+        },
       ],
       quiz: [
-        { q: 'You drag a "Year" column into a visual and it shows 4,05,240 instead of years. What happened?', options: ['The data failed to load', 'The visual is the wrong colour', 'Year was stored as a number and summed by default', 'The report needs publishing'], answer: 2, why: 'Numeric fields are summed by default. Set Year to "Don’t summarise" or treat it as text or a date.' },
-        { q: 'You want a filter that applies to every page of a Power BI report. Which level do you use?', options: ['Report-level filter', 'Visual-level filter', 'Page-level filter', 'A calculated column'], answer: 0, why: 'Report-level filters apply to all pages; page-level ones apply to one page and visual-level ones to one visual.' },
+        {
+          q: 'You drag a "Year" column into a visual and it shows 4,05,240 instead of years. What happened?',
+          options: [
+            'The data failed to load',
+            'The visual is the wrong colour',
+            'Year was stored as a number and summed by default',
+            'The report needs publishing',
+          ],
+          answer: 2,
+          why: 'Numeric fields are summed by default. Set Year to "Don’t summarise" or treat it as text or a date.',
+        },
+        {
+          q: 'You want a filter that applies to every page of a Power BI report. Which level do you use?',
+          options: ['Report-level filter', 'Visual-level filter', 'Page-level filter', 'A calculated column'],
+          answer: 0,
+          why: 'Report-level filters apply to all pages; page-level ones apply to one page and visual-level ones to one visual.',
+        },
       ],
     },
     {
@@ -573,12 +1028,44 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Tableau equivalents: calculated fields and a first LOD expression such as {FIXED [Customer] : SUM([Sales])}',
       ],
       tasks: [
-        { key: 'build-star-model', kind: 'build', title: 'Model a sales dataset as a star schema with a date table and write measures for revenue, orders and average order value', minutes: 40 },
-        { key: 'practice-calculate', kind: 'practice', title: 'Write a CALCULATE measure for each region’s share of all-India revenue and show it in a matrix', minutes: 25, optional: true },
+        {
+          key: 'build-star-model',
+          kind: 'build',
+          title:
+            'Model a sales dataset as a star schema with a date table and write measures for revenue, orders and average order value',
+          minutes: 40,
+        },
+        {
+          key: 'practice-calculate',
+          kind: 'practice',
+          title: 'Write a CALCULATE measure for each region’s share of all-India revenue and show it in a matrix',
+          minutes: 25,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'Why define "Average order value" as a measure rather than a calculated column?', options: ['Calculated columns cannot hold numbers', 'A measure recalculates for whatever filters and groupings the visual applies', 'Measures are stored on disk and load faster', 'DAX only works in measures'], answer: 1, why: 'A ratio must be computed from the filtered totals. Measures evaluate in the current filter context; a column is fixed per row.' },
-        { q: 'In a star schema, which table is a fact table?', options: ['Product list with category and brand', 'Calendar with dates and months', 'Customer list with city and segment', 'Order lines with date, product, customer, quantity and amount'], answer: 3, why: 'Fact tables record events with numeric measures and keys to dimensions. The others describe products, dates and customers.' },
+        {
+          q: 'Why define "Average order value" as a measure rather than a calculated column?',
+          options: [
+            'Calculated columns cannot hold numbers',
+            'A measure recalculates for whatever filters and groupings the visual applies',
+            'Measures are stored on disk and load faster',
+            'DAX only works in measures',
+          ],
+          answer: 1,
+          why: 'A ratio must be computed from the filtered totals. Measures evaluate in the current filter context; a column is fixed per row.',
+        },
+        {
+          q: 'In a star schema, which table is a fact table?',
+          options: [
+            'Product list with category and brand',
+            'Calendar with dates and months',
+            'Customer list with city and segment',
+            'Order lines with date, product, customer, quantity and amount',
+          ],
+          answer: 3,
+          why: 'Fact tables record events with numeric measures and keys to dimensions. The others describe products, dates and customers.',
+        },
       ],
     },
     {
@@ -603,11 +1090,37 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Governance: row-level security roles, scheduled refresh and naming measures clearly for other authors',
       ],
       tasks: [
-        { key: 'build-sales-dashboard', kind: 'build', title: 'Build a regional manager dashboard for a retail chain with KPIs versus last year, drill-down by state and city, and RLS', minutes: 50 },
+        {
+          key: 'build-sales-dashboard',
+          kind: 'build',
+          title:
+            'Build a regional manager dashboard for a retail chain with KPIs versus last year, drill-down by state and city, and RLS',
+          minutes: 50,
+        },
       ],
       quiz: [
-        { q: 'Each state manager should see only their state’s rows in the same Power BI report. What do you use?', options: ['A separate report per state', 'A page-level filter', 'Row-level security roles', 'A slicer set to their state'], answer: 2, why: 'Row-level security filters data per viewer at the model level. Slicers and filters can be changed by the viewer.' },
-        { q: 'What should you decide first when designing a dashboard?', options: ['Who uses it and which decision it supports', 'The colour theme', 'How many pages it has', 'Which chart types look modern'], answer: 0, why: 'The user and the decision determine which metrics and visuals belong; design choices follow from them.' },
+        {
+          q: 'Each state manager should see only their state’s rows in the same Power BI report. What do you use?',
+          options: [
+            'A separate report per state',
+            'A page-level filter',
+            'Row-level security roles',
+            'A slicer set to their state',
+          ],
+          answer: 2,
+          why: 'Row-level security filters data per viewer at the model level. Slicers and filters can be changed by the viewer.',
+        },
+        {
+          q: 'What should you decide first when designing a dashboard?',
+          options: [
+            'Who uses it and which decision it supports',
+            'The colour theme',
+            'How many pages it has',
+            'Which chart types look modern',
+          ],
+          answer: 0,
+          why: 'The user and the decision determine which metrics and visuals belong; design choices follow from them.',
+        },
       ],
     },
   ],
@@ -634,11 +1147,32 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Caveats: sample limits, data gaps and correlation versus causation, stated once and clearly',
       ],
       tasks: [
-        { key: 'practice-big-idea', kind: 'practice', title: 'Write a one-sentence big idea and a three-point pyramid for an analysis of why cart abandonment rose on mobile', minutes: 25 },
+        {
+          key: 'practice-big-idea',
+          kind: 'practice',
+          title:
+            'Write a one-sentence big idea and a three-point pyramid for an analysis of why cart abandonment rose on mobile',
+          minutes: 25,
+        },
       ],
       quiz: [
-        { q: 'Which opening line best leads with the answer?', options: ['First I cleaned the data, then I ran several analyses', 'Here are 12 charts on user behaviour', 'Moving the payment step earlier could cut checkout drop-off; we recommend testing it next sprint', 'Our dataset has 2 million rows'], answer: 2, why: 'It states the finding and the recommended action first. The others describe process or data size, not the answer.' },
-        { q: 'In the pyramid principle, what sits at the top?', options: ['The raw data', 'The main answer or recommendation', 'The methodology', 'The list of caveats'], answer: 1, why: 'The pyramid puts the governing answer at the top, with supporting arguments and then evidence beneath it.' },
+        {
+          q: 'Which opening line best leads with the answer?',
+          options: [
+            'First I cleaned the data, then I ran several analyses',
+            'Here are 12 charts on user behaviour',
+            'Moving the payment step earlier could cut checkout drop-off; we recommend testing it next sprint',
+            'Our dataset has 2 million rows',
+          ],
+          answer: 2,
+          why: 'It states the finding and the recommended action first. The others describe process or data size, not the answer.',
+        },
+        {
+          q: 'In the pyramid principle, what sits at the top?',
+          options: ['The raw data', 'The main answer or recommendation', 'The methodology', 'The list of caveats'],
+          answer: 1,
+          why: 'The pyramid puts the governing answer at the top, with supporting arguments and then evidence beneath it.',
+        },
       ],
     },
     {
@@ -663,11 +1197,37 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Handling questions: prepare for "how sure are we?", "compared with what?" and "what would change your mind?"',
       ],
       tasks: [
-        { key: 'build-five-slide-story', kind: 'build', title: 'Turn an analysis of a college canteen’s sales data into a five-slide deck with action titles and annotated charts', minutes: 45 },
+        {
+          key: 'build-five-slide-story',
+          kind: 'build',
+          title:
+            'Turn an analysis of a college canteen’s sales data into a five-slide deck with action titles and annotated charts',
+          minutes: 45,
+        },
       ],
       quiz: [
-        { q: 'Which is an action title?', options: ['Monthly active users, Jan–Jun', 'User analysis', 'Chart 3', 'Monthly active users fell 8% after the app update in March'], answer: 3, why: 'An action title states the takeaway in a full sentence; the others only name the topic.' },
-        { q: 'A director asks how you handled missing data during your presentation. Where should the detail live?', options: ['In an appendix slide you can open when asked', 'In the title of every slide', 'Nowhere; it is not relevant', 'In the first five slides'], answer: 0, why: 'Keep the main story focused and hold method detail in an appendix ready for questions.' },
+        {
+          q: 'Which is an action title?',
+          options: [
+            'Monthly active users, Jan–Jun',
+            'User analysis',
+            'Chart 3',
+            'Monthly active users fell 8% after the app update in March',
+          ],
+          answer: 3,
+          why: 'An action title states the takeaway in a full sentence; the others only name the topic.',
+        },
+        {
+          q: 'A director asks how you handled missing data during your presentation. Where should the detail live?',
+          options: [
+            'In an appendix slide you can open when asked',
+            'In the title of every slide',
+            'Nowhere; it is not relevant',
+            'In the first five slides',
+          ],
+          answer: 0,
+          why: 'Keep the main story focused and hold method detail in an appendix ready for questions.',
+        },
       ],
     },
   ],
@@ -694,11 +1254,32 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Slowly changing dimensions: Type 1 overwrites, Type 2 keeps history with valid_from and valid_to columns',
       ],
       tasks: [
-        { key: 'practice-design-star', kind: 'practice', title: 'Design a star schema for a food delivery app: state the grain, list facts and dimensions, and sketch the keys', minutes: 35 },
+        {
+          key: 'practice-design-star',
+          kind: 'practice',
+          title:
+            'Design a star schema for a food delivery app: state the grain, list facts and dimensions, and sketch the keys',
+          minutes: 35,
+        },
       ],
       quiz: [
-        { q: 'Which of these is a semi-additive measure that should not be summed over time?', options: ['Order amount', 'Number of items sold', 'Account balance at month end', 'Delivery fee charged'], answer: 2, why: 'Balances are snapshots: you can sum them across accounts but not across months. The others are additive per event.' },
-        { q: 'A customer moves from Pune to Chennai and you must keep both cities for historical reports. Which approach fits?', options: ['Type 2 slowly changing dimension with validity dates', 'Type 1: overwrite the city', 'Delete the old customer row', 'Store the city in the fact table only'], answer: 0, why: 'Type 2 adds a new row with valid_from and valid_to, so old facts still join to the city that was true at the time.' },
+        {
+          q: 'Which of these is a semi-additive measure that should not be summed over time?',
+          options: ['Order amount', 'Number of items sold', 'Account balance at month end', 'Delivery fee charged'],
+          answer: 2,
+          why: 'Balances are snapshots: you can sum them across accounts but not across months. The others are additive per event.',
+        },
+        {
+          q: 'A customer moves from Pune to Chennai and you must keep both cities for historical reports. Which approach fits?',
+          options: [
+            'Type 2 slowly changing dimension with validity dates',
+            'Type 1: overwrite the city',
+            'Delete the old customer row',
+            'Store the city in the fact table only',
+          ],
+          answer: 0,
+          why: 'Type 2 adds a new row with valid_from and valid_to, so old facts still join to the city that was true at the time.',
+        },
       ],
     },
     {
@@ -723,11 +1304,37 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Jinja basics: variables, simple macros and reading the compiled SQL in the target folder',
       ],
       tasks: [
-        { key: 'build-dbt-project', kind: 'build', title: 'Set up a dbt project on DuckDB with an e-commerce dataset: two sources, three staging models and a fct_orders mart', minutes: 60 },
+        {
+          key: 'build-dbt-project',
+          kind: 'build',
+          title:
+            'Set up a dbt project on DuckDB with an e-commerce dataset: two sources, three staging models and a fct_orders mart',
+          minutes: 60,
+        },
       ],
       quiz: [
-        { q: 'Why use {{ ref("stg_orders") }} instead of writing the table name directly?', options: ['It makes the query run faster', 'dbt uses ref to build the dependency graph and resolve the right schema per environment', 'Hard-coded names are not valid SQL', 'ref creates an index on the table'], answer: 1, why: 'ref lets dbt order the builds in the DAG and point to the correct database and schema in dev or prod.' },
-        { q: 'Which belongs in a staging model?', options: ['Joining orders to customers and products', 'A revenue-by-region summary for the dashboard', 'Business logic used by several marts', 'Renaming columns and casting types for one source table'], answer: 3, why: 'Staging models clean one source table each: rename, cast and lightly tidy. Joins and business logic come in later layers.' },
+        {
+          q: 'Why use {{ ref("stg_orders") }} instead of writing the table name directly?',
+          options: [
+            'It makes the query run faster',
+            'dbt uses ref to build the dependency graph and resolve the right schema per environment',
+            'Hard-coded names are not valid SQL',
+            'ref creates an index on the table',
+          ],
+          answer: 1,
+          why: 'ref lets dbt order the builds in the DAG and point to the correct database and schema in dev or prod.',
+        },
+        {
+          q: 'Which belongs in a staging model?',
+          options: [
+            'Joining orders to customers and products',
+            'A revenue-by-region summary for the dashboard',
+            'Business logic used by several marts',
+            'Renaming columns and casting types for one source table',
+          ],
+          answer: 3,
+          why: 'Staging models clean one source table each: rename, cast and lightly tidy. Joins and business logic come in later layers.',
+        },
       ],
     },
     {
@@ -753,12 +1360,45 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'CI habits: run changed models and their children on each pull request before merging',
       ],
       tasks: [
-        { key: 'practice-dbt-tests', kind: 'practice', title: 'Add unique, not_null, relationships and a singular test to your dbt e-commerce project, then make one fail on purpose', minutes: 35 },
-        { key: 'build-incremental-events', kind: 'build', title: 'Convert an app events model into an incremental model keyed on event ID and check it on a second load', minutes: 40, optional: true },
+        {
+          key: 'practice-dbt-tests',
+          kind: 'practice',
+          title:
+            'Add unique, not_null, relationships and a singular test to your dbt e-commerce project, then make one fail on purpose',
+          minutes: 35,
+        },
+        {
+          key: 'build-incremental-events',
+          kind: 'build',
+          title:
+            'Convert an app events model into an incremental model keyed on event ID and check it on a second load',
+          minutes: 40,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'Which pair of tests should every primary key column have?', options: ['accepted_values and relationships', 'freshness and accepted_values', 'unique and not_null', 'relationships and freshness'], answer: 2, why: 'A primary key must identify each row exactly once and never be empty, which is what unique and not_null check.' },
-        { q: 'In an incremental model, what is the is_incremental() block typically used for?', options: ['Filtering to rows newer than the latest already in the table', 'Dropping and rebuilding the table', 'Running tests', 'Creating a snapshot'], answer: 0, why: 'On incremental runs the block adds a filter so only new or changed rows are processed and merged.' },
+        {
+          q: 'Which pair of tests should every primary key column have?',
+          options: [
+            'accepted_values and relationships',
+            'freshness and accepted_values',
+            'unique and not_null',
+            'relationships and freshness',
+          ],
+          answer: 2,
+          why: 'A primary key must identify each row exactly once and never be empty, which is what unique and not_null check.',
+        },
+        {
+          q: 'In an incremental model, what is the is_incremental() block typically used for?',
+          options: [
+            'Filtering to rows newer than the latest already in the table',
+            'Dropping and rebuilding the table',
+            'Running tests',
+            'Creating a snapshot',
+          ],
+          answer: 0,
+          why: 'On incremental runs the block adds a filter so only new or changed rows are processed and merged.',
+        },
       ],
     },
   ],
@@ -786,11 +1426,32 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'A/A tests and sample ratio mismatch: check that the split works and groups receive the planned shares',
       ],
       tasks: [
-        { key: 'practice-test-plan', kind: 'practice', title: 'Write a one-page test plan for a new checkout button on a ticket booking site: hypothesis, metrics, MDE, sample size, duration', minutes: 35 },
+        {
+          key: 'practice-test-plan',
+          kind: 'practice',
+          title:
+            'Write a one-page test plan for a new checkout button on a ticket booking site: hypothesis, metrics, MDE, sample size, duration',
+          minutes: 35,
+        },
       ],
       quiz: [
-        { q: 'A test needs 20,000 users per group to detect a 2-point lift. About how many would it need for a 1-point lift?', options: ['10,000', '40,000', '80,000', '20,000'], answer: 2, why: 'Sample size scales with 1 / MDE². Halving the MDE multiplies the required sample by about four.' },
-        { q: 'Why randomise by user rather than by page view?', options: ['A user could see both versions, which contaminates the comparison', 'Page views cannot be counted', 'It makes the test shorter', 'Users are always fewer than page views, so it is cheaper'], answer: 0, why: 'Randomising page views lets one user experience both variants, and their views are not independent, which biases results.' },
+        {
+          q: 'A test needs 20,000 users per group to detect a 2-point lift. About how many would it need for a 1-point lift?',
+          options: ['10,000', '40,000', '80,000', '20,000'],
+          answer: 2,
+          why: 'Sample size scales with 1 / MDE². Halving the MDE multiplies the required sample by about four.',
+        },
+        {
+          q: 'Why randomise by user rather than by page view?',
+          options: [
+            'A user could see both versions, which contaminates the comparison',
+            'Page views cannot be counted',
+            'It makes the test shorter',
+            'Users are always fewer than page views, so it is cheaper',
+          ],
+          answer: 0,
+          why: 'Randomising page views lets one user experience both variants, and their views are not independent, which biases results.',
+        },
       ],
     },
     {
@@ -816,12 +1477,44 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Variance reduction: CUPED uses pre-experiment data to narrow intervals with the same sample',
       ],
       tasks: [
-        { key: 'practice-read-results', kind: 'practice', title: 'Analyse a hypothetical test of 50,000 users per group: compute the lift, z-test, interval and an SRM check', minutes: 35 },
-        { key: 'practice-peeking-sim', kind: 'practice', title: 'Simulate A/A tests checked every day and count how often peeking finds a false winner', minutes: 30, optional: true },
+        {
+          key: 'practice-read-results',
+          kind: 'practice',
+          title:
+            'Analyse a hypothetical test of 50,000 users per group: compute the lift, z-test, interval and an SRM check',
+          minutes: 35,
+        },
+        {
+          key: 'practice-peeking-sim',
+          kind: 'practice',
+          title: 'Simulate A/A tests checked every day and count how often peeking finds a false winner',
+          minutes: 30,
+          optional: true,
+        },
       ],
       quiz: [
-        { q: 'A 50/50 test ends with 50,000 users in A and 47,000 in B. What should you do first?', options: ['Ship B if its conversion is higher', 'Investigate a sample ratio mismatch before reading results', 'Extend the test by a week', 'Remove 3,000 users from A'], answer: 1, why: 'A gap that large in a 50/50 split is very unlikely by chance; it signals a bug in assignment or logging that can bias every metric.' },
-        { q: 'The difference in conversion has a 95% CI of +0.1 to +3.9 points. Which reading is correct?', options: ['The effect is exactly 2 points', 'The result is not significant', 'The variant is worse', 'The effect is likely positive but its size is uncertain'], answer: 3, why: 'The interval excludes zero, so it is significant at 5%, but the true lift could be anywhere from tiny to large.' },
+        {
+          q: 'A 50/50 test ends with 50,000 users in A and 47,000 in B. What should you do first?',
+          options: [
+            'Ship B if its conversion is higher',
+            'Investigate a sample ratio mismatch before reading results',
+            'Extend the test by a week',
+            'Remove 3,000 users from A',
+          ],
+          answer: 1,
+          why: 'A gap that large in a 50/50 split is very unlikely by chance; it signals a bug in assignment or logging that can bias every metric.',
+        },
+        {
+          q: 'The difference in conversion has a 95% CI of +0.1 to +3.9 points. Which reading is correct?',
+          options: [
+            'The effect is exactly 2 points',
+            'The result is not significant',
+            'The variant is worse',
+            'The effect is likely positive but its size is uncertain',
+          ],
+          answer: 3,
+          why: 'The interval excludes zero, so it is significant at 5%, but the true lift could be anywhere from tiny to large.',
+        },
       ],
     },
   ],
@@ -848,12 +1541,39 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Frameworks: AARRR (acquisition, activation, retention, referral, revenue) and vanity versus actionable metrics',
       ],
       tasks: [
-        { key: 'practice-tracking-plan', kind: 'practice', title: 'Write a tracking plan of 10 events for a college events app, with names, properties and the funnel they feed', minutes: 30 },
-        { key: 'practice-funnel-sql', kind: 'practice', title: 'From an events table, compute a 4-step sign-up funnel in SQL or pandas with step and overall conversion', minutes: 35 },
+        {
+          key: 'practice-tracking-plan',
+          kind: 'practice',
+          title:
+            'Write a tracking plan of 10 events for a college events app, with names, properties and the funnel they feed',
+          minutes: 30,
+        },
+        {
+          key: 'practice-funnel-sql',
+          kind: 'practice',
+          title:
+            'From an events table, compute a 4-step sign-up funnel in SQL or pandas with step and overall conversion',
+          minutes: 35,
+        },
       ],
       quiz: [
-        { q: 'A funnel has 10,000 visitors, 4,000 sign-ups and 1,000 first orders. What is the sign-up to order conversion?', options: ['10%', '40%', '25%', '4%'], answer: 2, why: 'Step conversion = 1,000 / 4,000 = 25%. Overall visitor to order conversion would be 10%.' },
-        { q: 'Which is the best North Star metric for a food delivery app?', options: ['App downloads', 'Orders delivered to customers each week', 'Page views', 'Number of restaurants listed'], answer: 1, why: 'It reflects value delivered to users and grows with real usage. Downloads and page views are vanity metrics.' },
+        {
+          q: 'A funnel has 10,000 visitors, 4,000 sign-ups and 1,000 first orders. What is the sign-up to order conversion?',
+          options: ['10%', '40%', '25%', '4%'],
+          answer: 2,
+          why: 'Step conversion = 1,000 / 4,000 = 25%. Overall visitor to order conversion would be 10%.',
+        },
+        {
+          q: 'Which is the best North Star metric for a food delivery app?',
+          options: [
+            'App downloads',
+            'Orders delivered to customers each week',
+            'Page views',
+            'Number of restaurants listed',
+          ],
+          answer: 1,
+          why: 'It reflects value delivered to users and grows with real usage. Downloads and page views are vanity metrics.',
+        },
       ],
     },
     {
@@ -878,11 +1598,36 @@ export const ANALYTICS_SYLLABUS: DevSyllabus = {
         'Cohort SQL: compute a weekly retention table from an events table with date truncation and a self-join',
       ],
       tasks: [
-        { key: 'build-cohort-table', kind: 'build', title: 'Build a weekly retention cohort table and curve from a learning app’s events table in SQL or pandas', minutes: 45 },
+        {
+          key: 'build-cohort-table',
+          kind: 'build',
+          title: 'Build a weekly retention cohort table and curve from a learning app’s events table in SQL or pandas',
+          minutes: 45,
+        },
       ],
       quiz: [
-        { q: 'Week-4 retention is 22% for January sign-ups and 30% for March sign-ups. What does that suggest?', options: ['March users were counted twice', 'Retention is falling', 'Nothing; cohorts cannot be compared', 'Recent product or acquisition changes may be improving retention'], answer: 3, why: 'Comparing cohorts at the same age shows trend over time; a higher rate for newer cohorts suggests improvement worth investigating.' },
-        { q: 'Users who join a study group retain better. What is the right next step?', options: ['Test prompting users to join a group to see whether it causes higher retention', 'Force every user into a group immediately', 'Conclude groups cause retention', 'Ignore it because it is only a correlation'], answer: 0, why: 'Engaged users may both join groups and stay anyway. An experiment checks whether the behaviour causes retention.' },
+        {
+          q: 'Week-4 retention is 22% for January sign-ups and 30% for March sign-ups. What does that suggest?',
+          options: [
+            'March users were counted twice',
+            'Retention is falling',
+            'Nothing; cohorts cannot be compared',
+            'Recent product or acquisition changes may be improving retention',
+          ],
+          answer: 3,
+          why: 'Comparing cohorts at the same age shows trend over time; a higher rate for newer cohorts suggests improvement worth investigating.',
+        },
+        {
+          q: 'Users who join a study group retain better. What is the right next step?',
+          options: [
+            'Test prompting users to join a group to see whether it causes higher retention',
+            'Force every user into a group immediately',
+            'Conclude groups cause retention',
+            'Ignore it because it is only a correlation',
+          ],
+          answer: 0,
+          why: 'Engaged users may both join groups and stay anyway. An experiment checks whether the behaviour causes retention.',
+        },
       ],
     },
   ],

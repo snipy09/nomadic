@@ -17,7 +17,7 @@ describe('Toast', () => {
     render(
       <UIProvider>
         <Trigger options={{ title: 'Saved', description: 'Profile updated.', tone: 'success' }} />
-      </UIProvider>,
+      </UIProvider>
     );
     await user.click(screen.getByRole('button', { name: 'Notify' }));
     expect(await screen.findByText('Saved')).toBeTruthy();
@@ -31,7 +31,7 @@ describe('Toast', () => {
     render(
       <UIProvider>
         <Trigger options={{ title: 'Job archived', action: { label: 'Undo', onClick: onUndo } }} />
-      </UIProvider>,
+      </UIProvider>
     );
     await user.click(screen.getByRole('button', { name: 'Notify' }));
     await user.click(await screen.findByRole('button', { name: 'Undo' }));

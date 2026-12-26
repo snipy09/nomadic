@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { Button, Card, CardContent, CardHeader, Checkbox, Field, Input, RadioGroup, Textarea } from '@nomadic/ui';
 import type { FeedbackKind } from '../../types';
-import { KIND_OPTIONS, MAX_FEEDBACK_LENGTH, validateFeedback, type FeedbackErrors, type FeedbackForm as Form } from './feedbackLogic';
+import {
+  KIND_OPTIONS,
+  MAX_FEEDBACK_LENGTH,
+  validateFeedback,
+  type FeedbackErrors,
+  type FeedbackForm as Form,
+} from './feedbackLogic';
 import { useFeedback } from './useSupport';
 
 const EMPTY: Form = { kind: 'bug', message: '', contactEmail: '', includeDiagnostics: true };
@@ -31,7 +37,10 @@ export const FeedbackForm: React.FC = () => {
 
   return (
     <Card>
-      <CardHeader title="Send feedback or report a bug" description="Goes to the Nomadic team. Diagnostics help us reproduce problems; they never include your profile, answers or emails." />
+      <CardHeader
+        title="Send feedback or report a bug"
+        description="Goes to the Nomadic team. Diagnostics help us reproduce problems; they never include your profile, answers or emails."
+      />
       <CardContent>
         {fb.result ? (
           <div role="status" className="flex flex-col gap-3">
@@ -39,7 +48,11 @@ export const FeedbackForm: React.FC = () => {
               <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
               <span>{fb.result.note}</span>
             </div>
-            <div><Button variant="secondary" onClick={fb.reset}>Send another</Button></div>
+            <div>
+              <Button variant="secondary" onClick={fb.reset}>
+                Send another
+              </Button>
+            </div>
           </div>
         ) : (
           <form noValidate aria-label="Feedback" className="flex flex-col gap-4" onSubmit={(e) => void submit(e)}>
@@ -53,7 +66,13 @@ export const FeedbackForm: React.FC = () => {
                 options={KIND_OPTIONS.map(({ value, label }) => ({ value, label }))}
               />
             </fieldset>
-            <Field label="Message" required error={errors.message} id="feedback-message" hint={`${form.message.length}/${MAX_FEEDBACK_LENGTH}`}>
+            <Field
+              label="Message"
+              required
+              error={errors.message}
+              id="feedback-message"
+              hint={`${form.message.length}/${MAX_FEEDBACK_LENGTH}`}
+            >
               <Textarea
                 value={form.message}
                 onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
@@ -64,7 +83,13 @@ export const FeedbackForm: React.FC = () => {
               />
             </Field>
             <Field label="Email for a reply (optional)" error={errors.contactEmail} id="feedback-email">
-              <Input type="email" value={form.contactEmail} onChange={(e) => setForm((f) => ({ ...f, contactEmail: e.target.value }))} autoComplete="email" disabled={fb.sending} />
+              <Input
+                type="email"
+                value={form.contactEmail}
+                onChange={(e) => setForm((f) => ({ ...f, contactEmail: e.target.value }))}
+                autoComplete="email"
+                disabled={fb.sending}
+              />
             </Field>
             <Checkbox
               checked={form.includeDiagnostics}
@@ -72,8 +97,16 @@ export const FeedbackForm: React.FC = () => {
               label="Attach diagnostics (app version, database status, redacted recent logs)"
               disabled={fb.sending}
             />
-            {fb.error && <p role="alert" className="text-body text-danger-fg">{fb.error}</p>}
-            <div><Button type="submit" variant="primary" loading={fb.sending} loadingText="Sending…">Send</Button></div>
+            {fb.error && (
+              <p role="alert" className="text-body text-danger-fg">
+                {fb.error}
+              </p>
+            )}
+            <div>
+              <Button type="submit" variant="primary" loading={fb.sending} loadingText="Sending…">
+                Send
+              </Button>
+            </div>
           </form>
         )}
       </CardContent>

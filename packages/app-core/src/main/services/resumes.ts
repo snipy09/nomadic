@@ -12,7 +12,7 @@ export function getResumes(): ResumeRecord[] {
     const results = db.exec('SELECT * FROM resumes ORDER BY is_default DESC, id DESC');
     if (!results.length) return [];
     const cols = results[0].columns;
-    return results[0].values.map(row => {
+    return results[0].values.map((row) => {
       const obj = Object.fromEntries(cols.map((c, i) => [c, row[i]]));
       return {
         id: Number(obj['id']),

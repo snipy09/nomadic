@@ -22,7 +22,10 @@ while (!browser) {
 
 let text = '';
 while (Date.now() < deadline) {
-  const page = browser.contexts().flatMap((c) => c.pages()).find((p) => p.url().includes('index.html'));
+  const page = browser
+    .contexts()
+    .flatMap((c) => c.pages())
+    .find((p) => p.url().includes('index.html'));
   if (page) {
     text = await page.evaluate(() => document.body?.innerText ?? '').catch(() => '');
     if (text.trim().length > 20) break;

@@ -6,14 +6,14 @@
 import type { JsonSchema } from './core.ts';
 
 export type ProviderErrorCode =
-  | 'auth'             // key missing, invalid, expired or not allowed for this API
-  | 'model_not_found'  // the configured model name does not exist for this key
-  | 'not_configured'   // provider selected but not implemented / no key
-  | 'rate_limited'     // upstream 429
+  | 'auth' // key missing, invalid, expired or not allowed for this API
+  | 'model_not_found' // the configured model name does not exist for this key
+  | 'not_configured' // provider selected but not implemented / no key
+  | 'rate_limited' // upstream 429
   | 'timeout'
-  | 'upstream'         // 5xx or network failure
-  | 'blocked'          // safety block / no candidate
-  | 'bad_output';      // reply was not the JSON we asked for
+  | 'upstream' // 5xx or network failure
+  | 'blocked' // safety block / no candidate
+  | 'bad_output'; // reply was not the JSON we asked for
 
 export class ProviderError extends Error {
   constructor(
@@ -25,7 +25,9 @@ export class ProviderError extends Error {
     this.name = 'ProviderError';
   }
   get retryable(): boolean {
-    return this.code === 'rate_limited' || this.code === 'timeout' || this.code === 'upstream' || this.code === 'bad_output';
+    return (
+      this.code === 'rate_limited' || this.code === 'timeout' || this.code === 'upstream' || this.code === 'bad_output'
+    );
   }
 }
 
@@ -46,7 +48,10 @@ export interface AiProvider {
   generateJson(req: GenerateJsonRequest): Promise<unknown>;
 }
 
-export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal }) => Promise<{
+export type FetchLike = (
+  url: string,
+  init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal }
+) => Promise<{
   ok: boolean;
   status: number;
   text(): Promise<string>;
@@ -175,17 +180,27 @@ export class GeminiProvider implements AiProvider {
     } catch {
       throw new ProviderError('bad_output', 'Gemini returned a non-JSON envelope');
     }
-    if (data.promptFeedback?.blockReason) throw new ProviderError('blocked', `prompt blocked (${data.promptFeedback.blockReason})`);
+    if (data.promptFeedback?.blockReason)
+      throw new ProviderError('blocked', `prompt blocked (${data.promptFeedback.blockReason})`);
     const cand = data.candidates?.[0];
     if (!cand) throw new ProviderError('blocked', 'no candidate returned');
     if (cand.finishReason && !['STOP', 'MAX_TOKENS'].includes(cand.finishReason)) {
-      throw new ProviderError(cand.finishReason === 'SAFETY' ? 'blocked' : 'bad_output', `finish reason ${cand.finishReason}`);
+      throw new ProviderError(
+        cand.finishReason === 'SAFETY' ? 'blocked' : 'bad_output',
+        `finish reason ${cand.finishReason}`
+      );
     }
-    const raw = (cand.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('');
+    const raw = (cand.content?.parts || [])
+      .filter((p) => !p.thought)
+      .map((p) => p.text || '')
+      .join('');
     try {
       return JSON.parse(raw);
     } catch {
-      throw new ProviderError('bad_output', cand.finishReason === 'MAX_TOKENS' ? 'reply was cut off' : 'reply was not valid JSON');
+      throw new ProviderError(
+        'bad_output',
+        cand.finishReason === 'MAX_TOKENS' ? 'reply was cut off' : 'reply was not valid JSON'
+      );
     }
   }
 }
@@ -203,15 +218,39 @@ export function geminiHttpError(status: number, bodyText: string): ProviderError
     const e = (JSON.parse(bodyText) as { error?: { status?: string; details?: Array<{ reason?: string }> } }).error;
     gStatus = e?.status || '';
     reason = (e?.details || []).map((d) => d.reason).find(Boolean) || '';
-  } catch { /* not JSON */ }
-  const authReasons = ['API_KEY_INVALID', 'API_KEY_EXPIRED', 'API_KEY_SERVICE_BLOCKED', 'API_KEY_HTTP_REFERRER_BLOCKED', 'API_KEY_IP_ADDRESS_BLOCKED', 'ACCESS_TOKEN_TYPE_UNSUPPORTED', 'SERVICE_DISABLED'];
-  if (status === 401 || status === 403 || authReasons.includes(reason) || gStatus === 'UNAUTHENTICATED' || gStatus === 'PERMISSION_DENIED') {
-    return new ProviderError('auth', `Gemini rejected the API key (HTTP ${status}${reason ? `, ${reason}` : gStatus ? `, ${gStatus}` : ''})`, status);
+  } catch {
+    /* not JSON */
+  }
+  const authReasons = [
+    'API_KEY_INVALID',
+    'API_KEY_EXPIRED',
+    'API_KEY_SERVICE_BLOCKED',
+    'API_KEY_HTTP_REFERRER_BLOCKED',
+    'API_KEY_IP_ADDRESS_BLOCKED',
+    'ACCESS_TOKEN_TYPE_UNSUPPORTED',
+    'SERVICE_DISABLED',
+  ];
+  if (
+    status === 401 ||
+    status === 403 ||
+    authReasons.includes(reason) ||
+    gStatus === 'UNAUTHENTICATED' ||
+    gStatus === 'PERMISSION_DENIED'
+  ) {
+    return new ProviderError(
+      'auth',
+      `Gemini rejected the API key (HTTP ${status}${reason ? `, ${reason}` : gStatus ? `, ${gStatus}` : ''})`,
+      status
+    );
   }
   if (status === 404) return new ProviderError('model_not_found', 'Gemini model not found for this key', status);
   if (status === 429) return new ProviderError('rate_limited', 'Gemini rate limit or quota reached', status);
   if (status >= 500) return new ProviderError('upstream', `Gemini error HTTP ${status}`, status);
-  return new ProviderError('bad_output', `Gemini refused the request (HTTP ${status}${gStatus ? `, ${gStatus}` : ''})`, status);
+  return new ProviderError(
+    'bad_output',
+    `Gemini refused the request (HTTP ${status}${gStatus ? `, ${gStatus}` : ''})`,
+    status
+  );
 }
 
 /** Groq: selectable by AI_PROVIDER=groq once implemented and benchmarked (DECISIONS #20). */
@@ -227,12 +266,22 @@ export class GroqProvider implements AiProvider {
 export function parseFallbackModels(raw: string | undefined): string[] {
   if (raw == null || !raw.trim()) return DEFAULT_GEMINI_FALLBACKS;
   if (raw.trim().toLowerCase() === 'none') return [];
-  return raw.split(',').map((s) => s.trim()).filter(Boolean);
+  return raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
 }
 
-export function createProvider(opts: { provider?: string; model?: string; fallbackModels?: string[]; apiKey: string; fetchImpl: FetchLike }): AiProvider {
+export function createProvider(opts: {
+  provider?: string;
+  model?: string;
+  fallbackModels?: string[];
+  apiKey: string;
+  fetchImpl: FetchLike;
+}): AiProvider {
   const name = (opts.provider || 'gemini').toLowerCase();
-  if (name === 'gemini') return new GeminiProvider(opts.apiKey, opts.model, opts.fetchImpl, opts.fallbackModels ?? DEFAULT_GEMINI_FALLBACKS);
+  if (name === 'gemini')
+    return new GeminiProvider(opts.apiKey, opts.model, opts.fetchImpl, opts.fallbackModels ?? DEFAULT_GEMINI_FALLBACKS);
   if (name === 'groq') return new GroqProvider(opts.model);
   throw new ProviderError('not_configured', `unknown AI provider "${name}"`);
 }

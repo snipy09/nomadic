@@ -11,7 +11,11 @@ describe('go-to shortcuts', () => {
   });
 
   it('never fires while typing', () => {
-    const el = (tag: string, attrs: Record<string, string> = {}) => ({ tagName: tag.toUpperCase(), isContentEditable: false, getAttribute: (k: string) => attrs[k] ?? null });
+    const el = (tag: string, attrs: Record<string, string> = {}) => ({
+      tagName: tag.toUpperCase(),
+      isContentEditable: false,
+      getAttribute: (k: string) => attrs[k] ?? null,
+    });
     expect(isTypingTarget(el('input') as any)).toBe(true);
     expect(isTypingTarget(el('textarea') as any)).toBe(true);
     expect(isTypingTarget(el('div', { role: 'combobox' }) as any)).toBe(true);

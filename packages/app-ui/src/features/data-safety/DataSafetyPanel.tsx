@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import { ClipboardCopy, Download, Trash2 } from 'lucide-react';
 import { Badge, Button, Card, CardContent, CardHeader, Skeleton } from '@nomadic/ui';
 import { describeHealth, formatBackupLine, formatBytes } from './dataSafetyLogic';
-import { useAccountDeletion, useAccountExport, useCopyDiagnostics, useDataHealth, type ActionState } from './useDataSafety';
+import {
+  useAccountDeletion,
+  useAccountExport,
+  useCopyDiagnostics,
+  useDataHealth,
+  type ActionState,
+} from './useDataSafety';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
 
 interface DataSafetyPanelProps {
@@ -13,7 +19,10 @@ interface DataSafetyPanelProps {
 
 const ActionMessage: React.FC<{ state: ActionState }> = ({ state }) =>
   state.message ? (
-    <p role={state.status === 'error' ? 'alert' : 'status'} className={state.status === 'error' ? 'text-body text-danger-fg' : 'text-body text-fg-muted'}>
+    <p
+      role={state.status === 'error' ? 'alert' : 'status'}
+      className={state.status === 'error' ? 'text-body text-danger-fg' : 'text-body text-fg-muted'}
+    >
       {state.message}
     </p>
   ) : null;
@@ -39,8 +48,12 @@ export const DataSafetyPanel: React.FC<DataSafetyPanelProps> = ({ accountEmail, 
             </div>
           ) : health.error ? (
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p role="alert" className="text-body text-danger-fg">{health.error}</p>
-              <Button size="sm" variant="secondary" onClick={health.refresh}>Try again</Button>
+              <p role="alert" className="text-body text-danger-fg">
+                {health.error}
+              </p>
+              <Button size="sm" variant="secondary" onClick={health.refresh}>
+                Try again
+              </Button>
             </div>
           ) : (
             <div className="flex flex-col gap-2">
@@ -57,10 +70,19 @@ export const DataSafetyPanel: React.FC<DataSafetyPanelProps> = ({ accountEmail, 
       </Card>
 
       <Card>
-        <CardHeader title="Diagnostics" description="Versions, database status and recent log lines, with emails, tokens and names removed. Nothing is sent anywhere." />
+        <CardHeader
+          title="Diagnostics"
+          description="Versions, database status and recent log lines, with emails, tokens and names removed. Nothing is sent anywhere."
+        />
         <CardContent className="flex flex-col gap-3">
           <div>
-            <Button variant="secondary" leftIcon={<ClipboardCopy />} loading={diagnostics.state.status === 'busy'} loadingText="Collecting…" onClick={() => void diagnostics.copy()}>
+            <Button
+              variant="secondary"
+              leftIcon={<ClipboardCopy />}
+              loading={diagnostics.state.status === 'busy'}
+              loadingText="Collecting…"
+              onClick={() => void diagnostics.copy()}
+            >
               Copy diagnostics
             </Button>
           </div>
@@ -68,17 +90,28 @@ export const DataSafetyPanel: React.FC<DataSafetyPanelProps> = ({ accountEmail, 
           {diagnostics.text && (
             <details className="rounded-md border border-line bg-surface-sunken p-3">
               <summary className="cursor-default text-label text-fg">Show what was copied</summary>
-              <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap text-caption text-fg-muted">{diagnostics.text}</pre>
+              <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap text-caption text-fg-muted">
+                {diagnostics.text}
+              </pre>
             </details>
           )}
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader title="Export your data" description="One JSON file with your account, applications, resumes, learning progress and settings. Passwords and API keys are never included." />
+        <CardHeader
+          title="Export your data"
+          description="One JSON file with your account, applications, resumes, learning progress and settings. Passwords and API keys are never included."
+        />
         <CardContent className="flex flex-col gap-3">
           <div>
-            <Button variant="secondary" leftIcon={<Download />} loading={exporter.state.status === 'busy'} loadingText="Exporting…" onClick={() => void exporter.exportData()}>
+            <Button
+              variant="secondary"
+              leftIcon={<Download />}
+              loading={exporter.state.status === 'busy'}
+              loadingText="Exporting…"
+              onClick={() => void exporter.exportData()}
+            >
               Export data
             </Button>
           </div>
@@ -87,9 +120,19 @@ export const DataSafetyPanel: React.FC<DataSafetyPanelProps> = ({ accountEmail, 
       </Card>
 
       <Card>
-        <CardHeader title="Delete account" description="Permanently deletes your account on the server and all Nomadic data on this computer." />
+        <CardHeader
+          title="Delete account"
+          description="Permanently deletes your account on the server and all Nomadic data on this computer."
+        />
         <CardContent>
-          <Button variant="danger" leftIcon={<Trash2 />} onClick={() => { deletion.reset(); setDeleteOpen(true); }}>
+          <Button
+            variant="danger"
+            leftIcon={<Trash2 />}
+            onClick={() => {
+              deletion.reset();
+              setDeleteOpen(true);
+            }}
+          >
             Delete account…
           </Button>
         </CardContent>

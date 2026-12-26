@@ -1,5 +1,12 @@
 import type { JobCandidate } from '../job-schema.js';
-import { cleanText, detectWorkplace, htmlToText, normalizeEmploymentType, toIsoDate, toNumberOrNull } from '../pipeline/normalize.js';
+import {
+  cleanText,
+  detectWorkplace,
+  htmlToText,
+  normalizeEmploymentType,
+  toIsoDate,
+  toNumberOrNull,
+} from '../pipeline/normalize.js';
 import type { FetchLike } from './ats.js';
 
 /**
@@ -96,7 +103,8 @@ export async function fetchAdzuna(fetchImpl: FetchLike, options: AdzunaOptions):
       if (!res.ok) {
         failures++;
         // 401/403: wrong key; 429: daily limit. Neither gets better by asking again this run.
-        if ([401, 403, 429].includes(res.status)) throw new Error(`HTTP ${res.status} from Adzuna (check ADZUNA_APP_ID/KEY or the daily limit)`);
+        if ([401, 403, 429].includes(res.status))
+          throw new Error(`HTTP ${res.status} from Adzuna (check ADZUNA_APP_ID/KEY or the daily limit)`);
         options.warn(`${q.category ?? q.what} page ${page}: HTTP ${res.status}`);
         break;
       }

@@ -1,5 +1,12 @@
 import { useMemo } from 'react';
-import { doneEntries, roleProgress, type LearningEvent, type RoleProgress, type RoleRoadmap, type TopicRef } from '@job-automator/learning';
+import {
+  doneEntries,
+  roleProgress,
+  type LearningEvent,
+  type RoleProgress,
+  type RoleRoadmap,
+  type TopicRef,
+} from '@job-automator/learning';
 import { useLearning } from '../learn/useLearning';
 
 export interface LearnSummary {
@@ -36,6 +43,16 @@ export function useLearnSummary(): LearnSummary {
     };
     if (!roadmap) return base;
     const p = roleProgress(roadmap, doneEntries(data.events as unknown as LearningEvent[]));
-    return { ...base, hasRoadmap: true, roleName: roadmap.role, roadmap, next: p.next, percent: p.percent, done: p.done, total: p.total, capstone: p.capstone };
+    return {
+      ...base,
+      hasRoadmap: true,
+      roleName: roadmap.role,
+      roadmap,
+      next: p.next,
+      percent: p.percent,
+      done: p.done,
+      total: p.total,
+      capstone: p.capstone,
+    };
   }, [data.status, data.roleRoadmap, data.roadmap, data.events]);
 }

@@ -18,7 +18,10 @@ export interface LocalSavedRow {
   synced_at: unknown;
 }
 
-export function reconcileSavedJobs(local: LocalSavedRow[], cloudUrls: ReadonlySet<string>): { remove: string[]; upload: string[] } {
+export function reconcileSavedJobs(
+  local: LocalSavedRow[],
+  cloudUrls: ReadonlySet<string>
+): { remove: string[]; upload: string[] } {
   const remove: string[] = [];
   const upload: string[] = [];
   for (const row of local) {

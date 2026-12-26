@@ -154,7 +154,11 @@ describe('entries', () => {
 
 describe('packing', () => {
   it('fills a day up to capacity', () => {
-    const r = packTasks({ tasks: [task('a', 30), task('b', 30), task('c', 30)], days: [day('d1', 60), day('d2', 60)], shares: { dsa: 100 } });
+    const r = packTasks({
+      tasks: [task('a', 30), task('b', 30), task('c', 30)],
+      days: [day('d1', 60), day('d2', 60)],
+      shares: { dsa: 100 },
+    });
     expect(r.days[0].tasks.map((t) => t.task_id)).toEqual(['a', 'b']);
     expect(r.days[1].tasks.map((t) => t.task_id)).toEqual(['c']);
   });
@@ -163,7 +167,11 @@ describe('packing', () => {
     expect(r.days[0].tasks).toHaveLength(2);
   });
   it('does not overrun by more than 10 minutes', () => {
-    const r = packTasks({ tasks: [task('a', 40), task('b', 31)], days: [day('d1', 60), day('d2', 60)], shares: { dsa: 100 } });
+    const r = packTasks({
+      tasks: [task('a', 40), task('b', 31)],
+      days: [day('d1', 60), day('d2', 60)],
+      shares: { dsa: 100 },
+    });
     expect(r.days[0].tasks).toHaveLength(1);
   });
   it('returns overflow when time runs out', () => {
@@ -176,7 +184,11 @@ describe('packing', () => {
     expect(r.days[1].tasks).toHaveLength(1);
   });
   it('splits splittable tasks across days', () => {
-    const r = packTasks({ tasks: [task('a', 90, { splittable: true })], days: [day('d1', 60), day('d2', 60)], shares: { dsa: 100 } });
+    const r = packTasks({
+      tasks: [task('a', 90, { splittable: true })],
+      days: [day('d1', 60), day('d2', 60)],
+      shares: { dsa: 100 },
+    });
     expect(r.days.map((d) => d.tasks.map((t) => t.minutes))).toEqual([[60], [30]]);
   });
   it('does not split when less than 20 minutes remain', () => {
@@ -193,7 +205,11 @@ describe('packing', () => {
     expect(r.days[0].tasks[0].minutes).toBe(60);
   });
   it('keeps task order within a stream', () => {
-    const r = packTasks({ tasks: [task('a', 20), task('b', 20), task('c', 20)], days: [day('d1', 60)], shares: { dsa: 100 } });
+    const r = packTasks({
+      tasks: [task('a', 20), task('b', 20), task('c', 20)],
+      days: [day('d1', 60)],
+      shares: { dsa: 100 },
+    });
     expect(r.days[0].tasks.map((t) => t.task_id)).toEqual(['a', 'b', 'c']);
   });
   it('mixes streams by share over days', () => {
@@ -201,13 +217,19 @@ describe('packing', () => {
       ...Array.from({ length: 10 }, (_, k) => task(`d${k}`, 30)),
       ...Array.from({ length: 10 }, (_, k) => task(`v${k}`, 30, { stream: 'dev' })),
     ];
-    const r = packTasks({ tasks, days: Array.from({ length: 5 }, (_, k) => day(`x${k}`, 60)), shares: { dsa: 50, dev: 50 } });
+    const r = packTasks({
+      tasks,
+      days: Array.from({ length: 5 }, (_, k) => day(`x${k}`, 60)),
+      shares: { dsa: 50, dev: 50 },
+    });
     const dev = r.days.flatMap((d) => d.tasks).filter((t) => t.stream === 'dev').length;
     expect(dev).toBeGreaterThanOrEqual(4);
     expect(dev).toBeLessThanOrEqual(6);
   });
   it('uses at most two streams a day', () => {
-    const tasks = (['dsa', 'dev', 'core_cs'] as const).flatMap((s) => Array.from({ length: 6 }, (_, k) => task(`${s}${k}`, 10, { stream: s })));
+    const tasks = (['dsa', 'dev', 'core_cs'] as const).flatMap((s) =>
+      Array.from({ length: 6 }, (_, k) => task(`${s}${k}`, 10, { stream: s }))
+    );
     const r = packTasks({ tasks, days: [day('x', 120)], shares: { dsa: 34, dev: 33, core_cs: 33 } });
     expect(new Set(r.days[0].tasks.map((t) => t.stream)).size).toBeLessThanOrEqual(2);
   });
@@ -225,7 +247,12 @@ describe('packing', () => {
     expect(r.days[0].tasks).toEqual([expect.objectContaining({ task_id: 'revise/week/1', minutes: 50 })]);
   });
   it('numbers revision weeks from the plan start', () => {
-    const r = packTasks({ tasks: [], days: [day('2026-10-18', 100, { kind: 'revision' })], shares: { dsa: 100 }, planStart: '2026-10-05' });
+    const r = packTasks({
+      tasks: [],
+      days: [day('2026-10-18', 100, { kind: 'revision' })],
+      shares: { dsa: 100 },
+      planStart: '2026-10-05',
+    });
     expect(r.days[0].tasks[0].task_id).toBe('revise/week/2');
   });
   it('places an OA mock on mock days', () => {
@@ -233,21 +260,40 @@ describe('packing', () => {
     expect(r.days[0].tasks).toEqual([expect.objectContaining({ task_id: 'mock/oa/1', minutes: 90 })]);
   });
   it('skips special tasks already done', () => {
-    const r = packTasks({ tasks: [], days: [day('x', 150, { kind: 'mock' })], shares: { dsa: 100 }, doneSpecial: new Set(['mock/oa/1']) });
+    const r = packTasks({
+      tasks: [],
+      days: [day('x', 150, { kind: 'mock' })],
+      shares: { dsa: 100 },
+      doneSpecial: new Set(['mock/oa/1']),
+    });
     expect(r.days[0].tasks).toEqual([]);
   });
   it('leaves buffer days empty unless allowed', () => {
     const r = packTasks({ tasks: [task('a', 30)], days: [day('x', 60, { kind: 'buffer' })], shares: { dsa: 100 } });
     expect(r.overflow).toHaveLength(1);
-    const r2 = packTasks({ tasks: [task('a', 30)], days: [day('x', 60, { kind: 'buffer' })], shares: { dsa: 100 }, useBuffers: true });
+    const r2 = packTasks({
+      tasks: [task('a', 30)],
+      days: [day('x', 60, { kind: 'buffer' })],
+      shares: { dsa: 100 },
+      useBuffers: true,
+    });
     expect(r2.overflow).toHaveLength(0);
   });
   it('subtracts minutes already done from split tasks', () => {
-    const r = packTasks({ tasks: [task('a', 60, { splittable: true })], days: [day('x', 60)], shares: { dsa: 100 }, doneMinutes: new Map([['a', 40]]) });
+    const r = packTasks({
+      tasks: [task('a', 60, { splittable: true })],
+      days: [day('x', 60)],
+      shares: { dsa: 100 },
+      doneMinutes: new Map([['a', 40]]),
+    });
     expect(r.days[0].tasks[0].minutes).toBe(20);
   });
   it('is deterministic', () => {
-    const input = { tasks: [task('a', 30), task('b', 30, { stream: 'dev' })], days: [day('x', 60)], shares: { dsa: 50, dev: 50 } };
+    const input = {
+      tasks: [task('a', 30), task('b', 30, { stream: 'dev' })],
+      days: [day('x', 60)],
+      shares: { dsa: 50, dev: 50 },
+    };
     expect(packTasks(input)).toEqual(packTasks(input));
   });
 });
@@ -279,16 +325,23 @@ describe('fitRoadmap', () => {
     const deep: Roadmap = { ...r, modules: r.modules.map((m) => ({ ...m, emphasis: 'deep' })) };
     const fit = fitRoadmap(deep, INDEX, { now: NOW });
     expect(fit.roadmap.modules.some((m) => m.emphasis !== 'deep')).toBe(true);
-    expect(fit.roadmap.modules[0].emphasis === 'deep' || fit.roadmap.modules.every((m) => m.emphasis === 'light')).toBe(true);
+    expect(fit.roadmap.modules[0].emphasis === 'deep' || fit.roadmap.modules.every((m) => m.emphasis === 'light')).toBe(
+      true
+    );
   });
   it('leaves the rest out as no_time', () => {
-    const fit = fitRoadmap(plan({ end_date: '2026-10-08', weekday_minutes: 30, weekend_minutes: 30 }), INDEX, { now: NOW });
+    const fit = fitRoadmap(plan({ end_date: '2026-10-08', weekday_minutes: 30, weekend_minutes: 30 }), INDEX, {
+      now: NOW,
+    });
     expect(fit.schedule.left_out.some((l) => l.reason === 'no_time')).toBe(true);
   });
   it('never schedules a left-out task, except the unplaced rest of a split one', () => {
-    const fit = fitRoadmap(plan({ end_date: '2026-10-12', weekday_minutes: 30, weekend_minutes: 30 }), INDEX, { now: NOW });
+    const fit = fitRoadmap(plan({ end_date: '2026-10-12', weekday_minutes: 30, weekend_minutes: 30 }), INDEX, {
+      now: NOW,
+    });
     const placed = new Map<string, number>();
-    for (const d of fit.schedule.days) for (const t of d.tasks) placed.set(t.task_id, (placed.get(t.task_id) ?? 0) + t.minutes);
+    for (const d of fit.schedule.days)
+      for (const t of d.tasks) placed.set(t.task_id, (placed.get(t.task_id) ?? 0) + t.minutes);
     const byId = new Map(fit.tasks.map((t) => [t.id, t]));
     for (const l of fit.schedule.left_out) {
       if (!placed.has(l.task_id)) continue;
@@ -303,7 +356,8 @@ describe('fitRoadmap', () => {
       expect(m).toBeLessThanOrEqual(d.capacity + 10);
     }
   });
-  it('stores the pace factor', () => expect(fitRoadmap(plan(), INDEX, { pace: 1.4, now: NOW }).schedule.pace_factor).toBe(1.4));
+  it('stores the pace factor', () =>
+    expect(fitRoadmap(plan(), INDEX, { pace: 1.4, now: NOW }).schedule.pace_factor).toBe(1.4));
   it('links the schedule to the roadmap', () => {
     const r = plan();
     expect(fitRoadmap(r, INDEX, { now: NOW }).schedule.roadmap_id).toBe(r.id);
@@ -347,7 +401,14 @@ describe('replan', () => {
   it('reports a shortfall with three options', () => {
     const r0 = plan({ end_date: '2026-10-20', weekday_minutes: 60, weekend_minutes: 60 });
     const fit = fitRoadmap(r0, INDEX, { now: NOW });
-    const r = replan({ schedule: fit.schedule, roadmap: fit.roadmap, index: INDEX, done: new Set(), today: '2026-10-15', now: NOW });
+    const r = replan({
+      schedule: fit.schedule,
+      roadmap: fit.roadmap,
+      index: INDEX,
+      done: new Set(),
+      today: '2026-10-15',
+      now: NOW,
+    });
     expect(r.shortfall).not.toBeNull();
     expect(r.shortfall!.options.extend_to! > '2026-10-20').toBe(true);
     expect(r.shortfall!.minutes).toBeGreaterThan(0);
@@ -360,7 +421,15 @@ describe('replan', () => {
   it('rebuilds future days from the intake when asked', () => {
     const { roadmap, schedule } = base();
     const longer = { ...roadmap, intake: { ...roadmap.intake, end_date: '2026-11-30' } };
-    const r = replan({ schedule, roadmap: longer, index: INDEX, done: new Set(), today: '2026-10-10', templates: 'intake', now: NOW });
+    const r = replan({
+      schedule,
+      roadmap: longer,
+      index: INDEX,
+      done: new Set(),
+      today: '2026-10-10',
+      templates: 'intake',
+      now: NOW,
+    });
     expect(r.schedule.days[r.schedule.days.length - 1].date).toBe('2026-11-30');
     expect(r.schedule.end_date).toBe('2026-11-30');
   });
@@ -421,11 +490,14 @@ describe('pace factor', () => {
     });
   it('needs 10 samples', () => expect(paceFactor(Array.from({ length: 9 }, (_, k) => done(k, 30, 1800)))).toBeNull());
   it('is 1 when on plan', () => expect(paceFactor(Array.from({ length: 10 }, (_, k) => done(k, 30, 1800)))).toBe(1));
-  it('is above 1 when slower', () => expect(paceFactor(Array.from({ length: 10 }, (_, k) => done(k, 30, 2700)))).toBe(1.5));
+  it('is above 1 when slower', () =>
+    expect(paceFactor(Array.from({ length: 10 }, (_, k) => done(k, 30, 2700)))).toBe(1.5));
   it('clamps to 1.8', () => expect(paceFactor(Array.from({ length: 10 }, (_, k) => done(k, 10, 3600)))).toBe(1.8));
   it('clamps to 0.6', () => expect(paceFactor(Array.from({ length: 10 }, (_, k) => done(k, 60, 60)))).toBe(0.6));
   it('ignores events without planned minutes', () => {
-    const evs = Array.from({ length: 12 }, (_, k) => ev('task_done', '2026-10-05T10:00:00Z', { item_id: `x${k}`, duration_s: 600 }));
+    const evs = Array.from({ length: 12 }, (_, k) =>
+      ev('task_done', '2026-10-05T10:00:00Z', { item_id: `x${k}`, duration_s: 600 })
+    );
     expect(paceFactor(evs)).toBeNull();
   });
   it('uses only the last 30 samples', () => {

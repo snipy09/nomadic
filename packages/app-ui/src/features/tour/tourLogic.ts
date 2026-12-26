@@ -21,22 +21,67 @@ const WELCOME: TourStep = {
 };
 
 const LEARN_STEPS: TourStep[] = [
-  { id: 'learn', target: 'learner-roadmaps', title: 'Learn', body: 'Your roadmap for any role: subjects, modules and topics, each with YouTube and ChatGPT, then projects.' },
-  { id: 'practice', target: 'learner-interview-prep', title: 'Practice', body: 'Company problems, role questions and timed mock rounds. Weak topics show up here as you go.' },
-  { id: 'projects', target: 'learner-projects', title: 'Projects', body: 'Guided projects step by step, with starter code, checks and help when you are stuck.' },
+  {
+    id: 'learn',
+    target: 'learner-roadmaps',
+    title: 'Learn',
+    body: 'Your roadmap for any role: subjects, modules and topics, each with YouTube and ChatGPT, then projects.',
+  },
+  {
+    id: 'practice',
+    target: 'learner-interview-prep',
+    title: 'Practice',
+    body: 'Company problems, role questions and timed mock rounds. Weak topics show up here as you go.',
+  },
+  {
+    id: 'projects',
+    target: 'learner-projects',
+    title: 'Projects',
+    body: 'Guided projects step by step, with starter code, checks and help when you are stuck.',
+  },
 ];
 
 const JOBS_STEPS: TourStep[] = [
-  { id: 'feed', target: 'feed', title: 'Job board', body: 'Jobs and internships open to India, with how well each one matches your skills.' },
-  { id: 'applications', target: 'applications', title: 'Applications', body: 'Nomadic fills the form in your browser and you review every field. Nothing is submitted until you tick "I reviewed this". Track each application here.' },
-  { id: 'answers', target: 'answers', title: 'Answers', body: 'Your answers to common application questions, reused on every form so you type them once.' },
+  {
+    id: 'feed',
+    target: 'feed',
+    title: 'Job board',
+    body: 'Jobs and internships open to India, with how well each one matches your skills.',
+  },
+  {
+    id: 'applications',
+    target: 'applications',
+    title: 'Applications',
+    body: 'Nomadic fills the form in your browser and you review every field. Nothing is submitted until you tick "I reviewed this". Track each application here.',
+  },
+  {
+    id: 'answers',
+    target: 'answers',
+    title: 'Answers',
+    body: 'Your answers to common application questions, reused on every form so you type them once.',
+  },
 ];
 
-const HOME_STEP: TourStep = { id: 'home', target: 'home', title: 'Home', body: 'Your starting point: a setup checklist, today\'s learning and follow-ups that are due.' };
+const HOME_STEP: TourStep = {
+  id: 'home',
+  target: 'home',
+  title: 'Home',
+  body: "Your starting point: a setup checklist, today's learning and follow-ups that are due.",
+};
 
 const END_STEPS: TourStep[] = [
-  { id: 'search', target: 'search', title: 'Search and shortcuts', body: 'Press Ctrl+K to jump anywhere. G then a letter opens a page, for example G then H for Home.' },
-  { id: 'settings', target: 'settings', title: 'Settings', body: 'Profile, resumes, portal sign-ins, your plan and your data. Help has this tour again if you need it.' },
+  {
+    id: 'search',
+    target: 'search',
+    title: 'Search and shortcuts',
+    body: 'Press Ctrl+K to jump anywhere. G then a letter opens a page, for example G then H for Home.',
+  },
+  {
+    id: 'settings',
+    target: 'settings',
+    title: 'Settings',
+    body: 'Profile, resumes, portal sign-ins, your plan and your data. Help has this tour again if you need it.',
+  },
 ];
 
 /** Steps for a workspace; tabs hidden by feature flags are left out. */
@@ -51,11 +96,21 @@ export function tourSteps(mode: WorkspaceMode = 'unified'): TourStep[] {
  * The first-run tour starts on its own only on the desktop, for a signed-in account that has finished onboarding
  * (a new account sees onboarding first) and has not seen the tour on this computer.
  */
-export function shouldAutoStartTour(o: { isMobile: boolean; email: string; onboardingDone: boolean; seen: boolean }): boolean {
+export function shouldAutoStartTour(o: {
+  isMobile: boolean;
+  email: string;
+  onboardingDone: boolean;
+  seen: boolean;
+}): boolean {
   return !o.isMobile && Boolean(o.email) && o.onboardingDone && !o.seen;
 }
 
-export interface Rect { top: number; left: number; width: number; height: number }
+export interface Rect {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+}
 
 export const CARD_WIDTH = 320;
 const GAP = 12;
@@ -65,7 +120,11 @@ const MARGIN = 16;
  * Where the card goes: to the right of the highlighted element (the sidebar is on the left),
  * clamped inside the window; centred when there is no element.
  */
-export function cardPosition(target: Rect | null, viewport: { width: number; height: number }, cardHeight: number): { top: number; left: number } {
+export function cardPosition(
+  target: Rect | null,
+  viewport: { width: number; height: number },
+  cardHeight: number
+): { top: number; left: number } {
   if (!target) {
     return {
       top: Math.max(MARGIN, Math.round((viewport.height - cardHeight) / 2)),

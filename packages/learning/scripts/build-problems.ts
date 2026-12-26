@@ -28,4 +28,6 @@ if (missing.length) {
 const out = slugs.map((s) => index.get(`lc:${s}`)!);
 writeFileSync(outUrl, JSON.stringify(out, null, 1) + '\n');
 const flagged = out.filter((p) => p.paid_only === true).length;
-console.log(`problems.json: ${out.length} problems (${flagged} paid-only, ${out.filter((p) => p.paid_only === null).length} not checked)`);
+console.log(
+  `problems.json: ${out.length} problems (${flagged} paid-only, ${out.filter((p) => p.paid_only === null).length} not checked)`
+);

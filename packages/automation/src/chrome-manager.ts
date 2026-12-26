@@ -36,9 +36,7 @@ export async function ensureUserBrowser(onProgress?: (message: string) => void):
 /**
  * Launches an external stealth browser window with full anti-bot evasion.
  */
-export async function launchExternalStealthBrowser(
-  options: BrowserLaunchOptions = {}
-): Promise<BrowserSession> {
+export async function launchExternalStealthBrowser(options: BrowserLaunchOptions = {}): Promise<BrowserSession> {
   const executablePath = findChromeExecutable();
   const headless = options.headless ?? false;
   const slowMo = options.slowMo ?? 40;

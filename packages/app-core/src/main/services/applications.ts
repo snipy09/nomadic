@@ -46,7 +46,9 @@ function pushToCloud(app: ApplicationRecord): void {
     status_history: app.history,
     applied_at: toIso(app.applied_at),
   })
-    .then((res) => { if (!res.ok) log(`[Cloud Sync] Application #${app.id} not synced: ${res.error ?? 'unknown error'}`); })
+    .then((res) => {
+      if (!res.ok) log(`[Cloud Sync] Application #${app.id} not synced: ${res.error ?? 'unknown error'}`);
+    })
     .catch((err) => log(`[Cloud Sync] Application #${app.id} not synced: ${errorMessage(err)}`));
 }
 
@@ -55,7 +57,9 @@ function deleteFromCloud(applyUrl: string): void {
   const supabase = active ? getAnonSupabase() : null;
   if (!active || !supabase) return;
   syncDeleteApplication(supabase, active.userId, active.sessionToken, active.deviceFingerprint, applyUrl)
-    .then((res) => { if (!res.ok) log(`[Cloud Sync] Application delete not synced: ${res.error ?? 'unknown error'}`); })
+    .then((res) => {
+      if (!res.ok) log(`[Cloud Sync] Application delete not synced: ${res.error ?? 'unknown error'}`);
+    })
     .catch((err) => log(`[Cloud Sync] Application delete not synced: ${errorMessage(err)}`));
 }
 
@@ -92,7 +96,11 @@ export function saveApplication(app: ApplicationInput): { success: boolean; id?:
   }
 }
 
-export function updateApplicationStatus(data: IdStatusInput): { success: boolean; error?: string; application?: ApplicationRecord } {
+export function updateApplicationStatus(data: IdStatusInput): {
+  success: boolean;
+  error?: string;
+  application?: ApplicationRecord;
+} {
   try {
     const db = getDb();
     const rec = setApplicationStatus(db, data.id, data.status, now());
@@ -106,7 +114,11 @@ export function updateApplicationStatus(data: IdStatusInput): { success: boolean
   }
 }
 
-export function updateApplicationNotes(data: ApplicationNotesInput): { success: boolean; error?: string; application?: ApplicationRecord } {
+export function updateApplicationNotes(data: ApplicationNotesInput): {
+  success: boolean;
+  error?: string;
+  application?: ApplicationRecord;
+} {
   try {
     const db = getDb();
     const rec = setApplicationNotes(db, data.id, data.notes, now());
@@ -137,12 +149,27 @@ function pushFollowUpToCloud(app: ApplicationRecord): void {
     status_history: app.history,
     applied_at: toIso(app.applied_at),
   })
-    .then(() => syncSetApplicationFollowUp(supabase, active.userId, active.sessionToken, active.deviceFingerprint, app.apply_url, app.follow_up_at ?? null))
-    .then((res) => { if (!res.ok) log(`[Cloud Sync] Follow-up for #${app.id} not synced: ${res.error ?? 'unknown error'}`); })
+    .then(() =>
+      syncSetApplicationFollowUp(
+        supabase,
+        active.userId,
+        active.sessionToken,
+        active.deviceFingerprint,
+        app.apply_url,
+        app.follow_up_at ?? null
+      )
+    )
+    .then((res) => {
+      if (!res.ok) log(`[Cloud Sync] Follow-up for #${app.id} not synced: ${res.error ?? 'unknown error'}`);
+    })
     .catch((err) => log(`[Cloud Sync] Follow-up for #${app.id} not synced: ${errorMessage(err)}`));
 }
 
-export function updateApplicationFollowUp(data: ApplicationFollowUpInput): { success: boolean; error?: string; application?: ApplicationRecord } {
+export function updateApplicationFollowUp(data: ApplicationFollowUpInput): {
+  success: boolean;
+  error?: string;
+  application?: ApplicationRecord;
+} {
   try {
     const rec = setApplicationFollowUp(getDb(), data.id, data.followUpAt, now());
     if (!rec) return { success: false, error: 'Application not found.' };

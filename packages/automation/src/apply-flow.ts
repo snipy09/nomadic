@@ -5,26 +5,65 @@
  * (login, CAPTCHA, email verification) is present.
  */
 import type { Page } from 'playwright';
-import { FormEngine, applyReviewedValues, detectWalls, outcomeKey, recomputeReport, type FillReport, type FormEngineEvent } from '../../form-engine/src/index.js';
+import {
+  FormEngine,
+  applyReviewedValues,
+  detectWalls,
+  outcomeKey,
+  recomputeReport,
+  type FillReport,
+  type FormEngineEvent,
+} from '../../form-engine/src/index.js';
 import type { MasterProfile } from '../../form-engine/src/profile.js';
 import { adapterById, adapterFor, genericAdapter, runPortalAdapter } from './bots/portal-adapter.js';
 import { injectStealthScripts, handleCloudflareTurnstile } from './stealth-evasion.js';
 import { enableFastRouteInterception } from './fast-route-interceptor.js';
 import { runFastLocalNavMatcher } from './fast-nav-matcher.js';
-import type { ApplyResult, AutoApplyEngine as AutoApplyEngineType, AutoApplyFormEvent, AutoApplyStatusEvent, ProgressCallback, ReviewHandle, SubmitApplicationOptions } from './auto-apply-engine.js';
+import type {
+  ApplyResult,
+  AutoApplyEngine as AutoApplyEngineType,
+  AutoApplyFormEvent,
+  AutoApplyStatusEvent,
+  ProgressCallback,
+  ReviewHandle,
+  SubmitApplicationOptions,
+} from './auto-apply-engine.js';
 import type { BrowserContext } from 'playwright';
 
 /** Translate an engine event into the status-pill event the desktop already renders. */
 export function toStatusEvent(ev: FormEngineEvent): AutoApplyStatusEvent {
   switch (ev.type) {
     case 'field_filled':
-      return { phase: ev.kind === 'file' ? 'uploading' : 'filling', message: `Filled "${ev.label}"`, colorState: 'green', formEvent: ev };
+      return {
+        phase: ev.kind === 'file' ? 'uploading' : 'filling',
+        message: `Filled "${ev.label}"`,
+        colorState: 'green',
+        formEvent: ev,
+      };
     case 'needs_user':
-      return { phase: 'user_input_required', message: ev.label ? `Needs you: ${ev.label} (${ev.reason})` : ev.reason, colorState: 'red', actionRequired: ev.reason, formEvent: ev };
+      return {
+        phase: 'user_input_required',
+        message: ev.label ? `Needs you: ${ev.label} (${ev.reason})` : ev.reason,
+        colorState: 'red',
+        actionRequired: ev.reason,
+        formEvent: ev,
+      };
     case 'error':
-      return { phase: 'filling', message: ev.label ? `Could not fill "${ev.label}": ${ev.message}` : ev.message, colorState: 'red', formEvent: ev };
+      return {
+        phase: 'filling',
+        message: ev.label ? `Could not fill "${ev.label}": ${ev.message}` : ev.message,
+        colorState: 'red',
+        formEvent: ev,
+      };
     default: {
-      const phase = ev.phase === 'submitting' ? 'submitting' : ev.phase === 'submitted' ? 'success' : ev.phase === 'answering' ? 'answering' : 'filling';
+      const phase =
+        ev.phase === 'submitting'
+          ? 'submitting'
+          : ev.phase === 'submitted'
+            ? 'success'
+            : ev.phase === 'answering'
+              ? 'answering'
+              : 'filling';
       return { phase, message: ev.message, colorState: ev.phase === 'submitted' ? 'green' : 'grey', formEvent: ev };
     }
   }
@@ -38,27 +77,47 @@ export async function runFormEngineApply(
   onProgress: ProgressCallback | undefined,
   options: SubmitApplicationOptions
 ): Promise<ApplyResult> {
-  const fail = (error: string, extra: Partial<ApplyResult> = {}): ApplyResult => ({ url, success: false, submitted: false, prefilled: false, captchaDetected: false, fieldsFilledCount: 0, error, ...extra });
+  const fail = (error: string, extra: Partial<ApplyResult> = {}): ApplyResult => ({
+    url,
+    success: false,
+    submitted: false,
+    prefilled: false,
+    captchaDetected: false,
+    fieldsFilledCount: 0,
+    error,
+    ...extra,
+  });
   if (!url || !url.trim()) return { ...fail('Invalid URL'), url: '' };
   const { signal } = options;
-  const cancelled = (): ApplyResult => fail('Stopped by you before this form was finished. Nothing was submitted.', { cancelled: true });
+  const cancelled = (): ApplyResult =>
+    fail('Stopped by you before this form was finished. Nothing was submitted.', { cancelled: true });
   if (signal?.aborted) return cancelled();
   let page: Page | null = null;
   // Closing the tab makes every pending Playwright call on it throw, which ends the run at once.
-  const onAbort = () => { void page?.close().catch(() => {}); };
+  const onAbort = () => {
+    void page?.close().catch(() => {});
+  };
   signal?.addEventListener('abort', onAbort, { once: true });
   try {
     page = await context.newPage();
-    if (signal?.aborted) { onAbort(); return cancelled(); }
+    if (signal?.aborted) {
+      onAbort();
+      return cancelled();
+    }
     await injectStealthScripts(page);
     await enableFastRouteInterception(page);
     page.on('popup', async (popup) => {
       try {
-        if (signal?.aborted) { await popup.close().catch(() => {}); return; }
+        if (signal?.aborted) {
+          await popup.close().catch(() => {});
+          return;
+        }
         await injectStealthScripts(popup);
         await popup.waitForLoadState('domcontentloaded').catch(() => {});
         page = popup;
-      } catch { /* popup closed */ }
+      } catch {
+        /* popup closed */
+      }
     });
     const status = (ev: AutoApplyStatusEvent) => Engine.emitStatus(page, ev, onProgress);
 
@@ -67,20 +126,39 @@ export async function runFormEngineApply(
     await page.bringToFront().catch(() => {});
 
     // The demo shortcut always clicks submit, so it is never used when the caller holds the form for review.
-    if (options.autoSubmit !== false && (url.includes('httpbin.org') || url.includes('nomadic-demo') || url.includes('test-job'))) {
+    if (
+      options.autoSubmit !== false &&
+      (url.includes('httpbin.org') || url.includes('nomadic-demo') || url.includes('test-job'))
+    ) {
       return await Engine.handleDemoTestApplication(page, profile, url, onProgress);
     }
     if ((await Engine.detect404OrExpiredPage(page)).is404) {
-      await status({ phase: 'cancelled', message: 'Job Posting Closed or Not Found (404)', colorState: 'red', actionRequired: 'Job Expired' });
+      await status({
+        phase: 'cancelled',
+        message: 'Job Posting Closed or Not Found (404)',
+        colorState: 'red',
+        actionRequired: 'Job Expired',
+      });
       return fail('Job posting closed or not found (404)');
     }
     if ((await Engine.detectWafOrAccessRestricted(page)).isBlocked) {
-      await status({ phase: 'user_input_required', message: 'Access Restricted / Security Challenge — Please solve in browser', colorState: 'red', actionRequired: 'Verify Access' });
-      if (!(await Engine.waitForWafUnblocked(page, onProgress))) return fail('Access restricted by portal security (left open in browser)', { captchaDetected: true });
+      await status({
+        phase: 'user_input_required',
+        message: 'Access Restricted / Security Challenge — Please solve in browser',
+        colorState: 'red',
+        actionRequired: 'Verify Access',
+      });
+      if (!(await Engine.waitForWafUnblocked(page, onProgress)))
+        return fail('Access restricted by portal security (left open in browser)', { captchaDetected: true });
     }
     const cf = await handleCloudflareTurnstile(page);
     if ((cf.detected && !cf.resolved) || (await Engine.detectCaptcha(page))) {
-      await status({ phase: 'user_input_required', message: 'CAPTCHA Challenge Detected — Solve to proceed', colorState: 'red', actionRequired: 'Solve CAPTCHA' });
+      await status({
+        phase: 'user_input_required',
+        message: 'CAPTCHA Challenge Detected — Solve to proceed',
+        colorState: 'red',
+        actionRequired: 'Solve CAPTCHA',
+      });
       return fail('CAPTCHA challenge detected (left open in browser)', { captchaDetected: true });
     }
 
@@ -101,9 +179,15 @@ export async function runFormEngineApply(
     const login = await Engine.detectLoginRequired(page);
     if (login.requiresLogin) {
       const portal = login.portalName || 'Job Portal';
-      await status({ phase: 'user_input_required', message: `Account Required — Please sign in / register on ${portal}`, colorState: 'red', actionRequired: `Sign in to ${portal}` });
+      await status({
+        phase: 'user_input_required',
+        message: `Account Required — Please sign in / register on ${portal}`,
+        colorState: 'red',
+        actionRequired: `Sign in to ${portal}`,
+      });
       await page.bringToFront().catch(() => {});
-      if (!(await Engine.waitForLoginComplete(page, onProgress))) return fail(`Sign-in required on ${portal} (left open in browser)`, { requiresLogin: true });
+      if (!(await Engine.waitForLoginComplete(page, onProgress)))
+        return fail(`Sign-in required on ${portal} (left open in browser)`, { requiresLogin: true });
     }
 
     await status({ phase: 'filling', message: `Filling application (${adapter.id})...`, colorState: 'grey' });
@@ -128,29 +212,83 @@ export async function runFormEngineApply(
     const base = { url, captchaDetected: false, fieldsFilledCount: report.filled, report, needsUser };
 
     if (report.walls.includes('login')) {
-      await status({ phase: 'user_input_required', message: 'Sign-in required — complete it in the browser', colorState: 'red', actionRequired: 'Sign in', report });
-      return { ...base, success: false, submitted: false, prefilled: report.filled > 0, requiresLogin: true, error: 'Sign-in required (left open in browser)' };
+      await status({
+        phase: 'user_input_required',
+        message: 'Sign-in required — complete it in the browser',
+        colorState: 'red',
+        actionRequired: 'Sign in',
+        report,
+      });
+      return {
+        ...base,
+        success: false,
+        submitted: false,
+        prefilled: report.filled > 0,
+        requiresLogin: true,
+        error: 'Sign-in required (left open in browser)',
+      };
     }
     if (report.walls.includes('captcha')) {
-      await status({ phase: 'user_input_required', message: 'CAPTCHA Challenge Detected — Solve to proceed', colorState: 'red', actionRequired: 'Solve CAPTCHA', report });
-      return { ...base, success: false, submitted: false, prefilled: report.filled > 0, captchaDetected: true, error: 'CAPTCHA challenge detected (left open in browser)' };
+      await status({
+        phase: 'user_input_required',
+        message: 'CAPTCHA Challenge Detected — Solve to proceed',
+        colorState: 'red',
+        actionRequired: 'Solve CAPTCHA',
+        report,
+      });
+      return {
+        ...base,
+        success: false,
+        submitted: false,
+        prefilled: report.filled > 0,
+        captchaDetected: true,
+        error: 'CAPTCHA challenge detected (left open in browser)',
+      };
     }
     if (report.fields.length === 0) {
-      await status({ phase: 'cancelled', message: 'No Application Form Found on Portal', colorState: 'red', actionRequired: 'Review Portal Manually', report });
+      await status({
+        phase: 'cancelled',
+        message: 'No Application Form Found on Portal',
+        colorState: 'red',
+        actionRequired: 'Review Portal Manually',
+        report,
+      });
       return fail('No application form inputs found on page', { report });
     }
 
     // Last check before anything irreversible: a cancelled run never submits or holds the form.
-    if (signal?.aborted) { onAbort(); return cancelled(); }
+    if (signal?.aborted) {
+      onAbort();
+      return cancelled();
+    }
 
     if (options.autoSubmit !== false && report.readyToSubmit) {
       const outcome = await engine.submit(page, report);
       const confirmed = outcome.confirmed || (await Engine.isPageConfirmedSubmission(page, report.filled));
       if (outcome.submitted) {
-        await status(confirmed
-          ? { phase: 'success', message: 'Confirmed Application Submitted Successfully!', colorState: 'green', report }
-          : { phase: 'user_input_required', message: 'Submitted, but no confirmation was detected — please check the page', colorState: 'red', actionRequired: 'Check submission', report });
-        return { ...base, success: true, submitted: true, prefilled: true, error: confirmed ? undefined : outcome.reasons.join(' | ') || 'no confirmation detected' };
+        await status(
+          confirmed
+            ? {
+                phase: 'success',
+                message: 'Confirmed Application Submitted Successfully!',
+                colorState: 'green',
+                report,
+              }
+            : {
+                phase: 'user_input_required',
+                message: 'Submitted, but no confirmation was detected — please check the page',
+                colorState: 'red',
+                actionRequired: 'Check submission',
+                report,
+              }
+        );
+        return {
+          ...base,
+          success: true,
+          submitted: true,
+          prefilled: true,
+          error: confirmed ? undefined : outcome.reasons.join(' | ') || 'no confirmation detected',
+        };
       }
     }
 
@@ -159,9 +297,16 @@ export async function runFormEngineApply(
     const pending = report.unresolvedRequired.length;
     await status({
       phase: 'user_input_required',
-      message: pending ? `Pre-filled ${report.filled} fields — ${pending} required field(s) need you` : `Pre-filled ${report.filled} fields — Ready for 1-Click Review & Submit`,
+      message: pending
+        ? `Pre-filled ${report.filled} fields — ${pending} required field(s) need you`
+        : `Pre-filled ${report.filled} fields — Ready for 1-Click Review & Submit`,
       colorState: pending ? 'red' : 'green',
-      actionRequired: pending ? report.unresolvedRequired.map((o) => o.field.label).slice(0, 3).join('; ') : 'Review Form & Click Submit',
+      actionRequired: pending
+        ? report.unresolvedRequired
+            .map((o) => o.field.label)
+            .slice(0, 3)
+            .join('; ')
+        : 'Review Form & Click Submit',
       report,
     });
     return { ...base, success: report.filled > 0, submitted: false, prefilled: report.filled > 0 };
@@ -187,10 +332,13 @@ export function writeReviewedValues(
   overrides: Record<string, string>
 ): Promise<{ report: FillReport; written: number; errors: string[] }> {
   return applyReviewedValues(
-    { canWrite: (kind) => engine.writers.has(kind), write: (field, answer) => engine.writers.get(field.kind)!.write(page, field, answer) },
+    {
+      canWrite: (kind) => engine.writers.has(kind),
+      write: (field, answer) => engine.writers.get(field.kind)!.write(page, field, answer),
+    },
     report,
     overrides,
-    (ev) => engine.emit('event', ev),
+    (ev) => engine.emit('event', ev)
   );
 }
 
@@ -206,7 +354,16 @@ export async function submitReviewedApplication(
   onProgress?: ProgressCallback
 ): Promise<ApplyResult> {
   const { url, page, engine, report } = handle;
-  const fail = (error: string): ApplyResult => ({ url, success: false, submitted: false, prefilled: true, captchaDetected: false, fieldsFilledCount: report.filled, error, report });
+  const fail = (error: string): ApplyResult => ({
+    url,
+    success: false,
+    submitted: false,
+    prefilled: true,
+    captchaDetected: false,
+    fieldsFilledCount: report.filled,
+    error,
+    report,
+  });
   try {
     if (page.isClosed()) return fail('The application tab was closed before submitting. Retry to fill it again.');
     const { errors } = await writeReviewedValues(page, engine, report, overrides);
@@ -214,16 +371,39 @@ export async function submitReviewedApplication(
     recomputeReport(report);
     if (report.walls.length) return fail(`Blocked by ${report.walls.join(', ')}; resolve it in the browser and retry.`);
     if (!report.readyToSubmit) {
-      const missing = report.unresolvedRequired.map((o) => o.field.label).slice(0, 3).join('; ');
-      return fail(`Required fields still need you: ${missing || 'unknown'}${errors.length ? ` (${errors.join(' | ')})` : ''}`);
+      const missing = report.unresolvedRequired
+        .map((o) => o.field.label)
+        .slice(0, 3)
+        .join('; ');
+      return fail(
+        `Required fields still need you: ${missing || 'unknown'}${errors.length ? ` (${errors.join(' | ')})` : ''}`
+      );
     }
     const outcome = await engine.submit(page, report);
     if (!outcome.submitted) return fail(outcome.reasons.join(' | ') || 'The portal did not accept the submission.');
     const confirmed = outcome.confirmed || (await Engine.isPageConfirmedSubmission(page, report.filled));
-    await Engine.emitStatus(page, confirmed
-      ? { phase: 'success', message: 'Application submitted', colorState: 'green' }
-      : { phase: 'user_input_required', message: 'Submitted, but no confirmation was detected. Check the page.', colorState: 'red', actionRequired: 'Check submission' }, onProgress);
-    return { url, success: true, submitted: true, prefilled: true, captchaDetected: false, fieldsFilledCount: report.filled, report, error: confirmed ? undefined : outcome.reasons.join(' | ') || 'no confirmation detected' };
+    await Engine.emitStatus(
+      page,
+      confirmed
+        ? { phase: 'success', message: 'Application submitted', colorState: 'green' }
+        : {
+            phase: 'user_input_required',
+            message: 'Submitted, but no confirmation was detected. Check the page.',
+            colorState: 'red',
+            actionRequired: 'Check submission',
+          },
+      onProgress
+    );
+    return {
+      url,
+      success: true,
+      submitted: true,
+      prefilled: true,
+      captchaDetected: false,
+      fieldsFilledCount: report.filled,
+      report,
+      error: confirmed ? undefined : outcome.reasons.join(' | ') || 'no confirmation detected',
+    };
   } catch (err: any) {
     return fail(err?.message || String(err));
   }

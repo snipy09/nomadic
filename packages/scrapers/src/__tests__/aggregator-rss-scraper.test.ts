@@ -35,7 +35,7 @@ describe('scrapeAggregatorsAndRss', () => {
 
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      text: async () => rssXml
+      text: async () => rssXml,
     });
 
     const feeds = [{ name: 'Job Board', url: 'https://jobboard.com/rss' }];
@@ -48,7 +48,7 @@ describe('scrapeAggregatorsAndRss', () => {
       location: 'Remote / Unspecified',
       description: 'React and TypeScript position',
       applyUrl: 'https://jobboard.com/jobs/1',
-      source: 'RSS: Job Board'
+      source: 'RSS: Job Board',
     });
     expect(result[0].jobHash).toBeDefined();
     expect(result[1].title).toBe('Backend Engineer');
@@ -69,7 +69,7 @@ describe('scrapeAggregatorsAndRss', () => {
 
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      text: async () => rssXml
+      text: async () => rssXml,
     });
 
     const feeds = [{ name: 'Job Board', url: 'https://jobboard.com/rss' }];
@@ -100,7 +100,7 @@ describe('scrapeAggregatorsAndRss', () => {
 
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      text: async () => rssXml
+      text: async () => rssXml,
     });
 
     const feeds = [{ name: 'Job Board', url: 'https://jobboard.com/rss' }];
@@ -129,7 +129,7 @@ describe('scrapeAggregatorsAndRss', () => {
 
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      text: async () => rssXml
+      text: async () => rssXml,
     });
 
     const feeds = [{ name: 'Job Board', url: 'https://jobboard.com/rss' }];
@@ -153,7 +153,7 @@ describe('scrapeAggregatorsAndRss', () => {
 
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      text: async () => rssXml
+      text: async () => rssXml,
     });
 
     const feeds = [{ name: 'Job Board', url: 'https://jobboard.com/rss' }];
@@ -173,7 +173,7 @@ describe('scrapeAggregatorsAndRss', () => {
 
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      text: async () => rssXml
+      text: async () => rssXml,
     });
 
     const feeds = [{ name: 'Job Board', url: 'https://jobboard.com/rss' }];
@@ -196,7 +196,7 @@ describe('scrapeAggregatorsAndRss', () => {
 
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      text: async () => rssXml
+      text: async () => rssXml,
     });
 
     const feeds = [{ name: 'Job Board', url: 'https://jobboard.com/rss' }];
@@ -210,7 +210,7 @@ describe('scrapeAggregatorsAndRss', () => {
     mockFetch.mockResolvedValueOnce({
       ok: false,
       status: 404,
-      text: async () => ''
+      text: async () => '',
     });
 
     const feeds = [{ name: 'Job Board', url: 'https://jobboard.com/rss' }];
@@ -259,7 +259,7 @@ describe('scrapeAggregatorsAndRss', () => {
 
     const feeds = [
       { name: 'Board 1', url: 'https://board1.com/rss' },
-      { name: 'Board 2', url: 'https://board2.com/rss' }
+      { name: 'Board 2', url: 'https://board2.com/rss' },
     ];
     const result = await scrapeAggregatorsAndRss(feeds);
 
@@ -287,7 +287,7 @@ describe('scrapeAggregatorsAndRss', () => {
 
     const feeds = [
       { name: 'Board 1', url: 'https://board1.com/rss' },
-      { name: 'Board 2', url: 'https://board2.com/rss' }
+      { name: 'Board 2', url: 'https://board2.com/rss' },
     ];
     const result = await scrapeAggregatorsAndRss(feeds);
 
@@ -310,7 +310,7 @@ describe('scrapeAggregatorsAndRss', () => {
 
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      text: async () => rssXml
+      text: async () => rssXml,
     });
 
     const feeds = [{ name: 'Job Board', url: 'https://jobboard.com/rss' }];
@@ -335,7 +335,7 @@ describe('scrapeAggregatorsAndRss', () => {
 
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      text: async () => rssXml
+      text: async () => rssXml,
     });
 
     const feeds = [{ name: 'Job Board', url: 'https://jobboard.com/rss' }];

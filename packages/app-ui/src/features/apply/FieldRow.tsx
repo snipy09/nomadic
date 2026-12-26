@@ -19,12 +19,33 @@ function displayValue(f: BatchSnapshotField, value: string): string {
   return value;
 }
 
-function Editor({ field, value, onChange, disabled, autoFocus }: { field: BatchSnapshotField; value: string; onChange: (v: string) => void; disabled?: boolean; autoFocus?: boolean }) {
+function Editor({
+  field,
+  value,
+  onChange,
+  disabled,
+  autoFocus,
+}: {
+  field: BatchSnapshotField;
+  value: string;
+  onChange: (v: string) => void;
+  disabled?: boolean;
+  autoFocus?: boolean;
+}) {
   const label = field.label;
   if (field.fieldType === 'checkbox' && !field.multiple) {
-    return <Checkbox label={label} autoFocus={autoFocus} checked={value === 'true'} disabled={disabled} onCheckedChange={(c) => onChange(c === true ? 'true' : 'false')} />;
+    return (
+      <Checkbox
+        label={label}
+        autoFocus={autoFocus}
+        checked={value === 'true'}
+        disabled={disabled}
+        onCheckedChange={(c) => onChange(c === true ? 'true' : 'false')}
+      />
+    );
   }
-  const choice = ['select', 'radio', 'combobox'].includes(field.fieldType) && (field.options?.length ?? 0) > 0 && !field.multiple;
+  const choice =
+    ['select', 'radio', 'combobox'].includes(field.fieldType) && (field.options?.length ?? 0) > 0 && !field.multiple;
   const hint = field.multiple ? 'Separate choices with |' : field.reason;
   return (
     <Field label={label} required={field.required} hint={hint}>
@@ -37,7 +58,14 @@ function Editor({ field, value, onChange, disabled, autoFocus }: { field: BatchS
           options={[...new Set(field.options)].map((o) => ({ value: o, label: o }))}
         />
       ) : field.fieldType === 'textarea' || field.fieldType === 'richtext' ? (
-        <Textarea value={value} onChange={(e) => onChange(e.target.value)} rows={4} autoResize disabled={disabled} autoFocus={autoFocus} />
+        <Textarea
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          rows={4}
+          autoResize
+          disabled={disabled}
+          autoFocus={autoFocus}
+        />
       ) : (
         <Input value={value} onChange={(e) => onChange(e.target.value)} disabled={disabled} autoFocus={autoFocus} />
       )}
@@ -56,7 +84,7 @@ export function FieldRow({ field, value, edited, needsYou, disabled, onChange }:
     <li
       className={cn(
         'flex flex-col gap-2 rounded-md border px-3 py-2.5',
-        needsYou ? 'border-warning/50 bg-warning-subtle/40' : 'border-line bg-surface',
+        needsYou ? 'border-warning/50 bg-warning-subtle/40' : 'border-line bg-surface'
       )}
       data-field-status={field.status}
     >
@@ -67,23 +95,45 @@ export function FieldRow({ field, value, edited, needsYou, disabled, onChange }:
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="text-caption text-fg-muted">
               {field.label}
-              {field.required && <span className="ml-0.5 text-danger" aria-label="required">*</span>}
+              {field.required && (
+                <span className="ml-0.5 text-danger" aria-label="required">
+                  *
+                </span>
+              )}
             </span>
             <span className={cn('whitespace-pre-line break-words text-body', value ? 'text-fg' : 'text-fg-subtle')}>
               {value ? displayValue(field, value) : field.status === 'skipped' ? 'Left as the portal had it' : 'Empty'}
             </span>
           </div>
           {!isFile && (
-            <Button size="sm" variant="ghost" onClick={() => setEditing(true)} disabled={disabled} aria-label={`Edit ${field.label}`}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setEditing(true)}
+              disabled={disabled}
+              aria-label={`Edit ${field.label}`}
+            >
               Edit
             </Button>
           )}
         </div>
       )}
       <div className="flex flex-wrap items-center gap-1.5">
-        {needsYou && <Badge tone="warning" size="sm">{field.status === 'failed' ? 'Could not fill' : 'Needs you'}</Badge>}
-        {edited && <Badge tone="accent" size="sm">Edited by you</Badge>}
-        {!edited && field.source && <Badge tone={field.source === 'llm' ? 'warning' : 'neutral'} size="sm">{SOURCE_LABEL[field.source]}</Badge>}
+        {needsYou && (
+          <Badge tone="warning" size="sm">
+            {field.status === 'failed' ? 'Could not fill' : 'Needs you'}
+          </Badge>
+        )}
+        {edited && (
+          <Badge tone="accent" size="sm">
+            Edited by you
+          </Badge>
+        )}
+        {!edited && field.source && (
+          <Badge tone={field.source === 'llm' ? 'warning' : 'neutral'} size="sm">
+            {SOURCE_LABEL[field.source]}
+          </Badge>
+        )}
         {confidence && <span className="text-caption text-fg-subtle">{confidence}</span>}
         {needsYou && field.reason && !showEditor && <span className="text-caption text-fg-muted">{field.reason}</span>}
       </div>

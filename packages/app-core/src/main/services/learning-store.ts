@@ -135,7 +135,8 @@ function toRecord(r: Record<string, SqlValue>): LearningEventRecord {
 }
 
 /** Owners whose rows belong to `userId` (their own plus not-yet-claimed local rows). */
-const owners = (userId: string): SqlValue[] => (userId === LOCAL_USER ? [LOCAL_USER, LOCAL_USER] : [userId, LOCAL_USER]);
+const owners = (userId: string): SqlValue[] =>
+  userId === LOCAL_USER ? [LOCAL_USER, LOCAL_USER] : [userId, LOCAL_USER];
 
 /** Inserts events (ignoring ids already stored) and returns the stored rows for those ids. */
 export function insertEvents(
@@ -149,7 +150,17 @@ export function insertEvents(
     db.run(
       `INSERT OR IGNORE INTO learning_events (id, user_id, type, skill_id, item_id, payload, duration_s, created_at, synced_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [e.id, userId, e.type, e.skill_id, e.item_id, JSON.stringify(e.payload ?? {}), e.duration_s ?? 0, e.created_at, syncedAt]
+      [
+        e.id,
+        userId,
+        e.type,
+        e.skill_id,
+        e.item_id,
+        JSON.stringify(e.payload ?? {}),
+        e.duration_s ?? 0,
+        e.created_at,
+        syncedAt,
+      ]
     );
     inserted += db.getRowsModified();
   }
@@ -179,7 +190,10 @@ export function claimLocalRows(db: Database, userId: string): void {
   if (userId === LOCAL_USER) return;
   db.run('UPDATE learning_events SET user_id = ? WHERE user_id = ?', [userId, LOCAL_USER]);
   // A document the account already has wins over one made before sign-in.
-  db.run('DELETE FROM learn_state WHERE user_id = ? AND kind IN (SELECT kind FROM learn_state WHERE user_id = ?)', [LOCAL_USER, userId]);
+  db.run('DELETE FROM learn_state WHERE user_id = ? AND kind IN (SELECT kind FROM learn_state WHERE user_id = ?)', [
+    LOCAL_USER,
+    userId,
+  ]);
   db.run('UPDATE learn_state SET user_id = ? WHERE user_id = ?', [userId, LOCAL_USER]);
 }
 
@@ -192,7 +206,11 @@ export function unsyncedEvents(db: Database, userId: string, limit = 500): Learn
 }
 
 export function countUnsynced(db: Database, userId: string): number {
-  const r = rows(db, 'SELECT COUNT(*) AS n FROM learning_events WHERE user_id IN (?, ?) AND synced_at IS NULL', owners(userId));
+  const r = rows(
+    db,
+    'SELECT COUNT(*) AS n FROM learning_events WHERE user_id IN (?, ?) AND synced_at IS NULL',
+    owners(userId)
+  );
   return Number(r[0]?.n ?? 0);
 }
 
@@ -226,7 +244,12 @@ function parseJson(v: SqlValue | undefined): unknown {
 }
 
 function toDoc(r: Record<string, SqlValue>): LearnDoc {
-  return { kind: String(r.kind) as LearnDocKind, value: parseJson(r.value), updated_at: String(r.updated_at), synced_at: nullable(r.synced_at) };
+  return {
+    kind: String(r.kind) as LearnDocKind,
+    value: parseJson(r.value),
+    updated_at: String(r.updated_at),
+    synced_at: nullable(r.synced_at),
+  };
 }
 
 /** The user's document of a kind (their own first, else one made before sign-in). */
@@ -240,7 +263,14 @@ export function getDoc(db: Database, userId: string, kind: LearnDocKind): LearnD
 }
 
 /** Writes a document; `syncedAt` null marks it for upload. */
-export function putDoc(db: Database, userId: string, kind: LearnDocKind, value: unknown, updatedAt: string, syncedAt: string | null = null): void {
+export function putDoc(
+  db: Database,
+  userId: string,
+  kind: LearnDocKind,
+  value: unknown,
+  updatedAt: string,
+  syncedAt: string | null = null
+): void {
   db.run(
     `INSERT INTO learn_state (user_id, kind, value, updated_at, synced_at) VALUES (?, ?, ?, ?, ?)
      ON CONFLICT(user_id, kind) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at, synced_at = excluded.synced_at`,
@@ -272,14 +302,26 @@ export function countUnsyncedDocs(db: Database, userId: string): number {
 
 /** Marks a document uploaded, only if it did not change since it was read for the push. */
 export function markDocSynced(db: Database, userId: string, kind: LearnDocKind, updatedAt: string, at: string): void {
-  db.run('UPDATE learn_state SET synced_at = ? WHERE user_id = ? AND kind = ? AND updated_at = ?', [at, userId, kind, updatedAt]);
+  db.run('UPDATE learn_state SET synced_at = ? WHERE user_id = ? AND kind = ? AND updated_at = ?', [
+    at,
+    userId,
+    kind,
+    updatedAt,
+  ]);
 }
 
 /**
  * Applies a document pulled from the account: the newer `updated_at` wins, so a
  * newer local edit is kept (and pushed) and an older one is replaced.
  */
-export function mergePulledDoc(db: Database, userId: string, kind: SyncedDocKind, value: unknown, updatedAt: string, at: string): boolean {
+export function mergePulledDoc(
+  db: Database,
+  userId: string,
+  kind: SyncedDocKind,
+  value: unknown,
+  updatedAt: string,
+  at: string
+): boolean {
   const local = getDoc(db, userId, kind);
   if (local && local.updated_at >= updatedAt) return false;
   putDoc(db, userId, kind, value, updatedAt, at);
@@ -287,7 +329,9 @@ export function mergePulledDoc(db: Database, userId: string, kind: SyncedDocKind
 }
 
 export function getPulledUntil(db: Database, userId: string): string | null {
-  return nullable(rows(db, 'SELECT pulled_until FROM learning_sync_state WHERE user_id = ?', [userId])[0]?.pulled_until);
+  return nullable(
+    rows(db, 'SELECT pulled_until FROM learning_sync_state WHERE user_id = ?', [userId])[0]?.pulled_until
+  );
 }
 
 export function setPulledUntil(db: Database, userId: string, at: string): void {

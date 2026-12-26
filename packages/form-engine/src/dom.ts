@@ -31,15 +31,18 @@ export async function resolveElement(
   if (!frame) return null;
   await prepareFrame(frame);
   const handle = await frame
-    .evaluateHandle(({ sel, hosts }) => {
-      let root: Document | ShadowRoot = document;
-      for (const h of hosts) {
-        const host: Element | null = root.querySelector(h);
-        if (!host || !host.shadowRoot) return null;
-        root = host.shadowRoot;
-      }
-      return root.querySelector(sel);
-    }, { sel: selector, hosts: shadowHostPath || [] })
+    .evaluateHandle(
+      ({ sel, hosts }) => {
+        let root: Document | ShadowRoot = document;
+        for (const h of hosts) {
+          const host: Element | null = root.querySelector(h);
+          if (!host || !host.shadowRoot) return null;
+          root = host.shadowRoot;
+        }
+        return root.querySelector(sel);
+      },
+      { sel: selector, hosts: shadowHostPath || [] }
+    )
     .catch(() => null);
   if (!handle) return null;
   const el = handle.asElement();
@@ -50,7 +53,11 @@ export async function resolveElement(
   return el as ElementHandle<Element>;
 }
 
-export function resolveField(page: Page, field: FormField, selector = field.selector): Promise<ElementHandle<Element> | null> {
+export function resolveField(
+  page: Page,
+  field: FormField,
+  selector = field.selector
+): Promise<ElementHandle<Element> | null> {
   return resolveElement(page, field.frameIndex, selector, field.shadowHostPath);
 }
 

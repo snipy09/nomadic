@@ -8,10 +8,25 @@ import { norm } from '../dom.js';
 import { pickOption } from '../options.js';
 import { formatDate, parseDate, valuesMatch } from '../values.js';
 import { readValueInPage } from './inpage.js';
-import { attachFile, clickLikeUser, fillValue, pressKey, scrollIntoViewIfNeeded, setNativeValue, sleep, typeText, userClick } from './input.js';
+import {
+  attachFile,
+  clickLikeUser,
+  fillValue,
+  pressKey,
+  scrollIntoViewIfNeeded,
+  setNativeValue,
+  sleep,
+  typeText,
+  userClick,
+} from './input.js';
 import type { AgentFile, Answered } from './protocol.js';
 
-const fail = (field: FormField, error: string, actual?: string): WriteResult => ({ fieldId: field.id, ok: false, error, actual });
+const fail = (field: FormField, error: string, actual?: string): WriteResult => ({
+  fieldId: field.id,
+  ok: false,
+  error,
+  actual,
+});
 const success = (field: FormField, actual: string): WriteResult => ({ fieldId: field.id, ok: true, actual });
 
 /** Resolve a selector in this document, walking open shadow roots. */
@@ -22,7 +37,11 @@ export function resolveIn(selector: string, hosts: string[] = []): Element | nul
     if (!host || !host.shadowRoot) return null;
     root = host.shadowRoot;
   }
-  try { return root.querySelector(selector); } catch { return null; }
+  try {
+    return root.querySelector(selector);
+  } catch {
+    return null;
+  }
 }
 
 export const resolveField = (field: FormField, selector = field.selector) => resolveIn(selector, field.shadowHostPath);
@@ -31,7 +50,11 @@ export function readField(field: FormField): string {
   const el = resolveField(field);
   if (!el) return '';
   try {
-    return readValueInPage(el, { kind: field.kind, multiple: field.multiple, optionSelectors: (field.options || []).map((o) => o.selector || '').filter(Boolean) });
+    return readValueInPage(el, {
+      kind: field.kind,
+      multiple: field.multiple,
+      optionSelectors: (field.options || []).map((o) => o.selector || '').filter(Boolean),
+    });
   } catch {
     return '';
   }
@@ -39,7 +62,10 @@ export function readField(field: FormField): string {
 
 // ── listbox options (portals included) ─────────────────────────────────────
 
-interface VisibleOption { el: Element; text: string }
+interface VisibleOption {
+  el: Element;
+  text: string;
+}
 
 function listVisibleOptions(field: FormField): VisibleOption[] {
   const roots: Array<Document | ShadowRoot> = [document];
@@ -51,15 +77,29 @@ function listVisibleOptions(field: FormField): VisibleOption[] {
     roots.push(r);
   }
   const all: Element[] = [];
-  for (const root of roots) all.push(...Array.from(root.querySelectorAll('[role="option"], .select2-result, li[data-automation-id="promptOption"]')));
+  for (const root of roots)
+    all.push(
+      ...Array.from(root.querySelectorAll('[role="option"], .select2-result, li[data-automation-id="promptOption"]'))
+    );
   return Array.from(new Set(all))
     .filter((el) => {
       const he = el as HTMLElement;
       const rect = he.getBoundingClientRect();
       const st = getComputedStyle(he);
-      return rect.width > 0 && rect.height > 0 && st.visibility !== 'hidden' && st.display !== 'none' && el.getAttribute('aria-disabled') !== 'true';
+      return (
+        rect.width > 0 &&
+        rect.height > 0 &&
+        st.visibility !== 'hidden' &&
+        st.display !== 'none' &&
+        el.getAttribute('aria-disabled') !== 'true'
+      );
     })
-    .map((el) => ({ el, text: String(el.textContent || '').replace(/\s+/g, ' ').trim() }));
+    .map((el) => ({
+      el,
+      text: String(el.textContent || '')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    }));
 }
 
 async function waitForOptions(field: FormField, timeoutMs = 1500): Promise<VisibleOption[]> {
@@ -88,15 +128,26 @@ async function writeTextLike(field: FormField, value: string): Promise<WriteResu
   el.blur();
   await sleep(40);
   actual = readField(field);
-  return valuesMatch(actual, value, field.inputType) ? success(field, actual) : fail(field, 'value did not stick', actual);
+  return valuesMatch(actual, value, field.inputType)
+    ? success(field, actual)
+    : fail(field, 'value did not stick', actual);
 }
 
 async function writeSelect(field: FormField, answer: Answered): Promise<WriteResult> {
   const sel = resolveField(field) as HTMLSelectElement | null;
   if (!sel) return fail(field, 'element not found');
-  const usable = Array.from(sel.options).map((o, i) => ({ text: o.text.replace(/\s+/g, ' ').trim(), value: o.value, i })).filter((o) => o.value !== '');
-  let idx = pickOption(usable.map((o) => o.text), answer);
-  if (idx < 0) idx = pickOption(usable.map((o) => o.value), answer);
+  const usable = Array.from(sel.options)
+    .map((o, i) => ({ text: o.text.replace(/\s+/g, ' ').trim(), value: o.value, i }))
+    .filter((o) => o.value !== '');
+  let idx = pickOption(
+    usable.map((o) => o.text),
+    answer
+  );
+  if (idx < 0)
+    idx = pickOption(
+      usable.map((o) => o.value),
+      answer
+    );
   if (idx < 0) return fail(field, `no option matches "${answer.value}"`);
   const target = usable[idx];
   setNativeValue(sel, target.value);
@@ -114,7 +165,10 @@ async function writeSelect(field: FormField, answer: Answered): Promise<WriteRes
 async function comboViaButton(field: FormField, el: Element, answer: Answered): Promise<string | null> {
   userClick(el);
   const opts = await waitForOptions(field);
-  const idx = pickOption(opts.map((o) => o.text), answer);
+  const idx = pickOption(
+    opts.map((o) => o.text),
+    answer
+  );
   if (idx < 0) {
     pressKey('Escape');
     userClick(el); // close
@@ -129,7 +183,12 @@ async function comboViaInput(field: FormField, el: HTMLInputElement, answer: Ans
   // 1) Static lists (react-select) open on click: pick without typing.
   userClick(el);
   let opts = await waitForOptions(field, 350);
-  let idx = opts.length ? pickOption(opts.map((o) => o.text), answer) : -1;
+  let idx = opts.length
+    ? pickOption(
+        opts.map((o) => o.text),
+        answer
+      )
+    : -1;
   if (idx >= 0) {
     userClick(opts[idx].el);
     return opts[idx].text;
@@ -138,7 +197,10 @@ async function comboViaInput(field: FormField, el: HTMLInputElement, answer: Ans
   fillValue(el, '');
   await typeText(el, search, 10);
   opts = await waitForOptions(field, 1200);
-  idx = pickOption(opts.map((o) => o.text), answer);
+  idx = pickOption(
+    opts.map((o) => o.text),
+    answer
+  );
   if (idx < 0) {
     // open the unfiltered list
     fillValue(el, '');
@@ -149,7 +211,10 @@ async function comboViaInput(field: FormField, el: HTMLInputElement, answer: Ans
       userClick(el);
       opts = await waitForOptions(field, 800);
     }
-    idx = pickOption(opts.map((o) => o.text), answer);
+    idx = pickOption(
+      opts.map((o) => o.text),
+      answer
+    );
   }
   if (idx < 0) {
     pressKey('Escape');
@@ -163,7 +228,10 @@ async function writeCombobox(field: FormField, answer: Answered): Promise<WriteR
   const el = resolveField(field);
   if (!el) return fail(field, 'element not found');
   scrollIntoViewIfNeeded(el);
-  const chosen = el.tagName === 'BUTTON' ? await comboViaButton(field, el, answer) : await comboViaInput(field, el as HTMLInputElement, answer);
+  const chosen =
+    el.tagName === 'BUTTON'
+      ? await comboViaButton(field, el, answer)
+      : await comboViaInput(field, el as HTMLInputElement, answer);
   if (!chosen) return fail(field, `no option matches "${answer.value}"`, readField(field));
   await sleep(60);
   const actual = readField(field);
@@ -175,8 +243,15 @@ async function writeCombobox(field: FormField, answer: Answered): Promise<WriteR
 async function writeRadio(field: FormField, answer: Answered): Promise<WriteResult> {
   const options = field.options || [];
   if (!options.length) return fail(field, 'radio group has no options');
-  let idx = pickOption(options.map((o) => o.label), answer);
-  if (idx < 0) idx = pickOption(options.map((o) => o.value), answer);
+  let idx = pickOption(
+    options.map((o) => o.label),
+    answer
+  );
+  if (idx < 0)
+    idx = pickOption(
+      options.map((o) => o.value),
+      answer
+    );
   if (idx < 0) return fail(field, `no option matches "${answer.value}"`);
   const opt = options[idx];
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -193,7 +268,9 @@ async function writeRadio(field: FormField, answer: Answered): Promise<WriteResu
 }
 
 async function writeCheckbox(field: FormField, answer: Answered): Promise<WriteResult> {
-  const options = field.options?.length ? field.options : [{ label: field.label, value: 'on', selector: field.selector }];
+  const options = field.options?.length
+    ? field.options
+    : [{ label: field.label, value: 'on', selector: field.selector }];
   const wanted = field.multiple ? new Set((answer.values || answer.value.split('|')).map(norm)) : null;
   for (const opt of options) {
     const desired = wanted ? wanted.has(norm(opt.label)) || wanted.has(norm(opt.value)) : answer.value === 'true';
@@ -211,7 +288,9 @@ async function writeCheckbox(field: FormField, answer: Answered): Promise<WriteR
   const actual = readField(field);
   if (field.multiple) {
     const got = new Set(actual.split('|').filter(Boolean).map(norm));
-    const want = new Set(options.filter((o) => wanted!.has(norm(o.label)) || wanted!.has(norm(o.value))).map((o) => norm(o.label)));
+    const want = new Set(
+      options.filter((o) => wanted!.has(norm(o.label)) || wanted!.has(norm(o.value))).map((o) => norm(o.label))
+    );
     const same = got.size === want.size && [...want].every((w) => got.has(w));
     return same ? success(field, actual) : fail(field, 'checkbox group state did not stick', actual);
   }
@@ -274,15 +353,24 @@ export async function writeField(field: FormField, answer: Answered, file?: Agen
   try {
     switch (field.kind) {
       case 'text':
-      case 'textarea': return await writeTextLike(field, answer.value);
-      case 'select': return await writeSelect(field, answer);
-      case 'combobox': return await writeCombobox(field, answer);
-      case 'radio': return await writeRadio(field, answer);
-      case 'checkbox': return await writeCheckbox(field, answer);
-      case 'date': return await writeDate(field, answer);
-      case 'file': return await writeFile(field, answer, file);
-      case 'richtext': return await writeRichText(field, answer);
-      default: return fail(field, `no writer for ${field.kind}`);
+      case 'textarea':
+        return await writeTextLike(field, answer.value);
+      case 'select':
+        return await writeSelect(field, answer);
+      case 'combobox':
+        return await writeCombobox(field, answer);
+      case 'radio':
+        return await writeRadio(field, answer);
+      case 'checkbox':
+        return await writeCheckbox(field, answer);
+      case 'date':
+        return await writeDate(field, answer);
+      case 'file':
+        return await writeFile(field, answer, file);
+      case 'richtext':
+        return await writeRichText(field, answer);
+      default:
+        return fail(field, `no writer for ${field.kind}`);
     }
   } catch (err) {
     return fail(field, (err as Error).message || String(err));

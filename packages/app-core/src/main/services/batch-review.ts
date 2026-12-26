@@ -21,7 +21,7 @@ function displayValue(o: Outcome): string {
     return a.value;
   }
   // Left as the portal had it (e.g. already filled on the page).
-  return o.status === 'skipped' ? o.field.currentValue ?? '' : '';
+  return o.status === 'skipped' ? (o.field.currentValue ?? '') : '';
 }
 
 /** One reviewable field per form question, from the engine's own fill report. */

@@ -46,6 +46,9 @@ describe('extractResumeFacts', () => {
 
 describe('mergeMissing', () => {
   it('fills only empty values', () => {
-    expect(mergeMissing({ a: 'typed', b: '' }, { a: 'found', b: 'found', c: undefined })).toEqual({ a: 'typed', b: 'found' });
+    expect(mergeMissing({ a: 'typed', b: '' }, { a: 'found', b: 'found', c: undefined })).toEqual({
+      a: 'typed',
+      b: 'found',
+    });
   });
 });

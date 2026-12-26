@@ -50,7 +50,10 @@ interface CompanyLogoProps {
  */
 export function CompanyLogo({ company, url, domain, size = 'md', className }: CompanyLogoProps) {
   const logoDomain = domain || companyLogoDomain(company, url);
-  const [state, setState] = useState<{ domain: string | null; status: 'loading' | 'ok' | 'failed' }>({ domain: logoDomain, status: 'loading' });
+  const [state, setState] = useState<{ domain: string | null; status: 'loading' | 'ok' | 'failed' }>({
+    domain: logoDomain,
+    status: 'loading',
+  });
   // A recycled element (lists) can get another company: start over for the new domain.
   const status = state.domain === logoDomain ? state.status : 'loading';
   const tryImage = Boolean(logoDomain) && status !== 'failed' && !failedDomains.has(logoDomain as string);
@@ -73,7 +76,7 @@ export function CompanyLogo({ company, url, domain, size = 'md', className }: Co
         s.text,
         // A fixed white plate is deliberate: favicons assume a light page and vanish on dark surfaces.
         shown ? 'bg-white ring-1 ring-inset ring-line' : monogramTone(company),
-        className,
+        className
       )}
     >
       {!shown && letter}

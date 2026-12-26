@@ -24,8 +24,14 @@ function mockApi(due: boolean, submit = vi.fn().mockResolvedValue({ success: tru
 
 async function renderAndWait(email = 'asha@example.com', enabled = true) {
   vi.useFakeTimers();
-  render(<UIProvider><ReviewDialog email={email} enabled={enabled} /></UIProvider>);
-  await act(async () => { await vi.advanceTimersByTimeAsync(ASK_DELAY_MS); });
+  render(
+    <UIProvider>
+      <ReviewDialog email={email} enabled={enabled} />
+    </UIProvider>
+  );
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ASK_DELAY_MS);
+  });
   vi.useRealTimers();
 }
 

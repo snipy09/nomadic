@@ -24,7 +24,11 @@ import {
 } from '../src';
 import { CATALOG, INDEX, MODULES, PROJECTS, intake, mod, prob, topic } from './v2-fixtures';
 
-const rm = (module_id: string, emphasis: RoadmapModule['emphasis'] = 'standard', patch: Partial<RoadmapModule> = {}): RoadmapModule => ({
+const rm = (
+  module_id: string,
+  emphasis: RoadmapModule['emphasis'] = 'standard',
+  patch: Partial<RoadmapModule> = {}
+): RoadmapModule => ({
   module_id,
   emphasis,
   skip_topics: [],
@@ -45,7 +49,8 @@ describe('dates', () => {
     expect(isWeekend('2026-10-12')).toBe(false);
   });
   it('counts days between', () => expect(daysBetween('2026-10-05', '2026-10-19')).toBe(14));
-  it('lists an inclusive range', () => expect(dateRange('2026-10-05', '2026-10-07')).toEqual(['2026-10-05', '2026-10-06', '2026-10-07']));
+  it('lists an inclusive range', () =>
+    expect(dateRange('2026-10-05', '2026-10-07')).toEqual(['2026-10-05', '2026-10-06', '2026-10-07']));
   it('formats a day', () => expect(formatDay('2026-10-20')).toBe('Tue 20 Oct'));
 });
 
@@ -69,7 +74,11 @@ describe('catalogue', () => {
     expect(findModuleCycle([a, b])).toEqual(expect.arrayContaining(['a', 'b']));
   });
   it('orders prerequisites first', () => {
-    expect(orderModules(INDEX, ['dsa.graphs', 'dsa.arrays', 'dsa.basics'])).toEqual(['dsa.basics', 'dsa.arrays', 'dsa.graphs']);
+    expect(orderModules(INDEX, ['dsa.graphs', 'dsa.arrays', 'dsa.basics'])).toEqual([
+      'dsa.basics',
+      'dsa.arrays',
+      'dsa.graphs',
+    ]);
   });
   it('keeps caller order as the tie-break', () => {
     expect(orderModules(INDEX, ['cs.oop', 'int.hr', 'dsa.basics'])).toEqual(['cs.oop', 'int.hr', 'dsa.basics']);
@@ -128,7 +137,12 @@ describe('expansion', () => {
   });
   it('standard emphasis adds good problems', () => {
     const t = moduleTasks(INDEX, rm('dsa.arrays')).filter((x) => x.kind === 'solve');
-    expect(t.map((x) => x.problem_ref)).toEqual(['lc:two-sum', 'lc:contains-duplicate', 'lc:3sum', 'lc:trapping-rain-water']);
+    expect(t.map((x) => x.problem_ref)).toEqual([
+      'lc:two-sum',
+      'lc:contains-duplicate',
+      'lc:3sum',
+      'lc:trapping-rain-water',
+    ]);
   });
   it('deep emphasis adds stretch problems as optional', () => {
     const s = moduleTasks(INDEX, rm('dsa.arrays', 'deep')).find((x) => x.problem_ref === 'lc:valid-anagram')!;
@@ -142,7 +156,9 @@ describe('expansion', () => {
     expect(moduleTasks(INDEX, rm('dsa.arrays')).find((x) => x.problem_ref === ref)!.minutes).toBe(minutes);
   });
   it('dedupes problem slugs within a module', () => {
-    const refs = moduleTasks(INDEX, rm('dsa.arrays')).filter((x) => x.kind === 'solve').map((x) => x.problem_ref);
+    const refs = moduleTasks(INDEX, rm('dsa.arrays'))
+      .filter((x) => x.kind === 'solve')
+      .map((x) => x.problem_ref);
     expect(new Set(refs).size).toBe(refs.length);
   });
   it('dedupes problem slugs across modules', () => {
@@ -174,14 +190,23 @@ describe('expansion', () => {
   it('no module check for language modules', () => {
     expect(ids(moduleTasks(INDEX, rm('lang.cpp')))).not.toContain('mock/lang.cpp');
   });
-  it('no module check outside DSA', () => expect(ids(moduleTasks(INDEX, rm('cs.oop'))).some((i) => i.startsWith('mock/'))).toBe(false));
+  it('no module check outside DSA', () =>
+    expect(ids(moduleTasks(INDEX, rm('cs.oop'))).some((i) => i.startsWith('mock/'))).toBe(false));
   it('tasks carry the module stream', () => {
     expect(new Set(moduleTasks(INDEX, rm('dev.js')).map((t) => t.stream))).toEqual(new Set(['dev']));
   });
   it('unknown modules expand to nothing', () => expect(moduleTasks(INDEX, rm('nope'))).toEqual([]));
   it('company boosts are optional and labelled', () => {
-    const boosts = [{ topic_id: 'dsa.arrays.hashing', problems: [prob('valid-anagram', 'easy')], companies: { 'lc:valid-anagram': 'Amazon' } }];
-    const t = moduleTasks(INDEX, rm('dsa.arrays'), new Set(), boosts).find((x) => x.problem_ref === 'lc:valid-anagram')!;
+    const boosts = [
+      {
+        topic_id: 'dsa.arrays.hashing',
+        problems: [prob('valid-anagram', 'easy')],
+        companies: { 'lc:valid-anagram': 'Amazon' },
+      },
+    ];
+    const t = moduleTasks(INDEX, rm('dsa.arrays'), new Set(), boosts).find(
+      (x) => x.problem_ref === 'lc:valid-anagram'
+    )!;
     expect(t).toMatchObject({ optional: true, note: "On Amazon's list" });
   });
 });
@@ -191,7 +216,11 @@ describe('projects in expansion', () => {
   it('chunks stage steps into at most 60 minutes', () => {
     expect(stageChunks(p, 'core').map((c) => c.minutes)).toEqual([60, 50]);
   });
-  it('keeps step indexes per chunk', () => expect(stageChunks(p, 'core').map((c) => c.steps)).toEqual([[0, 1], [2, 3]]));
+  it('keeps step indexes per chunk', () =>
+    expect(stageChunks(p, 'core').map((c) => c.steps)).toEqual([
+      [0, 1],
+      [2, 3],
+    ]));
   it('a small stage is one chunk', () => expect(stageChunks(p, 'ship')).toHaveLength(1));
   it('unknown stage has no chunks', () => expect(stageChunks(p, 'nope')).toEqual([]));
   it('build task ids follow proj/<id>/<stage>/<k>', () => {
@@ -208,7 +237,11 @@ describe('projects in expansion', () => {
   });
   it('inserts project tasks after after_module', () => {
     const tasks = expandRoadmap(
-      { modules: [rm('dev.js'), rm('cs.oop')], projects: [{ project_id: 'todo-app', after_module: 'dev.js', why: '' }], boosts: [] },
+      {
+        modules: [rm('dev.js'), rm('cs.oop')],
+        projects: [{ project_id: 'todo-app', after_module: 'dev.js', why: '' }],
+        boosts: [],
+      },
       INDEX
     );
     const firstProj = tasks.findIndex((t) => t.project_id);
@@ -218,13 +251,20 @@ describe('projects in expansion', () => {
   });
   it('appends project tasks at the end without an anchor', () => {
     const tasks = expandRoadmap(
-      { modules: [rm('dev.js'), rm('cs.oop')], projects: [{ project_id: 'todo-app', after_module: null, why: '' }], boosts: [] },
+      {
+        modules: [rm('dev.js'), rm('cs.oop')],
+        projects: [{ project_id: 'todo-app', after_module: null, why: '' }],
+        boosts: [],
+      },
       INDEX
     );
     expect(tasks[tasks.length - 1].project_id).toBe('todo-app');
   });
   it('skips unknown projects', () => {
-    const tasks = expandRoadmap({ modules: [rm('dev.js')], projects: [{ project_id: 'ghost', after_module: null, why: '' }], boosts: [] }, INDEX);
+    const tasks = expandRoadmap(
+      { modules: [rm('dev.js')], projects: [{ project_id: 'ghost', after_module: null, why: '' }], boosts: [] },
+      INDEX
+    );
     expect(tasks.some((t) => t.project_id)).toBe(false);
   });
 });
@@ -244,7 +284,19 @@ describe('roadmap expansion', () => {
       {
         modules: [
           rm('custom.1', 'standard', {
-            custom: { title: 'Flutter', summary: '', stream: 'dev', topics: [{ key: 'widgets', title: 'Widgets', summary: '', tasks: [{ key: 't1', kind: 'learn', title: 'Widgets', minutes: 30 }] }] },
+            custom: {
+              title: 'Flutter',
+              summary: '',
+              stream: 'dev',
+              topics: [
+                {
+                  key: 'widgets',
+                  title: 'Widgets',
+                  summary: '',
+                  tasks: [{ key: 't1', kind: 'learn', title: 'Widgets', minutes: 30 }],
+                },
+              ],
+            },
           }),
         ],
         projects: [],
@@ -252,7 +304,9 @@ describe('roadmap expansion', () => {
       },
       INDEX
     );
-    expect(tasks).toEqual([expect.objectContaining({ id: 'custom.1.widgets/t/t1', stream: 'dev', note: 'AI-generated, not reviewed' })]);
+    expect(tasks).toEqual([
+      expect.objectContaining({ id: 'custom.1.widgets/t/t1', stream: 'dev', note: 'AI-generated, not reviewed' }),
+    ]);
   });
   it('module minutes grow with emphasis', () => {
     const m = moduleMinutes(INDEX, 'dsa.arrays');

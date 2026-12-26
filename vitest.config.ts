@@ -27,7 +27,13 @@ export default defineConfig({
           environment: 'node',
           include: ['packages/*/src/**/*.test.ts'],
           // packages with their own vitest config (jsdom, setup files) run as separate projects
-          exclude: [...sharedExclude, 'packages/ui/**', 'packages/learning/**', 'packages/app-core/**', 'packages/app-ui/**'],
+          exclude: [
+            ...sharedExclude,
+            'packages/ui/**',
+            'packages/learning/**',
+            'packages/app-core/**',
+            'packages/app-ui/**',
+          ],
         },
       },
       {

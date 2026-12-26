@@ -30,7 +30,7 @@ const keyClass = (size: 'sm' | 'md', tone: 'default' | 'inverted') =>
     size === 'sm' ? 'h-4 min-w-4 px-1 text-[10px]' : 'h-5 min-w-5 px-1.5 text-caption',
     tone === 'default'
       ? 'border border-line bg-surface text-fg-muted shadow-[inset_0_-1px_0_rgb(var(--nm-line-strong))]'
-      : 'bg-canvas/15 text-canvas',
+      : 'bg-canvas/15 text-canvas'
   );
 
 /** Keyboard key or shortcut. Symbols get readable names for assistive tech. */

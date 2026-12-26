@@ -42,7 +42,9 @@ export const ProductTour: React.FC<ProductTourProps> = ({ workspaceMode = 'unifi
     setRect(targetRect(step.target));
   }, [step.target]);
 
-  useLayoutEffect(() => { measure(); }, [measure]);
+  useLayoutEffect(() => {
+    measure();
+  }, [measure]);
   useLayoutEffect(() => {
     if (cardRef.current) setCardHeight(cardRef.current.offsetHeight || 200);
   }, [index, rect]);
@@ -50,20 +52,28 @@ export const ProductTour: React.FC<ProductTourProps> = ({ workspaceMode = 'unifi
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
   }, [measure]);
-  useEffect(() => { primaryRef.current?.focus(); }, [index]);
+  useEffect(() => {
+    primaryRef.current?.focus();
+  }, [index]);
 
   const next = useCallback(() => (last ? onClose() : setIndex((i) => i + 1)), [last, onClose]);
   const back = useCallback(() => setIndex((i) => Math.max(0, i - 1)), []);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') { e.preventDefault(); onClose(); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); back(); }
-    else if (e.key === 'Tab') {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      onClose();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      next();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      back();
+    } else if (e.key === 'Tab') {
       const focusable = Array.from(cardRef.current?.querySelectorAll<HTMLElement>('button:not([disabled])') ?? []);
       if (focusable.length === 0) return;
       const i = focusable.indexOf(document.activeElement as HTMLElement);
-      const to = e.shiftKey ? (i <= 0 ? focusable.length - 1 : i - 1) : (i === focusable.length - 1 ? 0 : i + 1);
+      const to = e.shiftKey ? (i <= 0 ? focusable.length - 1 : i - 1) : i === focusable.length - 1 ? 0 : i + 1;
       e.preventDefault();
       focusable[to].focus();
     }
@@ -81,7 +91,13 @@ export const ProductTour: React.FC<ProductTourProps> = ({ workspaceMode = 'unifi
         <div
           aria-hidden="true"
           className="pointer-events-none absolute rounded-lg ring-2 ring-accent motion-safe:transition-all motion-safe:duration-200"
-          style={{ top: rect.top, left: rect.left, width: rect.width, height: rect.height, boxShadow: `0 0 0 9999px ${scrim}` }}
+          style={{
+            top: rect.top,
+            left: rect.left,
+            width: rect.width,
+            height: rect.height,
+            boxShadow: `0 0 0 9999px ${scrim}`,
+          }}
         />
       )}
       <div
@@ -92,24 +108,43 @@ export const ProductTour: React.FC<ProductTourProps> = ({ workspaceMode = 'unifi
         aria-describedby={`${titleId}-body`}
         className={cn(
           'absolute flex flex-col gap-3 rounded-xl border border-line/70 bg-surface-raised p-4 text-fg shadow-e3',
-          'motion-safe:transition-[top,left] motion-safe:duration-200',
+          'motion-safe:transition-[top,left] motion-safe:duration-200'
         )}
         style={{ top: pos.top, left: pos.left, width: CARD_WIDTH }}
       >
         <div className="flex flex-col gap-1">
-          <p className="text-caption text-fg-subtle">{index + 1} of {steps.length}</p>
-          <h2 id={titleId} className="text-heading font-strong text-fg">{step.title}</h2>
-          <p id={`${titleId}-body`} className="text-body text-fg-muted">{step.body}</p>
+          <p className="text-caption text-fg-subtle">
+            {index + 1} of {steps.length}
+          </p>
+          <h2 id={titleId} className="text-heading font-strong text-fg">
+            {step.title}
+          </h2>
+          <p id={`${titleId}-body`} className="text-body text-fg-muted">
+            {step.body}
+          </p>
         </div>
         <div className="flex items-center gap-1" aria-hidden="true">
           {steps.map((s, i) => (
-            <span key={s.id} className={cn('h-1.5 rounded-full', i === index ? 'w-4 bg-accent' : 'w-1.5 bg-fg/[0.15]')} />
+            <span
+              key={s.id}
+              className={cn('h-1.5 rounded-full', i === index ? 'w-4 bg-accent' : 'w-1.5 bg-fg/[0.15]')}
+            />
           ))}
         </div>
         <div className="flex items-center justify-between gap-2">
-          {last ? <span /> : <Button variant="ghost" size="sm" onClick={onClose}>Skip tour</Button>}
+          {last ? (
+            <span />
+          ) : (
+            <Button variant="ghost" size="sm" onClick={onClose}>
+              Skip tour
+            </Button>
+          )}
           <div className="flex gap-2">
-            {index > 0 && <Button variant="secondary" size="sm" onClick={back}>Back</Button>}
+            {index > 0 && (
+              <Button variant="secondary" size="sm" onClick={back}>
+                Back
+              </Button>
+            )}
             <Button ref={primaryRef} variant="primary" size="sm" onClick={next}>
               {last ? 'Finish' : index === 0 ? 'Show me around' : 'Next'}
             </Button>
@@ -117,6 +152,6 @@ export const ProductTour: React.FC<ProductTourProps> = ({ workspaceMode = 'unifi
         </div>
       </div>
     </div>,
-    document.body,
+    document.body
   );
 };

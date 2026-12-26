@@ -28,11 +28,14 @@ const ORDER: UserBrowserKind[] = ['chrome', 'edge', 'brave'];
 
 export function browserCandidates(
   platform: NodeJS.Platform = process.platform,
-  env: NodeJS.ProcessEnv = process.env,
+  env: NodeJS.ProcessEnv = process.env
 ): Record<UserBrowserKind, string[]> {
   if (platform === 'win32') {
-    const roots = [env.PROGRAMFILES || 'C:\\Program Files', env['PROGRAMFILES(X86)'] || 'C:\\Program Files (x86)', env.LOCALAPPDATA]
-      .filter((r): r is string => Boolean(r));
+    const roots = [
+      env.PROGRAMFILES || 'C:\\Program Files',
+      env['PROGRAMFILES(X86)'] || 'C:\\Program Files (x86)',
+      env.LOCALAPPDATA,
+    ].filter((r): r is string => Boolean(r));
     const under = (...parts: string[]) => roots.map((root) => path.win32.join(root, ...parts));
     return {
       chrome: under('Google', 'Chrome', 'Application', 'chrome.exe'),
@@ -73,7 +76,12 @@ export function readDefaultBrowserProgId(): string | null {
   const base = 'HKCU\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\https';
   for (const key of [`${base}\\UserChoiceLatest`, `${base}\\UserChoice`]) {
     try {
-      const out = execFileSync('reg', ['query', key, '/v', 'ProgId'], { encoding: 'utf8', windowsHide: true, timeout: 3000, stdio: ['ignore', 'pipe', 'ignore'] });
+      const out = execFileSync('reg', ['query', key, '/v', 'ProgId'], {
+        encoding: 'utf8',
+        windowsHide: true,
+        timeout: 3000,
+        stdio: ['ignore', 'pipe', 'ignore'],
+      });
       const match = /ProgId\s+REG_SZ\s+(\S+)/i.exec(out);
       if (match) {
         cachedProgId = match[1];
@@ -92,7 +100,7 @@ export function readDefaultBrowserProgId(): string | null {
  */
 export function pickUserBrowser(
   installed: Partial<Record<UserBrowserKind, string>>,
-  defaultKind: UserBrowserKind | null,
+  defaultKind: UserBrowserKind | null
 ): UserBrowser | null {
   let kind: UserBrowserKind | undefined;
   if (defaultKind && defaultKind !== 'edge' && installed[defaultKind]) kind = defaultKind;
@@ -109,13 +117,15 @@ export interface FindUserBrowserOptions {
 
 export function findUserBrowser(opts: FindUserBrowserOptions = {}): UserBrowser | null {
   const platform = opts.platform ?? process.platform;
-  const exists = opts.exists ?? ((file: string) => {
-    try {
-      return fs.statSync(file).isFile();
-    } catch {
-      return false;
-    }
-  });
+  const exists =
+    opts.exists ??
+    ((file: string) => {
+      try {
+        return fs.statSync(file).isFile();
+      } catch {
+        return false;
+      }
+    });
   const candidates = browserCandidates(platform, opts.env ?? process.env);
   const installed: Partial<Record<UserBrowserKind, string>> = {};
   for (const kind of ORDER) {
@@ -171,5 +181,7 @@ export function userBrowserLaunchOptions(browser: UserBrowser) {
 /** True when a launch failed because another window already holds the profile. */
 export function isProfileInUseError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
-  return /ProcessSingleton|existing browser session|profile (?:appears to be )?in use|user data directory is already in use|SingletonLock/i.test(msg);
+  return /ProcessSingleton|existing browser session|profile (?:appears to be )?in use|user data directory is already in use|SingletonLock/i.test(
+    msg
+  );
 }

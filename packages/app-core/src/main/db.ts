@@ -74,7 +74,8 @@ export async function initLocalDatabase(userDataPath: string): Promise<Database>
   // Open, verifying integrity; a damaged file is moved aside and the newest good backup restored.
   const opened = openOrRecover(SQL, dbFilePath);
   db = opened.db;
-  if (opened.quarantinedTo) console.error('[SQLite] Database failed its integrity check; moved to', opened.quarantinedTo);
+  if (opened.quarantinedTo)
+    console.error('[SQLite] Database failed its integrity check; moved to', opened.quarantinedTo);
   if (opened.restoredFrom) console.warn('[SQLite] Restored from backup', opened.restoredFrom);
 
   // Versioned migrations, with a backup of the file before the first pending one.
@@ -88,7 +89,13 @@ export async function initLocalDatabase(userDataPath: string): Promise<Database>
   } catch (err: unknown) {
     // Backup failed: do not migrate without one.
     const msg = err instanceof Error ? err.message : String(err);
-    outcome = { status: 'failed', from: getUserVersion(db), to: getUserVersion(db), applied: [], error: `Could not back up before updating the database: ${msg}` };
+    outcome = {
+      status: 'failed',
+      from: getUserVersion(db),
+      to: getUserVersion(db),
+      applied: [],
+      error: `Could not back up before updating the database: ${msg}`,
+    };
   }
   if (outcome.status === 'failed') console.error('[SQLite]', outcome.error);
 
@@ -121,7 +128,6 @@ export async function initLocalDatabase(userDataPath: string): Promise<Database>
   return db;
 }
 
-
 /** Flush in-memory DB to disk. Call after every write. */
 export function persistDb(): void {
   if (!db || !dbFilePath) return;
@@ -138,7 +144,11 @@ export function persistDb(): void {
  */
 export async function wipeLocalData(): Promise<void> {
   if (!userDataDir) return;
-  try { db?.close(); } catch { /* already closed */ }
+  try {
+    db?.close();
+  } catch {
+    /* already closed */
+  }
   db = null;
   const dir = path.dirname(dbFilePath);
   const base = path.basename(dbFilePath);
@@ -185,11 +195,14 @@ export function saveCachedFormAnswerDb(questionText: string, answerText: string)
     const database = getDb();
     const cleanKey = answerKey(questionText);
     if (!cleanKey) return;
-    database.run(`
+    database.run(
+      `
       INSERT INTO cached_form_answers (question_key, answer_text)
       VALUES (?, ?)
       ON CONFLICT(question_key) DO UPDATE SET answer_text = excluded.answer_text
-    `, [cleanKey, answerText]);
+    `,
+      [cleanKey, answerText]
+    );
     persistDb();
   } catch {}
 }
@@ -206,9 +219,11 @@ export function getCuratedLearningResourcesDb(): Array<{
 }> {
   try {
     const database = getDb();
-    const res = database.exec('SELECT id, title, youtube_url, topic, target_role, summary, duration, created_at FROM curated_learning_resources ORDER BY id DESC');
+    const res = database.exec(
+      'SELECT id, title, youtube_url, topic, target_role, summary, duration, created_at FROM curated_learning_resources ORDER BY id DESC'
+    );
     if (!res.length || !res[0].values.length) return [];
-    return res[0].values.map(v => ({
+    return res[0].values.map((v) => ({
       id: Number(v[0]),
       title: String(v[1]),
       youtubeUrl: String(v[2]),
@@ -222,4 +237,3 @@ export function getCuratedLearningResourcesDb(): Array<{
     return [];
   }
 }
-

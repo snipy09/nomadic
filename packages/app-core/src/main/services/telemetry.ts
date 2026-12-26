@@ -11,7 +11,10 @@ const USER_PATH = /([A-Za-z]:\\+Users\\+|\/home\/|\/Users\/)[^\\/\s"']+/g;
 const TOKENISH = /\b[A-Za-z0-9_-]{32,}\b/g;
 
 export function scrubText(s: string): string {
-  return s.replace(EMAIL, '<email>').replace(USER_PATH, (_m, p: string) => `${p}<user>`).replace(TOKENISH, '<token>');
+  return s
+    .replace(EMAIL, '<email>')
+    .replace(USER_PATH, (_m, p: string) => `${p}<user>`)
+    .replace(TOKENISH, '<token>');
 }
 
 /** beforeSend: returns null (drop) when consent is off, otherwise a scrubbed copy. */
@@ -24,7 +27,9 @@ export function scrubEvent(event: ErrorEvent, consent: boolean): ErrorEvent | nu
   if (e.extra) e.extra = {};
   if (e.contexts) {
     const { app, os, device, runtime, browser, chrome, electron, trace } = e.contexts as Record<string, never>;
-    e.contexts = Object.fromEntries(Object.entries({ app, os, device, runtime, browser, chrome, electron, trace }).filter(([, v]) => v !== undefined));
+    e.contexts = Object.fromEntries(
+      Object.entries({ app, os, device, runtime, browser, chrome, electron, trace }).filter(([, v]) => v !== undefined)
+    );
   }
   if (e.message) e.message = scrubText(e.message);
   e.breadcrumbs = (e.breadcrumbs ?? [])
@@ -68,7 +73,11 @@ let started = false;
  * Safe to call again after consent is turned on; it only initialises once.
  * Returns whether reporting is active.
  */
-export async function startCrashReporting(opts: { consent: () => boolean; dsn: string; release: string }): Promise<boolean> {
+export async function startCrashReporting(opts: {
+  consent: () => boolean;
+  dsn: string;
+  release: string;
+}): Promise<boolean> {
   if (started) return true;
   if (!opts.consent() || !opts.dsn) return false;
   const Sentry = await import('@sentry/electron/main');

@@ -28,8 +28,11 @@ export function mapOpportunityTypeToFeedTab(type: OpportunityType): 'all' | 'job
 
 export function getOpportunityTypeLabel(type: OpportunityType): string {
   switch (type) {
-    case 'job': return 'Full-Time Jobs';
-    case 'internship': return 'Internships';
-    case 'both': return 'Jobs & Internships';
+    case 'job':
+      return 'Full-Time Jobs';
+    case 'internship':
+      return 'Internships';
+    case 'both':
+      return 'Jobs & Internships';
   }
 }

@@ -14,7 +14,12 @@ import type { FetchLike } from './ats.js';
 
 export const CAREERS_KINDS = new Set(['workday', 'smartrecruiters', 'eightfold', 'oracle', 'amazon']);
 
-const KIND_TO_EMPLOYMENT: Record<string, EmploymentType> = { internship: 'internship', full_time: 'full_time', other: 'unknown', unknown: 'unknown' };
+const KIND_TO_EMPLOYMENT: Record<string, EmploymentType> = {
+  internship: 'internship',
+  full_time: 'full_time',
+  other: 'unknown',
+  unknown: 'unknown',
+};
 
 export function openingToCandidate(company: CompanyDef, raw: RawOpening): JobCandidate {
   const { workplaceType, remote } = detectWorkplace(null, raw.location, raw.title);
@@ -74,7 +79,8 @@ export async function fetchCareersJobs(fetchImpl: FetchLike, options: CareersJob
     }
   };
   await Promise.all(Array.from({ length: Math.min(options.concurrency ?? 4, Math.max(1, picked.length)) }, worker));
-  for (const [kind, skipped] of blocked) if (skipped) options.warn(`${kind}: robots.txt disallows its API; ${skipped} more ${kind} companies skipped`);
+  for (const [kind, skipped] of blocked)
+    if (skipped) options.warn(`${kind}: robots.txt disallows its API; ${skipped} more ${kind} companies skipped`);
   if (picked.length > 0 && failed === picked.length) throw new Error(`all ${picked.length} careers sites failed`);
   return out;
 }

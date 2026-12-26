@@ -23,64 +23,58 @@ screens). The owner has signed in on the packaged v1.0.6 app and run apply up to
 ## What is left
 
 Code follow-ups for the wider audience (30 Oct 2026: Nomadic is for every job seeker, not only engineers):
+
 - Learn content for project management, general management and business roles (today only `product-manager` and
   `design` families exist, thin). Add families + seed content + intake wording.
 - Scrapers: stop dropping non-engineering titles (`direct-dom-scraper.ts` engineering filter; `classify.ts` returns
   `other`) and add manager/PM/ops/business role families to the feed and match %.
 - Profile/onboarding wording and examples ("Software Engineer Intern", degree/branch) made role-neutral.
 
-Owner actions:
-0000000. **Release 1.7.0** (31 Oct 2026: Learn v3 for any role, projects node and capstone, empty Projects page, free
-   role choice in onboarding). Code is on `main`; apps are 1.7.0; the ai-proxy with the `tree` and `capstone` formats
-   is deployed (version 5). Windows and Android 1.7.0 are uploaded and the site points at them (31 Oct, built on the
-   laptop; the APK is signed with the release key like 1.5.1, while the 1.6.0 APK was debug-signed, so 1.6.0 users
-   must uninstall once). Left: Mac 1.7.0 (site stays on Mac 1.6.0).
-   **GitHub Actions is blocked again** (31 Oct 2026: CI, Android app, Build macOS, Build Windows and Release macOS
-   on `da9f787` all failed in 3-7 s with no runner and no logs, a rerun too; same as 12-19 Oct, account
-   billing/spending limit): fix it under GitHub → Settings → Billing and plans, then re-run those runs; until then
-   build on the laptop (`npm run package:desktop`, `npm run package:mac` needs a Mac). Steps per app:
-   Windows: Actions → "Build Windows (unsigned)" on `main` (or `npm run package:desktop` on the laptop), then
-   `scripts\windows\make-release.ps1` and `gh release create win-v1.7.0 … --repo snipy09/nomadic-releases`.
-   Mac: Actions → "Release macOS" on `main` (publish needs the `MAC_RELEASES_TOKEN` secret; without it download the
-   artifact and `gh release create mac-v1.7.0 …`). Android: build the signed APK on the laptop (the signing key lives
-   there) and `gh release create android-v1.7.0 …`. Then set the three `version`s in `packages/config/src/downloads.ts`
-   (and `$Version` in `apps/web/public/install/windows.ps1`) to 1.7.0 and push; Vercel redeploys the site. Try Learn
-   with a non-software role (for example "Quant trader") on a signed-in account: it is the first live use of the new
-   AI formats.
-000000. **Release 1.6.0** (28 Oct 2026: role-aware roadmap intake, YouTube/ChatGPT lesson buttons, dates on news and
-   jobs, no Tracker tab on Android). Versions in `apps/{desktop,mac,android}/package.json` are 1.6.0; Android 1.6.0 is uploaded and the site points at it (30 Oct); the site
-   still points at Windows 1.5.0 and Mac 1.4.0 because their 1.6.0 files are not uploaded. Windows: Actions →
-   "Build Windows (unsigned)" artifact on `main` (or `npm run package:desktop` on the laptop), then
-   `scripts\windows\make-release.ps1` and `gh release create win-v1.6.0 …`. Mac: Release macOS run on `main` (publish
-   needs `MAC_RELEASES_TOKEN`; else download the artifact and `gh release create mac-v1.6.0 …`). Android: done. After each upload set the matching
-   `version` in `packages/config/src/downloads.ts` (and `$Version` in `apps/web/public/install/windows.ps1` for Windows)
-   and push; Vercel redeploys the site.
-00000. **Android 1.5.1 with Google sign-in** (18 Oct 2026): release `android-v1.5.1` is uploaded (APK SHA-256
-   `f2d66965…a1894f`, checked 27 Oct) and the site points at 1.5.1 (27 Oct). Left: upload its checksum file (the site's
-   SHA-256 link 404s until then): `gh release upload android-v1.5.1 Nomadic-1.5.1-android-SHA256SUMS.txt --repo
+Owner actions: 0000000. **Release 1.7.0** (31 Oct 2026: Learn v3 for any role, projects node and capstone, empty Projects page, free
+role choice in onboarding). Code is on `main`; apps are 1.7.0; the ai-proxy with the `tree` and `capstone` formats
+is deployed (version 5). Windows and Android 1.7.0 are uploaded and the site points at them (31 Oct, built on the
+laptop; the APK is signed with the release key like 1.5.1, while the 1.6.0 APK was debug-signed, so 1.6.0 users
+must uninstall once). Left: Mac 1.7.0 (site stays on Mac 1.6.0).
+**GitHub Actions is blocked again** (31 Oct 2026: CI, Android app, Build macOS, Build Windows and Release macOS
+on `da9f787` all failed in 3-7 s with no runner and no logs, a rerun too; same as 12-19 Oct, account
+billing/spending limit): fix it under GitHub → Settings → Billing and plans, then re-run those runs; until then
+build on the laptop (`npm run package:desktop`, `npm run package:mac` needs a Mac). Steps per app:
+Windows: Actions → "Build Windows (unsigned)" on `main` (or `npm run package:desktop` on the laptop), then
+`scripts\windows\make-release.ps1` and `gh release create win-v1.7.0 … --repo snipy09/nomadic-releases`.
+Mac: Actions → "Release macOS" on `main` (publish needs the `MAC_RELEASES_TOKEN` secret; without it download the
+artifact and `gh release create mac-v1.7.0 …`). Android: build the signed APK on the laptop (the signing key lives
+there) and `gh release create android-v1.7.0 …`. Then set the three `version`s in `packages/config/src/downloads.ts`
+(and `$Version` in `apps/web/public/install/windows.ps1`) to 1.7.0 and push; Vercel redeploys the site. Try Learn
+with a non-software role (for example "Quant trader") on a signed-in account: it is the first live use of the new
+AI formats. 000000. **Release 1.6.0** (28 Oct 2026: role-aware roadmap intake, YouTube/ChatGPT lesson buttons, dates on news and
+jobs, no Tracker tab on Android). Versions in `apps/{desktop,mac,android}/package.json` are 1.6.0; Android 1.6.0 is uploaded and the site points at it (30 Oct); the site
+still points at Windows 1.5.0 and Mac 1.4.0 because their 1.6.0 files are not uploaded. Windows: Actions →
+"Build Windows (unsigned)" artifact on `main` (or `npm run package:desktop` on the laptop), then
+`scripts\windows\make-release.ps1` and `gh release create win-v1.6.0 …`. Mac: Release macOS run on `main` (publish
+needs `MAC_RELEASES_TOKEN`; else download the artifact and `gh release create mac-v1.6.0 …`). Android: done. After each upload set the matching
+`version` in `packages/config/src/downloads.ts` (and `$Version` in `apps/web/public/install/windows.ps1` for Windows)
+and push; Vercel redeploys the site. 00000. **Android 1.5.1 with Google sign-in** (18 Oct 2026): release `android-v1.5.1` is uploaded (APK SHA-256
+`f2d66965…a1894f`, checked 27 Oct) and the site points at 1.5.1 (27 Oct). Left: upload its checksum file (the site's
+SHA-256 link 404s until then): `gh release upload android-v1.5.1 Nomadic-1.5.1-android-SHA256SUMS.txt --repo
    snipy09/nomadic-releases`, the file holding the one line `f2d66965d5492b832c921346244af687b60b82ad15e11c1b5d0347c8e6a1894f  Nomadic-1.5.1-android.apk`;
-   try Google sign-in on a real phone.
-0000. (Done 27 Oct 2026) In-app review: 034 applied through the connector. Read results with SQL on `app_reviews`.
-000. (Done 18 Oct 2026: folder installed, first dry run's FAILED sources fixed, full dry run passes; see
-   `scrapers.md`.) **Scraper folder go-live** (7 Oct 2026): migration 033 is live. On the laptop `git pull` on `main`, double-click `scripts\windows\Install scraper folder.cmd` (builds and installs `Desktop\Nomadic Content\Scraper`,
-   removes the old launchers and the old "Nomadic scraper" task), then `Setup.cmd` there (reuses the key in `Desktop\Nomadic\.env`,
-   optional Adzuna key, turns on the 30-minute schedule). First run `Test all sources (dry run).cmd` and fix what its
-   summaries list as FAILED (news feed URLs `news/feeds.ts`, MLH/Hack2skill parsers `feed/hackathons.ts`, careers boards
-   `feed/companies.ts`): none of these sites were reachable from the build container. The first scheduled jobs run expires
-   the 146 of 328 live jobs that are older than 30 days (the age rule asked for). Adzuna: their terms want "Jobs by Adzuna"
-   credit and a licence for ongoing commercial use.
-0000. **Mac download (free, 8 Oct 2026)**: create the public repo `snipy09/nomadic-releases` with a README; optionally
-   add the Actions secret `MAC_RELEASES_TOKEN` (fine-grained token, Contents read/write on that repo only); run Actions
-   → Release macOS (publish ticked) or upload the artifact by hand; test the DMG on a Mac (MAC_RELEASE.md → "Test");
-   then set `MAC_DOWNLOAD.version` in `packages/config/src/downloads.ts`. Also update the site FAQ "Can I download it
-   yet?" / "Which operating systems" (`apps/web/src/content.ts`) when it goes live.
-00. (Done 7 Oct 2026) 031 and 032 are live. The feed's first dry run is now part of action 000.
-0. **Learn v2 go-live** (merged into `main` with 1.1.0): 028, 029, the content seed and the ai-proxy redeploy are
-   done (5 Oct 2026). v1.2.0's 624 quiz items are live (5 Oct 2026: 864 practice items, content hash checked against the
-   seed). Left: on the laptop run `npm run check-paid-only -w
+try Google sign-in on a real phone. 0000. (Done 27 Oct 2026) In-app review: 034 applied through the connector. Read results with SQL on `app_reviews`. 000. (Done 18 Oct 2026: folder installed, first dry run's FAILED sources fixed, full dry run passes; see
+`scrapers.md`.) **Scraper folder go-live** (7 Oct 2026): migration 033 is live. On the laptop `git pull` on `main`, double-click `scripts\windows\Install scraper folder.cmd` (builds and installs `Desktop\Nomadic Content\Scraper`,
+removes the old launchers and the old "Nomadic scraper" task), then `Setup.cmd` there (reuses the key in `Desktop\Nomadic\.env`,
+optional Adzuna key, turns on the 30-minute schedule). First run `Test all sources (dry run).cmd` and fix what its
+summaries list as FAILED (news feed URLs `news/feeds.ts`, MLH/Hack2skill parsers `feed/hackathons.ts`, careers boards
+`feed/companies.ts`): none of these sites were reachable from the build container. The first scheduled jobs run expires
+the 146 of 328 live jobs that are older than 30 days (the age rule asked for). Adzuna: their terms want "Jobs by Adzuna"
+credit and a licence for ongoing commercial use. 0000. **Mac download (free, 8 Oct 2026)**: create the public repo `snipy09/nomadic-releases` with a README; optionally
+add the Actions secret `MAC_RELEASES_TOKEN` (fine-grained token, Contents read/write on that repo only); run Actions
+→ Release macOS (publish ticked) or upload the artifact by hand; test the DMG on a Mac (MAC_RELEASE.md → "Test");
+then set `MAC_DOWNLOAD.version` in `packages/config/src/downloads.ts`. Also update the site FAQ "Can I download it
+yet?" / "Which operating systems" (`apps/web/src/content.ts`) when it goes live. 00. (Done 7 Oct 2026) 031 and 032 are live. The feed's first dry run is now part of action 000. 0. **Learn v2 go-live** (merged into `main` with 1.1.0): 028, 029, the content seed and the ai-proxy redeploy are
+done (5 Oct 2026). v1.2.0's 624 quiz items are live (5 Oct 2026: 864 practice items, content hash checked against the
+seed). Left: on the laptop run `npm run check-paid-only -w
    @job-automator/learning`, `npm run build-problems`, `npm run check-links -w @job-automator/learning --
    --write-seed` and `npm run build-seed` (the build container could not reach leetcode.com or the resource sites,
-   so paid-only flags are a hand list and the 26 new resources stay hidden until link-checked), then regenerate and re-paste `baseline/content_seed.sql` and package the next version.
+so paid-only flags are a hand list and the 26 new resources stay hidden until link-checked), then regenerate and re-paste `baseline/content_seed.sql` and package the next version.
+
 1. Keep the live data fresh (jobs seeded once on 4 Oct 2026 with 328 active India-open jobs): the Desktop scraper folder
    (action 000) does it on its own; `scrape.yml` can run jobs in the cloud once the GitHub secrets `SUPABASE_URL` and
    `SUPABASE_SERVICE_ROLE_KEY` are set. Only jobs open to candidates in India are kept by default (`region = all` in settings.ini).

@@ -1,7 +1,17 @@
 import React, { useState } from 'react';
 import { CreditCard, RefreshCw } from 'lucide-react';
 import {
-  Badge, Button, EmptyState, Select, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, useToast,
+  Badge,
+  Button,
+  EmptyState,
+  Select,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  useToast,
 } from '@nomadic/ui';
 import { formatPrice, getPlan } from '@nomadic/config';
 import { getApi } from '../../types';
@@ -43,10 +53,17 @@ export function PaymentsPanel() {
   const confirm = async (reason: string): Promise<string | null> => {
     if (!pending) return null;
     try {
-      const res = await getApi().adminReviewUpiOrder({ orderId: pending.order.orderId, decision: pending.decision, reason });
+      const res = await getApi().adminReviewUpiOrder({
+        orderId: pending.order.orderId,
+        decision: pending.decision,
+        reason,
+      });
       if (!res.ok) return res.error;
       toast({
-        title: pending.decision === 'approve' ? `Approved: ${pending.order.email ?? 'user'} is on ${getPlan(pending.order.plan).name}` : 'Payment rejected',
+        title:
+          pending.decision === 'approve'
+            ? `Approved: ${pending.order.email ?? 'user'} is on ${getPlan(pending.order.plan).name}`
+            : 'Payment rejected',
         tone: pending.decision === 'approve' ? 'success' : 'neutral',
       });
       q.refresh();
@@ -57,7 +74,8 @@ export function PaymentsPanel() {
   };
 
   let body: React.ReactNode;
-  if (q.error) body = <AdminErrorState title="Could not load payments" error={q.error} code={q.code} onRetry={q.refresh} />;
+  if (q.error)
+    body = <AdminErrorState title="Could not load payments" error={q.error} code={q.code} onRetry={q.refresh} />;
   else if (q.loading && !q.data) body = <LoadingRows label="Loading payments" />;
   else if (orders.length === 0) {
     body = (
@@ -80,7 +98,9 @@ export function PaymentsPanel() {
             <TableHead>UTR</TableHead>
             <TableHead>Sent</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead><span className="sr-only">Actions</span></TableHead>
+            <TableHead>
+              <span className="sr-only">Actions</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -98,19 +118,41 @@ export function PaymentsPanel() {
                   {o.couponApplied && <div className="text-caption text-fg-subtle">First-month coupon</div>}
                 </TableCell>
                 <TableCell className="font-mono whitespace-nowrap">{o.reference}</TableCell>
-                <TableCell className="font-mono whitespace-nowrap">{o.utr ?? <span className="text-fg-subtle">None</span>}</TableCell>
+                <TableCell className="font-mono whitespace-nowrap">
+                  {o.utr ?? <span className="text-fg-subtle">None</span>}
+                </TableCell>
                 <TableCell muted className="whitespace-nowrap">
-                  {when ? <time dateTime={when} title={formatDateTime(when)}>{formatRelative(when)}</time> : 'Unknown'}
+                  {when ? (
+                    <time dateTime={when} title={formatDateTime(when)}>
+                      {formatRelative(when)}
+                    </time>
+                  ) : (
+                    'Unknown'
+                  )}
                 </TableCell>
                 <TableCell className="whitespace-nowrap">
-                  <Badge tone={STATUS[o.status].tone} size="sm">{STATUS[o.status].label}</Badge>
-                  {o.reviewNote && <div className="max-w-[200px] truncate text-caption text-fg-subtle" title={o.reviewNote}>{o.reviewNote}</div>}
+                  <Badge tone={STATUS[o.status].tone} size="sm">
+                    {STATUS[o.status].label}
+                  </Badge>
+                  {o.reviewNote && (
+                    <div className="max-w-[200px] truncate text-caption text-fg-subtle" title={o.reviewNote}>
+                      {o.reviewNote}
+                    </div>
+                  )}
                 </TableCell>
                 <TableCell className="whitespace-nowrap text-right">
                   {o.status === 'submitted' && (
                     <div className="flex justify-end gap-2">
-                      <Button size="sm" onClick={() => setPending({ order: o, decision: 'approve' })}>Approve</Button>
-                      <Button size="sm" variant="secondary" onClick={() => setPending({ order: o, decision: 'reject' })}>Reject</Button>
+                      <Button size="sm" onClick={() => setPending({ order: o, decision: 'approve' })}>
+                        Approve
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => setPending({ order: o, decision: 'reject' })}
+                      >
+                        Reject
+                      </Button>
                     </div>
                   )}
                 </TableCell>
@@ -129,24 +171,42 @@ export function PaymentsPanel() {
         <p className="mr-auto text-body text-fg-muted">
           UPI payments. Approve only when the UTR, amount and reference match a credit on your bank statement.
         </p>
-        <Select aria-label="Filter payments" value={filter} onValueChange={(v) => setFilter(v as StatusFilter)} options={FILTERS} />
-        <Button variant="secondary" size="sm" leftIcon={<RefreshCw />} loading={q.loading && !!q.data} onClick={q.refresh}>Refresh</Button>
+        <Select
+          aria-label="Filter payments"
+          value={filter}
+          onValueChange={(v) => setFilter(v as StatusFilter)}
+          options={FILTERS}
+        />
+        <Button
+          variant="secondary"
+          size="sm"
+          leftIcon={<RefreshCw />}
+          loading={q.loading && !!q.data}
+          onClick={q.refresh}
+        >
+          Refresh
+        </Button>
       </div>
       {body}
       <ConfirmChangeDialog
         open={p !== null}
-        onOpenChange={(o) => { if (!o) setPending(null); }}
+        onOpenChange={(o) => {
+          if (!o) setPending(null);
+        }}
         title={p?.decision === 'approve' ? 'Approve payment' : 'Reject payment'}
         confirmLabel={p?.decision === 'approve' ? 'Approve and activate plan' : 'Reject payment'}
         danger={p?.decision === 'reject'}
-        summary={p && (
-          <>
-            {p.decision === 'approve' ? 'Activate' : 'Do not activate'} {getPlan(p.order.plan).name} for {p.order.email ?? 'this user'}:{' '}
-            {formatPrice(p.order.amountInr)}, reference <span className="font-mono">{p.order.reference}</span>, UTR{' '}
-            <span className="font-mono">{p.order.utr ?? 'none'}</span>.
-            {p.decision === 'reject' && ' The reason is shown to the user.'}
-          </>
-        )}
+        summary={
+          p && (
+            <>
+              {p.decision === 'approve' ? 'Activate' : 'Do not activate'} {getPlan(p.order.plan).name} for{' '}
+              {p.order.email ?? 'this user'}: {formatPrice(p.order.amountInr)}, reference{' '}
+              <span className="font-mono">{p.order.reference}</span>, UTR{' '}
+              <span className="font-mono">{p.order.utr ?? 'none'}</span>.
+              {p.decision === 'reject' && ' The reason is shown to the user.'}
+            </>
+          )
+        }
         onConfirm={confirm}
       />
     </div>

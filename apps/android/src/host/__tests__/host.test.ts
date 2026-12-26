@@ -7,13 +7,23 @@ import { DESKTOP_ONLY_ERROR, contextBridge, emitToRenderer, ipcMain, ipcRenderer
 
 describe('crypto stand-in', () => {
   it('matches Node sha256 for short, block-sized and long inputs', () => {
-    for (const input of ['', 'abc', 'a'.repeat(55), 'a'.repeat(56), 'a'.repeat(64), 'é ü 漢字 🚀', 'x'.repeat(10_000)]) {
+    for (const input of [
+      '',
+      'abc',
+      'a'.repeat(55),
+      'a'.repeat(56),
+      'a'.repeat(64),
+      'é ü 漢字 🚀',
+      'x'.repeat(10_000),
+    ]) {
       expect(createHash('sha256').update(input).digest('hex')).toBe(nodeHash('sha256').update(input).digest('hex'));
     }
   });
 
   it('hashes chained updates like one update', () => {
-    expect(createHash('sha256').update('ab').update('c').digest('hex')).toBe(nodeHash('sha256').update('abc').digest('hex'));
+    expect(createHash('sha256').update('ab').update('c').digest('hex')).toBe(
+      nodeHash('sha256').update('abc').digest('hex')
+    );
   });
 
   it('refuses other algorithms and makes UUIDs', () => {
@@ -34,7 +44,9 @@ describe('path stand-in', () => {
 
 describe('phone name', () => {
   it('reads the model and Android version from the WebView user agent', () => {
-    expect(phoneName('Mozilla/5.0 (Linux; Android 14; Pixel 7 Build/UQ1A.240205.004; wv) AppleWebKit/537.36')).toBe('Pixel 7 (Android 14)');
+    expect(phoneName('Mozilla/5.0 (Linux; Android 14; Pixel 7 Build/UQ1A.240205.004; wv) AppleWebKit/537.36')).toBe(
+      'Pixel 7 (Android 14)'
+    );
     expect(phoneName('Mozilla/5.0 (Linux; Android 15; SM-S921B) AppleWebKit/537.36')).toBe('SM-S921B (Android 15)');
     // Chrome's reduced user agent hides the model as "K".
     expect(phoneName('Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36')).toBe('Android 10 phone');
@@ -49,7 +61,11 @@ describe('in-WebView IPC', () => {
   });
 
   it('answers channels the phone does not have with a desktop-only result', async () => {
-    await expect(ipcRenderer.invoke('start-batch-copilot', [])).resolves.toMatchObject({ success: false, code: 'desktop_only', error: DESKTOP_ONLY_ERROR });
+    await expect(ipcRenderer.invoke('start-batch-copilot', [])).resolves.toMatchObject({
+      success: false,
+      code: 'desktop_only',
+      error: DESKTOP_ONLY_ERROR,
+    });
   });
 
   it('delivers main -> renderer events to subscribers until they unsubscribe', () => {

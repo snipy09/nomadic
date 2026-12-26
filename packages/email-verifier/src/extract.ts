@@ -13,8 +13,23 @@ export interface FoundEmail {
 }
 
 const NAMED_ENTITIES: Record<string, string> = {
-  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', commat: '@', period: '.', sol: '/', colon: ':',
-  hellip: '…', ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”',
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+  commat: '@',
+  period: '.',
+  sol: '/',
+  colon: ':',
+  hellip: '…',
+  ndash: '–',
+  mdash: '—',
+  lsquo: '‘',
+  rsquo: '’',
+  ldquo: '“',
+  rdquo: '”',
 };
 
 export function decodeEntities(text: string): string {
@@ -35,7 +50,10 @@ export function htmlToText(html: string): string {
   return decodeEntities(
     html
       .replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/gi, ' ')
-      .replace(/<a\b[^>]*href\s*=\s*["']mailto:([^"'?#]+)[^"']*["'][^>]*>/gi, (_m, addr: string) => ` ${safeDecodeURI(addr)} `)
+      .replace(
+        /<a\b[^>]*href\s*=\s*["']mailto:([^"'?#]+)[^"']*["'][^>]*>/gi,
+        (_m, addr: string) => ` ${safeDecodeURI(addr)} `
+      )
       .replace(/<(?:br|\/p|p|\/div|div|\/li|li|\/h\d|h\d|\/tr|tr)\b[^>]*>/gi, '\n')
       .replace(/<[^>]+>/g, ' ')
   )
@@ -70,15 +88,59 @@ export function deobfuscate(text: string): string {
   return t;
 }
 
-const EMAIL_RE = /(?<![a-z0-9._%+-])[a-z0-9][a-z0-9._%+-]{0,63}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}(?![a-z0-9-])/gi;
+const EMAIL_RE =
+  /(?<![a-z0-9._%+-])[a-z0-9][a-z0-9._%+-]{0,63}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}(?![a-z0-9-])/gi;
 
-const FILE_TLDS = new Set(['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'avif', 'ico', 'bmp', 'css', 'js', 'mjs', 'json', 'html', 'htm', 'php', 'pdf', 'zip']);
-const PLACEHOLDER_DOMAINS = new Set([
-  'example.com', 'example.org', 'example.net', 'example.in', 'test.com', 'domain.com', 'email.com', 'yourdomain.com',
-  'yourcompany.com', 'company.com', 'acme.com', 'xyz.com', 'abc.com', 'sample.com', 'website.com',
+const FILE_TLDS = new Set([
+  'png',
+  'jpg',
+  'jpeg',
+  'gif',
+  'svg',
+  'webp',
+  'avif',
+  'ico',
+  'bmp',
+  'css',
+  'js',
+  'mjs',
+  'json',
+  'html',
+  'htm',
+  'php',
+  'pdf',
+  'zip',
 ]);
-const SKIP_DOMAIN_SUFFIXES = ['sentry.io', 'wixpress.com', 'sentry-next.wixpress.com', 'users.noreply.github.com', 'invalid', 'localhost', 'local', 'test', 'example'];
-const NO_REPLY_RE = /^(?:no[-._]?reply|do[-._]?not[-._]?reply|donotreply|mailer[-._]?daemon|postmaster|bounces?|notifications?|alerts?|abuse|unsubscribe)(?:[+._-]|$)/;
+const PLACEHOLDER_DOMAINS = new Set([
+  'example.com',
+  'example.org',
+  'example.net',
+  'example.in',
+  'test.com',
+  'domain.com',
+  'email.com',
+  'yourdomain.com',
+  'yourcompany.com',
+  'company.com',
+  'acme.com',
+  'xyz.com',
+  'abc.com',
+  'sample.com',
+  'website.com',
+]);
+const SKIP_DOMAIN_SUFFIXES = [
+  'sentry.io',
+  'wixpress.com',
+  'sentry-next.wixpress.com',
+  'users.noreply.github.com',
+  'invalid',
+  'localhost',
+  'local',
+  'test',
+  'example',
+];
+const NO_REPLY_RE =
+  /^(?:no[-._]?reply|do[-._]?not[-._]?reply|donotreply|mailer[-._]?daemon|postmaster|bounces?|notifications?|alerts?|abuse|unsubscribe)(?:[+._-]|$)/;
 
 /** True when an address found in text is worth keeping (not a file name, placeholder or no-reply). */
 export function isPlausibleAddress(email: string): boolean {

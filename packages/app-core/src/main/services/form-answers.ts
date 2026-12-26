@@ -16,14 +16,18 @@ const NEVER_REMEMBER = /password|passcode|\botp\b|one[- ]time|verification code|
 export function answerKey(question: string): string {
   const q = question.trim();
   if (FINGERPRINT.test(q)) return q;
-  return q.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 100);
+  return q
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .slice(0, 100);
 }
 
 /** Pairs of [question, answer] to remember from one reviewed form. `key` maps an outcome to its override key. */
 export function rememberedAnswers(
   overrides: Record<string, string> | undefined,
   outcomes: FieldOutcome[],
-  key: (o: FieldOutcome) => string,
+  key: (o: FieldOutcome) => string
 ): Array<[string, string]> {
   const pairs: Array<[string, string]> = [];
   for (const o of outcomes) {
@@ -51,7 +55,9 @@ export interface RememberedAnswer {
  * label row written next to it (see `rememberedAnswers`), which the form engine also matches.
  */
 export function listRememberedAnswers(db: Database): RememberedAnswer[] {
-  const res = db.exec('SELECT question_key, answer_text, created_at FROM cached_form_answers ORDER BY created_at DESC, id DESC');
+  const res = db.exec(
+    'SELECT question_key, answer_text, created_at FROM cached_form_answers ORDER BY created_at DESC, id DESC'
+  );
   if (!res.length) return [];
   return res[0].values
     .map((v) => ({ key: String(v[0]), answer: String(v[1]), createdAt: String(v[2] ?? '') }))
@@ -70,10 +76,15 @@ export function updateRememberedAnswer(db: Database, key: string, answer: string
   const oldValue = String(old[0].values[0][0]);
   const fps = db.exec('SELECT question_key FROM cached_form_answers WHERE answer_text = ?', [oldValue]);
   for (const v of fps[0]?.values ?? []) {
-    if (FINGERPRINT.test(String(v[0]))) db.run('DELETE FROM cached_form_answers WHERE question_key = ?', [String(v[0])]);
+    if (FINGERPRINT.test(String(v[0])))
+      db.run('DELETE FROM cached_form_answers WHERE question_key = ?', [String(v[0])]);
   }
   const value = answer?.trim();
-  if (value) db.run('UPDATE cached_form_answers SET answer_text = ? WHERE question_key = ?', [value.slice(0, MAX_REMEMBERED_LENGTH), k]);
+  if (value)
+    db.run('UPDATE cached_form_answers SET answer_text = ? WHERE question_key = ?', [
+      value.slice(0, MAX_REMEMBERED_LENGTH),
+      k,
+    ]);
   else db.run('DELETE FROM cached_form_answers WHERE question_key = ?', [k]);
   return true;
 }
@@ -85,5 +96,9 @@ export function clearRememberedAnswers(db: Database): void {
 /** Local migration 7: earlier builds stored review answers under unreadable keys and kept model-written
  * answers keyed by label (which then leaked into other companies' forms). Start the store clean. */
 export function migrateFormAnswersStore(db: Database): void {
-  try { db.run('DELETE FROM cached_form_answers'); } catch { /* table missing: nothing to clear */ }
+  try {
+    db.run('DELETE FROM cached_form_answers');
+  } catch {
+    /* table missing: nothing to clear */
+  }
 }

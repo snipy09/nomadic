@@ -110,7 +110,10 @@ export function careerLinks(html: string, pageUrl: string, limit: number): strin
   return out;
 }
 
-export async function scrapeCompanyPages(seeds: PageSeed[], options: CompanyPagesOptions = {}): Promise<CompanyPagesResult> {
+export async function scrapeCompanyPages(
+  seeds: PageSeed[],
+  options: CompanyPagesOptions = {}
+): Promise<CompanyPagesResult> {
   const fetchImpl = options.fetchImpl ?? fetch;
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const perHost = Math.max(1, options.perHost ?? 3);

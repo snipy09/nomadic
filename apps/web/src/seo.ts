@@ -1,4 +1,4 @@
-import { ANDROID_DOWNLOAD } from '@nomadic/config';
+import { ANDROID_DOWNLOAD, LINUX_DOWNLOAD } from '@nomadic/config';
 
 export const SITE = 'https://nomadicai.vercel.app';
 
@@ -6,7 +6,8 @@ export const SITE = 'https://nomadicai.vercel.app';
 export const ogImageFor = (id: PageId) => `${SITE}/og/${id === 'notfound' ? 'home' : id}.png`;
 export const OG_IMAGE = ogImageFor('home');
 
-export type PageId = 'home' | 'download' | 'terms' | 'privacy' | 'refunds' | 'shipping' | 'contact' | 'services' | 'about' | 'notfound';
+export type PageId =
+  'home' | 'download' | 'terms' | 'privacy' | 'refunds' | 'shipping' | 'contact' | 'services' | 'about' | 'notfound';
 
 export interface PageMeta {
   path: string;
@@ -34,16 +35,26 @@ export const PAGES: Record<PageId, PageMeta> = {
   },
   download: {
     path: '/download',
-    title: ANDROID_DOWNLOAD.version ? 'Download Nomadic (Beta) for Windows, Mac and Android' : 'Download Nomadic (Beta) for Windows and Mac',
-    description: ANDROID_DOWNLOAD.version
-      ? `Download the Nomadic beta for Windows 10/11, macOS (Apple Silicon and Intel) and Android ${ANDROID_DOWNLOAD.minimumAndroid}+, with step-by-step install guides.`
-      : 'Download the Nomadic beta for Windows 10/11 and macOS (Apple Silicon and Intel), with step-by-step install guides. Android is coming soon.',
+    title: LINUX_DOWNLOAD.version
+      ? 'Download Nomadic (Beta) for Windows, Mac, Android and Linux'
+      : ANDROID_DOWNLOAD.version
+        ? 'Download Nomadic (Beta) for Windows, Mac and Android'
+        : 'Download Nomadic (Beta) for Windows and Mac',
+    description: `Download the Nomadic beta for Windows 10/11, macOS (Apple Silicon and Intel)${
+      ANDROID_DOWNLOAD.version ? ` and Android ${ANDROID_DOWNLOAD.minimumAndroid}+` : ''
+    }${LINUX_DOWNLOAD.version ? ' and Linux (x86_64 AppImage)' : ''}, with step-by-step install guides.${
+      ANDROID_DOWNLOAD.version ? '' : ' Android is coming soon.'
+    }`,
     index: true,
     updated: '2026-12-26',
     priority: '0.8',
     og: {
       heading: 'Download Nomadic (Beta)',
-      sub: ANDROID_DOWNLOAD.version ? 'For Windows, macOS and Android. Install guides included.' : 'For Windows and macOS. Install guides included.',
+      sub: LINUX_DOWNLOAD.version
+        ? 'For Windows, macOS, Android and Linux. Install guides included.'
+        : ANDROID_DOWNLOAD.version
+          ? 'For Windows, macOS and Android. Install guides included.'
+          : 'For Windows and macOS. Install guides included.',
     },
   },
   terms: {
@@ -69,7 +80,8 @@ export const PAGES: Record<PageId, PageMeta> = {
   refunds: {
     path: '/refunds',
     title: 'Refund and Cancellation Policy | Nomadic',
-    description: 'Refund and cancellation policy for Nomadic: 30-day plans, no auto-renewal, payment errors refunded in 5 to 7 working days.',
+    description:
+      'Refund and cancellation policy for Nomadic: 30-day plans, no auto-renewal, payment errors refunded in 5 to 7 working days.',
     index: true,
     updated: '2026-10-28',
     priority: '0.3',
@@ -153,18 +165,26 @@ function tagsFor(id: PageId): Tag[] {
     { tag: 'meta', key: 'property=og:image', attrs: { property: 'og:image', content: ogImageFor(id) } },
     { tag: 'meta', key: 'property=og:image:width', attrs: { property: 'og:image:width', content: '1200' } },
     { tag: 'meta', key: 'property=og:image:height', attrs: { property: 'og:image:height', content: '630' } },
-    { tag: 'meta', key: 'property=og:image:alt', attrs: { property: 'og:image:alt', content: `${page.og.heading} ${page.og.sub}` } },
+    {
+      tag: 'meta',
+      key: 'property=og:image:alt',
+      attrs: { property: 'og:image:alt', content: `${page.og.heading} ${page.og.sub}` },
+    },
     { tag: 'meta', key: 'name=twitter:card', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
     { tag: 'meta', key: 'name=twitter:title', attrs: { name: 'twitter:title', content: page.title } },
     { tag: 'meta', key: 'name=twitter:description', attrs: { name: 'twitter:description', content: page.description } },
     { tag: 'meta', key: 'name=twitter:image', attrs: { name: 'twitter:image', content: ogImageFor(id) } },
-    { tag: 'meta', key: 'name=twitter:image:alt', attrs: { name: 'twitter:image:alt', content: `${page.og.heading} ${page.og.sub}` } },
+    {
+      tag: 'meta',
+      key: 'name=twitter:image:alt',
+      attrs: { name: 'twitter:image:alt', content: `${page.og.heading} ${page.og.sub}` },
+    },
   ];
 
   if (page.index) {
     tags.push(
       { tag: 'link', key: 'rel=canonical', attrs: { rel: 'canonical', href: url } },
-      { tag: 'meta', key: 'property=og:url', attrs: { property: 'og:url', content: url } },
+      { tag: 'meta', key: 'property=og:url', attrs: { property: 'og:url', content: url } }
     );
   }
   return tags;

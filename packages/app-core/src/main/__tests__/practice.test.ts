@@ -12,16 +12,27 @@ vi.mock('electron', () => ({ ipcMain: { handle: vi.fn() } }));
 vi.mock('../db', () => ({ getDb: () => h.db, persistDb: vi.fn() }));
 vi.mock('../services/session', () => ({ getActiveSyncSession: () => h.session }));
 vi.mock('../services/supabase', () => ({ getAnonSupabase: () => ({ rpc: h.rpc }) }));
-vi.mock('../services/app-context', () => ({ log: vi.fn(), errorMessage: (e: unknown) => (e instanceof Error ? e.message : String(e)) }));
+vi.mock('../services/app-context', () => ({
+  log: vi.fn(),
+  errorMessage: (e: unknown) => (e instanceof Error ? e.message : String(e)),
+}));
 
-import { countPracticeToday, getPracticeState, interpretRecordReply, recordPracticeAttempt, utcDayStart } from '../services/practice';
+import {
+  countPracticeToday,
+  getPracticeState,
+  interpretRecordReply,
+  recordPracticeAttempt,
+  utcDayStart,
+} from '../services/practice';
 import { listAttempts, migratePracticeSchema, saveAttempt } from '../services/practice-store';
 import { attemptToEvent } from '@job-automator/learning';
 import { validateArgs } from '../ipc/handle';
 import * as schemas from '../ipc/schemas';
 
 let SQL: Awaited<ReturnType<typeof initSqlJs>>;
-beforeAll(async () => { SQL = await initSqlJs(); });
+beforeAll(async () => {
+  SQL = await initSqlJs();
+});
 
 let seq = 0;
 const attempt = (over: Partial<PracticeAttempt> = {}): PracticeAttempt => ({
@@ -72,7 +83,11 @@ describe('server reply helpers', () => {
   it('counts only events received since UTC midnight (05:30 IST)', () => {
     const now = new Date('2026-10-03T02:00:00.000Z');
     expect(utcDayStart(now)).toBe('2026-10-03T00:00:00.000Z');
-    const counted = new Map([['a', '2026-10-02T23:59:59.000Z'], ['b', '2026-10-03T00:00:00.000Z'], ['c', '2026-10-03T01:00:00.000Z']]);
+    const counted = new Map([
+      ['a', '2026-10-02T23:59:59.000Z'],
+      ['b', '2026-10-03T00:00:00.000Z'],
+      ['c', '2026-10-03T01:00:00.000Z'],
+    ]);
     expect(countPracticeToday(counted, now)).toBe(2);
   });
 });
@@ -92,7 +107,10 @@ describe('recordPracticeAttempt', () => {
     const res = await recordPracticeAttempt(a);
     expect(res.success).toBe(true);
     expect(h.rpc).toHaveBeenCalledWith('learning_record_events', {
-      p_user_id: 'u1', p_session_token: 't', p_device_fingerprint: 'f', p_events: [attemptToEvent(a, 'u1')],
+      p_user_id: 'u1',
+      p_session_token: 't',
+      p_device_fingerprint: 'f',
+      p_events: [attemptToEvent(a, 'u1')],
     });
     expect(listAttempts(h.db, 'u1')).toEqual([a]);
   });
@@ -108,7 +126,11 @@ describe('recordPracticeAttempt', () => {
   it('reports network errors as retryable', async () => {
     h.session = { userId: 'u1', sessionToken: 't', deviceFingerprint: 'f' };
     h.rpc.mockResolvedValueOnce({ data: null, error: { message: 'fetch failed' } });
-    expect(await recordPracticeAttempt(attempt())).toMatchObject({ success: false, code: 'network', error: 'fetch failed' });
+    expect(await recordPracticeAttempt(attempt())).toMatchObject({
+      success: false,
+      code: 'network',
+      error: 'fetch failed',
+    });
   });
 });
 
@@ -120,8 +142,28 @@ describe('getPracticeState', () => {
     h.rpc.mockResolvedValueOnce({
       data: [
         { ...attemptToEvent(a, 'u9'), received_at: today },
-        { id: '00000000-0000-4000-8000-0000000000ff', user_id: 'u9', type: 'review_done', skill_id: 'sql', item_id: 'sql-q1', payload: {}, duration_s: 0, created_at: today, received_at: today },
-        { id: '00000000-0000-4000-8000-0000000000fe', user_id: 'u9', type: 'lesson_viewed', skill_id: 'sql', item_id: null, payload: {}, duration_s: 0, created_at: today, received_at: today },
+        {
+          id: '00000000-0000-4000-8000-0000000000ff',
+          user_id: 'u9',
+          type: 'review_done',
+          skill_id: 'sql',
+          item_id: 'sql-q1',
+          payload: {},
+          duration_s: 0,
+          created_at: today,
+          received_at: today,
+        },
+        {
+          id: '00000000-0000-4000-8000-0000000000fe',
+          user_id: 'u9',
+          type: 'lesson_viewed',
+          skill_id: 'sql',
+          item_id: null,
+          payload: {},
+          duration_s: 0,
+          created_at: today,
+          received_at: today,
+        },
       ],
       error: null,
     });
@@ -130,7 +172,10 @@ describe('getPracticeState', () => {
     if (!res.success) return;
     expect(res.state.attempts).toEqual([a]);
     expect(res.state.usedToday).toBe(2);
-    expect(h.rpc).toHaveBeenCalledWith('learning_pull_events', expect.objectContaining({ p_user_id: 'u9', p_since: '1970-01-01T00:00:00Z' }));
+    expect(h.rpc).toHaveBeenCalledWith(
+      'learning_pull_events',
+      expect.objectContaining({ p_user_id: 'u9', p_since: '1970-01-01T00:00:00Z' })
+    );
   });
 
   it('falls back to the local cache when the server is unreachable', async () => {
@@ -139,15 +184,22 @@ describe('getPracticeState', () => {
     saveAttempt(h.db, 'u8', a);
     h.rpc.mockResolvedValueOnce({ data: null, error: { message: 'offline' } });
     const res = await getPracticeState();
-    expect(res).toMatchObject({ success: true, state: { attempts: [a], usedToday: null, signedIn: true, syncError: 'offline' } });
+    expect(res).toMatchObject({
+      success: true,
+      state: { attempts: [a], usedToday: null, signedIn: true, syncError: 'offline' },
+    });
   });
 });
 
 describe('practice IPC schema', () => {
   it('accepts a valid attempt and rejects bad input', () => {
     const a = attempt();
-    expect(validateArgs('practice-record-attempt', schemas.practiceRecordAttemptArgs, [{ ...a, extra: 1 }])).toEqual([a]);
-    expect(() => validateArgs('practice-record-attempt', schemas.practiceRecordAttemptArgs, [{ ...a, score: 5 }])).toThrow(/score/);
+    expect(validateArgs('practice-record-attempt', schemas.practiceRecordAttemptArgs, [{ ...a, extra: 1 }])).toEqual([
+      a,
+    ]);
+    expect(() =>
+      validateArgs('practice-record-attempt', schemas.practiceRecordAttemptArgs, [{ ...a, score: 5 }])
+    ).toThrow(/score/);
     expect(() => validateArgs('practice-record-attempt', schemas.practiceRecordAttemptArgs, ['nope'])).toThrow();
   });
 });

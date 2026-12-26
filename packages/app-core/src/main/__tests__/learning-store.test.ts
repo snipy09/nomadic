@@ -36,7 +36,9 @@ import type { LearningEventInput } from '../../shared/ipc';
 let SQL: Awaited<ReturnType<typeof initSqlJs>>;
 let db: Database;
 
-beforeAll(async () => { SQL = await initSqlJs(); });
+beforeAll(async () => {
+  SQL = await initSqlJs();
+});
 beforeEach(() => {
   db = new SQL.Database();
   migrateLearningSchema(db);
@@ -97,7 +99,9 @@ describe('local migration 9 (Learn v2)', () => {
     expect(listEvents(old, 'u1')).toHaveLength(2);
     expect(() => old.run("UPDATE learning_events SET type = 'quiz_failed'")).toThrow(/append-only/);
     expect(insertEvents(old, 'u1', [ev(3, { type: 'hacked' as never })]).inserted).toBe(0);
-    const idx = old.exec("SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_learning_events_user_time'");
+    const idx = old.exec(
+      "SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_learning_events_user_time'"
+    );
     expect(idx[0].values).toHaveLength(1);
     expect(old.exec("SELECT name FROM sqlite_master WHERE name = 'learning_goal'")).toEqual([]);
   });
@@ -161,25 +165,58 @@ describe('Learn v2 state documents', () => {
 
 describe('learning IPC validation', () => {
   it('accepts well-formed events, including the v2 types', () => {
-    const [events] = validateArgs('learning-record-events', learningRecordEventsArgs, [[{ ...ev(1), duration_s: undefined }]]);
+    const [events] = validateArgs('learning-record-events', learningRecordEventsArgs, [
+      [{ ...ev(1), duration_s: undefined }],
+    ]);
     expect(events[0].duration_s).toBe(0);
-    expect(validateArgs('learning-record-events', learningRecordEventsArgs, [[{ ...ev(1), type: 'task_done' }]])[0][0].type).toBe('task_done');
+    expect(
+      validateArgs('learning-record-events', learningRecordEventsArgs, [[{ ...ev(1), type: 'task_done' }]])[0][0].type
+    ).toBe('task_done');
   });
 
   it('validates Learn v2 inputs', () => {
     const intake = {
-      role: 'frontend', aim: 'campus', start_date: '2026-10-05', end_date: '2026-12-27', study_days: [1, 2, 3],
-      weekday_minutes: 60, weekend_minutes: 120, streams: ['dsa', 'dev'],
+      role: 'frontend',
+      aim: 'campus',
+      start_date: '2026-10-05',
+      end_date: '2026-12-27',
+      study_days: [1, 2, 3],
+      weekday_minutes: 60,
+      weekend_minutes: 120,
+      streams: ['dsa', 'dev'],
     };
-    expect(validateArgs('learn-roadmap-generate', learnRoadmapGenerateArgs, [intake])[0]).toMatchObject({ language: 'cpp', role: 'frontend' });
-    expect(() => validateArgs('learn-roadmap-generate', learnRoadmapGenerateArgs, [{ ...intake, end_date: '2026-01-01' }])).toThrow();
-    expect(() => validateArgs('learn-roadmap-generate', learnRoadmapGenerateArgs, [{ ...intake, role: 'astronaut' }])).toThrow();
-    expect(() => validateArgs('learn-roadmap-generate', learnRoadmapGenerateArgs, [{ ...intake, note: 'x'.repeat(30_000) }])).toThrow(/too large|500/);
-    expect(validateArgs('learn-roadmap-adjust', learnRoadmapAdjustArgs, ['  more DP please '])[0]).toBe('more DP please');
+    expect(validateArgs('learn-roadmap-generate', learnRoadmapGenerateArgs, [intake])[0]).toMatchObject({
+      language: 'cpp',
+      role: 'frontend',
+    });
+    expect(() =>
+      validateArgs('learn-roadmap-generate', learnRoadmapGenerateArgs, [{ ...intake, end_date: '2026-01-01' }])
+    ).toThrow();
+    expect(() =>
+      validateArgs('learn-roadmap-generate', learnRoadmapGenerateArgs, [{ ...intake, role: 'astronaut' }])
+    ).toThrow();
+    expect(() =>
+      validateArgs('learn-roadmap-generate', learnRoadmapGenerateArgs, [{ ...intake, note: 'x'.repeat(30_000) }])
+    ).toThrow(/too large|500/);
+    expect(validateArgs('learn-roadmap-adjust', learnRoadmapAdjustArgs, ['  more DP please '])[0]).toBe(
+      'more DP please'
+    );
     expect(() => validateArgs('learn-roadmap-adjust', learnRoadmapAdjustArgs, ['x'.repeat(501)])).toThrow();
-    expect(() => validateArgs('learn-problem-note-save', learnProblemNoteSaveArgs, [{ ref: 'not-a-ref', updated_at: '2026-10-05T00:00:00Z' }])).toThrow();
-    expect(() => validateArgs('learn-project-check-repo', learnProjectCheckRepoArgs, [{ projectId: 'p', stageId: 's', repoUrl: 'https://evil.example/x/y' }])).toThrow();
-    expect(validateArgs('learn-project-check-repo', learnProjectCheckRepoArgs, [{ projectId: 'p', stageId: 's', repoUrl: 'https://github.com/a/b' }])[0].repoUrl).toBe('https://github.com/a/b');
+    expect(() =>
+      validateArgs('learn-problem-note-save', learnProblemNoteSaveArgs, [
+        { ref: 'not-a-ref', updated_at: '2026-10-05T00:00:00Z' },
+      ])
+    ).toThrow();
+    expect(() =>
+      validateArgs('learn-project-check-repo', learnProjectCheckRepoArgs, [
+        { projectId: 'p', stageId: 's', repoUrl: 'https://evil.example/x/y' },
+      ])
+    ).toThrow();
+    expect(
+      validateArgs('learn-project-check-repo', learnProjectCheckRepoArgs, [
+        { projectId: 'p', stageId: 's', repoUrl: 'https://github.com/a/b' },
+      ])[0].repoUrl
+    ).toBe('https://github.com/a/b');
   });
 
   it('rejects bad ids, types and sizes', () => {
@@ -190,6 +227,8 @@ describe('learning IPC validation', () => {
     expect(bad({ ...ev(1), payload: { note: 'x'.repeat(5000) } })).toThrow(/too large/);
     expect(bad({ ...ev(1), duration_s: -1 })).toThrow();
     expect(() => validateArgs('learning-record-events', learningRecordEventsArgs, [[]])).toThrow();
-    expect(() => validateArgs('learning-record-events', learningRecordEventsArgs, [Array.from({ length: 501 }, (_, i) => ev(i))])).toThrow();
+    expect(() =>
+      validateArgs('learning-record-events', learningRecordEventsArgs, [Array.from({ length: 501 }, (_, i) => ev(i))])
+    ).toThrow();
   });
 });

@@ -1,5 +1,14 @@
 import { BETA_ALL_MAX_PLAN } from '@nomadic/config';
-import { ElectronAPI, Job, Application, AppUser, DependencyStatus, ResumeRecord, type LearnDraft, type LearningEventRecord } from './types';
+import {
+  ElectronAPI,
+  Job,
+  Application,
+  AppUser,
+  DependencyStatus,
+  ResumeRecord,
+  type LearnDraft,
+  type LearningEventRecord,
+} from './types';
 import {
   IntakeSchema,
   RoleRoadmapRequestSchema,
@@ -40,10 +49,16 @@ export function createBrowserApiShim(): ElectronAPI {
   // Read from Vite env at build time. The anon key is safe to expose in the
   // client because RLS (migration 002) restricts it to reading the public job
   // feed + calling the auth RPC. Never hardcode keys in source.
-  const _env = ((import.meta as unknown as { env?: Record<string, string> }).env) ?? {};
-  const SUPABASE_URL_BASE = String(_env.VITE_SUPABASE_URL ?? 'https://grqkiddfwoyicktpgdea.supabase.co').replace(/\/$/, '');
+  const _env = (import.meta as unknown as { env?: Record<string, string> }).env ?? {};
+  const SUPABASE_URL_BASE = String(_env.VITE_SUPABASE_URL ?? 'https://grqkiddfwoyicktpgdea.supabase.co').replace(
+    /\/$/,
+    ''
+  );
   const SUPABASE_REST_URL = `${SUPABASE_URL_BASE}/rest/v1`;
-  const SUPABASE_ANON_KEY = String(_env.VITE_SUPABASE_ANON_KEY ?? 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdycWtpZGRmd295aWNrdHBnZGVhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEwNTAyNDAsImV4cCI6MjEwNjYyNjI0MH0.ZTuqnzhEbYtmOHgDLTwX8ENFBIkKmrLVo-y6O1Mvsek');
+  const SUPABASE_ANON_KEY = String(
+    _env.VITE_SUPABASE_ANON_KEY ??
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdycWtpZGRmd295aWNrdHBnZGVhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEwNTAyNDAsImV4cCI6MjEwNjYyNjI0MH0.ZTuqnzhEbYtmOHgDLTwX8ENFBIkKmrLVo-y6O1Mvsek'
+  );
 
   const fetchLiveDatabaseJobs = async (): Promise<Job[]> => {
     if (!SUPABASE_REST_URL || !SUPABASE_ANON_KEY) return [];
@@ -86,7 +101,7 @@ export function createBrowserApiShim(): ElectronAPI {
   let logCallbacks: Array<(msg: string) => void> = [];
 
   const emitLog = (msg: string) => {
-    logCallbacks.forEach(cb => cb(msg));
+    logCallbacks.forEach((cb) => cb(msg));
   };
 
   return {
@@ -125,7 +140,9 @@ export function createBrowserApiShim(): ElectronAPI {
     getResumes: async () => {
       const stored = localStorage.getItem('nomadic_resumes');
       if (stored) {
-        try { return JSON.parse(stored); } catch {}
+        try {
+          return JSON.parse(stored);
+        } catch {}
       }
       return [
         {
@@ -143,7 +160,7 @@ export function createBrowserApiShim(): ElectronAPI {
           filePath: 'C:/Users/Candidate/Documents/Frontend_Lead_Resume.pdf',
           isDefault: false,
           createdAt: new Date().toLocaleDateString(),
-        }
+        },
       ];
     },
 
@@ -165,7 +182,7 @@ export function createBrowserApiShim(): ElectronAPI {
 
     deleteResume: async (id: number) => {
       const resumes = await getStoredResumes();
-      const updated = resumes.filter(r => r.id !== id);
+      const updated = resumes.filter((r) => r.id !== id);
       localStorage.setItem('nomadic_resumes', JSON.stringify(updated));
       emitLog(`[Resumes] Removed resume ID: ${id}`);
       return { success: true };
@@ -173,7 +190,7 @@ export function createBrowserApiShim(): ElectronAPI {
 
     setDefaultResume: async (id: number) => {
       const resumes = await getStoredResumes();
-      const updated = resumes.map(r => ({ ...r, isDefault: r.id === id }));
+      const updated = resumes.map((r) => ({ ...r, isDefault: r.id === id }));
       localStorage.setItem('nomadic_resumes', JSON.stringify(updated));
       emitLog(`[Resumes] Set default resume ID: ${id}`);
       return { success: true };
@@ -188,7 +205,11 @@ export function createBrowserApiShim(): ElectronAPI {
     },
 
     readDocumentText: async () => ({ success: false, error: 'Reading documents works in the desktop app only.' }),
-    draftProfileAnswers: async () => ({ success: false, code: 'unavailable' as const, error: 'AI drafts work in the desktop app only.' }),
+    draftProfileAnswers: async () => ({
+      success: false,
+      code: 'unavailable' as const,
+      error: 'AI drafts work in the desktop app only.',
+    }),
     listRememberedAnswers: async () => [],
     updateRememberedAnswer: async () => ({ success: false, error: 'Not available in the browser preview.' }),
     clearRememberedAnswers: async () => ({ success: true }),
@@ -217,7 +238,7 @@ export function createBrowserApiShim(): ElectronAPI {
 
     launchSemiAuto: async (jobUrls: string[]) => {
       emitLog(`[AutoApply] Review Mode: Opening ${jobUrls.length} pre-filled tabs in Chrome...`);
-      jobUrls.forEach(url => window.open(url, '_blank'));
+      jobUrls.forEach((url) => window.open(url, '_blank'));
       return { success: true };
     },
 
@@ -228,7 +249,9 @@ export function createBrowserApiShim(): ElectronAPI {
         batches.push(jobUrls.slice(i, i + BATCH_SIZE));
       }
 
-      emitLog(`[Sequential Batch Engine] Launching ${jobUrls.length} positions across ${batches.length} sequential batches (5 jobs per batch, 3-tab RAM safety pool)...`);
+      emitLog(
+        `[Sequential Batch Engine] Launching ${jobUrls.length} positions across ${batches.length} sequential batches (5 jobs per batch, 3-tab RAM safety pool)...`
+      );
 
       let totalProcessed = 0;
       for (let b = 0; b < batches.length; b++) {
@@ -241,7 +264,9 @@ export function createBrowserApiShim(): ElectronAPI {
         }
 
         if (b < batches.length - 1) {
-          emitLog(`[Batch Cooldown] Batch ${b + 1}/${batches.length} completed. Pausing 2s to prevent ATS anti-bot IP rate-limiting...`);
+          emitLog(
+            `[Batch Cooldown] Batch ${b + 1}/${batches.length} completed. Pausing 2s to prevent ATS anti-bot IP rate-limiting...`
+          );
         }
       }
 
@@ -278,7 +303,7 @@ export function createBrowserApiShim(): ElectronAPI {
       return {
         success: true,
         reply: `I have full access across Nomadic. How can I help you accelerate your job search and interview prep?`,
-        action: { type: 'NONE' }
+        action: { type: 'NONE' },
       };
     },
 
@@ -309,7 +334,7 @@ export function createBrowserApiShim(): ElectronAPI {
     onLog: (callback: (msg: string) => void) => {
       logCallbacks.push(callback);
       return () => {
-        logCallbacks = logCallbacks.filter(cb => cb !== callback);
+        logCallbacks = logCallbacks.filter((cb) => cb !== callback);
       };
     },
 
@@ -347,9 +372,19 @@ export function createBrowserApiShim(): ElectronAPI {
       const parsed = RoleRoadmapRequestSchema.safeParse(req);
       if (!parsed.success) return { success: false, error: 'Type the role you want to prepare for.' };
       const r = catalogRoleRoadmap(parsed.data, learnIndex(), { id: randomUuid(), now: new Date() });
-      if (!r) return { success: false, error: 'Roadmaps for any role need the Nomadic app with AI. In this preview, try a software, data, product or design role.' };
+      if (!r)
+        return {
+          success: false,
+          error:
+            'Roadmaps for any role need the Nomadic app with AI. In this preview, try a software, data, product or design role.',
+        };
       learningMemory.roleRoadmap = r;
-      return { success: true, roadmap: r, notice: 'Built from the reviewed library (browser preview has no AI).', quota: null };
+      return {
+        success: true,
+        roadmap: r,
+        notice: 'Built from the reviewed library (browser preview has no AI).',
+        quota: null,
+      };
     },
     learnRoleRoadmapSave: async (roadmap) => {
       learningMemory.roleRoadmap = roadmap;
@@ -364,17 +399,34 @@ export function createBrowserApiShim(): ElectronAPI {
       learningMemory.roleRoadmap = { ...r, capstone };
       return { success: true, roadmap: learningMemory.roleRoadmap, notice: null };
     },
-    learnCapstoneHelp: async () => ({ success: false, code: 'not_signed_in', error: 'Sign in to the Nomadic app to ask for help.' }),
+    learnCapstoneHelp: async () => ({
+      success: false,
+      code: 'not_signed_in',
+      error: 'Sign in to the Nomadic app to ask for help.',
+    }),
     // Preview: always the rules planner (no AI, no account).
     learnRoadmapGenerate: async (input) => {
       const parsed = IntakeSchema.safeParse(input);
       if (!parsed.success) return { success: false, error: 'The plan details are not valid.' };
       const at = new Date();
-      const fit = fitRoadmap(planRoadmapRules(parsed.data, learnIndex(), at, { beginnerProjectsOnly: true }), learnIndex(), { now: at });
-      learningMemory.draft = { roadmap: fit.roadmap, schedule: fit.schedule, notice: 'Built with the standard planner: AI roadmaps need the Nomadic desktop app.', created_at: at.toISOString() };
+      const fit = fitRoadmap(
+        planRoadmapRules(parsed.data, learnIndex(), at, { beginnerProjectsOnly: true }),
+        learnIndex(),
+        { now: at }
+      );
+      learningMemory.draft = {
+        roadmap: fit.roadmap,
+        schedule: fit.schedule,
+        notice: 'Built with the standard planner: AI roadmaps need the Nomadic desktop app.',
+        created_at: at.toISOString(),
+      };
       return { success: true, draft: learningMemory.draft, quota: null };
     },
-    learnRoadmapAdjust: async () => ({ success: false, error: 'AI roadmap changes need the Nomadic desktop app.', code: 'not_signed_in' }),
+    learnRoadmapAdjust: async () => ({
+      success: false,
+      error: 'AI roadmap changes need the Nomadic desktop app.',
+      code: 'not_signed_in',
+    }),
     learnRoadmapAccept: async (roadmap, schedule) => {
       learningMemory.roadmap = { ...roadmap, accepted_at: roadmap.accepted_at ?? new Date().toISOString() };
       learningMemory.schedule = schedule;
@@ -386,22 +438,38 @@ export function createBrowserApiShim(): ElectronAPI {
       return { success: true };
     },
     learnProjectSave: async (project) => {
-      learningMemory.projects = [...learningMemory.projects.filter((p) => p.project_id !== project.project_id), project];
+      learningMemory.projects = [
+        ...learningMemory.projects.filter((p) => p.project_id !== project.project_id),
+        project,
+      ];
       return { success: true, projects: [...learningMemory.projects] };
     },
     learnProblemNoteSave: async (note) => {
       learningMemory.notes = [...learningMemory.notes.filter((n) => n.ref !== note.ref), note];
       return { success: true, notes: [...learningMemory.notes] };
     },
-    learnProjectCheckRepo: async () => ({ success: false, error: 'The repository check needs the Nomadic desktop app.' }),
-    learnProjectHelp: async () => ({ success: false, code: 'not_signed_in', error: 'Sign in to the Nomadic desktop app to ask for help.' }),
+    learnProjectCheckRepo: async () => ({
+      success: false,
+      error: 'The repository check needs the Nomadic desktop app.',
+    }),
+    learnProjectHelp: async () => ({
+      success: false,
+      code: 'not_signed_in',
+      error: 'Sign in to the Nomadic desktop app to ask for help.',
+    }),
     learningRecordEvents: async (events) => {
       const known = new Set(learningMemory.events.map((e) => e.id));
       const added = events.filter((e) => !known.has(e.id)).map((e) => ({ ...e, user_id: 'local' }));
       learningMemory.events.push(...added);
       return { success: true, events: added };
     },
-    learningSync: async () => ({ success: false, pushed: 0, pulled: 0, rejected: 0, error: 'Sync needs the Nomadic desktop app.' }),
+    learningSync: async () => ({
+      success: false,
+      pushed: 0,
+      pulled: 0,
+      rejected: 0,
+      error: 'Sync needs the Nomadic desktop app.',
+    }),
 
     getApplications: async (): Promise<Application[]> => {
       try {
@@ -435,18 +503,36 @@ export function createBrowserApiShim(): ElectronAPI {
           mode: 'autonomous',
           status: 'applied',
           applied_at: new Date(Date.now() - 259200000).toISOString(),
-        }
+        },
       ];
     },
 
     updateApplicationStatus: async (id: number | string, status: string) => {
       try {
         const stored = localStorage.getItem('nomadic_applications');
-        const apps: Application[] = stored ? JSON.parse(stored) : [
-          { id: 1, company: 'Vercel', title: 'Full Stack Engineer', apply_url: 'https://boards.greenhouse.io/vercel/jobs/5412093004', mode: 'autonomous', status: 'interviewing', applied_at: new Date().toISOString() },
-          { id: 2, company: 'Linear', title: 'Associate Product Manager', apply_url: 'https://jobs.ashbyhq.com/linear/apm-opportunity', mode: 'semi-auto', status: 'applied', applied_at: new Date().toISOString() },
-        ];
-        const updated = apps.map(a => a.id === id || String(a.id) === String(id) ? { ...a, status } : a);
+        const apps: Application[] = stored
+          ? JSON.parse(stored)
+          : [
+              {
+                id: 1,
+                company: 'Vercel',
+                title: 'Full Stack Engineer',
+                apply_url: 'https://boards.greenhouse.io/vercel/jobs/5412093004',
+                mode: 'autonomous',
+                status: 'interviewing',
+                applied_at: new Date().toISOString(),
+              },
+              {
+                id: 2,
+                company: 'Linear',
+                title: 'Associate Product Manager',
+                apply_url: 'https://jobs.ashbyhq.com/linear/apm-opportunity',
+                mode: 'semi-auto',
+                status: 'applied',
+                applied_at: new Date().toISOString(),
+              },
+            ];
+        const updated = apps.map((a) => (a.id === id || String(a.id) === String(id) ? { ...a, status } : a));
         localStorage.setItem('nomadic_applications', JSON.stringify(updated));
         emitLog(`[Applications] Status updated to "${status}" for #${id}`);
         return { success: true };
@@ -462,7 +548,7 @@ export function createBrowserApiShim(): ElectronAPI {
         const stored = localStorage.getItem('nomadic_applications');
         if (stored) {
           const apps: Application[] = JSON.parse(stored);
-          const updated = apps.filter(a => a.id !== id && String(a.id) !== String(id));
+          const updated = apps.filter((a) => a.id !== id && String(a.id) !== String(id));
           localStorage.setItem('nomadic_applications', JSON.stringify(updated));
         }
         emitLog(`[Applications] Removed record #${id}`);
@@ -485,7 +571,7 @@ export function createBrowserApiShim(): ElectronAPI {
       try {
         const stored = localStorage.getItem('nomadic_saved_jobs');
         const jobs: Job[] = stored ? JSON.parse(stored) : [];
-        if (!jobs.some(j => j.applyUrl === job.applyUrl)) {
+        if (!jobs.some((j) => j.applyUrl === job.applyUrl)) {
           jobs.unshift(job);
           localStorage.setItem('nomadic_saved_jobs', JSON.stringify(jobs));
         }
@@ -501,7 +587,7 @@ export function createBrowserApiShim(): ElectronAPI {
         const stored = localStorage.getItem('nomadic_saved_jobs');
         if (stored) {
           const jobs: Job[] = JSON.parse(stored);
-          const updated = jobs.filter(j => j.applyUrl !== applyUrl);
+          const updated = jobs.filter((j) => j.applyUrl !== applyUrl);
           localStorage.setItem('nomadic_saved_jobs', JSON.stringify(updated));
         }
         return { success: true };
@@ -539,7 +625,10 @@ export function createBrowserApiShim(): ElectronAPI {
         return { success: false, error: 'Email and password are required.' };
       }
       if (!SUPABASE_REST_URL || !SUPABASE_ANON_KEY) {
-        return { success: false, error: 'Preview mode: licensing server not configured (set VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY).' };
+        return {
+          success: false,
+          error: 'Preview mode: licensing server not configured (set VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY).',
+        };
       }
 
       try {
@@ -574,7 +663,11 @@ export function createBrowserApiShim(): ElectronAPI {
         if (!row || !row.ok) {
           return { success: false, error: (row && row.reason) || 'Login failed.' };
         }
-        const tier: AppUser['tier'] = BETA_ALL_MAX_PLAN ? 'max' : ['trial', 'pro', 'max', 'lifetime'].includes(row.tier) ? row.tier : 'pro';
+        const tier: AppUser['tier'] = BETA_ALL_MAX_PLAN
+          ? 'max'
+          : ['trial', 'pro', 'max', 'lifetime'].includes(row.tier)
+            ? row.tier
+            : 'pro';
         const user: AppUser = {
           id: String(row.id),
           email: String(row.email),
@@ -607,13 +700,29 @@ export function createBrowserApiShim(): ElectronAPI {
     adminReviewUpiOrder: adminUnavailable,
 
     // Practice (F8): the question sets and the attempt log live in the desktop main process.
-    practiceGetCatalog: async () => ({ success: false as const, error: 'Practice question sets load in the desktop app.' }),
-    practiceGetState: async () => ({ success: true as const, state: { attempts: [], usedToday: null, signedIn: false } }),
-    practiceRecordAttempt: async () => ({ success: false as const, code: 'not_signed_in' as const, error: 'Sign in in the desktop app to save practice attempts.' }),
-    aiRubricFeedback: async () => ({ success: false as const, code: 'unavailable' as const, error: 'AI feedback works in the desktop app.' }),
+    practiceGetCatalog: async () => ({
+      success: false as const,
+      error: 'Practice question sets load in the desktop app.',
+    }),
+    practiceGetState: async () => ({
+      success: true as const,
+      state: { attempts: [], usedToday: null, signedIn: false },
+    }),
+    practiceRecordAttempt: async () => ({
+      success: false as const,
+      code: 'not_signed_in' as const,
+      error: 'Sign in in the desktop app to save practice attempts.',
+    }),
+    aiRubricFeedback: async () => ({
+      success: false as const,
+      code: 'unavailable' as const,
+      error: 'AI feedback works in the desktop app.',
+    }),
 
     authSignup: async (cred: any) => {
-      const email = String(cred.email || 'user@nomadic.app').trim().toLowerCase();
+      const email = String(cred.email || 'user@nomadic.app')
+        .trim()
+        .toLowerCase();
       const user: AppUser = {
         id: 'usr_' + Date.now(),
         email,
@@ -659,7 +768,6 @@ export function createBrowserApiShim(): ElectronAPI {
         }
       };
     },
-
   };
 }
 

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   ANDROID_DOWNLOAD,
+  LINUX_DOWNLOAD,
   MAC_DOWNLOAD,
   MAC_INSTALL_SCRIPT_PATH,
   WINDOWS_DOWNLOAD,
@@ -10,6 +11,8 @@ import {
   androidChecksumsPath,
   androidDownloadPath,
   downloadsOpen,
+  linuxChecksumsPath,
+  linuxDownloadPath,
   macChecksumsPath,
   macDownloadPath,
   windowsChecksumsPath,
@@ -51,13 +54,17 @@ const EXPECTED: Array<[string, string]> = [
   [windowsChecksumsPath(v), `${RELEASES}/win-v${v}/Nomadic-${v}-windows-SHA256SUMS.txt`],
   [androidDownloadPath(v), `${RELEASES}/android-v${v}/Nomadic-${v}-android.apk`],
   [androidChecksumsPath(v), `${RELEASES}/android-v${v}/Nomadic-${v}-android-SHA256SUMS.txt`],
+  [linuxDownloadPath(v), `${RELEASES}/linux-v${v}/Nomadic-${v}-linux-x86_64.AppImage`],
+  [linuxChecksumsPath(v), `${RELEASES}/linux-v${v}/Nomadic-${v}-linux-SHA256SUMS.txt`],
 ];
 
 describe('download redirects', () => {
   for (const [name, config] of Object.entries(configs)) {
     it(`${name} sends every download path to its release file`, () => {
       for (const [path, url] of EXPECTED) expect(follow(config.redirects, path), path).toBe(url);
-      expect(config.redirects.filter((r) => r.source.startsWith('/downloads/')).every((r) => r.permanent === false)).toBe(true);
+      expect(
+        config.redirects.filter((r) => r.source.startsWith('/downloads/')).every((r) => r.permanent === false)
+      ).toBe(true);
     });
 
     it(`${name} does not redirect unknown files`, () => {
@@ -74,8 +81,11 @@ describe('download redirects', () => {
 
 describe('released versions', () => {
   it('are plain x.y.z versions (the redirects only match those)', () => {
-    for (const d of [MAC_DOWNLOAD, WINDOWS_DOWNLOAD, ANDROID_DOWNLOAD]) if (d.version) expect(d.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(downloadsOpen()).toBe(Boolean(MAC_DOWNLOAD.version || WINDOWS_DOWNLOAD.version || ANDROID_DOWNLOAD.version));
+    for (const d of [MAC_DOWNLOAD, WINDOWS_DOWNLOAD, ANDROID_DOWNLOAD, LINUX_DOWNLOAD])
+      if (d.version) expect(d.version).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(downloadsOpen()).toBe(
+      Boolean(MAC_DOWNLOAD.version || WINDOWS_DOWNLOAD.version || ANDROID_DOWNLOAD.version || LINUX_DOWNLOAD.version)
+    );
   });
 
   it('the Mac one-line installer is served by the site and installs the advertised version', () => {

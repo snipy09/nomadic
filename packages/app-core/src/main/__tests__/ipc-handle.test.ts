@@ -4,7 +4,14 @@ import { z } from 'zod';
 const handleMock = vi.fn();
 vi.mock('electron', () => ({ ipcMain: { handle: (...args: unknown[]) => handleMock(...args) } }));
 
-import { createListener, handle, setIpcSenderGuard, validateArgs, IpcValidationError, type ArgSchemas } from '../ipc/handle';
+import {
+  createListener,
+  handle,
+  setIpcSenderGuard,
+  validateArgs,
+  IpcValidationError,
+  type ArgSchemas,
+} from '../ipc/handle';
 import * as schemas from '../ipc/schemas';
 import { IPC_CHANNELS } from '../../shared/ipc';
 
@@ -61,7 +68,9 @@ describe('typed IPC handle()', () => {
 
 describe('IPC input validation schemas', () => {
   it('normalises null optionals to undefined and keeps extra fields', () => {
-    const [opts] = validateArgs('get-cloud-feed-page', schemas.cloudFeedPageArgs, [{ page: 2, search: null, extra: 'x' }]);
+    const [opts] = validateArgs('get-cloud-feed-page', schemas.cloudFeedPageArgs, [
+      { page: 2, search: null, extra: 'x' },
+    ]);
     expect(opts).toEqual({ page: 2, search: undefined, extra: 'x' });
     expect(validateArgs('get-cloud-feed-page', schemas.cloudFeedPageArgs, [])).toEqual([undefined]);
   });
@@ -69,20 +78,38 @@ describe('IPC input validation schemas', () => {
   it('accepts real renderer payloads', () => {
     expect(() =>
       validateArgs('save-master-profile', schemas.saveMasterProfileArgs, [
-        { firstName: 'A', groqApiKey: 'gsk_x', customAnswersJson: '{}', onboarding_completed: 1, saveScreenshots: true },
+        {
+          firstName: 'A',
+          groqApiKey: 'gsk_x',
+          customAnswersJson: '{}',
+          onboarding_completed: 1,
+          saveScreenshots: true,
+        },
       ])
     ).not.toThrow();
     expect(() =>
       validateArgs('start-heartbeat', schemas.heartbeatArgs, [{ userId: 7, sessionToken: 't', deviceFingerprint: 'f' }])
     ).not.toThrow();
-    expect(validateArgs('start-heartbeat', schemas.heartbeatArgs, [{ userId: 7, sessionToken: 't', deviceFingerprint: 'f' }])[0].userId).toBe('7');
+    expect(
+      validateArgs('start-heartbeat', schemas.heartbeatArgs, [
+        { userId: 7, sessionToken: 't', deviceFingerprint: 'f' },
+      ])[0].userId
+    ).toBe('7');
   });
 
   it('rejects wrong types and oversize input with readable issues', () => {
     expect(() => validateArgs('launch-autonomous', schemas.jobUrlsArgs, ['https://a'])).toThrow(/arg0/);
-    expect(() => validateArgs('outreach-save-person', schemas.outreachSavePersonArgs, [{ kind: 'recruiter' }])).toThrow(/arg0\.company/);
-    expect(() => validateArgs('outreach-save-message', schemas.outreachSaveMessageArgs, [{ personId: 1, channel: 'email', purpose: 'referral', subject: 's', body: 'b'.repeat(6000) }])).toThrow(IpcValidationError);
-    expect(() => validateArgs('outreach-list-contacts', schemas.outreachListContactsArgs, [{ limit: 500 }])).toThrow(/arg0\.limit/);
+    expect(() => validateArgs('outreach-save-person', schemas.outreachSavePersonArgs, [{ kind: 'recruiter' }])).toThrow(
+      /arg0\.company/
+    );
+    expect(() =>
+      validateArgs('outreach-save-message', schemas.outreachSaveMessageArgs, [
+        { personId: 1, channel: 'email', purpose: 'referral', subject: 's', body: 'b'.repeat(6000) },
+      ])
+    ).toThrow(IpcValidationError);
+    expect(() => validateArgs('outreach-list-contacts', schemas.outreachListContactsArgs, [{ limit: 500 }])).toThrow(
+      /arg0\.limit/
+    );
     expect(() => validateArgs('save-master-profile', schemas.saveMasterProfileArgs, [{ groqApiKey: 123 }])).toThrow();
   });
 });

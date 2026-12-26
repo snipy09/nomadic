@@ -18,14 +18,20 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function validateFeedback(f: FeedbackForm): FeedbackErrors {
   const e: FeedbackErrors = {};
   const msg = f.message.trim();
-  if (msg.length < MIN_FEEDBACK_LENGTH) e.message = `Tell us a little more (at least ${MIN_FEEDBACK_LENGTH} characters).`;
+  if (msg.length < MIN_FEEDBACK_LENGTH)
+    e.message = `Tell us a little more (at least ${MIN_FEEDBACK_LENGTH} characters).`;
   else if (msg.length > MAX_FEEDBACK_LENGTH) e.message = `Keep it under ${MAX_FEEDBACK_LENGTH} characters.`;
-  if (f.contactEmail.trim() && !EMAIL.test(f.contactEmail.trim())) e.contactEmail = 'Enter a valid email, or leave it empty.';
+  if (f.contactEmail.trim() && !EMAIL.test(f.contactEmail.trim()))
+    e.contactEmail = 'Enter a valid email, or leave it empty.';
   return e;
 }
 
 export const KIND_OPTIONS: Array<{ value: FeedbackKind; label: string; placeholder: string }> = [
-  { value: 'bug', label: 'Something is broken', placeholder: 'What did you do, what happened, and what did you expect?' },
+  {
+    value: 'bug',
+    label: 'Something is broken',
+    placeholder: 'What did you do, what happened, and what did you expect?',
+  },
   { value: 'idea', label: 'Idea or request', placeholder: 'What would make Nomadic more useful for you?' },
   { value: 'question', label: 'Question', placeholder: 'What do you want to know?' },
 ];

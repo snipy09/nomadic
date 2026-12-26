@@ -14,7 +14,14 @@ afterEach(() => {
 
 const healthy = {
   success: true,
-  health: { startup: 'ok', migration: 'up_to_date', schemaVersion: 2, latestSchemaVersion: 2, integrity: 'ok', checkedAt: '2026-10-03T10:00:00Z' },
+  health: {
+    startup: 'ok',
+    migration: 'up_to_date',
+    schemaVersion: 2,
+    latestSchemaVersion: 2,
+    integrity: 'ok',
+    checkedAt: '2026-10-03T10:00:00Z',
+  },
   backups: 2,
   latestBackupAt: '2026-10-02T10:00:00Z',
   sizeBytes: 40960,
@@ -24,7 +31,9 @@ function mockApi(over: Record<string, unknown> = {}) {
   const api = {
     getDataHealth: vi.fn().mockResolvedValue(healthy),
     copyDiagnostics: vi.fn().mockResolvedValue({ success: true, text: 'Nomadic diagnostics\nApp: 1.0.6' }),
-    exportAccountData: vi.fn().mockResolvedValue({ success: true, filePath: 'C:/Downloads/nomadic-export.json', serverIncluded: true }),
+    exportAccountData: vi
+      .fn()
+      .mockResolvedValue({ success: true, filePath: 'C:/Downloads/nomadic-export.json', serverIncluded: true }),
     deleteAccount: vi.fn().mockResolvedValue({ success: true }),
     ...over,
   };
@@ -33,7 +42,11 @@ function mockApi(over: Record<string, unknown> = {}) {
 }
 
 const renderPanel = (onAccountDeleted = vi.fn()) => {
-  render(<UIProvider><DataSafetyPanel accountEmail="asha@example.com" onAccountDeleted={onAccountDeleted} /></UIProvider>);
+  render(
+    <UIProvider>
+      <DataSafetyPanel accountEmail="asha@example.com" onAccountDeleted={onAccountDeleted} />
+    </UIProvider>
+  );
   return onAccountDeleted;
 };
 
@@ -47,7 +60,11 @@ describe('DataSafetyPanel', () => {
   });
 
   it('warns when the database was restored from a backup', async () => {
-    mockApi({ getDataHealth: vi.fn().mockResolvedValue({ ...healthy, health: { ...healthy.health, startup: 'recovered_from_backup' } }) });
+    mockApi({
+      getDataHealth: vi
+        .fn()
+        .mockResolvedValue({ ...healthy, health: { ...healthy.health, startup: 'recovered_from_backup' } }),
+    });
     renderPanel();
     expect(await screen.findByText('Restored from backup')).toBeTruthy();
   });
@@ -71,7 +88,9 @@ describe('DataSafetyPanel', () => {
   });
 
   it('exports data and says when only local data could be included', async () => {
-    mockApi({ exportAccountData: vi.fn().mockResolvedValue({ success: true, filePath: 'D:/x.json', serverIncluded: false }) });
+    mockApi({
+      exportAccountData: vi.fn().mockResolvedValue({ success: true, filePath: 'D:/x.json', serverIncluded: false }),
+    });
     renderPanel();
     await userEvent.click(await screen.findByRole('button', { name: /export data/i }));
     expect(await screen.findByText(/only data on this computer is included/i)).toBeTruthy();
@@ -101,7 +120,9 @@ describe('DataSafetyPanel', () => {
     await userEvent.clear(screen.getByLabelText(/to confirm/i));
     await userEvent.type(screen.getByLabelText(/to confirm/i), 'Asha@Example.com');
     await userEvent.click(screen.getByRole('button', { name: /delete account permanently/i }));
-    await waitFor(() => expect(api.deleteAccount).toHaveBeenCalledWith({ confirmEmail: 'asha@example.com', password: 'secret12' }));
+    await waitFor(() =>
+      expect(api.deleteAccount).toHaveBeenCalledWith({ confirmEmail: 'asha@example.com', password: 'secret12' })
+    );
     await waitFor(() => expect(onDeleted).toHaveBeenCalledTimes(1));
   });
 

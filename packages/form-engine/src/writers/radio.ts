@@ -14,8 +14,15 @@ export class RadioWriter implements FieldWriter {
   async write(page: Page, field: FormField, answer: Answered): Promise<WriteResult> {
     const options = field.options || [];
     if (!options.length) return fail(field, 'radio group has no options');
-    let idx = pickOption(options.map((o) => o.label), answer);
-    if (idx < 0) idx = pickOption(options.map((o) => o.value), answer);
+    let idx = pickOption(
+      options.map((o) => o.label),
+      answer
+    );
+    if (idx < 0)
+      idx = pickOption(
+        options.map((o) => o.value),
+        answer
+      );
     if (idx < 0) return fail(field, `no option matches "${answer.value}"`);
     const opt = options[idx];
     for (let attempt = 0; attempt < 2; attempt++) {

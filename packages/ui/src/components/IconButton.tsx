@@ -10,7 +10,10 @@ const squareSizes: Record<Size, string> = {
   lg: 'size-ctl-lg [&_svg]:size-[18px]',
 };
 
-export interface IconButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'aria-label'> {
+export interface IconButtonProps extends Omit<
+  React.ButtonHTMLAttributes<HTMLButtonElement>,
+  'children' | 'aria-label'
+> {
   /** Accessible name. Also used as the tooltip text. Required. */
   label: string;
   icon: React.ReactNode;
@@ -43,7 +46,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(f
     type,
     ...rest
   },
-  ref,
+  ref
 ) {
   const button = (
     <button
@@ -62,7 +65,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(f
         squareSizes[size],
         'px-0',
         pressed && 'bg-surface-active text-fg',
-        className,
+        className
       )}
       {...rest}
     >

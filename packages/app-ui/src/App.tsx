@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Loader2 } from 'lucide-react';
-import {
-  TabType, MasterProfile, AppUser, getApi
-} from './types';
+import { TabType, MasterProfile, AppUser, getApi } from './types';
 import { BETA_ALL_MAX_PLAN } from '@nomadic/config';
 import { Onboarding } from './features/onboarding/Onboarding';
 import { MobileOnboarding } from './features/onboarding/MobileOnboarding';
@@ -47,7 +45,11 @@ export default function App() {
   // Current user state (session pointer persisted via the preferences module)
   const { theme, setTheme } = useTheme({ defaultTheme: 'system' });
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => prefs.getSidebarCollapsed());
-  const toggleSidebar = () => setSidebarCollapsed((c) => { prefs.setSidebarCollapsed(!c); return !c; });
+  const toggleSidebar = () =>
+    setSidebarCollapsed((c) => {
+      prefs.setSidebarCollapsed(!c);
+      return !c;
+    });
 
   // Single source of truth: Zustand store (see store/appStore.ts)
   const currentUser = useAppStore((s) => s.currentUser);
@@ -99,7 +101,7 @@ export default function App() {
 
     try {
       const res: any = await api.getMasterProfile();
-      const data = (res && res.data) ? res.data : res;
+      const data = res && res.data ? res.data : res;
       if (data) {
         let customAnswersObj = {};
         try {
@@ -107,9 +109,10 @@ export default function App() {
           else if (data.custom_answers_json) customAnswersObj = JSON.parse(data.custom_answers_json);
         } catch {}
 
-        const isCompleted = data.onboarding_completed !== undefined
-          ? Boolean(data.onboarding_completed)
-          : Boolean(data.onboardingCompleted);
+        const isCompleted =
+          data.onboarding_completed !== undefined
+            ? Boolean(data.onboarding_completed)
+            : Boolean(data.onboardingCompleted);
 
         const mapped: MasterProfile = {
           firstName: data.firstName || data.first_name || '',
@@ -172,11 +175,20 @@ export default function App() {
       if (Date.now() - goPending.current < GO_WINDOW_MS) {
         goPending.current = 0;
         const tab = tabForGoKey(e.key);
-        if (tab && isTabReachable(tab)) { e.preventDefault(); navigateRef.current(tab); }
+        if (tab && isTabReachable(tab)) {
+          e.preventDefault();
+          navigateRef.current(tab);
+        }
         return;
       }
-      if (e.key === 'g' || e.key === 'G') { goPending.current = Date.now(); return; }
-      if (e.key === '[') { e.preventDefault(); toggleSidebar(); }
+      if (e.key === 'g' || e.key === 'G') {
+        goPending.current = Date.now();
+        return;
+      }
+      if (e.key === '[') {
+        e.preventDefault();
+        toggleSidebar();
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -211,10 +223,7 @@ export default function App() {
 
     const loadedProf = await loadProfileFromDb();
 
-    const isExistingUser = Boolean(
-      user.onboardingCompleted ||
-      loadedProf?.onboardingCompleted
-    );
+    const isExistingUser = Boolean(user.onboardingCompleted || loadedProf?.onboardingCompleted);
 
     if (isExistingUser) {
       setShowOnboarding(false);
@@ -236,11 +245,23 @@ export default function App() {
   // from Help and search.
   const [tourOpen, setTourOpen] = useState(false);
   const tourEmail = currentUser?.email ?? '';
-  const onboardingDone = onboardingLoaded && !showOnboarding && Boolean(currentUser?.onboardingCompleted || profile.onboardingCompleted);
+  const onboardingDone =
+    onboardingLoaded && !showOnboarding && Boolean(currentUser?.onboardingCompleted || profile.onboardingCompleted);
   useEffect(() => {
-    if (shouldAutoStartTour({ isMobile: IS_MOBILE, email: tourEmail, onboardingDone, seen: Boolean(tourEmail) && prefs.getTourSeen(tourEmail) })) setTourOpen(true);
+    if (
+      shouldAutoStartTour({
+        isMobile: IS_MOBILE,
+        email: tourEmail,
+        onboardingDone,
+        seen: Boolean(tourEmail) && prefs.getTourSeen(tourEmail),
+      })
+    )
+      setTourOpen(true);
   }, [tourEmail, onboardingDone]);
-  const startTour = () => { setShowCommandPalette(false); setTourOpen(true); };
+  const startTour = () => {
+    setShowCommandPalette(false);
+    setTourOpen(true);
+  };
   const closeTour = () => {
     setTourOpen(false);
     if (tourEmail) prefs.setTourSeen(tourEmail);
@@ -273,7 +294,7 @@ export default function App() {
       setSignedOutNotice(`You were signed out${reason ? ` (${reason})` : ''}. Sign in again to continue.`);
       handleLogout();
     },
-    setHeartbeat,
+    setHeartbeat
   );
 
   const handleSaveProfile = async (updatedProfile?: MasterProfile): Promise<boolean> => {
@@ -362,10 +383,7 @@ export default function App() {
   }
 
   // 3. Check if user already completed onboarding
-  const userHasCompletedOnboarding = Boolean(
-    currentUser?.onboardingCompleted ||
-    profile.onboardingCompleted
-  );
+  const userHasCompletedOnboarding = Boolean(currentUser?.onboardingCompleted || profile.onboardingCompleted);
 
   // If new user (has NOT completed onboarding) or user requested setup, show Onboarding
   if (!userHasCompletedOnboarding || showOnboarding) {
@@ -400,140 +418,174 @@ export default function App() {
 
   const pages = (
     <>
-            {/* Phone: Home is the News page and the dashboard sits under More. Desktop keeps its Home dashboard; News is a Jobs page. */}
-            {(activeTab === 'news' || (activeTab === 'home' && IS_MOBILE)) && <NewsView onNavigate={handleNavigate} />}
+      {/* Phone: Home is the News page and the dashboard sits under More. Desktop keeps its Home dashboard; News is a Jobs page. */}
+      {(activeTab === 'news' || (activeTab === 'home' && IS_MOBILE)) && <NewsView onNavigate={handleNavigate} />}
 
-            {(activeTab === 'dashboard' || (activeTab === 'home' && !IS_MOBILE)) && (
-              <HomeView profile={profile} currentUser={currentUser} workspaceMode={workspaceMode} onNavigate={handleNavigate} />
-            )}
+      {(activeTab === 'dashboard' || (activeTab === 'home' && !IS_MOBILE)) && (
+        <HomeView
+          profile={profile}
+          currentUser={currentUser}
+          workspaceMode={workspaceMode}
+          onNavigate={handleNavigate}
+        />
+      )}
 
-            {activeTab === 'learner-roadmaps' && (
-              <LearnView
-                initialTab={tabIntent}
-                currentUser={currentUser}
-                suggestedRole={profile.desiredTitle}
-                onOpenUpgrade={openUpgrade}
-                onLog={addLog}
-              />
-            )}
+      {activeTab === 'learner-roadmaps' && (
+        <LearnView
+          initialTab={tabIntent}
+          currentUser={currentUser}
+          suggestedRole={profile.desiredTitle}
+          onOpenUpgrade={openUpgrade}
+          onLog={addLog}
+        />
+      )}
 
-            {activeTab === 'learner-resources' && isTabEnabled('learner-resources') && (
-              <ResourceVaultView
-                currentUser={currentUser}
-                onOpenUpgrade={openUpgrade}
-                onLog={addLog}
-              />
-            )}
+      {activeTab === 'learner-resources' && isTabEnabled('learner-resources') && (
+        <ResourceVaultView currentUser={currentUser} onOpenUpgrade={openUpgrade} onLog={addLog} />
+      )}
 
-            {activeTab === 'learner-interview-prep' && (
-              <PracticeView
-                currentUser={currentUser}
-                onOpenUpgrade={openUpgrade}
-                onLog={addLog}
-              />
-            )}
+      {activeTab === 'learner-interview-prep' && (
+        <PracticeView currentUser={currentUser} onOpenUpgrade={openUpgrade} onLog={addLog} />
+      )}
 
-            {activeTab === 'learner-projects' && (
-              <ProjectsView onOpenRoadmapProjects={() => handleNavigate('learner-roadmaps', 'projects')} />
-            )}
+      {activeTab === 'learner-projects' && (
+        <ProjectsView onOpenRoadmapProjects={() => handleNavigate('learner-roadmaps', 'projects')} />
+      )}
 
-            {activeTab === 'opportunities' && isTabEnabled('opportunities') && (
-              <OpportunityBoardView
-                profile={profile}
-                onLog={addLog}
-              />
-            )}
+      {activeTab === 'opportunities' && isTabEnabled('opportunities') && (
+        <OpportunityBoardView profile={profile} onLog={addLog} />
+      )}
 
-            {activeTab === 'feed' && (
-              <FeedView
-                profile={profile}
-                onUpdateProfile={setProfile}
-                onLog={addLog}
-                onNavigateToOutreach={(company) => {
-                  setOutreachTargetCompany(company);
-                  setActiveTab('outreach');
-                }}
-                currentUser={currentUser}
-                onOpenUpgrade={openUpgrade}
-                initialSearch={tabIntent?.startsWith('search:') ? tabIntent.slice(7) : null}
-                onOpenTracker={IS_MOBILE ? () => handleNavigate('applications') : undefined}
-              />
-            )}
+      {activeTab === 'feed' && (
+        <FeedView
+          profile={profile}
+          onUpdateProfile={setProfile}
+          onLog={addLog}
+          onNavigateToOutreach={(company) => {
+            setOutreachTargetCompany(company);
+            setActiveTab('outreach');
+          }}
+          currentUser={currentUser}
+          onOpenUpgrade={openUpgrade}
+          initialSearch={tabIntent?.startsWith('search:') ? tabIntent.slice(7) : null}
+          onOpenTracker={IS_MOBILE ? () => handleNavigate('applications') : undefined}
+        />
+      )}
 
-            {activeTab === 'outreach' && (isTabEnabled('outreach')
-              ? <OutreachView profile={profile} onLog={addLog} initialCompany={outreachTargetCompany} />
-              : <OutreachComingSoon />)}
+      {activeTab === 'outreach' &&
+        (isTabEnabled('outreach') ? (
+          <OutreachView profile={profile} onLog={addLog} initialCompany={outreachTargetCompany} />
+        ) : (
+          <OutreachComingSoon />
+        ))}
 
-            {activeTab === 'applications' && (
-              <ApplicationsView onBrowseJobs={() => setActiveTab('feed')} />
-            )}
+      {activeTab === 'applications' && <ApplicationsView onBrowseJobs={() => setActiveTab('feed')} />}
 
-            {activeTab === 'logs' && (
-              <div className="flex flex-col gap-4">
-                <PageHeader
-                  title="Activity"
-                  description="What Nomadic did during this session: applications, sync and learning."
-                  actions={<Button size="sm" variant="secondary" disabled={logs.length === 0} onClick={() => setLogs([])}>Clear</Button>}
-                />
-                {logs.length === 0 ? (
-                  <EmptyState bordered title="No activity yet" description="Apply to a job or open a lesson and the steps show up here." />
-                ) : (
-                  <ol className="max-h-[600px] overflow-y-auto rounded-md border border-line bg-surface font-mono text-caption text-fg-muted">
-                    {logs.map((lg, i) => (
-                      <li key={i} className="border-b border-line px-4 py-2 leading-relaxed last:border-b-0">{lg}</li>
-                    ))}
-                  </ol>
-                )}
-              </div>
-            )}
+      {activeTab === 'logs' && (
+        <div className="flex flex-col gap-4">
+          <PageHeader
+            title="Activity"
+            description="What Nomadic did during this session: applications, sync and learning."
+            actions={
+              <Button size="sm" variant="secondary" disabled={logs.length === 0} onClick={() => setLogs([])}>
+                Clear
+              </Button>
+            }
+          />
+          {logs.length === 0 ? (
+            <EmptyState
+              bordered
+              title="No activity yet"
+              description="Apply to a job or open a lesson and the steps show up here."
+            />
+          ) : (
+            <ol className="max-h-[600px] overflow-y-auto rounded-md border border-line bg-surface font-mono text-caption text-fg-muted">
+              {logs.map((lg, i) => (
+                <li key={i} className="border-b border-line px-4 py-2 leading-relaxed last:border-b-0">
+                  {lg}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      )}
 
-            {activeTab === 'help' && <HelpView onStartTour={IS_MOBILE ? undefined : startTour} />}
+      {activeTab === 'help' && <HelpView onStartTour={IS_MOBILE ? undefined : startTour} />}
 
-            {activeTab === 'answers' && (
-              <AnswersView profile={profile} onSaveProfile={handleSaveProfile} saving={savingProfile} onLog={addLog} />
-            )}
+      {activeTab === 'answers' && (
+        <AnswersView profile={profile} onSaveProfile={handleSaveProfile} saving={savingProfile} onLog={addLog} />
+      )}
 
-            {(activeTab === 'profile' || activeTab === 'settings') && (
-              <ProfileView
-                profile={profile}
-                onSaveProfile={handleSaveProfile}
-                saving={savingProfile}
-                onLog={addLog}
-                currentUser={currentUser}
-                onNavigateTab={handleNavigate}
-                onLogout={handleLogout}
-                onRerunOnboarding={() => setShowOnboarding(true)}
-                onOpenUpgrade={BETA_ALL_MAX_PLAN ? undefined : () => handleOpenUpgrade('')}
-                initialSection={tabIntent}
-              />
-            )}
+      {(activeTab === 'profile' || activeTab === 'settings') && (
+        <ProfileView
+          profile={profile}
+          onSaveProfile={handleSaveProfile}
+          saving={savingProfile}
+          onLog={addLog}
+          currentUser={currentUser}
+          onNavigateTab={handleNavigate}
+          onLogout={handleLogout}
+          onRerunOnboarding={() => setShowOnboarding(true)}
+          onOpenUpgrade={BETA_ALL_MAX_PLAN ? undefined : () => handleOpenUpgrade('')}
+          initialSection={tabIntent}
+        />
+      )}
 
-            {Boolean(activeTab && activeTab.startsWith('admin')) && (
-              <AdminView currentUser={currentUser} />
-            )}
+      {Boolean(activeTab && activeTab.startsWith('admin')) && <AdminView currentUser={currentUser} />}
 
-            {/* Safe fallback: an unknown tab (e.g. a stale preference) shows Home */}
-            {!['home', 'learner-roadmaps', 'learner-resources', 'learner-interview-prep', 'learner-projects', 'opportunities', 'feed', 'outreach', 'applications', 'logs', 'help', 'answers', 'profile', 'settings', 'more', 'dashboard', 'news'].includes(activeTab) && !activeTab.startsWith('admin') && (
-              IS_MOBILE
-                ? <NewsView onNavigate={handleNavigate} />
-                : <HomeView profile={profile} currentUser={currentUser} workspaceMode={workspaceMode} onNavigate={handleNavigate} />
-            )}
+      {/* Safe fallback: an unknown tab (e.g. a stale preference) shows Home */}
+      {![
+        'home',
+        'learner-roadmaps',
+        'learner-resources',
+        'learner-interview-prep',
+        'learner-projects',
+        'opportunities',
+        'feed',
+        'outreach',
+        'applications',
+        'logs',
+        'help',
+        'answers',
+        'profile',
+        'settings',
+        'more',
+        'dashboard',
+        'news',
+      ].includes(activeTab) &&
+        !activeTab.startsWith('admin') &&
+        (IS_MOBILE ? (
+          <NewsView onNavigate={handleNavigate} />
+        ) : (
+          <HomeView
+            profile={profile}
+            currentUser={currentUser}
+            workspaceMode={workspaceMode}
+            onNavigate={handleNavigate}
+          />
+        ))}
 
-            {activeTab === 'more' && (
-              <MoreView
-                user={currentUser}
-                onNavigate={handleNavigate}
-                onOpenUpgrade={BETA_ALL_MAX_PLAN || normalizeTier(currentUser?.tier || currentUser?.subscription_tier) === 'max' ? undefined : () => handleOpenUpgrade()}
-                onLogout={handleLogout}
-              />
-            )}
+      {activeTab === 'more' && (
+        <MoreView
+          user={currentUser}
+          onNavigate={handleNavigate}
+          onOpenUpgrade={
+            BETA_ALL_MAX_PLAN || normalizeTier(currentUser?.tier || currentUser?.subscription_tier) === 'max'
+              ? undefined
+              : () => handleOpenUpgrade()
+          }
+          onLogout={handleLogout}
+        />
+      )}
     </>
   );
 
   if (IS_MOBILE) {
     return (
       <MobileShell activeTab={activeTab} onSelectTab={handleNavigate}>
-        <div key={activeTab} className="w-full animate-in fade-in duration-150 ease-out">{pages}</div>
+        <div key={activeTab} className="w-full animate-in fade-in duration-150 ease-out">
+          {pages}
+        </div>
         {!BETA_ALL_MAX_PLAN && (
           <UpgradeDialog
             open={showUpgradeModal}
@@ -574,13 +626,16 @@ export default function App() {
         {tourOpen ? <ProductTour workspaceMode={workspaceMode} onClose={closeTour} /> : <WhatsNewDialog />}
         <ReviewDialog email={currentUser?.email ?? null} enabled={!tourOpen} />
         {/* Dynamic Sub-view Container */}
-        <div key={activeTab} className={`w-full ${
+        <div
+          key={activeTab}
+          className={`w-full ${
             activeTab === 'profile' || activeTab === 'settings' || Boolean(activeTab && activeTab.startsWith('admin'))
               ? 'h-full flex-1 flex flex-col overflow-hidden'
               : 'max-w-6xl mx-auto animate-in fade-in duration-150 ease-out'
-          }`}>
-            {pages}
-          </div>
+          }`}
+        >
+          {pages}
+        </div>
 
         {!BETA_ALL_MAX_PLAN && (
           <UpgradeDialog
@@ -600,7 +655,11 @@ export default function App() {
             theme={theme}
             onThemeChange={setTheme}
             onToggleSidebar={toggleSidebar}
-            onOpenUpgrade={BETA_ALL_MAX_PLAN || normalizeTier(currentUser?.tier || currentUser?.subscription_tier) === 'max' ? undefined : () => handleOpenUpgrade()}
+            onOpenUpgrade={
+              BETA_ALL_MAX_PLAN || normalizeTier(currentUser?.tier || currentUser?.subscription_tier) === 'max'
+                ? undefined
+                : () => handleOpenUpgrade()
+            }
             onLogout={handleLogout}
             onStartTour={startTour}
           />

@@ -4,10 +4,10 @@ Nomadic for Mac runs on **macOS 11 Big Sur or later**, on Apple Silicon (M1 and 
 
 ## Which file
 
-| File | For |
-|---|---|
+| File                              | For                                  |
+| --------------------------------- | ------------------------------------ |
 | `Nomadic-<version>-mac-arm64.dmg` | Apple Silicon Macs (M1, M2, M3, M4…) |
-| `Nomadic-<version>-mac-x64.dmg` | Intel Macs |
+| `Nomadic-<version>-mac-x64.dmg`   | Intel Macs                           |
 
 To check your Mac: Apple menu → **About This Mac**. "Chip: Apple M…" is Apple Silicon; "Processor: Intel…" is Intel.
 The website picks the right file when your browser tells it the chip. (The Intel file also runs on Apple Silicon

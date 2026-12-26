@@ -74,7 +74,13 @@ export function useFeed(q: FeedQuery): FeedData {
         if (q.tab !== 'saved' && q.tab !== 'hidden') {
           const tab = SERVER_TABS.has(q.tab) ? q.tab : 'all';
           if (api.getCloudFeedPage) {
-            const res = await api.getCloudFeedPage({ page: q.page, pageSize: q.pageSize, search: q.search, filterTab: tab, source: q.source === 'all' ? undefined : q.source });
+            const res = await api.getCloudFeedPage({
+              page: q.page,
+              pageSize: q.pageSize,
+              search: q.search,
+              filterTab: tab,
+              source: q.source === 'all' ? undefined : q.source,
+            });
             if (!res.success) throw new Error(res.error || 'The job feed is unavailable.');
             pageJobs = dedupeJobs(res.jobs ?? []);
             count = res.totalCount ?? pageJobs.length;
@@ -131,25 +137,33 @@ export function useFeed(q: FeedQuery): FeedData {
 
   const isSaved = useCallback((job: Job) => saved.some((s) => s.applyUrl === job.applyUrl), [saved]);
 
-  const toggleSave = useCallback(async (job: Job) => {
-    const api = getApi();
-    const wasSaved = saved.some((s) => s.applyUrl === job.applyUrl);
-    // Optimistic, rolled back on failure.
-    setSaved((prev) => (wasSaved ? prev.filter((s) => s.applyUrl !== job.applyUrl) : [...prev, job]));
-    try {
-      const res = wasSaved ? await api.removeSavedJob(job.applyUrl) : await api.saveJob(job);
-      if (res && res.success === false) throw new Error(res.error);
-      return true;
-    } catch {
-      setSaved((prev) => (wasSaved ? [...prev, job] : prev.filter((s) => s.applyUrl !== job.applyUrl)));
-      return false;
-    }
-  }, [saved]);
+  const toggleSave = useCallback(
+    async (job: Job) => {
+      const api = getApi();
+      const wasSaved = saved.some((s) => s.applyUrl === job.applyUrl);
+      // Optimistic, rolled back on failure.
+      setSaved((prev) => (wasSaved ? prev.filter((s) => s.applyUrl !== job.applyUrl) : [...prev, job]));
+      try {
+        const res = wasSaved ? await api.removeSavedJob(job.applyUrl) : await api.saveJob(job);
+        if (res && res.success === false) throw new Error(res.error);
+        return true;
+      } catch {
+        setSaved((prev) => (wasSaved ? [...prev, job] : prev.filter((s) => s.applyUrl !== job.applyUrl)));
+        return false;
+      }
+    },
+    [saved]
+  );
 
   const hide = useCallback(async (job: Job) => {
     const api = getApi();
     if (!api.hideJob) return false;
-    const entry: HiddenJob = { applyUrl: job.applyUrl, title: job.title ?? '', company: job.company ?? '', hiddenAt: new Date().toISOString() };
+    const entry: HiddenJob = {
+      applyUrl: job.applyUrl,
+      title: job.title ?? '',
+      company: job.company ?? '',
+      hiddenAt: new Date().toISOString(),
+    };
     setHidden((prev) => [entry, ...prev.filter((h) => h.applyUrl !== job.applyUrl)]);
     try {
       const res = await api.hideJob({ applyUrl: job.applyUrl, title: job.title, company: job.company });
@@ -161,20 +175,35 @@ export function useFeed(q: FeedQuery): FeedData {
     }
   }, []);
 
-  const unhide = useCallback(async (applyUrl: string) => {
-    const api = getApi();
-    if (!api.unhideJob) return false;
-    const before = hidden;
-    setHidden((prev) => prev.filter((h) => h.applyUrl !== applyUrl));
-    try {
-      const res = await api.unhideJob(applyUrl);
-      if (!res?.success) throw new Error(res?.error);
-      return true;
-    } catch {
-      setHidden(before);
-      return false;
-    }
-  }, [hidden]);
+  const unhide = useCallback(
+    async (applyUrl: string) => {
+      const api = getApi();
+      if (!api.unhideJob) return false;
+      const before = hidden;
+      setHidden((prev) => prev.filter((h) => h.applyUrl !== applyUrl));
+      try {
+        const res = await api.unhideJob(applyUrl);
+        if (!res?.success) throw new Error(res?.error);
+        return true;
+      } catch {
+        setHidden(before);
+        return false;
+      }
+    },
+    [hidden]
+  );
 
-  return { jobs, saved, total, loading, error, refresh: () => setNonce((n) => n + 1), isSaved, toggleSave, hidden, hide, unhide };
+  return {
+    jobs,
+    saved,
+    total,
+    loading,
+    error,
+    refresh: () => setNonce((n) => n + 1),
+    isSaved,
+    toggleSave,
+    hidden,
+    hide,
+    unhide,
+  };
 }

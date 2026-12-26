@@ -69,7 +69,7 @@ export default function Nav({ variant = 'home' }: { variant?: 'home' | 'page' })
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-rule bg-fog">
+    <header className="sticky top-0 z-50 border-b border-rule bg-paper">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 [@media(max-height:480px)]:h-12">
         <Brand />
 
@@ -106,7 +106,7 @@ export default function Nav({ variant = 'home' }: { variant?: 'home' | 'page' })
       {open && (
         <div
           id="mobile-menu"
-          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-rule bg-fog lg:hidden [@media(max-height:480px)]:max-h-[calc(100dvh-3rem)]"
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-rule bg-paper lg:hidden [@media(max-height:480px)]:max-h-[calc(100dvh-3rem)]"
         >
           <nav aria-label="Sections" className="mx-auto flex max-w-6xl flex-col px-4 py-4 sm:px-6">
             {LINKS.map((link, index) => (

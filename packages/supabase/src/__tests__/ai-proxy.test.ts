@@ -1,6 +1,27 @@
 import { describe, expect, it, vi } from 'vitest';
-import { checkFormOutput, checkRubricOutput, checkOutreachOutput, parseProxyRequest, buildRubricPrompt, buildFormPrompt, buildOutreachPrompt, type RubricPayload, type FormPayload, type OutreachPayload } from '../../functions/ai-proxy/core.ts';
-import { DEFAULT_GEMINI_FALLBACKS, GeminiProvider, GroqProvider, ProviderError, createProvider, geminiHttpError, keyKind, parseFallbackModels, type FetchLike } from '../../functions/ai-proxy/providers.ts';
+import {
+  checkFormOutput,
+  checkRubricOutput,
+  checkOutreachOutput,
+  parseProxyRequest,
+  buildRubricPrompt,
+  buildFormPrompt,
+  buildOutreachPrompt,
+  type RubricPayload,
+  type FormPayload,
+  type OutreachPayload,
+} from '../../functions/ai-proxy/core.ts';
+import {
+  DEFAULT_GEMINI_FALLBACKS,
+  GeminiProvider,
+  GroqProvider,
+  ProviderError,
+  createProvider,
+  geminiHttpError,
+  keyKind,
+  parseFallbackModels,
+  type FetchLike,
+} from '../../functions/ai-proxy/providers.ts';
 import { handleAiProxy, type ProxyDeps, type QuotaRow } from '../../functions/ai-proxy/handler.ts';
 
 const USER = '11111111-2222-4333-8444-555555555555';
@@ -9,7 +30,12 @@ const RUBRIC = [
   { id: 'depth', label: 'Depth', description: 'Trade-offs.' },
 ];
 const ANSWER = 'I would use a hash map  to store seen values.\nThen scan the array once, so it is O(n).';
-const rubricPayload: RubricPayload = { entry_id: 'lc:two-sum', question: 'Solve two sum.', answer: ANSWER, rubric: RUBRIC };
+const rubricPayload: RubricPayload = {
+  entry_id: 'lc:two-sum',
+  question: 'Solve two sum.',
+  answer: ANSWER,
+  rubric: RUBRIC,
+};
 const formPayload: FormPayload = {
   candidate: { name: 'Asha Rao', current_title: 'Backend Engineer', skills: 'Go, Postgres' },
   job: { title: 'SRE', company: 'Acme' },
@@ -18,7 +44,13 @@ const formPayload: FormPayload = {
     { id: 'q2', question: 'Cover letter', type: 'cover_letter', max_chars: 1200 },
   ],
 };
-const envelope = (kind: string, payload: unknown) => ({ kind, user_id: USER, session_token: 'tok', device_fingerprint: 'dev', payload });
+const envelope = (kind: string, payload: unknown) => ({
+  kind,
+  user_id: USER,
+  session_token: 'tok',
+  device_fingerprint: 'dev',
+  payload,
+});
 const goodRubric = {
   items: [
     { criterion_id: 'correctness', score: 3, quote: 'use a hash map to store seen values.', comment: 'Correct idea.' },
@@ -30,7 +62,12 @@ const goodRubric = {
 describe('ai-proxy request contract', () => {
   it('accepts a valid rubric request and a valid form request', () => {
     expect(parseProxyRequest(envelope('rubric_feedback', rubricPayload)).kind).toBe('rubric_feedback');
-    const f = parseProxyRequest(envelope('form_answers', { ...formPayload, candidate: { ...formPayload.candidate, unknown_key: 'dropped', years_of_experience: 4 } }));
+    const f = parseProxyRequest(
+      envelope('form_answers', {
+        ...formPayload,
+        candidate: { ...formPayload.candidate, unknown_key: 'dropped', years_of_experience: 4 },
+      })
+    );
     expect(f.kind).toBe('form_answers');
     expect(f.payload).toMatchObject({ candidate: { name: 'Asha Rao', years_of_experience: 4 } });
     expect((f.payload as FormPayload).candidate).not.toHaveProperty('unknown_key');
@@ -42,11 +79,29 @@ describe('ai-proxy request contract', () => {
     ['missing session', { ...envelope('rubric_feedback', rubricPayload), session_token: '' }],
     ['answer too long', envelope('rubric_feedback', { ...rubricPayload, answer: 'x'.repeat(8001) })],
     ['empty answer', envelope('rubric_feedback', { ...rubricPayload, answer: '   ' })],
-    ['too many criteria', envelope('rubric_feedback', { ...rubricPayload, rubric: Array.from({ length: 11 }, (_, i) => ({ id: `c${i}`, label: 'L', description: '' })) })],
+    [
+      'too many criteria',
+      envelope('rubric_feedback', {
+        ...rubricPayload,
+        rubric: Array.from({ length: 11 }, (_, i) => ({ id: `c${i}`, label: 'L', description: '' })),
+      }),
+    ],
     ['duplicate criteria', envelope('rubric_feedback', { ...rubricPayload, rubric: [RUBRIC[0], RUBRIC[0]] })],
     ['no questions', envelope('form_answers', { ...formPayload, questions: [] })],
-    ['bad question type', envelope('form_answers', { ...formPayload, questions: [{ id: 'q', question: 'x', type: 'eeo', max_chars: 100 }] })],
-    ['huge max_chars', envelope('form_answers', { ...formPayload, questions: [{ id: 'q', question: 'x', type: 'open_ended', max_chars: 99999 }] })],
+    [
+      'bad question type',
+      envelope('form_answers', {
+        ...formPayload,
+        questions: [{ id: 'q', question: 'x', type: 'eeo', max_chars: 100 }],
+      }),
+    ],
+    [
+      'huge max_chars',
+      envelope('form_answers', {
+        ...formPayload,
+        questions: [{ id: 'q', question: 'x', type: 'open_ended', max_chars: 99999 }],
+      }),
+    ],
   ])('rejects %s', (_name, body) => {
     expect(() => parseProxyRequest(body)).toThrow();
   });
@@ -71,10 +126,16 @@ describe('model output checks', () => {
   });
 
   it.each([
-    ['a paraphrased quote', { ...goodRubric, items: [{ ...goodRubric.items[0], quote: 'uses a hashmap' }, goodRubric.items[1]] }],
+    [
+      'a paraphrased quote',
+      { ...goodRubric, items: [{ ...goodRubric.items[0], quote: 'uses a hashmap' }, goodRubric.items[1]] },
+    ],
     ['a missing criterion', { ...goodRubric, items: [goodRubric.items[0]] }],
     ['a duplicate criterion', { ...goodRubric, items: [goodRubric.items[0], goodRubric.items[0]] }],
-    ['an unknown criterion', { ...goodRubric, items: [...goodRubric.items, { criterion_id: 'style', score: 1, quote: '', comment: '' }] }],
+    [
+      'an unknown criterion',
+      { ...goodRubric, items: [...goodRubric.items, { criterion_id: 'style', score: 1, quote: '', comment: '' }] },
+    ],
     ['a score of 5', { ...goodRubric, items: [{ ...goodRubric.items[0], score: 5 }, goodRubric.items[1]] }],
     ['a fractional score', { ...goodRubric, items: [{ ...goodRubric.items[0], score: 2.5 }, goodRubric.items[1]] }],
     ['no items', { summary: 'x' }],
@@ -103,7 +164,10 @@ describe('model output checks', () => {
 });
 
 function geminiReply(obj: unknown, extra: Record<string, unknown> = {}) {
-  return JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(obj) }] }, finishReason: 'STOP' }], ...extra });
+  return JSON.stringify({
+    candidates: [{ content: { parts: [{ text: JSON.stringify(obj) }] }, finishReason: 'STOP' }],
+    ...extra,
+  });
 }
 
 function fakeFetch(...responses: Array<{ status: number; body: string } | Error>) {
@@ -130,7 +194,11 @@ describe('Gemini provider', () => {
     expect(url).not.toContain('AQ.');
     expect(init.headers['x-goog-api-key']).toBe('AQ.test-key');
     const body = JSON.parse(init.body);
-    expect(body.generationConfig).toMatchObject({ responseMimeType: 'application/json', responseSchema: { type: 'OBJECT' }, maxOutputTokens: 100 });
+    expect(body.generationConfig).toMatchObject({
+      responseMimeType: 'application/json',
+      responseSchema: { type: 'OBJECT' },
+      maxOutputTokens: 100,
+    });
     expect(body.systemInstruction.parts[0].text).toBe('sys');
     expect(body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'low' });
   });
@@ -143,7 +211,10 @@ describe('Gemini provider', () => {
   });
 
   it('reports key problems clearly as auth errors, without the key', () => {
-    const invalid = geminiHttpError(400, JSON.stringify({ error: { code: 400, status: 'INVALID_ARGUMENT', details: [{ reason: 'API_KEY_INVALID' }] } }));
+    const invalid = geminiHttpError(
+      400,
+      JSON.stringify({ error: { code: 400, status: 'INVALID_ARGUMENT', details: [{ reason: 'API_KEY_INVALID' }] } })
+    );
     expect(invalid.code).toBe('auth');
     expect(invalid.message).toMatch(/rejected the API key.*API_KEY_INVALID/);
     expect(invalid.retryable).toBe(false);
@@ -158,15 +229,29 @@ describe('Gemini provider', () => {
 
   it('maps blocked, cut-off and non-JSON replies and timeouts', async () => {
     const blocked = fakeFetch({ status: 200, body: JSON.stringify({ promptFeedback: { blockReason: 'SAFETY' } }) });
-    await expect(new GeminiProvider('k', undefined, blocked.impl).generateJson(req)).rejects.toMatchObject({ code: 'blocked' });
-    const cut = fakeFetch({ status: 200, body: JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"a":' }] }, finishReason: 'MAX_TOKENS' }] }) });
-    await expect(new GeminiProvider('k', undefined, cut.impl).generateJson(req)).rejects.toMatchObject({ code: 'bad_output' });
-    const hang: FetchLike = (_u, init) => new Promise((_r, reject) => init.signal?.addEventListener('abort', () => reject(new Error('aborted'))));
-    await expect(new GeminiProvider('k', undefined, hang).generateJson({ ...req, timeoutMs: 20 })).rejects.toMatchObject({ code: 'timeout' });
+    await expect(new GeminiProvider('k', undefined, blocked.impl).generateJson(req)).rejects.toMatchObject({
+      code: 'blocked',
+    });
+    const cut = fakeFetch({
+      status: 200,
+      body: JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"a":' }] }, finishReason: 'MAX_TOKENS' }] }),
+    });
+    await expect(new GeminiProvider('k', undefined, cut.impl).generateJson(req)).rejects.toMatchObject({
+      code: 'bad_output',
+    });
+    const hang: FetchLike = (_u, init) =>
+      new Promise((_r, reject) => init.signal?.addEventListener('abort', () => reject(new Error('aborted'))));
+    await expect(
+      new GeminiProvider('k', undefined, hang).generateJson({ ...req, timeoutMs: 20 })
+    ).rejects.toMatchObject({ code: 'timeout' });
   });
 
   it('falls back to the next model when the primary is overloaded, rate limited or missing', async () => {
-    const f = fakeFetch({ status: 503, body: '{}' }, { status: 404, body: '{}' }, { status: 200, body: geminiReply({ ok: 1 }) });
+    const f = fakeFetch(
+      { status: 503, body: '{}' },
+      { status: 404, body: '{}' },
+      { status: 200, body: geminiReply({ ok: 1 }) }
+    );
     const p = new GeminiProvider('k', undefined, f.impl, ['gemini-3.6-flash', 'gemini-flash-lite-latest']);
     expect(await p.generateJson(req)).toEqual({ ok: 1 });
     expect(f.calls.map((c) => c.url.split('/models/')[1])).toEqual([
@@ -185,10 +270,17 @@ describe('Gemini provider', () => {
 
   it('does not fall back on a key problem or a bad reply', async () => {
     const auth = fakeFetch({ status: 403, body: '{}' });
-    await expect(new GeminiProvider('k', undefined, auth.impl, ['gemini-3.6-flash']).generateJson(req)).rejects.toMatchObject({ code: 'auth' });
+    await expect(
+      new GeminiProvider('k', undefined, auth.impl, ['gemini-3.6-flash']).generateJson(req)
+    ).rejects.toMatchObject({ code: 'auth' });
     expect(auth.calls).toHaveLength(1);
-    const cut = fakeFetch({ status: 200, body: JSON.stringify({ candidates: [{ content: { parts: [{ text: '{' }] }, finishReason: 'STOP' }] }) });
-    await expect(new GeminiProvider('k', undefined, cut.impl, ['gemini-3.6-flash']).generateJson(req)).rejects.toMatchObject({ code: 'bad_output' });
+    const cut = fakeFetch({
+      status: 200,
+      body: JSON.stringify({ candidates: [{ content: { parts: [{ text: '{' }] }, finishReason: 'STOP' }] }),
+    });
+    await expect(
+      new GeminiProvider('k', undefined, cut.impl, ['gemini-3.6-flash']).generateJson(req)
+    ).rejects.toMatchObject({ code: 'bad_output' });
     expect(cut.calls).toHaveLength(1);
   });
 
@@ -197,7 +289,8 @@ describe('Gemini provider', () => {
     const urls: string[] = [];
     const impl: FetchLike = (url, init) => {
       urls.push(url.split('/models/')[1]);
-      if (n++ === 0) return new Promise((_r, reject) => init.signal?.addEventListener('abort', () => reject(new Error('aborted'))));
+      if (n++ === 0)
+        return new Promise((_r, reject) => init.signal?.addEventListener('abort', () => reject(new Error('aborted'))));
       return Promise.resolve({ ok: true, status: 200, text: async () => geminiReply({ ok: 2 }) });
     };
     const p = new GeminiProvider('k', undefined, impl, ['gemini-3.6-flash', 'gemini-flash-lite-latest']);
@@ -211,10 +304,14 @@ describe('Gemini provider', () => {
   it('handler retry after a primary timeout is served by a fallback', async () => {
     let n = 0;
     const impl: FetchLike = (_url, init) => {
-      if (n++ === 0) return new Promise((_r, reject) => init.signal?.addEventListener('abort', () => reject(new Error('aborted'))));
+      if (n++ === 0)
+        return new Promise((_r, reject) => init.signal?.addEventListener('abort', () => reject(new Error('aborted'))));
       return Promise.resolve({ ok: true, status: 200, text: async () => geminiReply(goodRubric) });
     };
-    const d = deps({ timeoutMs: 20, createProvider: (key) => new GeminiProvider(key, undefined, impl, ['gemini-flash-lite-latest']) });
+    const d = deps({
+      timeoutMs: 20,
+      createProvider: (key) => new GeminiProvider(key, undefined, impl, ['gemini-flash-lite-latest']),
+    });
     const res = await handleAiProxy('POST', body(), d);
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ ok: true, model: 'gemini-flash-lite-latest' });
@@ -237,7 +334,15 @@ describe('Gemini provider', () => {
   });
 });
 
-const okQuota: QuotaRow = { ok: true, error: null, plan: 'pro', daily_limit: 30, used: 1, remaining: 29, resets_at: '2026-10-04T18:30:00Z' };
+const okQuota: QuotaRow = {
+  ok: true,
+  error: null,
+  plan: 'pro',
+  daily_limit: 30,
+  used: 1,
+  remaining: 29,
+  resets_at: '2026-10-04T18:30:00Z',
+};
 
 function deps(over: Partial<ProxyDeps> & { fetch?: ReturnType<typeof fakeFetch> } = {}) {
   const f = over.fetch ?? fakeFetch({ status: 200, body: geminiReply(goodRubric) });
@@ -261,16 +366,32 @@ describe('ai-proxy handler', () => {
     const d = deps();
     const res = await handleAiProxy('POST', body(), d);
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ ok: true, kind: 'rubric_feedback', quota: { limit: 30, remaining: 29 }, model: 'gemini-3.8-flash' });
-    expect(d.consumeQuota).toHaveBeenCalledWith({ userId: USER, sessionToken: 'tok', deviceFingerprint: 'dev', kind: 'rubric_feedback' });
+    expect(res.body).toMatchObject({
+      ok: true,
+      kind: 'rubric_feedback',
+      quota: { limit: 30, remaining: 29 },
+      model: 'gemini-3.8-flash',
+    });
+    expect(d.consumeQuota).toHaveBeenCalledWith({
+      userId: USER,
+      sessionToken: 'tok',
+      deviceFingerprint: 'dev',
+      kind: 'rubric_feedback',
+    });
     expect(d.refundQuota).not.toHaveBeenCalled();
   });
 
   it('never logs the key, the answer, the question or the session token', async () => {
-    const d = deps({ fetch: fakeFetch({ status: 400, body: JSON.stringify({ error: { status: 'INVALID_ARGUMENT', details: [{ reason: 'API_KEY_INVALID' }] } }) }) });
+    const d = deps({
+      fetch: fakeFetch({
+        status: 400,
+        body: JSON.stringify({ error: { status: 'INVALID_ARGUMENT', details: [{ reason: 'API_KEY_INVALID' }] } }),
+      }),
+    });
     await handleAiProxy('POST', body(), d);
     const text = JSON.stringify(d.logs);
-    for (const secret of ['AQ.secret-key-value', 'hash map', 'Solve two sum', '"tok"']) expect(text).not.toContain(secret);
+    for (const secret of ['AQ.secret-key-value', 'hash map', 'Solve two sum', '"tok"'])
+      expect(text).not.toContain(secret);
     expect(text).toContain('API_KEY_INVALID');
     expect(text).toContain('"key_kind":"AQ"');
   });
@@ -282,7 +403,10 @@ describe('ai-proxy handler', () => {
     ['quota_exceeded', 429],
   ])('maps a refused quota (%s) to HTTP %i without calling the model', async (error, status) => {
     const f = fakeFetch();
-    const d = deps({ fetch: f, consumeQuota: vi.fn().mockResolvedValue({ ...okQuota, ok: false, error, remaining: 0 }) });
+    const d = deps({
+      fetch: f,
+      consumeQuota: vi.fn().mockResolvedValue({ ...okQuota, ok: false, error, remaining: 0 }),
+    });
     const res = await handleAiProxy('POST', body(), d);
     expect(res.status).toBe(status);
     expect(res.body).toMatchObject({ ok: false, error });
@@ -294,7 +418,9 @@ describe('ai-proxy handler', () => {
     expect((await handleAiProxy('GET', '', d)).status).toBe(405);
     expect((await handleAiProxy('POST', 'x'.repeat(100_000), d)).status).toBe(413);
     expect((await handleAiProxy('POST', '{not json', d)).status).toBe(400);
-    expect((await handleAiProxy('POST', body('rubric_feedback', { ...rubricPayload, answer: '' }), d)).status).toBe(400);
+    expect((await handleAiProxy('POST', body('rubric_feedback', { ...rubricPayload, answer: '' }), d)).status).toBe(
+      400
+    );
     expect(d.consumeQuota).not.toHaveBeenCalled();
   });
 
@@ -334,7 +460,15 @@ describe('ai-proxy handler', () => {
   });
 
   it('answers form questions only for the fields that were asked', async () => {
-    const f = fakeFetch({ status: 200, body: geminiReply({ answers: [{ id: 'q1', answer: 'I like Acme.' }, { id: 'zzz', answer: 'extra' }] }) });
+    const f = fakeFetch({
+      status: 200,
+      body: geminiReply({
+        answers: [
+          { id: 'q1', answer: 'I like Acme.' },
+          { id: 'zzz', answer: 'extra' },
+        ],
+      }),
+    });
     const res = await handleAiProxy('POST', body('form_answers', formPayload), deps({ fetch: f }));
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ ok: true, result: { answers: { q1: 'I like Acme.', q2: null } } });
@@ -354,10 +488,20 @@ describe('outreach_email kind', () => {
   it('parses a valid request and rejects bad kinds, channels and missing companies', () => {
     const req = parseProxyRequest(envelope('outreach_email', outreachPayload));
     expect(req.kind).toBe('outreach_email');
-    expect(() => parseProxyRequest(envelope('outreach_email', { ...outreachPayload, channel: 'sms' }))).toThrow(/channel/);
-    expect(() => parseProxyRequest(envelope('outreach_email', { ...outreachPayload, purpose: 'spam' }))).toThrow(/purpose/);
-    expect(() => parseProxyRequest(envelope('outreach_email', { ...outreachPayload, recipient: { kind: 'boss', company: 'Acme' } }))).toThrow(/recipient.kind/);
-    expect(() => parseProxyRequest(envelope('outreach_email', { ...outreachPayload, recipient: { kind: 'recruiter' } }))).toThrow(/recipient.company/);
+    expect(() => parseProxyRequest(envelope('outreach_email', { ...outreachPayload, channel: 'sms' }))).toThrow(
+      /channel/
+    );
+    expect(() => parseProxyRequest(envelope('outreach_email', { ...outreachPayload, purpose: 'spam' }))).toThrow(
+      /purpose/
+    );
+    expect(() =>
+      parseProxyRequest(
+        envelope('outreach_email', { ...outreachPayload, recipient: { kind: 'boss', company: 'Acme' } })
+      )
+    ).toThrow(/recipient.kind/);
+    expect(() =>
+      parseProxyRequest(envelope('outreach_email', { ...outreachPayload, recipient: { kind: 'recruiter' } }))
+    ).toThrow(/recipient.company/);
   });
 
   it('prompt keeps the injection guard and the LinkedIn limit', () => {
@@ -366,13 +510,20 @@ describe('outreach_email kind', () => {
   });
 
   it('accepts a clean draft, null for missing facts, and rejects placeholders, links and long notes', () => {
-    expect(checkOutreachOutput(outreachPayload, { subject: 'Referral for Frontend Intern', body: 'Hi Ravi, ...\nAsha' })).toEqual({ subject: 'Referral for Frontend Intern', body: 'Hi Ravi, ...\nAsha' });
+    expect(
+      checkOutreachOutput(outreachPayload, { subject: 'Referral for Frontend Intern', body: 'Hi Ravi, ...\nAsha' })
+    ).toEqual({ subject: 'Referral for Frontend Intern', body: 'Hi Ravi, ...\nAsha' });
     expect(checkOutreachOutput(outreachPayload, { subject: null, body: null })).toEqual({ subject: null, body: null });
     expect(() => checkOutreachOutput(outreachPayload, { subject: 'Hi', body: 'Hi [Name], I am...' })).toThrow();
     expect(() => checkOutreachOutput(outreachPayload, { subject: 'Hi', body: 'See https://asha.dev' })).toThrow();
-    expect(() => checkOutreachOutput(outreachPayload, { subject: 'Hi', body: 'Mail me at asha@example.com' })).toThrow();
+    expect(() =>
+      checkOutreachOutput(outreachPayload, { subject: 'Hi', body: 'Mail me at asha@example.com' })
+    ).toThrow();
     const li = { ...outreachPayload, channel: 'linkedin' as const };
-    expect(checkOutreachOutput(li, { subject: 'ignored', body: 'Hi Ravi' })).toEqual({ subject: null, body: 'Hi Ravi' });
+    expect(checkOutreachOutput(li, { subject: 'ignored', body: 'Hi Ravi' })).toEqual({
+      subject: null,
+      body: 'Hi Ravi',
+    });
     expect(() => checkOutreachOutput(li, { subject: null, body: 'x'.repeat(301) })).toThrow(/too long/);
   });
 
@@ -380,7 +531,11 @@ describe('outreach_email kind', () => {
     const d = deps({ fetch: fakeFetch({ status: 200, body: geminiReply({ subject: 'Referral', body: 'Hi Ravi' }) }) });
     const res = await handleAiProxy('POST', body('outreach_email', outreachPayload), d);
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ ok: true, kind: 'outreach_email', result: { subject: 'Referral', body: 'Hi Ravi' } });
+    expect(res.body).toMatchObject({
+      ok: true,
+      kind: 'outreach_email',
+      result: { subject: 'Referral', body: 'Hi Ravi' },
+    });
     expect(d.consumeQuota).toHaveBeenCalledWith(expect.objectContaining({ kind: 'outreach_email' }));
   });
 });
@@ -421,7 +576,10 @@ const planPayload: RoadmapPlanPayload = {
 };
 const goodPlan = {
   summary: 'A 12-week plan.',
-  streams: [{ stream: 'dsa', percent: 60 }, { stream: 'dev', percent: 40 }],
+  streams: [
+    { stream: 'dsa', percent: 60 },
+    { stream: 'dev', percent: 40 },
+  ],
   modules: [
     { module_id: 'dsa.basics', emphasis: 'light', skip_topics: [], why: 'Warm-up.' },
     { module_id: 'dsa.arrays', emphasis: 'deep', skip_topics: ['dsa.arrays.matrix', 'made.up'], why: 'Most asked.' },
@@ -447,15 +605,29 @@ describe('roadmap kinds: request contract', () => {
     ['no module ids', envelope('roadmap_plan', { ...planPayload, module_ids: [] })],
     ['a bad module id', envelope('roadmap_plan', { ...planPayload, module_ids: ['DROP TABLE'] })],
     ['a huge catalogue', envelope('roadmap_plan', { ...planPayload, catalog: 'x'.repeat(70_000) })],
-    ['a bad start date', envelope('roadmap_plan', { ...planPayload, intake: { ...planPayload.intake, start_date: '5 Oct' } })],
-    ['minutes over 600', envelope('roadmap_plan', { ...planPayload, intake: { ...planPayload.intake, weekday_minutes: 900 } })],
-    ['a long note', envelope('roadmap_plan', { ...planPayload, intake: { ...planPayload.intake, note: 'x'.repeat(501) } })],
+    [
+      'a bad start date',
+      envelope('roadmap_plan', { ...planPayload, intake: { ...planPayload.intake, start_date: '5 Oct' } }),
+    ],
+    [
+      'minutes over 600',
+      envelope('roadmap_plan', { ...planPayload, intake: { ...planPayload.intake, weekday_minutes: 900 } }),
+    ],
+    [
+      'a long note',
+      envelope('roadmap_plan', { ...planPayload, intake: { ...planPayload.intake, note: 'x'.repeat(501) } }),
+    ],
     ['an empty instruction', envelope('roadmap_adjust', { ...adjustPayload, instruction: '  ' })],
     ['a long instruction', envelope('roadmap_adjust', { ...adjustPayload, instruction: 'x'.repeat(501) })],
     ['a bad today', envelope('roadmap_adjust', { ...adjustPayload, today: 'today' })],
   ])('rejects %s', (_n, b) => expect(() => parseProxyRequest(b)).toThrow());
   it('drops unknown level values', () => {
-    const r = parseProxyRequest(envelope('roadmap_plan', { ...planPayload, intake: { ...planPayload.intake, levels: { dsa: 'god', dev: 'some' } } }));
+    const r = parseProxyRequest(
+      envelope('roadmap_plan', {
+        ...planPayload,
+        intake: { ...planPayload.intake, levels: { dsa: 'god', dev: 'some' } },
+      })
+    );
     expect((r.payload as RoadmapPlanPayload).intake.levels).toEqual({ dev: 'some' });
   });
   it('allows a full-size catalogue under the body cap', () => {
@@ -484,7 +656,9 @@ describe('roadmap kinds: output checks', () => {
     const r = checkRoadmapPlanOutput(planPayload, goodPlan);
     expect(r.modules.map((m) => m.module_id)).toEqual(['dsa.basics', 'dsa.arrays']);
     expect(r.modules[1].skip_topics).toEqual(['dsa.arrays.matrix']);
-    expect(r.projects).toEqual([{ project_id: 'fe-portfolio-site', after_module: 'dev.react', why: 'Shows web skills.' }]);
+    expect(r.projects).toEqual([
+      { project_id: 'fe-portfolio-site', after_module: 'dev.react', why: 'Shows web skills.' },
+    ]);
   });
   it('drops unknown modules and projects', () => {
     const r = checkRoadmapPlanOutput(planPayload, {
@@ -502,11 +676,27 @@ describe('roadmap kinds: output checks', () => {
     ['a www link in the summary', { ...goodPlan, summary: 'Visit www.example.com' }],
     ['an email in a warning', { ...goodPlan, warnings: ['Mail me at a@b.co'] }],
     ['a placeholder', { ...goodPlan, summary: 'Prepare for [Company] interviews.' }],
-    ['a URL inside a custom task', { ...goodPlan, custom_modules: [{ title: 'X', stream: 'dev', topics: [{ title: 'T', tasks: [{ kind: 'learn', title: 'read http://a.b', minutes: 20 }] }] }] }],
+    [
+      'a URL inside a custom task',
+      {
+        ...goodPlan,
+        custom_modules: [
+          {
+            title: 'X',
+            stream: 'dev',
+            topics: [{ title: 'T', tasks: [{ kind: 'learn', title: 'read http://a.b', minutes: 20 }] }],
+          },
+        ],
+      },
+    ],
     ['not an object', 'nope'],
   ])('rejects a plan with %s', (_n, out) => expect(() => checkRoadmapPlanOutput(planPayload, out)).toThrow());
   it('clamps stream percents and clips text', () => {
-    const r = checkRoadmapPlanOutput(planPayload, { ...goodPlan, streams: [{ stream: 'dsa', percent: 250 }], summary: 'x'.repeat(2000) });
+    const r = checkRoadmapPlanOutput(planPayload, {
+      ...goodPlan,
+      streams: [{ stream: 'dsa', percent: 250 }],
+      summary: 'x'.repeat(2000),
+    });
     expect(r.streams[0].percent).toBe(100);
     expect(r.summary.length).toBeLessThanOrEqual(600);
   });
@@ -558,7 +748,20 @@ describe('roadmap kinds: handler', () => {
     expect(d.refundQuota).toHaveBeenCalledWith({ userId: USER, kind: 'roadmap_plan' });
   });
   it('passes roadmap_adjust through with its own quota kind', async () => {
-    const diff = { summary_of_change: 'More arrays.', warnings: [], add: [], remove: [], emphasis: [{ module_id: 'dsa.arrays', emphasis: 'deep' }], streams: null, blackouts_add: [], weekday_minutes: null, weekend_minutes: null, end_date: null, project_add: [], project_remove: [] };
+    const diff = {
+      summary_of_change: 'More arrays.',
+      warnings: [],
+      add: [],
+      remove: [],
+      emphasis: [{ module_id: 'dsa.arrays', emphasis: 'deep' }],
+      streams: null,
+      blackouts_add: [],
+      weekday_minutes: null,
+      weekend_minutes: null,
+      end_date: null,
+      project_add: [],
+      project_remove: [],
+    };
     const d = deps({ fetch: fakeFetch({ status: 200, body: geminiReply(diff) }) });
     const res = await handleAiProxy('POST', body('roadmap_adjust', adjustPayload), d);
     expect(res.status).toBe(200);
@@ -567,7 +770,11 @@ describe('roadmap kinds: handler', () => {
 });
 
 // ── Learn projects: project_help ──────────────────────────────────────────────
-import { buildProjectHelpPrompt, checkProjectHelpOutput, type ProjectHelpPayload } from '../../functions/ai-proxy/core.ts';
+import {
+  buildProjectHelpPrompt,
+  checkProjectHelpOutput,
+  type ProjectHelpPayload,
+} from '../../functions/ai-proxy/core.ts';
 
 const helpPayload: ProjectHelpPayload = {
   project: 'Expense tracker (FastAPI)',
@@ -583,11 +790,19 @@ describe('project_help kind', () => {
   it('parses a valid request and rejects bad ones', () => {
     const req = parseProxyRequest(envelope('project_help', helpPayload));
     expect(req.kind).toBe('project_help');
-    expect(parseProxyRequest(envelope('project_help', { ...helpPayload, step: '  ', code: undefined })).payload).toMatchObject({ step: undefined, code: undefined });
+    expect(
+      parseProxyRequest(envelope('project_help', { ...helpPayload, step: '  ', code: undefined })).payload
+    ).toMatchObject({ step: undefined, code: undefined });
     expect(() => parseProxyRequest(envelope('project_help', { ...helpPayload, question: 'x' }))).toThrow(/question/);
-    expect(() => parseProxyRequest(envelope('project_help', { ...helpPayload, question: 'q'.repeat(1001) }))).toThrow(/question/);
-    expect(() => parseProxyRequest(envelope('project_help', { ...helpPayload, project: undefined }))).toThrow(/project/);
-    expect(() => parseProxyRequest(envelope('project_help', { ...helpPayload, code: 'c'.repeat(6001) }))).toThrow(/code/);
+    expect(() => parseProxyRequest(envelope('project_help', { ...helpPayload, question: 'q'.repeat(1001) }))).toThrow(
+      /question/
+    );
+    expect(() => parseProxyRequest(envelope('project_help', { ...helpPayload, project: undefined }))).toThrow(
+      /project/
+    );
+    expect(() => parseProxyRequest(envelope('project_help', { ...helpPayload, code: 'c'.repeat(6001) }))).toThrow(
+      /code/
+    );
   });
 
   it('prompts as a mentor and treats the user text as data', () => {
@@ -598,23 +813,53 @@ describe('project_help kind', () => {
   });
 
   it('accepts a clean reply and rejects links, empty answers and long code', () => {
-    expect(checkProjectHelpOutput(helpPayload, { answer: 'The body fails validation.', next_steps: ['Check amount', '', 'Send a number'], code: null })).toEqual({
+    expect(
+      checkProjectHelpOutput(helpPayload, {
+        answer: 'The body fails validation.',
+        next_steps: ['Check amount', '', 'Send a number'],
+        code: null,
+      })
+    ).toEqual({
       answer: 'The body fails validation.',
       next_steps: ['Check amount', 'Send a number'],
       code: null,
     });
-    expect(checkProjectHelpOutput(helpPayload, { answer: 'Run it.', next_steps: [], code: 'curl localhost:8000/api\n' }).code).toBe('curl localhost:8000/api');
-    expect(checkProjectHelpOutput(helpPayload, { answer: 'Ok', next_steps: [], code: 'fetch("http://localhost:8000/x")' }).code).toContain('localhost');
+    expect(
+      checkProjectHelpOutput(helpPayload, { answer: 'Run it.', next_steps: [], code: 'curl localhost:8000/api\n' }).code
+    ).toBe('curl localhost:8000/api');
+    expect(
+      checkProjectHelpOutput(helpPayload, { answer: 'Ok', next_steps: [], code: 'fetch("http://localhost:8000/x")' })
+        .code
+    ).toContain('localhost');
     expect(() => checkProjectHelpOutput(helpPayload, { answer: '', next_steps: [], code: null })).toThrow(/no answer/);
-    expect(() => checkProjectHelpOutput(helpPayload, { answer: 'See https://docs.example', next_steps: [], code: null })).toThrow(/link/);
-    expect(() => checkProjectHelpOutput(helpPayload, { answer: 'Ok', next_steps: ['www.example.com'], code: null })).toThrow(/link/);
-    expect(() => checkProjectHelpOutput(helpPayload, { answer: 'Ok', next_steps: [], code: 'x'.repeat(3001) })).toThrow(/too long/);
-    expect(() => checkProjectHelpOutput(helpPayload, { answer: 'Ok', next_steps: [], code: 'fetch("https://api.example")' })).toThrow(/web link/);
-    expect(checkProjectHelpOutput(helpPayload, { answer: 'Ok', next_steps: Array.from({ length: 9 }, (_, i) => `s${i}`), code: 'None' })).toMatchObject({ next_steps: ['s0', 's1', 's2', 's3', 's4'], code: null });
+    expect(() =>
+      checkProjectHelpOutput(helpPayload, { answer: 'See https://docs.example', next_steps: [], code: null })
+    ).toThrow(/link/);
+    expect(() =>
+      checkProjectHelpOutput(helpPayload, { answer: 'Ok', next_steps: ['www.example.com'], code: null })
+    ).toThrow(/link/);
+    expect(() => checkProjectHelpOutput(helpPayload, { answer: 'Ok', next_steps: [], code: 'x'.repeat(3001) })).toThrow(
+      /too long/
+    );
+    expect(() =>
+      checkProjectHelpOutput(helpPayload, { answer: 'Ok', next_steps: [], code: 'fetch("https://api.example")' })
+    ).toThrow(/web link/);
+    expect(
+      checkProjectHelpOutput(helpPayload, {
+        answer: 'Ok',
+        next_steps: Array.from({ length: 9 }, (_, i) => `s${i}`),
+        code: 'None',
+      })
+    ).toMatchObject({ next_steps: ['s0', 's1', 's2', 's3', 's4'], code: null });
   });
 
   it('handler counts the project help quota and returns the answer', async () => {
-    const d = deps({ fetch: fakeFetch({ status: 200, body: geminiReply({ answer: 'Amount must be a number.', next_steps: ['Send 120, not "120"'], code: null }) }) });
+    const d = deps({
+      fetch: fakeFetch({
+        status: 200,
+        body: geminiReply({ answer: 'Amount must be a number.', next_steps: ['Send 120, not "120"'], code: null }),
+      }),
+    });
     const res = await handleAiProxy('POST', body('project_help', helpPayload), d);
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ ok: true, kind: 'project_help', result: { answer: 'Amount must be a number.' } });

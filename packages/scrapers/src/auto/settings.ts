@@ -35,7 +35,14 @@ export interface AutoSettings {
 export const DEFAULT_SETTINGS: AutoSettings = {
   every: { discover: 168, jobs: 6, companies: 12, hackathons: 12, news: 3, contacts: 24 },
   region: 'india',
-  jobs: { maxNewPerRun: 5000, maxAgeDays: 30, includeTier3: false, internshalaPages: 5, unstopPages: 34, careersPages: 25 },
+  jobs: {
+    maxNewPerRun: 5000,
+    maxAgeDays: 30,
+    includeTier3: false,
+    internshalaPages: 5,
+    unstopPages: 34,
+    careersPages: 25,
+  },
   news: { maxAgeDays: 30, feedsOff: [] },
   adzuna: { maxCallsPerRun: 40 },
 };
@@ -55,7 +62,10 @@ export function parseIni(text: string): Record<string, Record<string, string>> {
     const eq = line.indexOf('=');
     if (eq <= 0) continue;
     const key = line.slice(0, eq).trim().toLowerCase();
-    const value = line.slice(eq + 1).replace(/\s[;#].*$/, '').trim();
+    const value = line
+      .slice(eq + 1)
+      .replace(/\s[;#].*$/, '')
+      .trim();
     out[section][key] = value;
   }
   return out;
@@ -115,7 +125,8 @@ export function readSettings(text: string | null): SettingsResult {
   s.adzuna.maxCallsPerRun = Math.round(num('adzuna', 'max_calls_per_run', 1, 250, s.adzuna.maxCallsPerRun));
 
   for (const [section, keys] of Object.entries(ini)) {
-    for (const key of Object.keys(keys)) if (!used.has(`${section}.${key}`)) warnings.push(`unknown setting [${section}] ${key} (ignored)`);
+    for (const key of Object.keys(keys))
+      if (!used.has(`${section}.${key}`)) warnings.push(`unknown setting [${section}] ${key} (ignored)`);
   }
   return { settings: s, warnings };
 }

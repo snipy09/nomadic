@@ -1,5 +1,19 @@
 import React from 'react';
-import { Briefcase, ChevronRight, Compass, LayoutDashboard, LifeBuoy, ListChecks, LogOut, Menu, MessageSquareText, Newspaper, Settings as SettingsIcon, Shield, Sparkles } from 'lucide-react';
+import {
+  Briefcase,
+  ChevronRight,
+  Compass,
+  LayoutDashboard,
+  LifeBuoy,
+  ListChecks,
+  LogOut,
+  Menu,
+  MessageSquareText,
+  Newspaper,
+  Settings as SettingsIcon,
+  Shield,
+  Sparkles,
+} from 'lucide-react';
 import { cn } from '@nomadic/ui';
 import type { AppUser, TabType } from '../../types';
 
@@ -16,7 +30,15 @@ interface MobileTab {
   owns: (tab: TabType) => boolean;
 }
 
-const MORE_PAGES: ReadonlySet<TabType> = new Set<TabType>(['more', 'answers', 'settings', 'profile', 'help', 'logs', 'account']);
+const MORE_PAGES: ReadonlySet<TabType> = new Set<TabType>([
+  'more',
+  'answers',
+  'settings',
+  'profile',
+  'help',
+  'logs',
+  'account',
+]);
 
 export const MOBILE_TABS: MobileTab[] = [
   { id: 'home', label: 'News', icon: Newspaper, owns: (t) => t === 'home' },
@@ -27,7 +49,15 @@ export const MOBILE_TABS: MobileTab[] = [
   { id: 'more', label: 'More', icon: Menu, owns: (t) => MORE_PAGES.has(t) || t.startsWith('admin') },
 ];
 
-export function MobileShell({ activeTab, onSelectTab, children }: { activeTab: TabType; onSelectTab: (tab: TabType) => void; children: React.ReactNode }) {
+export function MobileShell({
+  activeTab,
+  onSelectTab,
+  children,
+}: {
+  activeTab: TabType;
+  onSelectTab: (tab: TabType) => void;
+  children: React.ReactNode;
+}) {
   return (
     <div className="flex h-[100dvh] flex-col bg-canvas text-fg">
       <main
@@ -52,7 +82,7 @@ export function MobileShell({ activeTab, onSelectTab, children }: { activeTab: T
                   className={cn(
                     'flex h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-strong leading-none transition-colors duration-fast',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent',
-                    active ? 'text-accent' : 'text-fg-subtle active:text-fg',
+                    active ? 'text-accent' : 'text-fg-subtle active:text-fg'
                   )}
                 >
                   <Icon className="size-6" aria-hidden="true" />
@@ -75,13 +105,22 @@ interface MoreViewProps {
 }
 
 function initials(name: string): string {
-  const parts = name.replace(/@.*/, '').split(/[\s._-]+/).filter(Boolean);
+  const parts = name
+    .replace(/@.*/, '')
+    .split(/[\s._-]+/)
+    .filter(Boolean);
   return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase() || '?';
 }
 
 /** The phone's "More" page: the profile and everything that is not a main tab, as an iOS grouped list. */
 export function MoreView({ user, onNavigate, onOpenUpgrade, onLogout }: MoreViewProps) {
-  const row = (label: string, Icon: React.ComponentType<{ className?: string }>, tone: string, onClick: () => void, danger = false) => (
+  const row = (
+    label: string,
+    Icon: React.ComponentType<{ className?: string }>,
+    tone: string,
+    onClick: () => void,
+    danger = false
+  ) => (
     <li key={label} className="border-b border-line last:border-b-0">
       <button
         type="button"
@@ -89,7 +128,7 @@ export function MoreView({ user, onNavigate, onOpenUpgrade, onLogout }: MoreView
         className={cn(
           'flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-left text-body active:bg-fg/[0.06]',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent',
-          danger ? 'text-danger-fg' : 'text-fg',
+          danger ? 'text-danger-fg' : 'text-fg'
         )}
       >
         <span className={cn('flex size-7 items-center justify-center rounded-[8px] text-white [&_svg]:size-4', tone)}>
@@ -113,7 +152,10 @@ export function MoreView({ user, onNavigate, onOpenUpgrade, onLogout }: MoreView
           onClick={() => onNavigate('profile')}
           className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left active:bg-fg/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
         >
-          <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-body-lg font-bold text-accent-fg">
+          <span
+            aria-hidden="true"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-body-lg font-bold text-accent-fg"
+          >
             {initials(user.fullName || user.email)}
           </span>
           <span className="min-w-0 flex-1">
@@ -137,8 +179,8 @@ export function MoreView({ user, onNavigate, onOpenUpgrade, onLogout }: MoreView
         {row('Sign out', LogOut, 'bg-danger', onLogout, true)}
       </ul>
       <p className="px-1 text-caption text-fg-subtle">
-        Apply with review, Practice, Projects and Outreach are in the Nomadic desktop app. Jobs you save here are waiting
-        in its Saved tab.
+        Apply with review, Practice, Projects and Outreach are in the Nomadic desktop app. Jobs you save here are
+        waiting in its Saved tab.
       </p>
     </div>
   );

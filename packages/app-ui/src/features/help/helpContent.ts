@@ -31,5 +31,9 @@ export interface HelpLink {
 export const HELP_LINKS: HelpLink[] = [
   { label: 'Nomadic website', description: 'Plans, privacy and downloads.', href: WEBSITE_URL },
   { label: 'Release notes', description: 'What changed in each version.', href: RELEASES_URL },
-  { label: `Email ${SUPPORT_EMAIL}`, description: 'Questions about your account or billing.', href: `mailto:${SUPPORT_EMAIL}` },
+  {
+    label: `Email ${SUPPORT_EMAIL}`,
+    description: 'Questions about your account or billing.',
+    href: `mailto:${SUPPORT_EMAIL}`,
+  },
 ];

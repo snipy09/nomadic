@@ -135,7 +135,11 @@ export async function runContactScrape(options: ContactRunOptions): Promise<Cont
   let sites: HnCompanySite[] = [];
   if (want.has('hn')) {
     await timed('hn', async (s) => {
-      const r = await scrapeHnContacts({ fetchImpl: options.fetchImpl, months: options.months, region: options.region });
+      const r = await scrapeHnContacts({
+        fetchImpl: options.fetchImpl,
+        months: options.months,
+        region: options.region,
+      });
       s.read = r.posts;
       s.found = r.contacts.length;
       s.outOfRegion = r.outOfRegion;
@@ -290,7 +294,8 @@ export function formatContactSummary(report: ContactRunReport): string {
     'Who they are:',
     ...CONTACT_KINDS.filter((k) => t.byKind[k] > 0).map((k) => `  ${KIND_LABEL[k].padEnd(16)} ${t.byKind[k]}`),
   ];
-  if (report.published) lines.push('', `Written: ${t.upserted}. Hidden (not seen for ${STALE_AFTER_DAYS} days): ${t.expired}.`);
+  if (report.published)
+    lines.push('', `Written: ${t.upserted}. Hidden (not seen for ${STALE_AFTER_DAYS} days): ${t.expired}.`);
   const warnings = report.sources.flatMap((s) => s.warnings.map((w) => `  ${s.source}: ${w}`));
   if (warnings.length) lines.push('', 'Warnings:', ...warnings.slice(0, 30));
   return lines.join('\n') + '\n';

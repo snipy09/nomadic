@@ -18,10 +18,15 @@ export function AddApplicationDialog({ open, onOpenChange, onSubmit }: AddApplic
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (open) { setDraft(EMPTY); setErrors({}); setSubmitError(null); }
+    if (open) {
+      setDraft(EMPTY);
+      setErrors({});
+      setSubmitError(null);
+    }
   }, [open]);
 
-  const set = <K extends keyof NewApplicationDraft>(k: K, v: NewApplicationDraft[K]) => setDraft((d) => ({ ...d, [k]: v }));
+  const set = <K extends keyof NewApplicationDraft>(k: K, v: NewApplicationDraft[K]) =>
+    setDraft((d) => ({ ...d, [k]: v }));
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,8 +47,12 @@ export function AddApplicationDialog({ open, onOpenChange, onSubmit }: AddApplic
         description="Log a job you applied to outside Nomadic so you can track it here."
         footer={
           <>
-            <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" form="add-application-form" loading={saving}>Add application</Button>
+            <Button variant="ghost" onClick={() => onOpenChange(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" form="add-application-form" loading={saving}>
+              Add application
+            </Button>
           </>
         }
       >
@@ -55,15 +64,29 @@ export function AddApplicationDialog({ open, onOpenChange, onSubmit }: AddApplic
             <Input value={draft.title} onChange={(e) => set('title', e.target.value)} maxLength={200} />
           </Field>
           <Field label="Job posting link" hint="Optional" error={errors.url}>
-            <Input type="url" inputMode="url" value={draft.url} onChange={(e) => set('url', e.target.value)} placeholder="https://" />
+            <Input
+              type="url"
+              inputMode="url"
+              value={draft.url}
+              onChange={(e) => set('url', e.target.value)}
+              placeholder="https://"
+            />
           </Field>
           <Field label="Status">
-            <Select value={draft.status} onValueChange={(v) => set('status', v as NewApplicationDraft['status'])} options={MOVE_OPTIONS} />
+            <Select
+              value={draft.status}
+              onValueChange={(v) => set('status', v as NewApplicationDraft['status'])}
+              options={MOVE_OPTIONS}
+            />
           </Field>
           <Field label="Notes" hint="Optional" error={errors.notes}>
             <Textarea value={draft.notes} onChange={(e) => set('notes', e.target.value)} rows={3} />
           </Field>
-          {submitError && <p role="alert" className="text-body text-danger-fg">{submitError}</p>}
+          {submitError && (
+            <p role="alert" className="text-body text-danger-fg">
+              {submitError}
+            </p>
+          )}
         </form>
       </DialogContent>
     </Dialog>

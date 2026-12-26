@@ -7,9 +7,12 @@ import type { ContactKind, ContactSource } from './schema.js';
  * is written right before the address and matches its local part.
  */
 
-const FOUNDER_RE = /\b(co-?founders?|founders?|ceo|cto|coo|chief (?:executive|technology|technical|operating) officer)\b/i;
-const RECRUITER_RE = /\b(recruit(?:er|ers|ing|ment)|talent(?: acquisition| partner| team| lead)?|hr|human resources|people (?:team|ops|operations|partner)|sourcer|hiring partner)\b/i;
-const MANAGER_RE = /\b(hiring manager|engineering manager|eng(?:ineering)? lead|team lead|tech lead|head of [a-z]+|director(?: of [a-z]+)?|vp(?: of [a-z]+)?|vice president(?: of [a-z]+)?)\b/i;
+const FOUNDER_RE =
+  /\b(co-?founders?|founders?|ceo|cto|coo|chief (?:executive|technology|technical|operating) officer)\b/i;
+const RECRUITER_RE =
+  /\b(recruit(?:er|ers|ing|ment)|talent(?: acquisition| partner| team| lead)?|hr|human resources|people (?:team|ops|operations|partner)|sourcer|hiring partner)\b/i;
+const MANAGER_RE =
+  /\b(hiring manager|engineering manager|eng(?:ineering)? lead|team lead|tech lead|head of [a-z]+|director(?: of [a-z]+)?|vp(?: of [a-z]+)?|vice president(?: of [a-z]+)?)\b/i;
 
 export interface KindInput {
   addressType: AddressType;
@@ -44,15 +47,67 @@ const ACRONYMS = new Set(['ceo', 'cto', 'coo', 'hr', 'vp']);
 function titleCase(s: string): string {
   return s
     .split(' ')
-    .map((w, i) => (ACRONYMS.has(w.toLowerCase()) ? w.toUpperCase() : i === 0 ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w.toLowerCase()))
+    .map((w, i) =>
+      ACRONYMS.has(w.toLowerCase())
+        ? w.toUpperCase()
+        : i === 0
+          ? w[0].toUpperCase() + w.slice(1).toLowerCase()
+          : w.toLowerCase()
+    )
     .join(' ');
 }
 
 const NOT_NAMES = new Set([
-  'email', 'e-mail', 'mail', 'contact', 'send', 'apply', 'reach', 'write', 'ping', 'message', 'me', 'us', 'at', 'to',
-  'or', 'and', 'the', 'our', 'your', 'please', 'hiring', 'remote', 'onsite', 'hybrid', 'india', 'resume', 'cv',
-  'questions', 'interested', 'thanks', 'regards', 'cheers', 'founder', 'cofounder', 'co-founder', 'ceo', 'cto', 'coo',
-  'recruiter', 'manager', 'lead', 'head', 'director', 'hr', 'talent', 'engineering', 'team', 'jobs', 'careers', 'dm',
+  'email',
+  'e-mail',
+  'mail',
+  'contact',
+  'send',
+  'apply',
+  'reach',
+  'write',
+  'ping',
+  'message',
+  'me',
+  'us',
+  'at',
+  'to',
+  'or',
+  'and',
+  'the',
+  'our',
+  'your',
+  'please',
+  'hiring',
+  'remote',
+  'onsite',
+  'hybrid',
+  'india',
+  'resume',
+  'cv',
+  'questions',
+  'interested',
+  'thanks',
+  'regards',
+  'cheers',
+  'founder',
+  'cofounder',
+  'co-founder',
+  'ceo',
+  'cto',
+  'coo',
+  'recruiter',
+  'manager',
+  'lead',
+  'head',
+  'director',
+  'hr',
+  'talent',
+  'engineering',
+  'team',
+  'jobs',
+  'careers',
+  'dm',
 ]);
 
 /**
@@ -68,7 +123,13 @@ export function nameBeforeEmail(textBefore: string, email: string): string | nul
     .slice(-80)
     .replace(/\s+(?:at|on|via|is)\s*[:\-–—]?\s*$/i, ' ')
     .replace(/\s*\([^()]{1,40}\)\s*$/, ' ')
-    .replace(new RegExp(`[,\\s]+(?:${[FOUNDER_RE, RECRUITER_RE, MANAGER_RE].map((r) => r.source).join('|')})[\\s,:\\-–—(<]*$`, 'i'), ' ');
+    .replace(
+      new RegExp(
+        `[,\\s]+(?:${[FOUNDER_RE, RECRUITER_RE, MANAGER_RE].map((r) => r.source).join('|')})[\\s,:\\-–—(<]*$`,
+        'i'
+      ),
+      ' '
+    );
   const m = before.match(/((?:[A-Z][a-zA-Z'’-]+\s+){0,3}[A-Z][a-zA-Z'’-]+)\s*[:,\-–—(<]*\s*$/);
   if (!m) return null;
   const words = m[1].split(/\s+/).filter((w) => !NOT_NAMES.has(w.toLowerCase()));

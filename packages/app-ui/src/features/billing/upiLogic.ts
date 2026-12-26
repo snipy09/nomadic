@@ -28,8 +28,10 @@ export function qrPath(text: string): { size: number; d: string } {
 /** One line about where a submitted order stands, or null while it is still with the user. */
 export function upiReviewLine(order: UpiOrder | null | undefined): string | null {
   if (!order) return null;
-  if (order.status === 'submitted') return 'Payment sent for review. We check it against our bank statement, usually within a few hours.';
+  if (order.status === 'submitted')
+    return 'Payment sent for review. We check it against our bank statement, usually within a few hours.';
   if (order.status === 'approved') return 'Payment approved. Your plan is active.';
-  if (order.status === 'rejected') return `Payment not approved${order.reviewNote ? `: ${order.reviewNote}` : '.'} Contact support if you were charged.`;
+  if (order.status === 'rejected')
+    return `Payment not approved${order.reviewNote ? `: ${order.reviewNote}` : '.'} Contact support if you were charged.`;
   return null;
 }

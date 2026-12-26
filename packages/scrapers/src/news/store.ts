@@ -56,7 +56,8 @@ export class MemoryNewsStore implements NewsStore {
   readonly rows = new Map<string, NewsRow & { first_seen_at: string }>();
 
   async upsertArticles(rows: NewsRow[]) {
-    for (const r of rows) this.rows.set(r.url, { ...r, first_seen_at: this.rows.get(r.url)?.first_seen_at ?? r.last_seen_at });
+    for (const r of rows)
+      this.rows.set(r.url, { ...r, first_seen_at: this.rows.get(r.url)?.first_seen_at ?? r.last_seen_at });
     return rows.length;
   }
 

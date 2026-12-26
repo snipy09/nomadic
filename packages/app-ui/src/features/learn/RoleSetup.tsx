@@ -22,7 +22,12 @@ export function RoleFields({
   const set = <K extends keyof RoleRoadmapRequest>(k: K, v: RoleRoadmapRequest[K]) => onChange({ ...value, [k]: v });
   return (
     <div className="flex flex-col gap-5">
-      <Field label="Role" id="learn-role" error={error ?? undefined} hint="Any role works. The suggestions only fill the box.">
+      <Field
+        label="Role"
+        id="learn-role"
+        error={error ?? undefined}
+        hint="Any role works. The suggestions only fill the box."
+      >
         <Input
           value={value.role}
           maxLength={80}
@@ -53,7 +58,9 @@ export function RoleFields({
       </div>
 
       <div role="radiogroup" aria-labelledby={levelId} className="flex flex-col gap-2">
-        <span id={levelId} className="text-body font-strong text-fg">Where are you starting from?</span>
+        <span id={levelId} className="text-body font-strong text-fg">
+          Where are you starting from?
+        </span>
         <div className="grid gap-2 sm:grid-cols-3">
           {LEVELS.map((l) => (
             <button
@@ -65,7 +72,9 @@ export function RoleFields({
               className={cn(
                 'flex flex-col items-start gap-0.5 rounded-lg border-2 px-3 py-2.5 text-left transition-colors duration-fast',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus',
-                value.level === l.value ? 'border-accent bg-accent-subtle' : 'border-line bg-surface hover:border-line-strong'
+                value.level === l.value
+                  ? 'border-accent bg-accent-subtle'
+                  : 'border-line bg-surface hover:border-line-strong'
               )}
             >
               <span className="text-body font-strong text-fg">{l.label}</span>
@@ -75,7 +84,10 @@ export function RoleFields({
         </div>
       </div>
 
-      <Field label="Anything to focus on or skip? (optional)" hint={`${value.note.length}/500. For example: "I already know Python. More on options."`}>
+      <Field
+        label="Anything to focus on or skip? (optional)"
+        hint={`${value.note.length}/500. For example: "I already know Python. More on options."`}
+      >
         <Textarea rows={2} maxLength={500} value={value.note} onChange={(e) => set('note', e.target.value)} />
       </Field>
     </div>
@@ -115,16 +127,39 @@ export function RoleSetup({
           <span className="text-caption font-strong uppercase tracking-wider text-accent">Your roadmap</span>
           <h2 className="text-headline font-strong text-fg">Which role do you want to prepare for?</h2>
           <p className="text-body-lg text-fg-muted">
-            Nomadic works out what the role needs and splits it into subjects, modules and topics. Each topic gets its own YouTube and ChatGPT buttons.
+            Nomadic works out what the role needs and splits it into subjects, modules and topics. Each topic gets its
+            own YouTube and ChatGPT buttons.
           </p>
         </header>
-        <RoleFields value={value} onChange={(v) => { setProblem(null); setValue(v); }} error={problem} autoFocus />
-        {error && <p role="alert" className="text-body text-danger-fg">{error}</p>}
-        {replacing && <p className="text-caption text-fg-subtle">This replaces your {replacing} roadmap. Topics with the same names keep their progress.</p>}
+        <RoleFields
+          value={value}
+          onChange={(v) => {
+            setProblem(null);
+            setValue(v);
+          }}
+          error={problem}
+          autoFocus
+        />
+        {error && (
+          <p role="alert" className="text-body text-danger-fg">
+            {error}
+          </p>
+        )}
+        {replacing && (
+          <p className="text-caption text-fg-subtle">
+            This replaces your {replacing} roadmap. Topics with the same names keep their progress.
+          </p>
+        )}
         <div className="flex items-center gap-2 border-t border-line pt-4">
-          {onCancel && <Button variant="ghost" onClick={onCancel}>Cancel</Button>}
+          {onCancel && (
+            <Button variant="ghost" onClick={onCancel}>
+              Cancel
+            </Button>
+          )}
           <div className="flex-1" />
-          <Button type="submit" variant="primary" size="lg" rightIcon={<Sparkles />}>Build my roadmap</Button>
+          <Button type="submit" variant="primary" size="lg" rightIcon={<Sparkles />}>
+            Build my roadmap
+          </Button>
         </div>
       </Card>
     </form>
@@ -139,12 +174,19 @@ export function BuildingRoadmap({ role }: { role: string }) {
         <span className="text-caption font-strong uppercase tracking-wider text-accent">Building your roadmap</span>
         <h2 className="text-headline font-strong text-fg">{role}</h2>
         <p className="text-body text-fg-muted">
-          Nomadic is working out what a {role.toLowerCase()} needs to know and listing the topics in study order. This takes up to a minute.
+          Nomadic is working out what a {role.toLowerCase()} needs to know and listing the topics in study order. This
+          takes up to a minute.
         </p>
         <ol className="flex flex-col gap-1.5 text-body text-fg-muted">
-          <li className="flex items-center gap-2"><ArrowRight className="size-4 text-accent" aria-hidden="true" /> Finding the skills the role needs</li>
-          <li className="flex items-center gap-2"><ArrowRight className="size-4 text-accent" aria-hidden="true" /> Grouping them into subjects and modules</li>
-          <li className="flex items-center gap-2"><ArrowRight className="size-4 text-accent" aria-hidden="true" /> Listing the topics and five projects</li>
+          <li className="flex items-center gap-2">
+            <ArrowRight className="size-4 text-accent" aria-hidden="true" /> Finding the skills the role needs
+          </li>
+          <li className="flex items-center gap-2">
+            <ArrowRight className="size-4 text-accent" aria-hidden="true" /> Grouping them into subjects and modules
+          </li>
+          <li className="flex items-center gap-2">
+            <ArrowRight className="size-4 text-accent" aria-hidden="true" /> Listing the topics and five projects
+          </li>
         </ol>
       </Card>
       <Skeleton height={56} radius="lg" />

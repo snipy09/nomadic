@@ -6,19 +6,20 @@ Everything in "Build order" below is built on branch `claude/learn-v2-handoff-04
 "Learn v2 content", "Learn v2 server side", "Learn v2 in the desktop app"), version 1.0.14. The build ran in a
 Linux cloud container, which changes what could be done there:
 
-| Step | State |
-|---|---|
-| 1 Engine | Done: `packages/learning/src/v2` as designed below. 364 engine and content tests (`test/v2-*.test.ts`). |
-| 2 Core types | Done. Shared primitive schemas moved to `src/primitives.ts` (v1 and v2 types import them, no cycle). |
-| 3 Content | Done, real counts: 54 modules (18 DSA + 3 language, 5 core CS, 3 aptitude, 2 interview, 23 dev), 206 topics, 337 problems (322 DSA + 15 SQL; all slugs checked against the dataset), 95 new quiz items, 7 new skills (each with a lesson and items), 12 projects (55 stages, 179 steps), 26 new resources. SEED_VERSION 2026.10.2. |
-| 4 ai-proxy | Code and tests done (`roadmap_plan`, `roadmap_adjust`). **Not redeployed**: the session's Supabase connector cannot see the Nomadic project. |
-| 5 Supabase | 028 (`user_learn_state`, `learning_save_state` / `learning_pull_state`, widened event CHECK, export) and 029 (roadmap metrics, `ai_limits` with roadmap columns) written and rehearsed on local PostgreSQL 16 (`scripts/rehearse-028-029.sql`). **Not applied**: paste `baseline/apply_028.sql`, then `apply_029.sql` (or `docs/guides/SUPABASE_SQL_PASTE.md`). Renumbered from 027/028 when merged with outreach (027, applied live); 029 keeps the outreach metrics and the `outreach_email` kind. |
-| 6 Config | Done: `aiRoadmapPerDay` 2/10/20, `aiRoadmapAdjustPerDay` 2/15/40, `learnProjectsActive` 1/3/unlimited; parity tests extended. |
-| 7 Desktop main | Done: local migration 9, `services/learn-v2.ts`, `services/github-check.ts`, 7 new IPC channels (94 total), goal channel removed, sync of the 4 documents. |
-| 8 Renderer | Done: Intake + feasibility, Generating, Review (edit, regenerate with a note), Adjust, Today, Week, Roadmap tree, Topic, Progress, Projects (library, guided build, finish kit), onboarding intake. v1 screens and `learnLogic` deleted; `LessonScreen` deleted too (the Topic page replaces it). |
-| 9 Release | Typecheck, 1,629 tests, lint (0 errors) and desktop/web builds pass. The built Electron app was run headless (Xvfb) and every Learn v2 IPC path exercised over CDP on a fresh profile; the UI was clicked through in the browser preview at 1024 px. **Not done here**: `package:win` (Windows-only), copying to Downloads/Desktop, merging to `main`. |
+| Step           | State                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 Engine       | Done: `packages/learning/src/v2` as designed below. 364 engine and content tests (`test/v2-*.test.ts`).                                                                                                                                                                                                                                                                                                                                                                                              |
+| 2 Core types   | Done. Shared primitive schemas moved to `src/primitives.ts` (v1 and v2 types import them, no cycle).                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 3 Content      | Done, real counts: 54 modules (18 DSA + 3 language, 5 core CS, 3 aptitude, 2 interview, 23 dev), 206 topics, 337 problems (322 DSA + 15 SQL; all slugs checked against the dataset), 95 new quiz items, 7 new skills (each with a lesson and items), 12 projects (55 stages, 179 steps), 26 new resources. SEED_VERSION 2026.10.2.                                                                                                                                                                   |
+| 4 ai-proxy     | Code and tests done (`roadmap_plan`, `roadmap_adjust`). **Not redeployed**: the session's Supabase connector cannot see the Nomadic project.                                                                                                                                                                                                                                                                                                                                                         |
+| 5 Supabase     | 028 (`user_learn_state`, `learning_save_state` / `learning_pull_state`, widened event CHECK, export) and 029 (roadmap metrics, `ai_limits` with roadmap columns) written and rehearsed on local PostgreSQL 16 (`scripts/rehearse-028-029.sql`). **Not applied**: paste `baseline/apply_028.sql`, then `apply_029.sql` (or `docs/guides/SUPABASE_SQL_PASTE.md`). Renumbered from 027/028 when merged with outreach (027, applied live); 029 keeps the outreach metrics and the `outreach_email` kind. |
+| 6 Config       | Done: `aiRoadmapPerDay` 2/10/20, `aiRoadmapAdjustPerDay` 2/15/40, `learnProjectsActive` 1/3/unlimited; parity tests extended.                                                                                                                                                                                                                                                                                                                                                                        |
+| 7 Desktop main | Done: local migration 9, `services/learn-v2.ts`, `services/github-check.ts`, 7 new IPC channels (94 total), goal channel removed, sync of the 4 documents.                                                                                                                                                                                                                                                                                                                                           |
+| 8 Renderer     | Done: Intake + feasibility, Generating, Review (edit, regenerate with a note), Adjust, Today, Week, Roadmap tree, Topic, Progress, Projects (library, guided build, finish kit), onboarding intake. v1 screens and `learnLogic` deleted; `LessonScreen` deleted too (the Topic page replaces it).                                                                                                                                                                                                    |
+| 9 Release      | Typecheck, 1,629 tests, lint (0 errors) and desktop/web builds pass. The built Electron app was run headless (Xvfb) and every Learn v2 IPC path exercised over CDP on a fresh profile; the UI was clicked through in the browser preview at 1024 px. **Not done here**: `package:win` (Windows-only), copying to Downloads/Desktop, merging to `main`.                                                                                                                                               |
 
 Decisions made during the build:
+
 - New resources were added as `unverified` with source `learn-v2 …`; the app hides those until
   `check-links --write-seed` marks them active (the container could not reach the sites). Repo-sourced v1 resources
   keep showing while unverified, as before.
@@ -115,6 +116,7 @@ The owner sent no project references, so the starter projects are self-drafted (
 
    Free users get beginner projects only. The company boost reuses `companyQuestionSets`. Do not change the
    `features` text.
+
 7. **Desktop main:**
    - Local migration 9 in `db.ts`. Recreate `learning_events` with the widened CHECK: new table, copy rows, drop,
      rename, then recreate the index `idx_learning_events_user_time` and the trigger
@@ -159,19 +161,21 @@ The owner sent no project references, so the starter projects are self-drafted (
   - deep: all tiers
 
   Remove any topic listed in `skip_topics`.
+
 - Each topic produces these tasks:
   - `${topic}/learn`: `learn_minutes`, splittable if 30 minutes or more.
   - Authored tasks: `${topic}/t/${key}`.
   - Solves: `${topic}/solve/${slug}`, each 20 / 40 / 60 minutes for easy / medium / hard. Which tiers are included:
 
-    | Tier | When included |
-    |---|---|
-    | must | always |
-    | good | standard and deep emphasis |
-    | stretch | deep emphasis only, marked optional |
-    | company boosts | always, marked optional |
+    | Tier           | When included                       |
+    | -------------- | ----------------------------------- |
+    | must           | always                              |
+    | good           | standard and deep emphasis          |
+    | stretch        | deep emphasis only, marked optional |
+    | company boosts | always, marked optional             |
 
     Dedupe slugs globally. Paid-only problems go in stretch only.
+
   - `${topic}/quiz` when the topic has 2 or more quiz items: 10 minutes for 5 items or fewer, else 15.
 - Each DSA module (not a language module) ends with `mock/${moduleId}` (40 min).
 - Projects are split into chunks of steps (60 minutes or less each), with ids `proj/${projectId}/${stageId}/${k}`.
@@ -181,20 +185,22 @@ The owner sent no project references, so the starter projects are self-drafted (
 ### Scheduler
 
 **Capacity:**
+
 - 0 on non-study days and blackouts.
 - Saturday and Sunday use `weekend_minutes`; other days use `weekday_minutes`.
 
 **Special days:**
 
-| Day kind | Rule |
-|---|---|
-| Buffer | Plans of 14 days or more: the last study day of each 14-day block (the block needs 3+ study days). |
-| Revision | The last non-buffer study day of each 7-day block (the block needs 2+ study days). It gives 50% of its time to `revise/week/${w}`. |
-| OA mock | Only when DSA is in the plan and the plan is 21+ days. In the last third, every 14 days on a weekend study day: `mock/oa/${n}`, min(90, capacity) minutes. |
+| Day kind | Rule                                                                                                                                                       |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Buffer   | Plans of 14 days or more: the last study day of each 14-day block (the block needs 3+ study days).                                                         |
+| Revision | The last non-buffer study day of each 7-day block (the block needs 2+ study days). It gives 50% of its time to `revise/week/${w}`.                         |
+| OA mock  | Only when DSA is in the plan and the plan is 21+ days. In the last third, every 14 days on a weekend study day: `mock/oa/${n}`, min(90, capacity) minutes. |
 
 **Review reserve:** 10 minutes from the 3rd study day on, on days with capacity of 40 minutes or more.
 
 **Packing:**
+
 - One queue per stream. A day takes at most 2 streams, picked by the largest deficit against the target share.
 - A task fits if the day stays within capacity + 10 minutes.
 - Split splittable tasks when the day is empty or 20+ minutes remain. Entry key is `task_id@part` when parts > 1.
@@ -202,21 +208,25 @@ The owner sent no project references, so the starter projects are self-drafted (
 - Planned minutes are multiplied by the pace factor.
 
 **`fitRoadmap`** works at capacity × 0.97. When the plan does not fit, it cuts in this order:
+
 1. Drop optional tasks, starting from the later modules.
 2. Lower emphasis deep → standard → light, starting from the last modules.
 3. Move what is left to `left_out` with reason `no_time`.
 
 **Replan:**
+
 - Days before today are frozen. Repack every task that is not done, starting today.
 - Use future buffer days only when needed. Report how many tasks moved.
 - On a shortfall, offer three options: extend the end date to X, add N weekend minutes, or drop K optional tasks.
 
 **Day actions:**
+
 - `skip_today`: set today's capacity to 0, then replan.
 - `do_more`: pull the first entry of the next non-empty day into today.
 - `move`: move an entry to another day.
 
 **Pace factor:**
+
 - Computed from the last 30 `task_done` events that have `duration_s` and `payload.planned_minutes`.
 - Needs at least 10 such events; clamped to 0.6–1.8.
 - UI chips: Less = 0.7, As planned = 1, More = 1.4.
@@ -225,27 +235,28 @@ The owner sent no project references, so the starter projects are self-drafted (
 
 **Streams by aim:**
 
-| Aim | Streams |
-|---|---|
-| campus | all five |
-| internship, offcampus | all except aptitude |
-| switch | dsa, dev, core_cs, interview |
+| Aim                   | Streams                      |
+| --------------------- | ---------------------------- |
+| campus                | all five                     |
+| internship, offcampus | all except aptitude          |
+| switch                | dsa, dev, core_cs, interview |
 
 **Stream shares by role** (normalise over the enabled streams):
 
-| Role | dsa | core_cs | dev | interview | aptitude |
-|---|---|---|---|---|---|
-| frontend, backend, fullstack | 40 | 15 | 35 | 5 | 5 |
-| devops | 20 | 20 | 50 | 5 | 5 |
-| data-ml | 25 | 10 | 55 | 5 | 5 |
-| data-analyst | 10 | 10 | 65 | 5 | 10 |
-| product-manager | 0 | 0 | 80 | 10 | 10 |
-| design | 0 | 0 | 85 | 10 | 5 |
+| Role                         | dsa | core_cs | dev | interview | aptitude |
+| ---------------------------- | --- | ------- | --- | --------- | -------- |
+| frontend, backend, fullstack | 40  | 15      | 35  | 5         | 5        |
+| devops                       | 20  | 20      | 50  | 5         | 5        |
+| data-ml                      | 25  | 10      | 55  | 5         | 5        |
+| data-analyst                 | 10  | 10      | 65  | 5         | 10       |
+| product-manager              | 0   | 0       | 80  | 10        | 10       |
+| design                       | 0   | 0       | 85  | 10        | 5        |
 
 **Module selection:** filter by stream, `role_families`, `aims` and `language`. Advanced DSA modules list only the
 SDE roles, data-ml and devops in their `role_families`.
 
 **Emphasis:**
+
 - Default is standard.
 - Light when the stream level is `comfortable`, when the module is level 2 or below and the stream is at least
   `some`, or when all of the module's skills are known.
@@ -260,14 +271,16 @@ templates. `source: 'rules'`.
 ### AI normaliser: `normaliseAiRoadmap(raw, intake, catalog)`
 
 Steps:
+
 1. Loose zod parse of `{summary, streams [{stream, percent}], modules [{module_id, emphasis, skip_topics?, why}],
-   custom_modules [], projects [{project_id, after_module?, why}], warnings []}`.
+custom_modules [], projects [{project_id, after_module?, why}], warnings []}`.
 2. Drop unknown ids (add a warning for each) and dedupe.
 3. Add missing hard prerequisites recursively, at light emphasis, with `added_for` set.
 4. Topological sort with the AI's order as the tie-break.
 5. Normalise stream shares to integers that sum to 100.
 
 Limits and cleanup:
+
 - Custom modules: at most 3 modules × 8 topics × 6 tasks; minutes clamped to 10–60.
 - `cleanText` strips URLs and emails and clips length.
 - Projects: at most 3. `after_module` must be a dev module in the roadmap, else null.
@@ -277,6 +290,7 @@ If no catalogue modules remain, return null and use the rules planner (label: "B
 ### Adjust: `applyRoadmapDiff(roadmap, diff)`
 
 The diff has these fields:
+
 - `summary_of_change`, `warnings`
 - `add [{module_id, emphasis, why}]`, `remove []`, `emphasis [{module_id, emphasis}]`
 - `streams | null`, `blackouts_add []`

@@ -11,7 +11,6 @@ import {
 } from '../internshala-scraper.js';
 
 describe('Internshala Scraper Resilience & URL Normalization', () => {
-
   describe('normalizeInternshalaUrl', () => {
     it('normalizes valid full HTTPS Internshala URLs', () => {
       const url = 'https://internshala.com/internships/computer-science-internship/';
@@ -20,11 +19,14 @@ describe('Internshala Scraper Resilience & URL Normalization', () => {
 
     it('resolves relative paths to https://internshala.com', () => {
       const rel = '/internship/detail/frontend-developer-intern-12345';
-      expect(normalizeInternshalaUrl(rel)).toBe('https://internshala.com/internship/detail/frontend-developer-intern-12345');
+      expect(normalizeInternshalaUrl(rel)).toBe(
+        'https://internshala.com/internship/detail/frontend-developer-intern-12345'
+      );
     });
 
     it('strips tracking parameters and hash fragments', () => {
-      const tracked = 'https://internshala.com/jobs/detail/sde-1?utm_source=feed&utm_medium=app&ref=share#apply-section';
+      const tracked =
+        'https://internshala.com/jobs/detail/sde-1?utm_source=feed&utm_medium=app&ref=share#apply-section';
       expect(normalizeInternshalaUrl(tracked)).toBe('https://internshala.com/jobs/detail/sde-1');
     });
 
@@ -210,7 +212,9 @@ describe('Internshala Scraper Resilience & URL Normalization', () => {
       expect(first.title).toBe('Frontend developer internship');
       expect(first.location).toBe('Bangalore, India');
       expect(first.company).toBe('Acme labs');
-      expect(first.applyUrl).toBe('https://internshala.com/internship/detail/frontend-developer-internship-in-bangalore-at-acme-labs1234');
+      expect(first.applyUrl).toBe(
+        'https://internshala.com/internship/detail/frontend-developer-internship-in-bangalore-at-acme-labs1234'
+      );
       expect(first.source).toBe('Internshala');
       expect(first.employmentType).toBe('internship');
       expect(first.jobHash).toHaveLength(64);
@@ -218,7 +222,7 @@ describe('Internshala Scraper Resilience & URL Normalization', () => {
       expect(first.salary).toBeUndefined();
 
       expect(jobs[1].employmentType).toBe('job');
-      expect(jobs.every(j => !j.applyUrl.endsWith('/internships/computer-science-internship'))).toBe(true);
+      expect(jobs.every((j) => !j.applyUrl.endsWith('/internships/computer-science-internship'))).toBe(true);
     });
 
     it('keeps Internshala results when the Jobicy feed fails', async () => {
@@ -228,20 +232,32 @@ describe('Internshala Scraper Resilience & URL Normalization', () => {
         return mockResponse('oops', { ok: false, status: 503 });
       });
       const jobs = await scrapeInternshala();
-      expect(jobs.map(j => j.source)).toEqual(['Internshala', 'Internshala']);
+      expect(jobs.map((j) => j.source)).toEqual(['Internshala', 'Internshala']);
     });
 
     it('maps Jobicy salary fields only when both bounds are present', async () => {
       vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
         mockResponse({
           jobs: [
-            { url: 'https://jobicy.com/jobs/1', jobTitle: 'Senior Go Engineer', companyName: 'Gopher', annualSalaryMin: 90000, annualSalaryMax: 120000, salaryCurrency: 'USD' },
+            {
+              url: 'https://jobicy.com/jobs/1',
+              jobTitle: 'Senior Go Engineer',
+              companyName: 'Gopher',
+              annualSalaryMin: 90000,
+              annualSalaryMax: 120000,
+              salaryCurrency: 'USD',
+            },
             { url: 'https://jobicy.com/jobs/2', jobTitle: 'Junior QA', companyName: 'Bugs' },
           ],
         })
       );
       const jobs = await scrapeJobicy();
-      expect(jobs[0]).toMatchObject({ salaryMin: 90000, salaryMax: 120000, salaryCurrency: 'USD', experienceLevel: 'senior' });
+      expect(jobs[0]).toMatchObject({
+        salaryMin: 90000,
+        salaryMax: 120000,
+        salaryCurrency: 'USD',
+        experienceLevel: 'senior',
+      });
       expect(jobs[1].salary).toBeUndefined();
       expect(jobs[1].experienceLevel).toBe('entry');
     });

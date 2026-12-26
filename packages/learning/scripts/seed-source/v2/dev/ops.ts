@@ -25,8 +25,19 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'Hit ratio and latency: compare response time with and without the cache using simple timing logs',
       ],
       tasks: [
-        { key: 'build-cache-aside', kind: 'build', title: 'Add Redis cache-aside with a 60-second TTL to a slow API endpoint and log hits and misses', minutes: 45 },
-        { key: 'practice-http-headers', kind: 'practice', title: 'Set Cache-Control and ETag on a static JSON endpoint and confirm a 304 response with curl -v', minutes: 20, optional: true },
+        {
+          key: 'build-cache-aside',
+          kind: 'build',
+          title: 'Add Redis cache-aside with a 60-second TTL to a slow API endpoint and log hits and misses',
+          minutes: 45,
+        },
+        {
+          key: 'practice-http-headers',
+          kind: 'practice',
+          title: 'Set Cache-Control and ETag on a static JSON endpoint and confirm a 304 response with curl -v',
+          minutes: 20,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -75,8 +86,20 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'Persistence trade-off: RDB snapshots vs AOF, and why a pure cache can usually run without either',
       ],
       tasks: [
-        { key: 'build-rate-limiter', kind: 'build', title: 'Build a per-user limit of 10 requests per minute with Redis INCR and EXPIRE and return HTTP 429 when exceeded', minutes: 40 },
-        { key: 'practice-leaderboard', kind: 'practice', title: 'Model a game leaderboard with a sorted set in redis-cli: add scores, increment one, read the top five', minutes: 20 },
+        {
+          key: 'build-rate-limiter',
+          kind: 'build',
+          title:
+            'Build a per-user limit of 10 requests per minute with Redis INCR and EXPIRE and return HTTP 429 when exceeded',
+          minutes: 40,
+        },
+        {
+          key: 'practice-leaderboard',
+          kind: 'practice',
+          title:
+            'Model a game leaderboard with a sorted set in redis-cli: add scores, increment one, read the top five',
+          minutes: 20,
+        },
       ],
       quiz: [
         {
@@ -117,8 +140,19 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'Competing consumers: scale throughput by adding workers to the same queue',
       ],
       tasks: [
-        { key: 'build-email-worker', kind: 'build', title: 'Run RabbitMQ in Docker, publish "welcome email" jobs from an API and process them in a worker with manual acks', minutes: 50 },
-        { key: 'practice-idempotent', kind: 'practice', title: 'Publish the same message twice and make the worker skip the duplicate using a processed-ids table', minutes: 25 },
+        {
+          key: 'build-email-worker',
+          kind: 'build',
+          title:
+            'Run RabbitMQ in Docker, publish "welcome email" jobs from an API and process them in a worker with manual acks',
+          minutes: 50,
+        },
+        {
+          key: 'practice-idempotent',
+          kind: 'practice',
+          title: 'Publish the same message twice and make the worker skip the duplicate using a processed-ids table',
+          minutes: 25,
+        },
       ],
       quiz: [
         {
@@ -161,8 +195,20 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'Kafka vs RabbitMQ: replayable log and high throughput vs flexible routing and per-message acks',
       ],
       tasks: [
-        { key: 'build-kafka-orders', kind: 'build', title: 'Run single-node Kafka in Docker, produce order events keyed by order id and consume them with two consumers in one group', minutes: 50 },
-        { key: 'practice-replay', kind: 'practice', title: 'Reset a consumer group offset to the earliest position and replay a topic, then explain the output', minutes: 20, optional: true },
+        {
+          key: 'build-kafka-orders',
+          kind: 'build',
+          title:
+            'Run single-node Kafka in Docker, produce order events keyed by order id and consume them with two consumers in one group',
+          minutes: 50,
+        },
+        {
+          key: 'practice-replay',
+          kind: 'practice',
+          title: 'Reset a consumer group offset to the earliest position and replay a topic, then explain the output',
+          minutes: 20,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -211,8 +257,20 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'Event-driven choreography: services react to events such as OrderPlaced instead of calling each other',
       ],
       tasks: [
-        { key: 'build-dlq', kind: 'build', title: 'Add three retries with backoff and a dead-letter queue to your worker, then find a malformed message in the DLQ', minutes: 40 },
-        { key: 'build-outbox', kind: 'build', title: 'Implement an outbox table and a polling relay that publishes unsent rows and marks them sent', minutes: 45, optional: true },
+        {
+          key: 'build-dlq',
+          kind: 'build',
+          title:
+            'Add three retries with backoff and a dead-letter queue to your worker, then find a malformed message in the DLQ',
+          minutes: 40,
+        },
+        {
+          key: 'build-outbox',
+          kind: 'build',
+          title: 'Implement an outbox table and a polling relay that publishes unsent rows and marks them sent',
+          minutes: 45,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -262,8 +320,21 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'When to split: team size, independent scaling needs and deploy frequency as decision criteria',
       ],
       tasks: [
-        { key: 'practice-boundaries', kind: 'practice', title: 'Draw service boundaries for a food-delivery app: list each service, the data it owns and the events it emits', minutes: 30 },
-        { key: 'build-modular-monolith', kind: 'build', title: 'Restructure a small API into modules (users, orders) that call each other only through exported functions', minutes: 45, optional: true },
+        {
+          key: 'practice-boundaries',
+          kind: 'practice',
+          title:
+            'Draw service boundaries for a food-delivery app: list each service, the data it owns and the events it emits',
+          minutes: 30,
+        },
+        {
+          key: 'build-modular-monolith',
+          kind: 'build',
+          title:
+            'Restructure a small API into modules (users, orders) that call each other only through exported functions',
+          minutes: 45,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -275,7 +346,7 @@ export const OPS_SYLLABUS: DevSyllabus = {
             'Store the email in a shared config file',
           ],
           answer: 1,
-          why: 'Services own their data; others use the owner\'s API or subscribe to its events instead of reading its tables.',
+          why: "Services own their data; others use the owner's API or subscribe to its events instead of reading its tables.",
         },
         {
           q: 'Which is a sign of a "distributed monolith"?',
@@ -311,12 +382,22 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'REST vs gRPC: JSON for public and browser APIs, gRPC for internal low-latency service calls',
       ],
       tasks: [
-        { key: 'build-grpc-service', kind: 'build', title: 'Define a PriceService in protobuf, generate code, and call GetPrice from a second service', minutes: 50 },
+        {
+          key: 'build-grpc-service',
+          kind: 'build',
+          title: 'Define a PriceService in protobuf, generate code, and call GetPrice from a second service',
+          minutes: 50,
+        },
       ],
       quiz: [
         {
           q: 'Which transport does gRPC use?',
-          options: ['HTTP/1.1 with JSON bodies', 'HTTP/2 with Protocol Buffers', 'Raw UDP datagrams', 'WebSockets with XML'],
+          options: [
+            'HTTP/1.1 with JSON bodies',
+            'HTTP/2 with Protocol Buffers',
+            'Raw UDP datagrams',
+            'WebSockets with XML',
+          ],
           answer: 1,
           why: 'gRPC sends protobuf-encoded messages over HTTP/2, which also enables multiplexing and streaming.',
         },
@@ -346,7 +427,7 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'Propagate a trace id through every hop so one request can be followed end to end.',
       ],
       learn: [
-        'Timeouts: set connect and request timeouts on every HTTP or gRPC client and pick values below the caller\'s own',
+        "Timeouts: set connect and request timeouts on every HTTP or gRPC client and pick values below the caller's own",
         'Retries: retry only idempotent calls, use exponential backoff with jitter and cap attempts',
         'Circuit breaker: closed, open and half-open states and the thresholds that move between them',
         'Bulkheads and fallbacks: separate connection pools per dependency and return cached or default data',
@@ -355,8 +436,20 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'Health checks: liveness vs readiness endpoints and why readiness should check dependencies',
       ],
       tasks: [
-        { key: 'build-circuit-breaker', kind: 'build', title: 'Wrap calls to a flaky service with a timeout, retries with jitter and a circuit breaker, and log each state change', minutes: 45 },
-        { key: 'practice-saga', kind: 'practice', title: 'Write the steps and compensating actions of an order saga: reserve stock, charge payment, book delivery', minutes: 20 },
+        {
+          key: 'build-circuit-breaker',
+          kind: 'build',
+          title:
+            'Wrap calls to a flaky service with a timeout, retries with jitter and a circuit breaker, and log each state change',
+          minutes: 45,
+        },
+        {
+          key: 'practice-saga',
+          kind: 'practice',
+          title:
+            'Write the steps and compensating actions of an order saga: reserve stock, charge payment, book delivery',
+          minutes: 20,
+        },
       ],
       quiz: [
         {
@@ -406,7 +499,13 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'Monorepo layout: apps/web, apps/api and packages/shared, and importing shared code safely',
       ],
       tasks: [
-        { key: 'build-shared-schema', kind: 'build', title: 'Build a "create task" feature where one zod schema validates the form in React and the request body in the API', minutes: 50 },
+        {
+          key: 'build-shared-schema',
+          kind: 'build',
+          title:
+            'Build a "create task" feature where one zod schema validates the form in React and the request body in the API',
+          minutes: 50,
+        },
       ],
       quiz: [
         {
@@ -422,7 +521,12 @@ export const OPS_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'Where should the rule "a coupon can be used once per user" be enforced?',
-          options: ['In the React component', 'In local storage', 'In the server-side service layer', 'In the CSS of the checkout page'],
+          options: [
+            'In the React component',
+            'In local storage',
+            'In the server-side service layer',
+            'In the CSS of the checkout page',
+          ],
           answer: 2,
           why: 'Business rules must run on the server, where the user cannot skip or change them.',
         },
@@ -449,8 +553,18 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'Debouncing search: wait 300 ms after typing before calling the API, and cancel outdated requests',
       ],
       tasks: [
-        { key: 'build-optimistic-toggle', kind: 'build', title: 'Add an optimistic "mark done" toggle that rolls back and shows an error when the API returns 500', minutes: 40 },
-        { key: 'practice-cursor-pagination', kind: 'practice', title: 'Replace offset pagination on a list endpoint with cursor pagination and add a "Load more" button', minutes: 35 },
+        {
+          key: 'build-optimistic-toggle',
+          kind: 'build',
+          title: 'Add an optimistic "mark done" toggle that rolls back and shows an error when the API returns 500',
+          minutes: 40,
+        },
+        {
+          key: 'practice-cursor-pagination',
+          kind: 'practice',
+          title: 'Replace offset pagination on a list endpoint with cursor pagination and add a "Load more" button',
+          minutes: 35,
+        },
       ],
       quiz: [
         {
@@ -498,11 +612,17 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'Deploy shape: static frontend on a CDN, API on a server or serverless, managed database, and migrations on deploy',
       ],
       tasks: [
-        { key: 'build-session-auth', kind: 'build', title: 'Add cookie-based login to your app and make every task endpoint return 404 for tasks the user does not own', minutes: 50 },
+        {
+          key: 'build-session-auth',
+          kind: 'build',
+          title:
+            'Add cookie-based login to your app and make every task endpoint return 404 for tasks the user does not own',
+          minutes: 50,
+        },
       ],
       quiz: [
         {
-          q: 'A user changes /api/tasks/41 to /api/tasks/42 and sees someone else\'s task. What is missing?',
+          q: "A user changes /api/tasks/41 to /api/tasks/42 and sees someone else's task. What is missing?",
           options: ['Rate limiting', 'A server-side ownership check', 'HTTPS', 'Client-side validation'],
           answer: 1,
           why: 'This is broken access control: the API must check that the requested task belongs to the signed-in user.',
@@ -530,16 +650,29 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'CORS is not authentication: a curl request ignores it completely.',
       ],
       learn: [
-        'SQL injection: show how \' OR \'1\'=\'1 breaks a concatenated query and fix it with placeholders',
+        "SQL injection: show how ' OR '1'='1 breaks a concatenated query and fix it with placeholders",
         'Command injection: why passing user input to a shell is dangerous; use argument arrays instead',
         'Stored vs reflected XSS: one example of each and how framework auto-escaping prevents most cases',
-        'Content Security Policy: what script-src \'self\' blocks and why inline scripts need a nonce',
-        'CSRF: how a forged form post uses the victim\'s cookies, and fixes with SameSite and CSRF tokens',
+        "Content Security Policy: what script-src 'self' blocks and why inline scripts need a nonce",
+        "CSRF: how a forged form post uses the victim's cookies, and fixes with SameSite and CSRF tokens",
         'Same-origin policy and CORS: origin = scheme + host + port; Access-Control-Allow-Origin and preflight',
       ],
       tasks: [
-        { key: 'practice-sqli-fix', kind: 'practice', title: 'Exploit a deliberately vulnerable login query in a local app with SQL injection, then fix it with parameters', minutes: 35 },
-        { key: 'build-csp', kind: 'build', title: 'Add a Content Security Policy header to a local app and fix every violation shown in the browser console', minutes: 30, optional: true },
+        {
+          key: 'practice-sqli-fix',
+          kind: 'practice',
+          title:
+            'Exploit a deliberately vulnerable login query in a local app with SQL injection, then fix it with parameters',
+          minutes: 35,
+        },
+        {
+          key: 'build-csp',
+          kind: 'build',
+          title:
+            'Add a Content Security Policy header to a local app and fix every violation shown in the browser console',
+          minutes: 30,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -588,8 +721,20 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'SSRF: block requests to internal and metadata addresses and use an allow-list of outgoing hosts',
       ],
       tasks: [
-        { key: 'practice-audit-app', kind: 'practice', title: 'Audit one of your own apps against the OWASP Top 10 2021 and write one finding and fix per relevant category', minutes: 45 },
-        { key: 'build-password-hashing', kind: 'build', title: 'Replace plain or SHA password storage in a demo app with argon2id or bcrypt and add a login attempt limit', minutes: 35 },
+        {
+          key: 'practice-audit-app',
+          kind: 'practice',
+          title:
+            'Audit one of your own apps against the OWASP Top 10 2021 and write one finding and fix per relevant category',
+          minutes: 45,
+        },
+        {
+          key: 'build-password-hashing',
+          kind: 'build',
+          title:
+            'Replace plain or SHA password storage in a demo app with argon2id or bcrypt and add a login attempt limit',
+          minutes: 35,
+        },
       ],
       quiz: [
         {
@@ -636,7 +781,13 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'sudo: run one command as root, the sudo group, and editing sudoers safely with visudo',
       ],
       tasks: [
-        { key: 'practice-permissions', kind: 'practice', title: 'Create two users and a shared group, then set up a project folder both can write to but others cannot read', minutes: 35 },
+        {
+          key: 'practice-permissions',
+          kind: 'practice',
+          title:
+            'Create two users and a shared group, then set up a project folder both can write to but others cannot read',
+          minutes: 35,
+        },
       ],
       quiz: [
         {
@@ -646,7 +797,7 @@ export const OPS_SYLLABUS: DevSyllabus = {
           why: '6 = read (4) + write (2) for the owner, and 4 = read for the group and others.',
         },
         {
-          q: 'A user can list a directory\'s file names but cannot cd into it. Which bit are they missing on the directory?',
+          q: "A user can list a directory's file names but cannot cd into it. Which bit are they missing on the directory?",
           options: ['Execute (x)', 'Read (r)', 'Write (w)', 'Sticky bit'],
           answer: 0,
           why: 'On a directory, x allows entering and accessing items inside it; r only allows listing names.',
@@ -674,8 +825,20 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'Open files and ports: lsof -p PID and lsof -i :8080 to find what holds a file or port',
       ],
       tasks: [
-        { key: 'practice-runaway-process', kind: 'practice', title: 'Start a CPU-heavy loop, find it with top, stop it with SIGTERM, then find which process holds port 8080 with lsof', minutes: 30 },
-        { key: 'practice-disk-full', kind: 'practice', title: 'Fill a folder with large test files, find the biggest ones with du -sh and sort -h, then clean up', minutes: 20, optional: true },
+        {
+          key: 'practice-runaway-process',
+          kind: 'practice',
+          title:
+            'Start a CPU-heavy loop, find it with top, stop it with SIGTERM, then find which process holds port 8080 with lsof',
+          minutes: 30,
+        },
+        {
+          key: 'practice-disk-full',
+          kind: 'practice',
+          title: 'Fill a folder with large test files, find the biggest ones with du -sh and sort -h, then clean up',
+          minutes: 20,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -707,7 +870,7 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'enable starts a service at boot; start runs it now; enable --now does both.',
         'Run systemctl daemon-reload after editing a unit file.',
         'Restart=on-failure brings a crashed service back automatically.',
-        'journalctl -u app -f follows a service\'s logs live.',
+        "journalctl -u app -f follows a service's logs live.",
       ],
       learn: [
         'systemctl: status, start, stop, restart, reload, enable, disable and is-active for a service',
@@ -719,7 +882,13 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'Timers and cron: run a job on a schedule with a systemd timer or a crontab line',
       ],
       tasks: [
-        { key: 'build-systemd-service', kind: 'build', title: 'Run a small Node or Python web app as a systemd service with Restart=on-failure, kill it and confirm it restarts', minutes: 45 },
+        {
+          key: 'build-systemd-service',
+          kind: 'build',
+          title:
+            'Run a small Node or Python web app as a systemd service with Restart=on-failure, kill it and confirm it restarts',
+          minutes: 45,
+        },
       ],
       quiz: [
         {
@@ -763,8 +932,20 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'Memory pressure: the OOM killer, finding it with journalctl -k or dmesg, and swap usage',
       ],
       tasks: [
-        { key: 'practice-ssh-hardening', kind: 'practice', title: 'Set up key-based SSH to a local VM or container, add a host alias and disable password login', minutes: 35 },
-        { key: 'practice-incident-drill', kind: 'practice', title: 'Stop a service and fill the disk on a VM, then diagnose both with the troubleshooting checklist and write what you found', minutes: 30, optional: true },
+        {
+          key: 'practice-ssh-hardening',
+          kind: 'practice',
+          title: 'Set up key-based SSH to a local VM or container, add a host alias and disable password login',
+          minutes: 35,
+        },
+        {
+          key: 'practice-incident-drill',
+          kind: 'practice',
+          title:
+            'Stop a service and fill the disk on a VM, then diagnose both with the troubleshooting checklist and write what you found',
+          minutes: 30,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -810,18 +991,24 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'Exit codes: $?, exit 1 on errors, and if command; then … fi without checking $? by hand',
       ],
       tasks: [
-        { key: 'build-backup-script', kind: 'build', title: 'Write backup.sh that takes a folder argument, checks it exists and creates a dated .tar.gz archive in ~/backups', minutes: 40 },
+        {
+          key: 'build-backup-script',
+          kind: 'build',
+          title:
+            'Write backup.sh that takes a folder argument, checks it exists and creates a dated .tar.gz archive in ~/backups',
+          minutes: 40,
+        },
       ],
       quiz: [
         {
           q: 'file="my report.txt". Which command removes that file correctly?',
-          options: ['rm $file', 'rm \'$file\'', 'rm "$file"', 'rm ${file}'],
+          options: ['rm $file', "rm '$file'", 'rm "$file"', 'rm ${file}'],
           answer: 2,
           why: 'Double quotes keep the value as one word; unquoted $file splits into "my" and "report.txt", and single quotes stop expansion.',
         },
         {
           q: 'What does `$#` hold inside a script?',
-          options: ['The number of arguments', 'The script\'s process id', 'The last exit code', 'The script name'],
+          options: ['The number of arguments', "The script's process id", 'The last exit code', 'The script name'],
           answer: 0,
           why: '$# is the argument count; $$ is the PID, $? the last exit code and $0 the script name.',
         },
@@ -836,7 +1023,7 @@ export const OPS_SYLLABUS: DevSyllabus = {
       pts: [
         'set -euo pipefail: stop on errors, on unset variables and on failures inside pipes.',
         'sort | uniq -c | sort -rn is the classic "count and rank" pipeline.',
-        'trap \'cleanup\' EXIT runs cleanup however the script ends.',
+        "trap 'cleanup' EXIT runs cleanup however the script ends.",
         'Cron fields are minute, hour, day of month, month and day of week.',
       ],
       learn: [
@@ -849,8 +1036,20 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'Scheduling: crontab -e, the five time fields, and logging cron output to a file',
       ],
       tasks: [
-        { key: 'practice-log-pipeline', kind: 'practice', title: 'From an access log, print the 10 busiest IP addresses and the number of 5xx responses, one pipeline each', minutes: 35 },
-        { key: 'build-cron-cleanup', kind: 'build', title: 'Write a safe script with set -euo pipefail that deletes logs older than 7 days, and schedule it daily with cron', minutes: 30 },
+        {
+          key: 'practice-log-pipeline',
+          kind: 'practice',
+          title:
+            'From an access log, print the 10 busiest IP addresses and the number of 5xx responses, one pipeline each',
+          minutes: 35,
+        },
+        {
+          key: 'build-cron-cleanup',
+          kind: 'build',
+          title:
+            'Write a safe script with set -euo pipefail that deletes logs older than 7 days, and schedule it daily with cron',
+          minutes: 30,
+        },
       ],
       quiz: [
         {
@@ -862,7 +1061,7 @@ export const OPS_SYLLABUS: DevSyllabus = {
             'The script exits on the first warning',
           ],
           answer: 1,
-          why: 'Without pipefail a pipeline returns the last command\'s status, hiding earlier failures; set -u handles unset variables.',
+          why: "Without pipefail a pipeline returns the last command's status, hiding earlier failures; set -u handles unset variables.",
         },
         {
           q: 'Which cron line runs a job at 02:30 every day?',
@@ -896,8 +1095,21 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'IPv6 basics: 128-bit addresses, :: shorthand, and that NAT is not needed for address shortage',
       ],
       tasks: [
-        { key: 'practice-cidr', kind: 'practice', title: 'Split 10.0.0.0/16 into four equal subnets by hand and list each network\'s first and last usable address', minutes: 30 },
-        { key: 'practice-tcp-udp', kind: 'practice', title: 'Start a TCP and a UDP listener with nc, send messages to each, and note which one needs a connection first', minutes: 20, optional: true },
+        {
+          key: 'practice-cidr',
+          kind: 'practice',
+          title:
+            "Split 10.0.0.0/16 into four equal subnets by hand and list each network's first and last usable address",
+          minutes: 30,
+        },
+        {
+          key: 'practice-tcp-udp',
+          kind: 'practice',
+          title:
+            'Start a TCP and a UDP listener with nc, send messages to each, and note which one needs a connection first',
+          minutes: 20,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -918,10 +1130,10 @@ export const OPS_SYLLABUS: DevSyllabus = {
       key: 'networking-dns-tls',
       title: 'DNS resolution and how TLS secures HTTPS',
       min: 40,
-      sum: '**DNS** turns a name into addresses: your resolver asks the root, then the TLD servers, then the domain\'s authoritative servers, and caches the answer for its **TTL**. Learn the main record types. **TLS** encrypts HTTP: the server presents a **certificate** signed by a trusted authority for its name, and client and server agree on session keys. TLS 1.3 needs one round trip for a new handshake.',
+      sum: "**DNS** turns a name into addresses: your resolver asks the root, then the TLD servers, then the domain's authoritative servers, and caches the answer for its **TTL**. Learn the main record types. **TLS** encrypts HTTP: the server presents a **certificate** signed by a trusted authority for its name, and client and server agree on session keys. TLS 1.3 needs one round trip for a new handshake.",
       pts: [
         'A maps a name to IPv4, AAAA to IPv6, CNAME to another name, MX to mail servers.',
-        'Lower a record\'s TTL before a migration so the change spreads quickly.',
+        "Lower a record's TTL before a migration so the change spreads quickly.",
         'A certificate is valid only for the names it lists, and only until it expires.',
         'SNI lets one IP address serve certificates for many domains.',
       ],
@@ -935,15 +1147,26 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'Inspecting TLS: openssl s_client -connect host:443 -servername host to see the chain and expiry',
       ],
       tasks: [
-        { key: 'practice-dig', kind: 'practice', title: 'Use dig to find the A, AAAA, MX, NS and TXT records of three well-known domains and note each TTL', minutes: 25 },
-        { key: 'practice-tls-inspect', kind: 'practice', title: 'Inspect a site\'s certificate with openssl s_client and record its issuer, the names it covers and its expiry date', minutes: 20 },
+        {
+          key: 'practice-dig',
+          kind: 'practice',
+          title: 'Use dig to find the A, AAAA, MX, NS and TXT records of three well-known domains and note each TTL',
+          minutes: 25,
+        },
+        {
+          key: 'practice-tls-inspect',
+          kind: 'practice',
+          title:
+            "Inspect a site's certificate with openssl s_client and record its issuer, the names it covers and its expiry date",
+          minutes: 20,
+        },
       ],
       quiz: [
         {
           q: 'You want shop.example.com to point to whatever address app.example.com has. Which record fits?',
           options: ['A', 'MX', 'TXT', 'CNAME'],
           answer: 3,
-          why: 'A CNAME makes one name an alias of another, so it follows the target\'s address records.',
+          why: "A CNAME makes one name an alias of another, so it follows the target's address records.",
         },
         {
           q: 'What does SNI (Server Name Indication) do in a TLS handshake?',
@@ -980,8 +1203,21 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'Cloud networks: VPC, public and private subnets, route tables, internet and NAT gateways, security groups',
       ],
       tasks: [
-        { key: 'practice-debug-connect', kind: 'practice', title: 'Bind an app to 127.0.0.1, fail to reach it from another container, diagnose with ss and curl -v, then fix it', minutes: 35 },
-        { key: 'practice-vpc-design', kind: 'practice', title: 'Sketch a VPC with public and private subnets for a web app and database, with routes and security group rules', minutes: 30, optional: true },
+        {
+          key: 'practice-debug-connect',
+          kind: 'practice',
+          title:
+            'Bind an app to 127.0.0.1, fail to reach it from another container, diagnose with ss and curl -v, then fix it',
+          minutes: 35,
+        },
+        {
+          key: 'practice-vpc-design',
+          kind: 'practice',
+          title:
+            'Sketch a VPC with public and private subnets for a web app and database, with routes and security group rules',
+          minutes: 30,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -1027,7 +1263,13 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'Proxy headers: Host, X-Real-IP, X-Forwarded-For and X-Forwarded-Proto set with proxy_set_header',
       ],
       tasks: [
-        { key: 'build-nginx-proxy', kind: 'build', title: 'Serve a built React app from Nginx and proxy /api/ to a local Node or Python server, both in Docker Compose', minutes: 45 },
+        {
+          key: 'build-nginx-proxy',
+          kind: 'build',
+          title:
+            'Serve a built React app from Nginx and proxy /api/ to a local Node or Python server, both in Docker Compose',
+          minutes: 45,
+        },
       ],
       quiz: [
         {
@@ -1071,8 +1313,21 @@ export const OPS_SYLLABUS: DevSyllabus = {
         'WebSockets: proxy_http_version 1.1, Upgrade $http_upgrade and Connection "upgrade" headers',
       ],
       tasks: [
-        { key: 'build-load-balancer', kind: 'build', title: 'Run three copies of an app behind an Nginx upstream, watch requests rotate, then stop one and see traffic shift', minutes: 40 },
-        { key: 'practice-rate-limit', kind: 'practice', title: 'Add a 5 requests per second limit to /api/login and trigger HTTP 503 or 429 responses with a quick curl loop', minutes: 25, optional: true },
+        {
+          key: 'build-load-balancer',
+          kind: 'build',
+          title:
+            'Run three copies of an app behind an Nginx upstream, watch requests rotate, then stop one and see traffic shift',
+          minutes: 40,
+        },
+        {
+          key: 'practice-rate-limit',
+          kind: 'practice',
+          title:
+            'Add a 5 requests per second limit to /api/login and trigger HTTP 503 or 429 responses with a quick curl loop',
+          minutes: 25,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -1082,7 +1337,7 @@ export const OPS_SYLLABUS: DevSyllabus = {
           why: 'Nginx defaults to weighted round-robin; least_conn, ip_hash and random must be set explicitly.',
         },
         {
-          q: 'Your app behind Nginx logs 127.0.0.1 as every client\'s IP. What fixes it?',
+          q: "Your app behind Nginx logs 127.0.0.1 as every client's IP. What fixes it?",
           options: [
             'Enable gzip in Nginx',
             'Use least_conn balancing',

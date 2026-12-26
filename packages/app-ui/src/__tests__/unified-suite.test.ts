@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { normalizeWorkspaceMode, getAvailableTracks, getDefaultTabForMode } from '../utils/workspace-mode';
-import { normalizeOpportunityType, mapOpportunityTypeToFeedTab, getOpportunityTypeLabel } from '../utils/opportunity-type';
+import {
+  normalizeOpportunityType,
+  mapOpportunityTypeToFeedTab,
+  getOpportunityTypeLabel,
+} from '../utils/opportunity-type';
 
 describe('Unified Workspace Helpers Suite', () => {
   it('normalizes workspace modes correctly', () => {

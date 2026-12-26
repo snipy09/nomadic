@@ -42,7 +42,10 @@ export function formatRunTable(report: PipelineReport): string {
 }
 
 /** Plain-text summary written after every run (opens in Notepad). */
-export function formatRunSummary(report: PipelineReport, opts: { maxNew?: number; region?: string; maxAgeDays?: number } = {}): string {
+export function formatRunSummary(
+  report: PipelineReport,
+  opts: { maxNew?: number; region?: string; maxAgeDays?: number } = {}
+): string {
   const t = report.totals;
   const secs = Math.max(0, Math.round((Date.parse(report.finishedAt) - Date.parse(report.startedAt)) / 1000));
   const local = (iso: string) => new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
@@ -77,7 +80,10 @@ export function formatRunSummary(report: PipelineReport, opts: { maxNew?: number
   if (report.newJobs.length) {
     lines.push('', `NEW JOBS (${report.newJobs.length})`);
     report.newJobs.forEach((j, i) =>
-      lines.push(`${String(i + 1).padStart(3)}. ${j.title} | ${j.company} | ${j.location || (j.remote ? 'Remote' : '-')} | ${j.source}`, `     ${j.applyUrl}`)
+      lines.push(
+        `${String(i + 1).padStart(3)}. ${j.title} | ${j.company} | ${j.location || (j.remote ? 'Remote' : '-')} | ${j.source}`,
+        `     ${j.applyUrl}`
+      )
     );
   }
   return lines.join('\n') + '\n';
@@ -101,11 +107,27 @@ function formatRunTableWithNew(report: PipelineReport): string {
 }
 
 /** One CSV line per run for a running history. */
-export const SUMMARY_CSV_HEADER = 'started_at,run_id,published,new,updated,next_run,duplicates,link_failed,expired,fetched,problems';
+export const SUMMARY_CSV_HEADER =
+  'started_at,run_id,published,new,updated,next_run,duplicates,link_failed,expired,fetched,problems';
 export function formatSummaryCsvRow(report: PipelineReport): string {
   const t = report.totals;
-  const problems = report.sources.filter((s) => s.status === 'error' || s.alert).map((s) => s.source).join(' ');
-  return [report.startedAt, report.runId, report.published, t.newJobs, t.refreshed, t.deferred, t.duplicates, t.linkFailed, t.expired + t.legacyExpired, t.fetched, problems].join(',');
+  const problems = report.sources
+    .filter((s) => s.status === 'error' || s.alert)
+    .map((s) => s.source)
+    .join(' ');
+  return [
+    report.startedAt,
+    report.runId,
+    report.published,
+    t.newJobs,
+    t.refreshed,
+    t.deferred,
+    t.duplicates,
+    t.linkFailed,
+    t.expired + t.legacyExpired,
+    t.fetched,
+    problems,
+  ].join(',');
 }
 
 function benchRow(s: SourceStats): string {

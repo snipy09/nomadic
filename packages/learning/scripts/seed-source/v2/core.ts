@@ -9,58 +9,136 @@ const SDE = ADVANCED_DSA_ROLES;
 
 export const V2_SKILL_DEFS: SkillDef[] = [
   {
-    id: 'oop', name: 'Object-Oriented Programming', cat: 'foundations', level: 2, hours: 12,
-    aliases: ['oop', 'oops', 'object oriented programming', 'object-oriented programming', 'object oriented design', 'object-oriented design', 'solid principles'],
+    id: 'oop',
+    name: 'Object-Oriented Programming',
+    cat: 'foundations',
+    level: 2,
+    hours: 12,
+    aliases: [
+      'oop',
+      'oops',
+      'object oriented programming',
+      'object-oriented programming',
+      'object oriented design',
+      'object-oriented design',
+      'solid principles',
+    ],
     hard: ['programming-fundamentals'],
     desc: 'Classes, objects, encapsulation, inheritance, polymorphism, abstraction, SOLID and common design patterns.',
-    lesson: 'Object-oriented programming models a program as objects that hold data and behaviour. The four pillars are encapsulation (hide state behind methods), abstraction (expose what, not how), inheritance (reuse and specialise) and polymorphism (one interface, many implementations). Campus interviews ask you to define each with an example, compare abstract classes and interfaces, and design small systems such as a parking lot.',
-    points: ['Explain each pillar with a short code example.', 'Prefer composition over inheritance when behaviour varies.', 'SOLID keeps classes small and easy to change.'],
+    lesson:
+      'Object-oriented programming models a program as objects that hold data and behaviour. The four pillars are encapsulation (hide state behind methods), abstraction (expose what, not how), inheritance (reuse and specialise) and polymorphism (one interface, many implementations). Campus interviews ask you to define each with an example, compare abstract classes and interfaces, and design small systems such as a parking lot.',
+    points: [
+      'Explain each pillar with a short code example.',
+      'Prefer composition over inheritance when behaviour varies.',
+      'SOLID keeps classes small and easy to change.',
+    ],
   },
   {
-    id: 'operating-systems', name: 'Operating Systems', cat: 'foundations', level: 3, hours: 15,
-    aliases: ['operating systems', 'operating system', 'os concepts', 'process scheduling', 'memory management', 'deadlocks'],
+    id: 'operating-systems',
+    name: 'Operating Systems',
+    cat: 'foundations',
+    level: 3,
+    hours: 15,
+    aliases: [
+      'operating systems',
+      'operating system',
+      'os concepts',
+      'process scheduling',
+      'memory management',
+      'deadlocks',
+    ],
     hard: ['programming-fundamentals'],
     desc: 'Processes and threads, CPU scheduling, synchronisation, deadlocks, memory management and file systems.',
-    lesson: 'An operating system shares the CPU, memory and devices between programs. Interviews focus on processes versus threads, scheduling algorithms, race conditions and locks, the four conditions for deadlock, and virtual memory with paging. Be ready to compute waiting times for a small scheduling example and to explain what happens on a page fault.',
-    points: ['A process has its own address space; threads share one.', 'Deadlock needs mutual exclusion, hold and wait, no preemption and circular wait.', 'Paging maps virtual pages to physical frames.'],
+    lesson:
+      'An operating system shares the CPU, memory and devices between programs. Interviews focus on processes versus threads, scheduling algorithms, race conditions and locks, the four conditions for deadlock, and virtual memory with paging. Be ready to compute waiting times for a small scheduling example and to explain what happens on a page fault.',
+    points: [
+      'A process has its own address space; threads share one.',
+      'Deadlock needs mutual exclusion, hold and wait, no preemption and circular wait.',
+      'Paging maps virtual pages to physical frames.',
+    ],
   },
   {
-    id: 'computer-networks', name: 'Computer Networks', cat: 'foundations', level: 2, hours: 12,
+    id: 'computer-networks',
+    name: 'Computer Networks',
+    cat: 'foundations',
+    level: 2,
+    hours: 12,
     aliases: ['computer network fundamentals', 'osi layers', 'tcp/ip model'],
     hard: ['http-fundamentals'],
     desc: 'OSI and TCP/IP models, TCP and UDP, IP addressing, DNS, HTTP and HTTPS.',
-    lesson: 'Computer networks move data in layers: application (HTTP, DNS), transport (TCP, UDP), network (IP) and link. Interviews ask what happens when you type a URL, how TCP makes delivery reliable, the difference between TCP and UDP, how DNS resolves a name, and how HTTPS protects traffic with TLS.',
-    points: ['TCP is reliable and ordered; UDP is fast and connectionless.', 'DNS turns a name into an IP address through a chain of servers.', 'HTTPS is HTTP over TLS.'],
+    lesson:
+      'Computer networks move data in layers: application (HTTP, DNS), transport (TCP, UDP), network (IP) and link. Interviews ask what happens when you type a URL, how TCP makes delivery reliable, the difference between TCP and UDP, how DNS resolves a name, and how HTTPS protects traffic with TLS.',
+    points: [
+      'TCP is reliable and ordered; UDP is fast and connectionless.',
+      'DNS turns a name into an IP address through a chain of servers.',
+      'HTTPS is HTTP over TLS.',
+    ],
   },
   {
-    id: 'dbms', name: 'Database Management Systems', cat: 'foundations', level: 2, hours: 15,
+    id: 'dbms',
+    name: 'Database Management Systems',
+    cat: 'foundations',
+    level: 2,
+    hours: 15,
     aliases: ['dbms', 'rdbms', 'database management system', 'database management systems', 'acid properties'],
     hard: ['sql'],
     soft: ['database-design'],
     desc: 'The relational model, keys, SQL, normalisation, transactions, ACID, concurrency and indexing.',
-    lesson: 'A DBMS stores data safely and answers queries. Interviews cover keys (primary, foreign, candidate), normal forms up to BCNF, joins and aggregation in SQL, ACID transactions, isolation levels and their anomalies, and how B-tree indexes speed up lookups. Expect to write two or three SQL queries live.',
-    points: ['Normalise to remove update anomalies; denormalise for read speed.', 'ACID: atomicity, consistency, isolation, durability.', 'An index trades write cost and space for faster reads.'],
+    lesson:
+      'A DBMS stores data safely and answers queries. Interviews cover keys (primary, foreign, candidate), normal forms up to BCNF, joins and aggregation in SQL, ACID transactions, isolation levels and their anomalies, and how B-tree indexes speed up lookups. Expect to write two or three SQL queries live.',
+    points: [
+      'Normalise to remove update anomalies; denormalise for read speed.',
+      'ACID: atomicity, consistency, isolation, durability.',
+      'An index trades write cost and space for faster reads.',
+    ],
   },
   {
-    id: 'aptitude-quant', name: 'Quantitative Aptitude', cat: 'career', level: 1, hours: 15,
+    id: 'aptitude-quant',
+    name: 'Quantitative Aptitude',
+    cat: 'career',
+    level: 1,
+    hours: 15,
     aliases: ['quantitative aptitude', 'quant aptitude', 'numerical ability'],
     desc: 'Percentages, ratios, averages, time-speed-distance, time and work, permutations, probability and number systems.',
-    lesson: 'Quantitative aptitude sections in campus tests (TCS NQT, Infosys, Wipro, Accenture, Cognizant, Capgemini) reward speed with a small set of formulas. Learn the shortcut for each topic, practise under a timer, and skip a question that takes more than two minutes.',
-    points: ['Convert percentages to fractions (12.5% = 1/8) to calculate faster.', 'Time and work: add rates, not times.', 'Check the answer options before solving fully.'],
+    lesson:
+      'Quantitative aptitude sections in campus tests (TCS NQT, Infosys, Wipro, Accenture, Cognizant, Capgemini) reward speed with a small set of formulas. Learn the shortcut for each topic, practise under a timer, and skip a question that takes more than two minutes.',
+    points: [
+      'Convert percentages to fractions (12.5% = 1/8) to calculate faster.',
+      'Time and work: add rates, not times.',
+      'Check the answer options before solving fully.',
+    ],
   },
   {
-    id: 'aptitude-logical', name: 'Logical Reasoning', cat: 'career', level: 1, hours: 12,
+    id: 'aptitude-logical',
+    name: 'Logical Reasoning',
+    cat: 'career',
+    level: 1,
+    hours: 12,
     aliases: ['logical reasoning', 'analytical reasoning'],
     desc: 'Series, coding-decoding, blood relations, directions, seating arrangements, syllogisms and data sufficiency.',
-    lesson: 'Logical reasoning tests pattern spotting and careful reading. Draw diagrams for blood relations, directions and seating; write the rules of a code before decoding; and for syllogisms use Venn diagrams rather than intuition.',
-    points: ['Draw, do not imagine: a quick diagram prevents most errors.', 'Number series: check differences, then ratios, then alternating patterns.', 'Syllogisms: a conclusion must hold in every possible diagram.'],
+    lesson:
+      'Logical reasoning tests pattern spotting and careful reading. Draw diagrams for blood relations, directions and seating; write the rules of a code before decoding; and for syllogisms use Venn diagrams rather than intuition.',
+    points: [
+      'Draw, do not imagine: a quick diagram prevents most errors.',
+      'Number series: check differences, then ratios, then alternating patterns.',
+      'Syllogisms: a conclusion must hold in every possible diagram.',
+    ],
   },
   {
-    id: 'aptitude-verbal', name: 'Verbal Ability', cat: 'career', level: 1, hours: 10,
+    id: 'aptitude-verbal',
+    name: 'Verbal Ability',
+    cat: 'career',
+    level: 1,
+    hours: 10,
     aliases: ['verbal ability', 'verbal reasoning', 'english proficiency test'],
     desc: 'Reading comprehension, grammar and sentence correction, vocabulary and para-jumbles.',
-    lesson: 'Verbal sections check reading speed and grammar. Read the questions before the passage, answer from the text rather than opinion, and learn the common error types: subject-verb agreement, tense, articles, prepositions and parallel structure.',
-    points: ['Answer from the passage, not from what you already know.', 'Para-jumbles: find the opening sentence and linked pairs first.', 'Most correction questions test agreement, tense or prepositions.'],
+    lesson:
+      'Verbal sections check reading speed and grammar. Read the questions before the passage, answer from the text rather than opinion, and learn the common error types: subject-verb agreement, tense, articles, prepositions and parallel structure.',
+    points: [
+      'Answer from the passage, not from what you already know.',
+      'Para-jumbles: find the opening sentence and linked pairs first.',
+      'Most correction questions test agreement, tense or prepositions.',
+    ],
   },
 ];
 
@@ -98,9 +176,24 @@ export const CORE_MODULES: ModuleDef[] = [
           'Interview drill: define each pillar in one line with a code example, then name the pillar a given snippet shows',
         ],
         quiz: [
-          { q: 'Method overriding is an example of…', options: ['Compile-time polymorphism', 'Run-time polymorphism', 'Encapsulation', 'Abstraction only'], answer: 1, why: 'The method that runs is chosen from the object’s actual type at run time.' },
-          { q: 'Which pillar is about keeping fields private and exposing methods?', options: ['Inheritance', 'Polymorphism', 'Encapsulation', 'Composition'], answer: 2, why: 'Encapsulation protects an object’s state.' },
-          { q: 'A Car has an Engine. Which relation fits best?', options: ['Inheritance', 'Composition', 'Overloading', 'Interface'], answer: 1, why: '"Has-a" relations are modelled with composition.' },
+          {
+            q: 'Method overriding is an example of…',
+            options: ['Compile-time polymorphism', 'Run-time polymorphism', 'Encapsulation', 'Abstraction only'],
+            answer: 1,
+            why: 'The method that runs is chosen from the object’s actual type at run time.',
+          },
+          {
+            q: 'Which pillar is about keeping fields private and exposing methods?',
+            options: ['Inheritance', 'Polymorphism', 'Encapsulation', 'Composition'],
+            answer: 2,
+            why: 'Encapsulation protects an object’s state.',
+          },
+          {
+            q: 'A Car has an Engine. Which relation fits best?',
+            options: ['Inheritance', 'Composition', 'Overloading', 'Interface'],
+            answer: 1,
+            why: '"Has-a" relations are modelled with composition.',
+          },
         ],
       },
       {
@@ -125,8 +218,23 @@ export const CORE_MODULES: ModuleDef[] = [
           'C++ notes: virtual enables overriding, a pure virtual function (= 0) makes a class abstract, and a base class needs a virtual destructor',
         ],
         quiz: [
-          { q: 'Which can a Java class have several of?', options: ['Superclasses', 'Implemented interfaces', 'Constructors with the same signature', 'Return types per method'], answer: 1, why: 'Java has single class inheritance but multiple interfaces.' },
-          { q: 'Can you create an object of an abstract class directly?', options: ['Yes', 'No'], answer: 1, why: 'Abstract classes must be subclassed.' },
+          {
+            q: 'Which can a Java class have several of?',
+            options: [
+              'Superclasses',
+              'Implemented interfaces',
+              'Constructors with the same signature',
+              'Return types per method',
+            ],
+            answer: 1,
+            why: 'Java has single class inheritance but multiple interfaces.',
+          },
+          {
+            q: 'Can you create an object of an abstract class directly?',
+            options: ['Yes', 'No'],
+            answer: 1,
+            why: 'Abstract classes must be subclassed.',
+          },
         ],
       },
       {
@@ -151,8 +259,18 @@ export const CORE_MODULES: ModuleDef[] = [
           'Interview drill: take a 30-line class that breaks two principles, name both violations and refactor it on paper',
         ],
         quiz: [
-          { q: 'Which principle says a subtype must be usable wherever its base type is?', options: ['Single responsibility', 'Open/closed', 'Liskov substitution', 'Interface segregation'], answer: 2, why: 'Liskov substitution is about behavioural compatibility of subtypes.' },
-          { q: '"Depend on abstractions, not concrete classes" is…', options: ['Dependency inversion', 'Open/closed', 'Encapsulation', 'DRY'], answer: 0, why: 'High-level code should depend on interfaces.' },
+          {
+            q: 'Which principle says a subtype must be usable wherever its base type is?',
+            options: ['Single responsibility', 'Open/closed', 'Liskov substitution', 'Interface segregation'],
+            answer: 2,
+            why: 'Liskov substitution is about behavioural compatibility of subtypes.',
+          },
+          {
+            q: '"Depend on abstractions, not concrete classes" is…',
+            options: ['Dependency inversion', 'Open/closed', 'Encapsulation', 'DRY'],
+            answer: 0,
+            why: 'High-level code should depend on interfaces.',
+          },
         ],
       },
       {
@@ -178,8 +296,18 @@ export const CORE_MODULES: ModuleDef[] = [
           'Interview drill: for each pattern state the problem it solves, sketch its classes and name one place you have seen it used',
         ],
         quiz: [
-          { q: 'Which pattern notifies many subscribers when an object changes?', options: ['Factory', 'Observer', 'Adapter', 'Builder'], answer: 1, why: 'Observer keeps a list of listeners and notifies them.' },
-          { q: 'Wrapping an object to add behaviour without changing its class is…', options: ['Decorator', 'Singleton', 'Strategy', 'Prototype'], answer: 0, why: 'Decorators wrap and extend.' },
+          {
+            q: 'Which pattern notifies many subscribers when an object changes?',
+            options: ['Factory', 'Observer', 'Adapter', 'Builder'],
+            answer: 1,
+            why: 'Observer keeps a list of listeners and notifies them.',
+          },
+          {
+            q: 'Wrapping an object to add behaviour without changing its class is…',
+            options: ['Decorator', 'Singleton', 'Strategy', 'Prototype'],
+            answer: 0,
+            why: 'Decorators wrap and extend.',
+          },
         ],
       },
       {
@@ -203,8 +331,19 @@ export const CORE_MODULES: ModuleDef[] = [
           'Edge cases: full lot, lost ticket, two cars taking the same spot at once; mention a lock or atomic update when assigning spots',
         ],
         tasks: [
-          { key: 'parking-lot', kind: 'practice', title: 'Design a parking lot: classes, relations and the park/unpark flow', minutes: 45 },
-          { key: 'library', kind: 'practice', title: 'Design a library system: books, members, loans and fines', minutes: 45, optional: true },
+          {
+            key: 'parking-lot',
+            kind: 'practice',
+            title: 'Design a parking lot: classes, relations and the park/unpark flow',
+            minutes: 45,
+          },
+          {
+            key: 'library',
+            kind: 'practice',
+            title: 'Design a library system: books, members, loans and fines',
+            minutes: 45,
+            optional: true,
+          },
         ],
       },
     ],
@@ -241,8 +380,18 @@ export const CORE_MODULES: ModuleDef[] = [
           'Drill: draw an ER diagram for students, courses and enrolments, then write the CREATE TABLE statements with all keys',
         ],
         quiz: [
-          { q: 'A student can take many courses and a course has many students. You need…', options: ['One table', 'A foreign key in students', 'A join table', 'Two primary keys in courses'], answer: 2, why: 'Many-to-many relations are stored in a separate join table.' },
-          { q: 'A minimal set of columns that uniquely identifies a row is a…', options: ['Foreign key', 'Candidate key', 'Index', 'View'], answer: 1, why: 'The primary key is chosen from the candidate keys.' },
+          {
+            q: 'A student can take many courses and a course has many students. You need…',
+            options: ['One table', 'A foreign key in students', 'A join table', 'Two primary keys in courses'],
+            answer: 2,
+            why: 'Many-to-many relations are stored in a separate join table.',
+          },
+          {
+            q: 'A minimal set of columns that uniquely identifies a row is a…',
+            options: ['Foreign key', 'Candidate key', 'Index', 'View'],
+            answer: 1,
+            why: 'The primary key is chosen from the candidate keys.',
+          },
         ],
       },
       {
@@ -269,8 +418,18 @@ export const CORE_MODULES: ModuleDef[] = [
         good: 'customers-who-never-order recyclable-and-low-fat-products invalid-tweets',
         tags: ['Database'],
         quiz: [
-          { q: 'Which finds rows where email is missing?', options: ['WHERE email = NULL', 'WHERE email IS NULL', "WHERE email = ''", 'WHERE NOT email'], answer: 1, why: 'NULL is not equal to anything, including NULL.' },
-          { q: 'Which clause filters groups after aggregation?', options: ['WHERE', 'HAVING', 'ORDER BY', 'LIMIT'], answer: 1, why: 'WHERE filters rows before grouping; HAVING filters groups.' },
+          {
+            q: 'Which finds rows where email is missing?',
+            options: ['WHERE email = NULL', 'WHERE email IS NULL', "WHERE email = ''", 'WHERE NOT email'],
+            answer: 1,
+            why: 'NULL is not equal to anything, including NULL.',
+          },
+          {
+            q: 'Which clause filters groups after aggregation?',
+            options: ['WHERE', 'HAVING', 'ORDER BY', 'LIMIT'],
+            answer: 1,
+            why: 'WHERE filters rows before grouping; HAVING filters groups.',
+          },
         ],
       },
       {
@@ -298,8 +457,18 @@ export const CORE_MODULES: ModuleDef[] = [
         stretch: 'exchange-seats restaurant-growth',
         tags: ['Database'],
         quiz: [
-          { q: 'Scores 100, 100, 90 with DENSE_RANK give…', options: ['1, 1, 2', '1, 1, 3', '1, 2, 3', '1, 2, 2'], answer: 0, why: 'DENSE_RANK leaves no gaps after ties.' },
-          { q: 'Which join keeps every customer, even those with no orders?', options: ['INNER JOIN orders', 'customers LEFT JOIN orders', 'customers RIGHT JOIN orders', 'CROSS JOIN'], answer: 1, why: 'LEFT JOIN keeps all rows from the left table.' },
+          {
+            q: 'Scores 100, 100, 90 with DENSE_RANK give…',
+            options: ['1, 1, 2', '1, 1, 3', '1, 2, 3', '1, 2, 2'],
+            answer: 0,
+            why: 'DENSE_RANK leaves no gaps after ties.',
+          },
+          {
+            q: 'Which join keeps every customer, even those with no orders?',
+            options: ['INNER JOIN orders', 'customers LEFT JOIN orders', 'customers RIGHT JOIN orders', 'CROSS JOIN'],
+            answer: 1,
+            why: 'LEFT JOIN keeps all rows from the left table.',
+          },
         ],
       },
       {
@@ -324,8 +493,18 @@ export const CORE_MODULES: ModuleDef[] = [
           'Drill: given R(A, B, C, D) and its dependencies, find the keys, name the highest normal form, then decompose to BCNF',
         ],
         quiz: [
-          { q: 'A table with a column holding "C, Java, Python" violates…', options: ['1NF', '2NF', '3NF', 'BCNF only'], answer: 0, why: '1NF requires atomic values.' },
-          { q: 'student_id -> pincode -> city in one table is a…', options: ['Partial dependency', 'Transitive dependency', 'Multivalued dependency', 'Join dependency'], answer: 1, why: 'city depends on a non-key column, which breaks 3NF.' },
+          {
+            q: 'A table with a column holding "C, Java, Python" violates…',
+            options: ['1NF', '2NF', '3NF', 'BCNF only'],
+            answer: 0,
+            why: '1NF requires atomic values.',
+          },
+          {
+            q: 'student_id -> pincode -> city in one table is a…',
+            options: ['Partial dependency', 'Transitive dependency', 'Multivalued dependency', 'Join dependency'],
+            answer: 1,
+            why: 'city depends on a non-key column, which breaks 3NF.',
+          },
         ],
       },
       {
@@ -350,8 +529,18 @@ export const CORE_MODULES: ModuleDef[] = [
           'Recovery: write-ahead logging writes the log before data pages; after a crash redo committed and undo uncommitted transactions',
         ],
         quiz: [
-          { q: 'Which ACID property guarantees all-or-nothing?', options: ['Atomicity', 'Consistency', 'Isolation', 'Durability'], answer: 0, why: 'Atomicity means a transaction fully happens or not at all.' },
-          { q: 'Reading another transaction’s uncommitted data is a…', options: ['Phantom read', 'Dirty read', 'Lost update', 'Deadlock'], answer: 1, why: 'Read committed and above prevent dirty reads.' },
+          {
+            q: 'Which ACID property guarantees all-or-nothing?',
+            options: ['Atomicity', 'Consistency', 'Isolation', 'Durability'],
+            answer: 0,
+            why: 'Atomicity means a transaction fully happens or not at all.',
+          },
+          {
+            q: 'Reading another transaction’s uncommitted data is a…',
+            options: ['Phantom read', 'Dirty read', 'Lost update', 'Deadlock'],
+            answer: 1,
+            why: 'Read committed and above prevent dirty reads.',
+          },
         ],
       },
       {
@@ -377,8 +566,18 @@ export const CORE_MODULES: ModuleDef[] = [
           'EXPLAIN drill: compare the plan of a query before and after adding one index; spot a full table scan versus an index scan',
         ],
         quiz: [
-          { q: 'An index on (city, age) is most useful for…', options: ['WHERE age = 20', "WHERE city = 'Pune' AND age = 20", 'ORDER BY age', 'WHERE LOWER(city) = ...'], answer: 1, why: 'Composite indexes are used from the leftmost column.' },
-          { q: 'What is a cost of adding many indexes?', options: ['Slower reads', 'Slower inserts and updates', 'Data loss', 'No cost'], answer: 1, why: 'Every write must update every index.' },
+          {
+            q: 'An index on (city, age) is most useful for…',
+            options: ['WHERE age = 20', "WHERE city = 'Pune' AND age = 20", 'ORDER BY age', 'WHERE LOWER(city) = ...'],
+            answer: 1,
+            why: 'Composite indexes are used from the leftmost column.',
+          },
+          {
+            q: 'What is a cost of adding many indexes?',
+            options: ['Slower reads', 'Slower inserts and updates', 'Data loss', 'No cost'],
+            answer: 1,
+            why: 'Every write must update every index.',
+          },
         ],
       },
     ],
@@ -416,8 +615,18 @@ export const CORE_MODULES: ModuleDef[] = [
           'IPC: pipes, message queues, shared memory and sockets; shared memory is fastest but needs synchronisation',
         ],
         quiz: [
-          { q: 'What do threads of the same process share?', options: ['Stack', 'Registers', 'Heap memory', 'Program counter'], answer: 2, why: 'Each thread has its own stack and registers but shares the heap.' },
-          { q: 'A process waiting for disk I/O is in which state?', options: ['Running', 'Ready', 'Waiting (blocked)', 'Terminated'], answer: 2, why: 'It cannot run until the I/O completes.' },
+          {
+            q: 'What do threads of the same process share?',
+            options: ['Stack', 'Registers', 'Heap memory', 'Program counter'],
+            answer: 2,
+            why: 'Each thread has its own stack and registers but shares the heap.',
+          },
+          {
+            q: 'A process waiting for disk I/O is in which state?',
+            options: ['Running', 'Ready', 'Waiting (blocked)', 'Terminated'],
+            answer: 2,
+            why: 'It cannot run until the I/O completes.',
+          },
         ],
       },
       {
@@ -441,8 +650,18 @@ export const CORE_MODULES: ModuleDef[] = [
           'Gantt drill: for four processes with arrival and burst times, draw FCFS, SJF and RR (quantum 2) charts and compute average waiting time',
         ],
         quiz: [
-          { q: 'Which algorithm gives the minimum average waiting time when burst times are known?', options: ['FCFS', 'SJF', 'Round Robin', 'Priority'], answer: 1, why: 'Shortest Job First is optimal for average waiting time.' },
-          { q: 'Starvation in priority scheduling is fixed by…', options: ['Paging', 'Ageing', 'Thrashing', 'Spooling'], answer: 1, why: 'Ageing gradually increases the priority of waiting processes.' },
+          {
+            q: 'Which algorithm gives the minimum average waiting time when burst times are known?',
+            options: ['FCFS', 'SJF', 'Round Robin', 'Priority'],
+            answer: 1,
+            why: 'Shortest Job First is optimal for average waiting time.',
+          },
+          {
+            q: 'Starvation in priority scheduling is fixed by…',
+            options: ['Paging', 'Ageing', 'Thrashing', 'Spooling'],
+            answer: 1,
+            why: 'Ageing gradually increases the priority of waiting processes.',
+          },
         ],
       },
       {
@@ -467,8 +686,18 @@ export const CORE_MODULES: ModuleDef[] = [
           'Banker’s algorithm: Need = Max - Allocation, grant only if a safe sequence exists; trace a 5-process, 3-resource example by hand',
         ],
         quiz: [
-          { q: 'Which is NOT a necessary condition for deadlock?', options: ['Mutual exclusion', 'Hold and wait', 'Preemption', 'Circular wait'], answer: 2, why: 'The condition is NO preemption.' },
-          { q: 'Locking resources in a fixed order prevents…', options: ['Starvation', 'Circular wait', 'Paging', 'Race conditions in reads'], answer: 1, why: 'A global order makes a wait cycle impossible.' },
+          {
+            q: 'Which is NOT a necessary condition for deadlock?',
+            options: ['Mutual exclusion', 'Hold and wait', 'Preemption', 'Circular wait'],
+            answer: 2,
+            why: 'The condition is NO preemption.',
+          },
+          {
+            q: 'Locking resources in a fixed order prevents…',
+            options: ['Starvation', 'Circular wait', 'Paging', 'Race conditions in reads'],
+            answer: 1,
+            why: 'A global order makes a wait cycle impossible.',
+          },
         ],
       },
       {
@@ -493,8 +722,23 @@ export const CORE_MODULES: ModuleDef[] = [
           'Thrashing: processes spend more time paging than running; fix with the working-set model or fewer processes in memory',
         ],
         quiz: [
-          { q: 'What happens on a page fault?', options: ['The process is killed', 'The OS loads the page from disk into a frame', 'The CPU is reset', 'The TLB is cleared'], answer: 1, why: 'The OS brings the page in and resumes the process.' },
-          { q: 'Which replacement policy can show Belady’s anomaly?', options: ['LRU', 'Optimal', 'FIFO', 'None'], answer: 2, why: 'FIFO may get more faults with more frames.' },
+          {
+            q: 'What happens on a page fault?',
+            options: [
+              'The process is killed',
+              'The OS loads the page from disk into a frame',
+              'The CPU is reset',
+              'The TLB is cleared',
+            ],
+            answer: 1,
+            why: 'The OS brings the page in and resumes the process.',
+          },
+          {
+            q: 'Which replacement policy can show Belady’s anomaly?',
+            options: ['LRU', 'Optimal', 'FIFO', 'None'],
+            answer: 2,
+            why: 'FIFO may get more faults with more frames.',
+          },
         ],
       },
       {
@@ -520,8 +764,18 @@ export const CORE_MODULES: ModuleDef[] = [
           'RAID: level 0 striping, level 1 mirroring, level 5 striping with distributed parity; levels 1 and 5 survive one disk failure',
         ],
         quiz: [
-          { q: 'Where is a file’s name stored in a Unix file system?', options: ['In the inode', 'In the directory entry', 'In the superblock', 'In the data block'], answer: 1, why: 'Directories map names to inode numbers.' },
-          { q: 'Which disk scheduling algorithm moves like an elevator?', options: ['FCFS', 'SSTF', 'SCAN', 'Round Robin'], answer: 2, why: 'SCAN sweeps across the disk and back.' },
+          {
+            q: 'Where is a file’s name stored in a Unix file system?',
+            options: ['In the inode', 'In the directory entry', 'In the superblock', 'In the data block'],
+            answer: 1,
+            why: 'Directories map names to inode numbers.',
+          },
+          {
+            q: 'Which disk scheduling algorithm moves like an elevator?',
+            options: ['FCFS', 'SSTF', 'SCAN', 'Round Robin'],
+            answer: 2,
+            why: 'SCAN sweeps across the disk and back.',
+          },
         ],
       },
     ],
@@ -558,8 +812,18 @@ export const CORE_MODULES: ModuleDef[] = [
           'Protocols by layer: HTTP, DNS, SMTP, FTP (application); TCP, UDP (transport); IP, ICMP (network); Ethernet (data link)',
         ],
         quiz: [
-          { q: 'At which OSI layer does a router work?', options: ['Data link', 'Network', 'Transport', 'Application'], answer: 1, why: 'Routers forward packets by IP address.' },
-          { q: 'Port numbers belong to which layer?', options: ['Network', 'Transport', 'Physical', 'Session'], answer: 1, why: 'TCP and UDP use ports to reach processes.' },
+          {
+            q: 'At which OSI layer does a router work?',
+            options: ['Data link', 'Network', 'Transport', 'Application'],
+            answer: 1,
+            why: 'Routers forward packets by IP address.',
+          },
+          {
+            q: 'Port numbers belong to which layer?',
+            options: ['Network', 'Transport', 'Physical', 'Session'],
+            answer: 1,
+            why: 'TCP and UDP use ports to reach processes.',
+          },
         ],
       },
       {
@@ -584,8 +848,18 @@ export const CORE_MODULES: ModuleDef[] = [
           'Comparison drill: tabulate TCP versus UDP on connection, reliability, ordering, speed, header size and typical uses',
         ],
         quiz: [
-          { q: 'Which protocol suits a live video call best?', options: ['TCP', 'UDP', 'FTP', 'SMTP'], answer: 1, why: 'Low latency matters more than retransmitting old frames.' },
-          { q: 'The second message of the TCP handshake is…', options: ['SYN', 'ACK', 'SYN-ACK', 'FIN'], answer: 2, why: 'The server answers the SYN with SYN-ACK.' },
+          {
+            q: 'Which protocol suits a live video call best?',
+            options: ['TCP', 'UDP', 'FTP', 'SMTP'],
+            answer: 1,
+            why: 'Low latency matters more than retransmitting old frames.',
+          },
+          {
+            q: 'The second message of the TCP handshake is…',
+            options: ['SYN', 'ACK', 'SYN-ACK', 'FIN'],
+            answer: 2,
+            why: 'The server answers the SYN with SYN-ACK.',
+          },
         ],
       },
       {
@@ -611,8 +885,18 @@ export const CORE_MODULES: ModuleDef[] = [
           'IPv6: 128-bit hexadecimal addresses, :: shortens one run of zeros, no broadcast; its large space removes the need for NAT',
         ],
         quiz: [
-          { q: 'How many addresses are in a /24 IPv4 network?', options: ['24', '128', '256', '1024'], answer: 2, why: '32 - 24 = 8 host bits, so 2^8 = 256 addresses.' },
-          { q: 'Which protocol finds the MAC address for a local IP address?', options: ['DNS', 'ARP', 'DHCP', 'ICMP'], answer: 1, why: 'ARP resolves IP to MAC on the local network.' },
+          {
+            q: 'How many addresses are in a /24 IPv4 network?',
+            options: ['24', '128', '256', '1024'],
+            answer: 2,
+            why: '32 - 24 = 8 host bits, so 2^8 = 256 addresses.',
+          },
+          {
+            q: 'Which protocol finds the MAC address for a local IP address?',
+            options: ['DNS', 'ARP', 'DHCP', 'ICMP'],
+            answer: 1,
+            why: 'ARP resolves IP to MAC on the local network.',
+          },
         ],
       },
       {
@@ -637,8 +921,18 @@ export const CORE_MODULES: ModuleDef[] = [
           'Headers to know: Cookie and Set-Cookie (HttpOnly, Secure), Cache-Control, ETag, Content-Type and Authorization',
         ],
         quiz: [
-          { q: 'A 404 status code means…', options: ['Server error', 'Not found', 'Redirect', 'Unauthorised'], answer: 1, why: '4xx codes are client errors; 404 is not found.' },
-          { q: 'What does TLS add to HTTP?', options: ['Compression only', 'Encryption and server authentication', 'Faster DNS', 'Caching'], answer: 1, why: 'HTTPS is HTTP over TLS.' },
+          {
+            q: 'A 404 status code means…',
+            options: ['Server error', 'Not found', 'Redirect', 'Unauthorised'],
+            answer: 1,
+            why: '4xx codes are client errors; 404 is not found.',
+          },
+          {
+            q: 'What does TLS add to HTTP?',
+            options: ['Compression only', 'Encryption and server authentication', 'Faster DNS', 'Caching'],
+            answer: 1,
+            why: 'HTTPS is HTTP over TLS.',
+          },
         ],
       },
       {
@@ -663,8 +957,18 @@ export const CORE_MODULES: ModuleDef[] = [
           'Practice: say the whole answer aloud in three minutes, then go deeper on DNS or TLS when the interviewer asks',
         ],
         quiz: [
-          { q: 'For https://example.com, which happens first?', options: ['TLS handshake', 'DNS lookup', 'HTTP GET', 'Rendering'], answer: 1, why: 'The browser needs the IP address before it can connect.' },
-          { q: 'Which comes right after the TCP handshake for an HTTPS page?', options: ['DNS lookup', 'TLS handshake', 'Painting', 'ARP'], answer: 1, why: 'TLS runs on top of the TCP connection.' },
+          {
+            q: 'For https://example.com, which happens first?',
+            options: ['TLS handshake', 'DNS lookup', 'HTTP GET', 'Rendering'],
+            answer: 1,
+            why: 'The browser needs the IP address before it can connect.',
+          },
+          {
+            q: 'Which comes right after the TCP handshake for an HTTPS page?',
+            options: ['DNS lookup', 'TLS handshake', 'Painting', 'ARP'],
+            answer: 1,
+            why: 'TLS runs on top of the TCP connection.',
+          },
         ],
       },
     ],
@@ -702,8 +1006,23 @@ export const CORE_MODULES: ModuleDef[] = [
           'Latency versus throughput: define both, and order memory, SSD, same-datacentre network and cross-region calls by speed',
         ],
         quiz: [
-          { q: 'Why keep web servers stateless?', options: ['So any server can handle any request', 'To save disk space', 'To avoid using a database', 'To use less memory'], answer: 0, why: 'Stateless servers can be added or removed freely behind a load balancer.' },
-          { q: 'Adding more machines behind a load balancer is…', options: ['Vertical scaling', 'Horizontal scaling', 'Sharding', 'Replication'], answer: 1, why: 'Horizontal scaling adds nodes.' },
+          {
+            q: 'Why keep web servers stateless?',
+            options: [
+              'So any server can handle any request',
+              'To save disk space',
+              'To avoid using a database',
+              'To use less memory',
+            ],
+            answer: 0,
+            why: 'Stateless servers can be added or removed freely behind a load balancer.',
+          },
+          {
+            q: 'Adding more machines behind a load balancer is…',
+            options: ['Vertical scaling', 'Horizontal scaling', 'Sharding', 'Replication'],
+            answer: 1,
+            why: 'Horizontal scaling adds nodes.',
+          },
         ],
       },
       {
@@ -727,8 +1046,23 @@ export const CORE_MODULES: ModuleDef[] = [
           'CDN: edge servers cache static files near users; put a version or hash in file names to bust caches after a deploy',
         ],
         quiz: [
-          { q: 'In cache-aside, on a cache miss the application…', options: ['Returns an error', 'Reads the database and fills the cache', 'Waits for the cache', 'Writes to the CDN'], answer: 1, why: 'The app loads from the source of truth and populates the cache.' },
-          { q: 'A CDN mainly speeds up…', options: ['Database writes', 'Static content delivery to distant users', 'Compilation', 'Authentication'], answer: 1, why: 'Edge servers serve cached files near users.' },
+          {
+            q: 'In cache-aside, on a cache miss the application…',
+            options: [
+              'Returns an error',
+              'Reads the database and fills the cache',
+              'Waits for the cache',
+              'Writes to the CDN',
+            ],
+            answer: 1,
+            why: 'The app loads from the source of truth and populates the cache.',
+          },
+          {
+            q: 'A CDN mainly speeds up…',
+            options: ['Database writes', 'Static content delivery to distant users', 'Compilation', 'Authentication'],
+            answer: 1,
+            why: 'Edge servers serve cached files near users.',
+          },
         ],
       },
       {
@@ -754,8 +1088,18 @@ export const CORE_MODULES: ModuleDef[] = [
           'Drill: for a photo-sharing app choose the database, shard key and replica setup, and justify each choice in two sentences',
         ],
         quiz: [
-          { q: 'During a network partition, CAP says you must choose between…', options: ['Speed and cost', 'Consistency and availability', 'SQL and NoSQL', 'Caching and sharding'], answer: 1, why: 'Partition tolerance is required, so C or A gives way.' },
-          { q: 'Splitting users across databases by user_id is…', options: ['Replication', 'Sharding', 'Indexing', 'Normalisation'], answer: 1, why: 'Sharding partitions data horizontally.' },
+          {
+            q: 'During a network partition, CAP says you must choose between…',
+            options: ['Speed and cost', 'Consistency and availability', 'SQL and NoSQL', 'Caching and sharding'],
+            answer: 1,
+            why: 'Partition tolerance is required, so C or A gives way.',
+          },
+          {
+            q: 'Splitting users across databases by user_id is…',
+            options: ['Replication', 'Sharding', 'Indexing', 'Normalisation'],
+            answer: 1,
+            why: 'Sharding partitions data horizontally.',
+          },
         ],
       },
       {
@@ -779,8 +1123,19 @@ export const CORE_MODULES: ModuleDef[] = [
           'Practice: give yourself 40 minutes per design, draw it on paper, then list three weaknesses of your own design',
         ],
         tasks: [
-          { key: 'url-shortener', kind: 'practice', title: 'Design a URL shortener: API, ID generation, storage and caching', minutes: 45 },
-          { key: 'rate-limiter', kind: 'practice', title: 'Design a rate limiter: token bucket, where it runs, and storage', minutes: 45, optional: true },
+          {
+            key: 'url-shortener',
+            kind: 'practice',
+            title: 'Design a URL shortener: API, ID generation, storage and caching',
+            minutes: 45,
+          },
+          {
+            key: 'rate-limiter',
+            kind: 'practice',
+            title: 'Design a rate limiter: token bucket, where it runs, and storage',
+            minutes: 45,
+            optional: true,
+          },
         ],
       },
     ],
@@ -819,10 +1174,27 @@ export const APTITUDE_MODULES: ModuleDef[] = [
           'Interest: SI = PRT/100; CI amount = P(1 + R/100)^T; for two years CI - SI = P(R/100)²',
           'Drill: 10 questions in 15 minutes without a calculator, then redo every wrong one using the fraction table',
         ],
-        tasks: [{ key: 'drill', kind: 'practice', title: 'Timed set: 15 percentage and profit-loss questions from the question bank', minutes: 25 }],
+        tasks: [
+          {
+            key: 'drill',
+            kind: 'practice',
+            title: 'Timed set: 15 percentage and profit-loss questions from the question bank',
+            minutes: 25,
+          },
+        ],
         quiz: [
-          { q: 'A price rises 20% and then falls 20%. The net change is…', options: ['0%', '4% fall', '4% rise', '2% fall'], answer: 1, why: '20 - 20 + (20 × -20)/100 = -4.' },
-          { q: 'Cost price 400, selling price 500. Profit % is…', options: ['20%', '25%', '30%', '100%'], answer: 1, why: 'Profit 100 on cost 400 is 25%.' },
+          {
+            q: 'A price rises 20% and then falls 20%. The net change is…',
+            options: ['0%', '4% fall', '4% rise', '2% fall'],
+            answer: 1,
+            why: '20 - 20 + (20 × -20)/100 = -4.',
+          },
+          {
+            q: 'Cost price 400, selling price 500. Profit % is…',
+            options: ['20%', '25%', '30%', '100%'],
+            answer: 1,
+            why: 'Profit 100 on cost 400 is 25%.',
+          },
         ],
       },
       {
@@ -845,10 +1217,22 @@ export const APTITUDE_MODULES: ModuleDef[] = [
           'Alligation: mixing rice at 20 and 30 per kg to get 26 gives (30 - 26):(26 - 20) = 2:3 of cheaper to dearer',
           'Repeated dilution: removing x litres from V litres and refilling with water n times leaves V × (1 - x/V)^n of the original',
         ],
-        tasks: [{ key: 'drill', kind: 'practice', title: 'Timed set: 15 ratio, average and mixture questions', minutes: 25 }],
+        tasks: [
+          { key: 'drill', kind: 'practice', title: 'Timed set: 15 ratio, average and mixture questions', minutes: 25 },
+        ],
         quiz: [
-          { q: 'The average of 5 numbers is 20. One number is removed and the average becomes 18. The removed number is…', options: ['26', '28', '30', '22'], answer: 1, why: '100 - 4 × 18 = 28.' },
-          { q: 'A:B = 2:3 and B:C = 4:5. A:B:C is…', options: ['8:12:15', '2:3:5', '8:12:10', '4:6:5'], answer: 0, why: 'Scale B to 12: A = 8, C = 15.' },
+          {
+            q: 'The average of 5 numbers is 20. One number is removed and the average becomes 18. The removed number is…',
+            options: ['26', '28', '30', '22'],
+            answer: 1,
+            why: '100 - 4 × 18 = 28.',
+          },
+          {
+            q: 'A:B = 2:3 and B:C = 4:5. A:B:C is…',
+            options: ['8:12:15', '2:3:5', '8:12:10', '4:6:5'],
+            answer: 0,
+            why: 'Scale B to 12: A = 8, C = 15.',
+          },
         ],
       },
       {
@@ -871,9 +1255,16 @@ export const APTITUDE_MODULES: ModuleDef[] = [
           'Pipes and cisterns: inlets add rate, leaks subtract; a 6-hour pipe with a 12-hour leak fills the tank in 12 hours',
           'Efficiency and wages: twice as efficient means half the time; wages are shared in the ratio of work done',
         ],
-        tasks: [{ key: 'drill', kind: 'practice', title: 'Timed set: 15 speed, trains and work questions', minutes: 30 }],
+        tasks: [
+          { key: 'drill', kind: 'practice', title: 'Timed set: 15 speed, trains and work questions', minutes: 30 },
+        ],
         quiz: [
-          { q: 'A does a job in 10 days and B in 15 days. Together they take…', options: ['5 days', '6 days', '12.5 days', '25 days'], answer: 1, why: 'Rates 1/10 + 1/15 = 1/6.' },
+          {
+            q: 'A does a job in 10 days and B in 15 days. Together they take…',
+            options: ['5 days', '6 days', '12.5 days', '25 days'],
+            answer: 1,
+            why: 'Rates 1/10 + 1/15 = 1/6.',
+          },
           { q: '72 km/h in m/s is…', options: ['15', '20', '25', '36'], answer: 1, why: '72 × 5/18 = 20.' },
         ],
       },
@@ -897,10 +1288,22 @@ export const APTITUDE_MODULES: ModuleDef[] = [
           'Cards and balls: 52 cards, 4 suits, 12 face cards; drawing without replacement changes the second draw’s probability',
           'Conditional probability: P(A | B) = P(A and B)/P(B); solve a two-bag ball problem by hand',
         ],
-        tasks: [{ key: 'drill', kind: 'practice', title: 'Timed set: 15 counting and probability questions', minutes: 30 }],
+        tasks: [
+          { key: 'drill', kind: 'practice', title: 'Timed set: 15 counting and probability questions', minutes: 30 },
+        ],
         quiz: [
-          { q: 'How many ways to choose 2 people from 5?', options: ['10', '20', '25', '5'], answer: 0, why: '5C2 = 10.' },
-          { q: 'Probability of at least one head in two fair coin tosses is…', options: ['1/4', '1/2', '3/4', '1'], answer: 2, why: '1 - P(no heads) = 1 - 1/4.' },
+          {
+            q: 'How many ways to choose 2 people from 5?',
+            options: ['10', '20', '25', '5'],
+            answer: 0,
+            why: '5C2 = 10.',
+          },
+          {
+            q: 'Probability of at least one head in two fair coin tosses is…',
+            options: ['1/4', '1/2', '3/4', '1'],
+            answer: 2,
+            why: '1 - P(no heads) = 1 - 1/4.',
+          },
         ],
       },
       {
@@ -926,8 +1329,18 @@ export const APTITUDE_MODULES: ModuleDef[] = [
         ],
         tasks: [{ key: 'drill', kind: 'practice', title: 'Timed set: 15 number system questions', minutes: 25 }],
         quiz: [
-          { q: 'The unit digit of 7^23 is…', options: ['1', '3', '7', '9'], answer: 1, why: 'Cycle 7, 9, 3, 1; 23 mod 4 = 3 gives 3.' },
-          { q: 'HCF of two numbers is 6 and their product is 216. The LCM is…', options: ['36', '18', '54', '72'], answer: 0, why: 'LCM = 216 / 6.' },
+          {
+            q: 'The unit digit of 7^23 is…',
+            options: ['1', '3', '7', '9'],
+            answer: 1,
+            why: 'Cycle 7, 9, 3, 1; 23 mod 4 = 3 gives 3.',
+          },
+          {
+            q: 'HCF of two numbers is 6 and their product is 216. The LCM is…',
+            options: ['36', '18', '54', '72'],
+            answer: 0,
+            why: 'LCM = 216 / 6.',
+          },
         ],
       },
     ],
@@ -964,8 +1377,18 @@ export const APTITUDE_MODULES: ModuleDef[] = [
         ],
         tasks: [{ key: 'drill', kind: 'practice', title: 'Timed set: 15 series and coding questions', minutes: 25 }],
         quiz: [
-          { q: 'Next number: 2, 6, 12, 20, 30, ?', options: ['40', '42', '44', '36'], answer: 1, why: 'Differences 4, 6, 8, 10, 12.' },
-          { q: 'If CAT is coded DBU, then DOG is…', options: ['EPH', 'CNF', 'EOH', 'FQI'], answer: 0, why: 'Each letter shifts forward by one.' },
+          {
+            q: 'Next number: 2, 6, 12, 20, 30, ?',
+            options: ['40', '42', '44', '36'],
+            answer: 1,
+            why: 'Differences 4, 6, 8, 10, 12.',
+          },
+          {
+            q: 'If CAT is coded DBU, then DOG is…',
+            options: ['EPH', 'CNF', 'EOH', 'FQI'],
+            answer: 0,
+            why: 'Each letter shifts forward by one.',
+          },
         ],
       },
       {
@@ -988,10 +1411,27 @@ export const APTITUDE_MODULES: ModuleDef[] = [
           'Distance: add net north-south and east-west moves, then use √(x² + y²); know the triples 3-4-5, 6-8-10 and 5-12-13',
           'Shadows: in the morning the sun is in the east so shadows fall west; in the evening they fall east',
         ],
-        tasks: [{ key: 'drill', kind: 'practice', title: 'Timed set: 12 blood relation and direction questions', minutes: 20 }],
+        tasks: [
+          {
+            key: 'drill',
+            kind: 'practice',
+            title: 'Timed set: 12 blood relation and direction questions',
+            minutes: 20,
+          },
+        ],
         quiz: [
-          { q: 'Walk 3 km north, then 4 km east. Distance from the start?', options: ['5 km', '7 km', '1 km', '12 km'], answer: 0, why: 'A 3-4-5 right triangle.' },
-          { q: 'Facing north, you turn right twice. You now face…', options: ['East', 'South', 'West', 'North'], answer: 1, why: 'Two right turns reverse your direction.' },
+          {
+            q: 'Walk 3 km north, then 4 km east. Distance from the start?',
+            options: ['5 km', '7 km', '1 km', '12 km'],
+            answer: 0,
+            why: 'A 3-4-5 right triangle.',
+          },
+          {
+            q: 'Facing north, you turn right twice. You now face…',
+            options: ['East', 'South', 'West', 'North'],
+            answer: 1,
+            why: 'Two right turns reverse your direction.',
+          },
         ],
       },
       {
@@ -1013,10 +1453,22 @@ export const APTITUDE_MODULES: ModuleDef[] = [
           'Multi-attribute puzzles: for person, city and colour clues use a grid and mark ticks and crosses',
           'Time habit: spend three to four minutes setting up a puzzle; the five questions on it then take seconds each',
         ],
-        tasks: [{ key: 'drill', kind: 'practice', title: 'Timed set: 3 arrangement puzzles (5 questions each)', minutes: 30 }],
+        tasks: [
+          { key: 'drill', kind: 'practice', title: 'Timed set: 3 arrangement puzzles (5 questions each)', minutes: 30 },
+        ],
         quiz: [
-          { q: 'Five people sit in a row. A is at one end, B is next to A, and C is in the middle. Who can sit at the other end?', options: ['B', 'C', 'Someone other than A, B or C', 'A'], answer: 2, why: 'A and B take one end and the next seat, C is in the middle, so the far end is D or E.' },
-          { q: 'In a circle with everyone facing the centre, moving to a person’s left means moving…', options: ['Clockwise', 'Anticlockwise'], answer: 0, why: 'Facing the centre, your left hand points clockwise.' },
+          {
+            q: 'Five people sit in a row. A is at one end, B is next to A, and C is in the middle. Who can sit at the other end?',
+            options: ['B', 'C', 'Someone other than A, B or C', 'A'],
+            answer: 2,
+            why: 'A and B take one end and the next seat, C is in the middle, so the far end is D or E.',
+          },
+          {
+            q: 'In a circle with everyone facing the centre, moving to a person’s left means moving…',
+            options: ['Clockwise', 'Anticlockwise'],
+            answer: 0,
+            why: 'Facing the centre, your left hand points clockwise.',
+          },
         ],
       },
       {
@@ -1039,10 +1491,32 @@ export const APTITUDE_MODULES: ModuleDef[] = [
           'Data sufficiency answers: I alone, II alone, either alone, both together, or neither; test I, then II, then both',
           'DS traps: stop once a unique answer is certain; a definite "no" to a yes/no question also counts as sufficient',
         ],
-        tasks: [{ key: 'drill', kind: 'practice', title: 'Timed set: 12 syllogism and data sufficiency questions', minutes: 25 }],
+        tasks: [
+          {
+            key: 'drill',
+            kind: 'practice',
+            title: 'Timed set: 12 syllogism and data sufficiency questions',
+            minutes: 25,
+          },
+        ],
         quiz: [
-          { q: 'All cats are animals. Some animals are black. Does "Some cats are black" follow?', options: ['Yes', 'No'], answer: 1, why: 'The black animals need not include any cats.' },
-          { q: 'In data sufficiency you must…', options: ['Find the exact answer', 'Decide whether the given statements are enough', 'Check only the first statement', 'Guess'], answer: 1, why: 'The question is about sufficiency, not the value.' },
+          {
+            q: 'All cats are animals. Some animals are black. Does "Some cats are black" follow?',
+            options: ['Yes', 'No'],
+            answer: 1,
+            why: 'The black animals need not include any cats.',
+          },
+          {
+            q: 'In data sufficiency you must…',
+            options: [
+              'Find the exact answer',
+              'Decide whether the given statements are enough',
+              'Check only the first statement',
+              'Guess',
+            ],
+            answer: 1,
+            why: 'The question is about sufficiency, not the value.',
+          },
         ],
       },
     ],
@@ -1079,8 +1553,18 @@ export const APTITUDE_MODULES: ModuleDef[] = [
         ],
         tasks: [{ key: 'drill', kind: 'practice', title: 'Timed set: 2 passages with 5 questions each', minutes: 25 }],
         quiz: [
-          { q: 'An option is true in real life but not supported by the passage. You should…', options: ['Choose it', 'Reject it', 'Choose it only for inference questions', 'Skip the question'], answer: 1, why: 'Answers must come from the passage.' },
-          { q: 'What should you read first to save time?', options: ['The whole passage twice', 'The questions', 'The last paragraph only', 'The options only'], answer: 1, why: 'Knowing the questions focuses your reading.' },
+          {
+            q: 'An option is true in real life but not supported by the passage. You should…',
+            options: ['Choose it', 'Reject it', 'Choose it only for inference questions', 'Skip the question'],
+            answer: 1,
+            why: 'Answers must come from the passage.',
+          },
+          {
+            q: 'What should you read first to save time?',
+            options: ['The whole passage twice', 'The questions', 'The last paragraph only', 'The options only'],
+            answer: 1,
+            why: 'Knowing the questions focuses your reading.',
+          },
         ],
       },
       {
@@ -1105,8 +1589,28 @@ export const APTITUDE_MODULES: ModuleDef[] = [
         ],
         tasks: [{ key: 'drill', kind: 'practice', title: 'Timed set: 15 sentence correction questions', minutes: 20 }],
         quiz: [
-          { q: 'Choose the correct sentence.', options: ['Each of the players have a kit.', 'Each of the players has a kit.', 'Each of the player have a kit.', 'Each players has a kit.'], answer: 1, why: '"Each" is singular, so the verb is "has".' },
-          { q: 'Which keeps parallel structure?', options: ['She likes reading, to swim and cycling.', 'She likes reading, swimming and cycling.', 'She likes to read, swimming and to cycle.', 'She likes read, swim and cycling.'], answer: 1, why: 'All three items use the same -ing form.' },
+          {
+            q: 'Choose the correct sentence.',
+            options: [
+              'Each of the players have a kit.',
+              'Each of the players has a kit.',
+              'Each of the player have a kit.',
+              'Each players has a kit.',
+            ],
+            answer: 1,
+            why: '"Each" is singular, so the verb is "has".',
+          },
+          {
+            q: 'Which keeps parallel structure?',
+            options: [
+              'She likes reading, to swim and cycling.',
+              'She likes reading, swimming and cycling.',
+              'She likes to read, swimming and to cycle.',
+              'She likes read, swim and cycling.',
+            ],
+            answer: 1,
+            why: 'All three items use the same -ing form.',
+          },
         ],
       },
       {
@@ -1130,10 +1634,32 @@ export const APTITUDE_MODULES: ModuleDef[] = [
           'Fill in the blanks: read the whole sentence, predict a word, then check each option’s tone and collocation',
           'Idioms: learn common ones with meanings, such as a blessing in disguise, cut corners and once in a blue moon',
         ],
-        tasks: [{ key: 'drill', kind: 'practice', title: 'Timed set: 10 para-jumbles and 10 vocabulary questions', minutes: 20 }],
+        tasks: [
+          {
+            key: 'drill',
+            kind: 'practice',
+            title: 'Timed set: 10 para-jumbles and 10 vocabulary questions',
+            minutes: 20,
+          },
+        ],
         quiz: [
-          { q: 'Which sentence is most likely to open a paragraph?', options: ['However, this changed later.', 'It was the first of its kind.', 'Indian railways began passenger service in 1853.', 'This made travel easier.'], answer: 2, why: 'It introduces the topic and refers back to nothing.' },
-          { q: '"Benevolent" most nearly means…', options: ['Kind', 'Angry', 'Lazy', 'Rich'], answer: 0, why: 'bene- means good.' },
+          {
+            q: 'Which sentence is most likely to open a paragraph?',
+            options: [
+              'However, this changed later.',
+              'It was the first of its kind.',
+              'Indian railways began passenger service in 1853.',
+              'This made travel easier.',
+            ],
+            answer: 2,
+            why: 'It introduces the topic and refers back to nothing.',
+          },
+          {
+            q: '"Benevolent" most nearly means…',
+            options: ['Kind', 'Angry', 'Lazy', 'Rich'],
+            answer: 0,
+            why: 'bene- means good.',
+          },
         ],
       },
     ],
@@ -1171,7 +1697,14 @@ export const INTERVIEW_MODULES: ModuleDef[] = [
           'Honesty check: no inflated numbers or invented roles; every line must survive "tell me more about this"',
           'Final pass: one page, consistent dates and fonts, no spelling errors; ask a friend what they recall after 30 seconds',
         ],
-        tasks: [{ key: 'draft', kind: 'practice', title: 'Rewrite your resume bullets in the action-what-how-result form', minutes: 45 }],
+        tasks: [
+          {
+            key: 'draft',
+            kind: 'practice',
+            title: 'Rewrite your resume bullets in the action-what-how-result form',
+            minutes: 45,
+          },
+        ],
       },
       {
         key: 'projects',
@@ -1192,7 +1725,14 @@ export const INTERVIEW_MODULES: ModuleDef[] = [
           'Ownership: separate your work from the team’s; say "I built the login module", not "we built the app"',
           'Demo readiness: keep the repo public with a clear README and screenshots, and confirm it runs from a fresh clone',
         ],
-        tasks: [{ key: 'walkthrough', kind: 'practice', title: 'Record a two-minute walk-through of your best project and review it', minutes: 30 }],
+        tasks: [
+          {
+            key: 'walkthrough',
+            kind: 'practice',
+            title: 'Record a two-minute walk-through of your best project and review it',
+            minutes: 30,
+          },
+        ],
       },
     ],
   },
@@ -1225,7 +1765,14 @@ export const INTERVIEW_MODULES: ModuleDef[] = [
           'Common prompts: a time you failed, disagreed with someone, led a team, handled pressure or missed a deadline',
           'Pitfalls: vague "we" answers, blaming others, stories with no result, and scripts that sound memorised',
         ],
-        tasks: [{ key: 'stories', kind: 'practice', title: 'Write five STAR stories from college, projects or internships', minutes: 45 }],
+        tasks: [
+          {
+            key: 'stories',
+            kind: 'practice',
+            title: 'Write five STAR stories from college, projects or internships',
+            minutes: 45,
+          },
+        ],
       },
       {
         key: 'hr',
@@ -1268,7 +1815,14 @@ export const INTERVIEW_MODULES: ModuleDef[] = [
           'Mock tests: take a full timed mock every week and log each mistake by type (concept, speed or careless)',
           'Mock interviews: at least two with a friend; ask for feedback on clarity, thinking aloud and body language',
         ],
-        tasks: [{ key: 'mock', kind: 'practice', title: 'Do a 45-minute mock interview with a friend and note three improvements', minutes: 45 }],
+        tasks: [
+          {
+            key: 'mock',
+            kind: 'practice',
+            title: 'Do a 45-minute mock interview with a friend and note three improvements',
+            minutes: 45,
+          },
+        ],
       },
     ],
   },

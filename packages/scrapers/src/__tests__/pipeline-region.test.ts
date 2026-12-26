@@ -69,19 +69,37 @@ describe('runPipeline region filter', () => {
     ];
     // First run without the filter publishes all four; the india run must expire the two US jobs.
     await runPipeline({ sources: [source('lever', items)], store, publish: true, fetch: noNetwork });
-    const report = await runPipeline({ sources: [source('lever', items)], store, publish: true, fetch: noNetwork, region: 'india' });
+    const report = await runPipeline({
+      sources: [source('lever', items)],
+      store,
+      publish: true,
+      fetch: noNetwork,
+      region: 'india',
+    });
 
     expect(report.jobs.map((j) => j.sourceJobId).sort()).toEqual(['any', 'blr']);
     expect(report.sources[0].outOfRegion).toBe(2);
-    const active = [...store.jobs.values()].filter((j) => j.is_active).map((j) => j.source_id).sort();
+    const active = [...store.jobs.values()]
+      .filter((j) => j.is_active)
+      .map((j) => j.source_id)
+      .sort();
     expect(active).toEqual(['any', 'blr']);
   });
 
   it('does not filter sources that only list Indian jobs, or when region is all', async () => {
     const items = [candidate('internshala', 'x', 'Work from home')];
-    const india = await runPipeline({ sources: [source('internshala', items, true)], fetch: noNetwork, region: 'india', linkCheck: false });
+    const india = await runPipeline({
+      sources: [source('internshala', items, true)],
+      fetch: noNetwork,
+      region: 'india',
+      linkCheck: false,
+    });
     expect(india.jobs).toHaveLength(1);
-    const all = await runPipeline({ sources: [source('lever', [candidate('lever', 'sf', 'Austin, TX')])], fetch: noNetwork, region: 'all' });
+    const all = await runPipeline({
+      sources: [source('lever', [candidate('lever', 'sf', 'Austin, TX')])],
+      fetch: noNetwork,
+      region: 'all',
+    });
     expect(all.jobs).toHaveLength(1);
   });
 });

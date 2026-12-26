@@ -6,7 +6,9 @@ import { buildElectronMain } from '../../packages/app-core/tooling/electron-main
 
 const appDir = path.dirname(fileURLToPath(import.meta.url));
 
-buildElectronMain({ appDir, entry: path.join(appDir, 'src/main.ts'), watch: process.argv.includes('--watch') }).catch((err) => {
-  console.error('[build-main]', err);
-  process.exit(1);
-});
+buildElectronMain({ appDir, entry: path.join(appDir, 'src/main.ts'), watch: process.argv.includes('--watch') }).catch(
+  (err) => {
+    console.error('[build-main]', err);
+    process.exit(1);
+  }
+);

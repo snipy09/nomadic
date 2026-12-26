@@ -34,17 +34,19 @@ describe('streams', () => {
     expect(enabledStreams({ aim: 'campus', role: 'frontend', streams: ['dsa', 'dev'] })).toEqual(['dsa', 'dev']);
   });
   it('drops zero-share streams for the role', () => {
-    expect(enabledStreams({ aim: 'campus', role: 'design', streams: ['dsa', 'core_cs', 'dev', 'aptitude', 'interview'] })).toEqual([
-      'dev',
-      'aptitude',
-      'interview',
-    ]);
+    expect(
+      enabledStreams({ aim: 'campus', role: 'design', streams: ['dsa', 'core_cs', 'dev', 'aptitude', 'interview'] })
+    ).toEqual(['dev', 'aptitude', 'interview']);
   });
   it('falls back to the aim streams when the choice is empty after filtering', () => {
     expect(enabledStreams({ aim: 'switch', role: 'frontend', streams: ['aptitude'] })).toEqual(AIM_STREAMS.switch);
   });
   it('role shares sum to 100', () => {
-    const s = roleShares({ aim: 'campus', role: 'frontend', streams: ['dsa', 'core_cs', 'dev', 'aptitude', 'interview'] });
+    const s = roleShares({
+      aim: 'campus',
+      role: 'frontend',
+      streams: ['dsa', 'core_cs', 'dev', 'aptitude', 'interview'],
+    });
     expect(Object.values(s).reduce((a, b) => a + (b ?? 0), 0)).toBe(100);
     expect(s).toEqual({ dsa: 40, core_cs: 15, dev: 35, aptitude: 5, interview: 5 });
   });
@@ -61,7 +63,8 @@ describe('streams', () => {
   ])('normaliseShares sums to 100 (%o)', (w) => {
     expect(Object.values(normaliseShares(w)).reduce((a, b) => a + (b ?? 0), 0)).toBe(100);
   });
-  it('normaliseShares drops zero and negative weights', () => expect(normaliseShares({ dsa: 0, dev: -3, core_cs: 2 })).toEqual({ core_cs: 100 }));
+  it('normaliseShares drops zero and negative weights', () =>
+    expect(normaliseShares({ dsa: 0, dev: -3, core_cs: 2 })).toEqual({ core_cs: 100 }));
   it('normaliseShares of nothing is empty', () => expect(normaliseShares({})).toEqual({}));
 });
 
@@ -101,13 +104,28 @@ describe('rules planner', () => {
     expect(ids.indexOf('dev.js')).toBeLessThan(ids.indexOf('dev.react'));
   });
   it('defaults to standard emphasis for a new student', () => {
-    expect(defaultEmphasis(mod('m', { level: 3 }), { levels: { dsa: 'new', core_cs: 'new', dev: 'new', aptitude: 'new' }, known_skill_ids: [] })).toBe('standard');
+    expect(
+      defaultEmphasis(mod('m', { level: 3 }), {
+        levels: { dsa: 'new', core_cs: 'new', dev: 'new', aptitude: 'new' },
+        known_skill_ids: [],
+      })
+    ).toBe('standard');
   });
   it('light when the stream level is comfortable', () => {
-    expect(defaultEmphasis(mod('m', { level: 4 }), { levels: { dsa: 'comfortable', core_cs: 'new', dev: 'new', aptitude: 'new' }, known_skill_ids: [] })).toBe('light');
+    expect(
+      defaultEmphasis(mod('m', { level: 4 }), {
+        levels: { dsa: 'comfortable', core_cs: 'new', dev: 'new', aptitude: 'new' },
+        known_skill_ids: [],
+      })
+    ).toBe('light');
   });
   it('light for easy modules when the student knows some', () => {
-    expect(defaultEmphasis(mod('m', { level: 2 }), { levels: { dsa: 'some', core_cs: 'new', dev: 'new', aptitude: 'new' }, known_skill_ids: [] })).toBe('light');
+    expect(
+      defaultEmphasis(mod('m', { level: 2 }), {
+        levels: { dsa: 'some', core_cs: 'new', dev: 'new', aptitude: 'new' },
+        known_skill_ids: [],
+      })
+    ).toBe('light');
   });
   it('light when all module skills are known', () => {
     expect(
@@ -121,10 +139,16 @@ describe('rules planner', () => {
     expect(rules({ end_date: '2027-06-30' }).modules.some((m) => m.emphasis === 'deep')).toBe(true);
   });
   it('does not upgrade when time is tight', () => {
-    expect(rules({ end_date: '2026-10-18', weekday_minutes: 30, weekend_minutes: 30 }).modules.some((m) => m.emphasis === 'deep')).toBe(false);
+    expect(
+      rules({ end_date: '2026-10-18', weekday_minutes: 30, weekend_minutes: 30 }).modules.some(
+        (m) => m.emphasis === 'deep'
+      )
+    ).toBe(false);
   });
   it('warns when the plan is over budget', () => {
-    expect(rules({ end_date: '2026-10-11', weekday_minutes: 30, weekend_minutes: 30 }).warnings.length).toBeGreaterThan(0);
+    expect(rules({ end_date: '2026-10-11', weekday_minutes: 30, weekend_minutes: 30 }).warnings.length).toBeGreaterThan(
+      0
+    );
   });
   it('has no warnings when it fits', () => expect(rules({ end_date: '2027-06-30' }).warnings).toEqual([]));
   it('writes a summary from a template', () => expect(rules().summary).toMatch(/12-week frontend plan/));
@@ -133,16 +157,22 @@ describe('rules planner', () => {
     expect(rules().projects.find((p) => p.project_id === 'todo-app')!.after_module).toBe('dev.js');
   });
   it('beginner-only limits projects', () => {
-    const r = planRoadmapRules(intake({ levels: { dsa: 'new', core_cs: 'new', dev: 'some', aptitude: 'new' } }), INDEX, NOW, {
-      beginnerProjectsOnly: true,
-    });
+    const r = planRoadmapRules(
+      intake({ levels: { dsa: 'new', core_cs: 'new', dev: 'some', aptitude: 'new' } }),
+      INDEX,
+      NOW,
+      {
+        beginnerProjectsOnly: true,
+      }
+    );
     expect(r.projects.every((p) => INDEX.projects.get(p.project_id)!.level === 'beginner')).toBe(true);
   });
   it('picks intermediate projects for some dev experience', () => {
     const ps = pickProjects(intake({ levels: { dsa: 'new', core_cs: 'new', dev: 'some', aptitude: 'new' } }), INDEX);
     expect(ps[0].level).toBe('intermediate');
   });
-  it('project anchor is null without prerequisites in the roadmap', () => expect(projectAnchor(PROJECTS[0], ['cs.oop'])).toBeNull());
+  it('project anchor is null without prerequisites in the roadmap', () =>
+    expect(projectAnchor(PROJECTS[0], ['cs.oop'])).toBeNull());
   it('selectModules respects language', () => {
     expect(selectModules(intake({ language: 'python' }), INDEX).some((m) => m.language)).toBe(false);
   });
@@ -158,7 +188,8 @@ describe('AI normaliser', () => {
 
   it('returns null for empty output', () => expect(norm({})).toBeNull());
   it('returns null for garbage', () => expect(norm('nope')).toBeNull());
-  it('returns null when no catalogue module survives', () => expect(norm({ modules: [{ module_id: 'ghost', emphasis: 'deep' }] })).toBeNull());
+  it('returns null when no catalogue module survives', () =>
+    expect(norm({ modules: [{ module_id: 'ghost', emphasis: 'deep' }] })).toBeNull());
   it('drops unknown modules with a warning', () => {
     const r = norm({ modules: [{ module_id: 'dsa.basics', emphasis: 'light' }, { module_id: 'ghost' }] })!;
     expect(moduleIds(r)).toEqual(['dsa.basics']);
@@ -176,10 +207,19 @@ describe('AI normaliser', () => {
     const r = norm({ modules: [{ module_id: 'cs.oop' }, { module_id: 'dsa.arrays' }, { module_id: 'dsa.basics' }] })!;
     expect(moduleIds(r)).toEqual(['cs.oop', 'dsa.basics', 'dsa.arrays']);
   });
-  it('defaults a bad emphasis to standard', () => expect(norm({ modules: [{ module_id: 'cs.oop', emphasis: 'max' }] })!.modules[0].emphasis).toBe('standard'));
-  it('drops modules for another language', () => expect(norm({ modules: [{ module_id: 'lang.java' }, { module_id: 'cs.oop' }] })!.modules.map((m) => m.module_id)).toEqual(['cs.oop']));
+  it('defaults a bad emphasis to standard', () =>
+    expect(norm({ modules: [{ module_id: 'cs.oop', emphasis: 'max' }] })!.modules[0].emphasis).toBe('standard'));
+  it('drops modules for another language', () =>
+    expect(
+      norm({ modules: [{ module_id: 'lang.java' }, { module_id: 'cs.oop' }] })!.modules.map((m) => m.module_id)
+    ).toEqual(['cs.oop']));
   it('drops modules outside the enabled streams', () => {
-    const r = normaliseAiRoadmap({ modules: [{ module_id: 'apt.quant' }, { module_id: 'cs.oop' }] }, intake({ aim: 'offcampus' }), INDEX, NOW)!;
+    const r = normaliseAiRoadmap(
+      { modules: [{ module_id: 'apt.quant' }, { module_id: 'cs.oop' }] },
+      intake({ aim: 'offcampus' }),
+      INDEX,
+      NOW
+    )!;
     expect(moduleIds(r)).toEqual(['cs.oop']);
   });
   it('keeps only known skip_topics', () => {
@@ -187,47 +227,104 @@ describe('AI normaliser', () => {
     expect(r.modules.find((m) => m.module_id === 'dsa.arrays')!.skip_topics).toEqual(['dsa.arrays.extra']);
   });
   it('normalises stream shares to 100 over present streams', () => {
-    const r = norm({ modules: [{ module_id: 'cs.oop' }, { module_id: 'dsa.basics' }], streams: [{ stream: 'dsa', percent: 70 }, { stream: 'core_cs', percent: 50 }, { stream: 'dev', percent: 40 }] })!;
+    const r = norm({
+      modules: [{ module_id: 'cs.oop' }, { module_id: 'dsa.basics' }],
+      streams: [
+        { stream: 'dsa', percent: 70 },
+        { stream: 'core_cs', percent: 50 },
+        { stream: 'dev', percent: 40 },
+      ],
+    })!;
     expect(Object.values(r.streams).reduce((a, b) => a + (b ?? 0), 0)).toBe(100);
     expect(r.streams.dev).toBeUndefined();
   });
   it('fills shares for streams the AI forgot', () => {
-    const r = norm({ modules: [{ module_id: 'cs.oop' }, { module_id: 'dsa.basics' }], streams: [{ stream: 'dsa', percent: 100 }] })!;
+    const r = norm({
+      modules: [{ module_id: 'cs.oop' }, { module_id: 'dsa.basics' }],
+      streams: [{ stream: 'dsa', percent: 100 }],
+    })!;
     expect(r.streams.core_cs).toBeGreaterThan(0);
   });
   it('strips URLs from why and summary', () => {
-    const r = norm({ summary: 'Plan https://evil.example now', modules: [{ module_id: 'cs.oop', why: 'see www.x.com' }] })!;
+    const r = norm({
+      summary: 'Plan https://evil.example now',
+      modules: [{ module_id: 'cs.oop', why: 'see www.x.com' }],
+    })!;
     expect(r.summary).not.toMatch(/https?:|www\./);
     expect(r.modules[0].why).not.toMatch(/www\./);
   });
   it('caps custom modules at 3', () => {
-    const custom = Array.from({ length: 5 }, (_, k) => ({ title: `C${k}`, stream: 'dev', topics: [{ title: 'T', tasks: [{ kind: 'learn', title: 'Do', minutes: 30 }] }] }));
-    expect(norm({ modules: [{ module_id: 'cs.oop' }], custom_modules: custom })!.modules.filter((m) => m.custom)).toHaveLength(3);
+    const custom = Array.from({ length: 5 }, (_, k) => ({
+      title: `C${k}`,
+      stream: 'dev',
+      topics: [{ title: 'T', tasks: [{ kind: 'learn', title: 'Do', minutes: 30 }] }],
+    }));
+    expect(
+      norm({ modules: [{ module_id: 'cs.oop' }], custom_modules: custom })!.modules.filter((m) => m.custom)
+    ).toHaveLength(3);
   });
   it('caps custom topics at 8 and tasks at 6', () => {
-    const topics = Array.from({ length: 10 }, (_, k) => ({ title: `T${k}`, tasks: Array.from({ length: 9 }, (_, j) => ({ kind: 'learn', title: `x${j}`, minutes: 20 })) }));
-    const c = norm({ modules: [{ module_id: 'cs.oop' }], custom_modules: [{ title: 'C', stream: 'dev', topics }] })!.modules.find((m) => m.custom)!.custom!;
+    const topics = Array.from({ length: 10 }, (_, k) => ({
+      title: `T${k}`,
+      tasks: Array.from({ length: 9 }, (_, j) => ({ kind: 'learn', title: `x${j}`, minutes: 20 })),
+    }));
+    const c = norm({
+      modules: [{ module_id: 'cs.oop' }],
+      custom_modules: [{ title: 'C', stream: 'dev', topics }],
+    })!.modules.find((m) => m.custom)!.custom!;
     expect(c.topics).toHaveLength(8);
     expect(c.topics.every((t) => t.tasks.length === 6)).toBe(true);
   });
   it('clamps custom task minutes to 10–60', () => {
     const c = norm({
       modules: [{ module_id: 'cs.oop' }],
-      custom_modules: [{ title: 'C', stream: 'dev', topics: [{ title: 'T', tasks: [{ kind: 'learn', title: 'a', minutes: 2 }, { kind: 'build', title: 'b', minutes: 500 }] }] }],
+      custom_modules: [
+        {
+          title: 'C',
+          stream: 'dev',
+          topics: [
+            {
+              title: 'T',
+              tasks: [
+                { kind: 'learn', title: 'a', minutes: 2 },
+                { kind: 'build', title: 'b', minutes: 500 },
+              ],
+            },
+          ],
+        },
+      ],
     })!.modules.find((m) => m.custom)!.custom!;
     expect(c.topics[0].tasks.map((t) => t.minutes)).toEqual([10, 60]);
   });
   it('custom modules get custom.<n> ids', () => {
-    const r = norm({ modules: [{ module_id: 'cs.oop' }], custom_modules: [{ title: 'Flutter', stream: 'dev', topics: [{ title: 'Widgets', tasks: [{ kind: 'learn', title: 'Read', minutes: 30 }] }] }] })!;
+    const r = norm({
+      modules: [{ module_id: 'cs.oop' }],
+      custom_modules: [
+        {
+          title: 'Flutter',
+          stream: 'dev',
+          topics: [{ title: 'Widgets', tasks: [{ kind: 'learn', title: 'Read', minutes: 30 }] }],
+        },
+      ],
+    })!;
     expect(r.modules.find((m) => m.custom)!.module_id).toBe('custom.1');
   });
   it('unknown custom task kinds become learn', () => {
-    const c = norm({ modules: [{ module_id: 'cs.oop' }], custom_modules: [{ title: 'C', stream: 'dev', topics: [{ title: 'T', tasks: [{ kind: 'dance', title: 'a', minutes: 20 }] }] }] })!
-      .modules.find((m) => m.custom)!.custom!;
+    const c = norm({
+      modules: [{ module_id: 'cs.oop' }],
+      custom_modules: [
+        { title: 'C', stream: 'dev', topics: [{ title: 'T', tasks: [{ kind: 'dance', title: 'a', minutes: 20 }] }] },
+      ],
+    })!.modules.find((m) => m.custom)!.custom!;
     expect(c.topics[0].tasks[0].kind).toBe('learn');
   });
   it('drops custom modules without topics', () => {
-    expect(norm({ modules: [{ module_id: 'cs.oop' }], custom_modules: [{ title: 'Empty', stream: 'dev', topics: [] }] })!.modules.some((m) => m.custom)).toBe(false);
+    expect(
+      norm({
+        modules: [{ module_id: 'cs.oop' }],
+        custom_modules: [{ title: 'Empty', stream: 'dev', topics: [] }],
+      })!.modules.some((m) => m.custom)
+    ).toBe(false);
   });
   it('keeps at most 3 projects', () => {
     const projects = ['todo-app', 'dashboard', 'api-server', 'todo-app'].map((project_id) => ({ project_id }));
@@ -249,15 +346,26 @@ describe('AI normaliser', () => {
     expect(r.projects.map((p) => p.after_module)).toEqual(['dev.js', null]);
   });
   it('beginner-only drops harder projects', () => {
-    const r = normaliseAiRoadmap({ modules: [{ module_id: 'dev.js' }], projects: [{ project_id: 'dashboard' }] }, i, INDEX, NOW, { beginnerProjectsOnly: true })!;
+    const r = normaliseAiRoadmap(
+      { modules: [{ module_id: 'dev.js' }], projects: [{ project_id: 'dashboard' }] },
+      i,
+      INDEX,
+      NOW,
+      { beginnerProjectsOnly: true }
+    )!;
     expect(r.projects).toEqual([]);
   });
   it('produces a schema-valid roadmap', () => {
-    const r = norm({ summary: 'ok', modules: [{ module_id: 'dsa.graphs', emphasis: 'deep', why: 'Graphs matter.' }], warnings: ['Tight.'] })!;
+    const r = norm({
+      summary: 'ok',
+      modules: [{ module_id: 'dsa.graphs', emphasis: 'deep', why: 'Graphs matter.' }],
+      warnings: ['Tight.'],
+    })!;
     expect(RoadmapSchema.safeParse(r).success).toBe(true);
     expect(r.source).toBe('ai');
   });
-  it('fills a summary when the AI gives none', () => expect(norm({ modules: [{ module_id: 'cs.oop' }] })!.summary.length).toBeGreaterThan(0));
+  it('fills a summary when the AI gives none', () =>
+    expect(norm({ modules: [{ module_id: 'cs.oop' }] })!.summary.length).toBeGreaterThan(0));
 });
 
 describe('applyRoadmapDiff', () => {
@@ -281,7 +389,11 @@ describe('applyRoadmapDiff', () => {
     expect(moduleIds(r.roadmap).some((id) => id.startsWith('dsa.'))).toBe(false);
   });
   it('changes emphasis', () => {
-    expect(applyRoadmapDiff(base(), { emphasis: [{ module_id: 'cs.oop', emphasis: 'deep' }] }, INDEX).roadmap.modules.find((m) => m.module_id === 'cs.oop')!.emphasis).toBe('deep');
+    expect(
+      applyRoadmapDiff(base(), { emphasis: [{ module_id: 'cs.oop', emphasis: 'deep' }] }, INDEX).roadmap.modules.find(
+        (m) => m.module_id === 'cs.oop'
+      )!.emphasis
+    ).toBe('deep');
   });
   it('ignores unknown modules with a warning', () => {
     const r = applyRoadmapDiff(base(), { add: [{ module_id: 'ghost', emphasis: 'standard' }] }, INDEX);
@@ -313,7 +425,8 @@ describe('applyRoadmapDiff', () => {
     expect(r.roadmap.intake.end_date).toBe(base().intake.end_date);
     expect(r.warnings.length).toBeGreaterThan(0);
   });
-  it('no calendar change for module edits', () => expect(applyRoadmapDiff(base(), { remove: ['int.hr'] }, INDEX).calendarChanged).toBe(false));
+  it('no calendar change for module edits', () =>
+    expect(applyRoadmapDiff(base(), { remove: ['int.hr'] }, INDEX).calendarChanged).toBe(false));
   it('adds and removes projects', () => {
     const r = applyRoadmapDiff(base(), { project_add: ['dashboard'], project_remove: ['todo-app'] }, INDEX).roadmap;
     expect(r.projects.map((p) => p.project_id)).toContain('dashboard');
@@ -332,7 +445,11 @@ describe('applyRoadmapDiff', () => {
     expect(moduleIds(r).indexOf('dsa.basics')).toBeLessThan(moduleIds(r).indexOf('dsa.graphs'));
   });
   it('keeps the roadmap schema-valid', () => {
-    const r = applyRoadmapDiff(base(), { add: [{ module_id: 'dev.backend', emphasis: 'light' }], streams: [{ stream: 'dev', percent: 50 }] }, INDEX).roadmap;
+    const r = applyRoadmapDiff(
+      base(),
+      { add: [{ module_id: 'dev.backend', emphasis: 'light' }], streams: [{ stream: 'dev', percent: 50 }] },
+      INDEX
+    ).roadmap;
     expect(RoadmapSchema.safeParse(r).success).toBe(true);
   });
 });

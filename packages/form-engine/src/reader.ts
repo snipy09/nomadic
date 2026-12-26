@@ -24,7 +24,9 @@ export class DomFormReader implements FormReader {
       const frame = frames[i];
       if (frame.isDetached()) continue;
       await prepareFrame(frame);
-      const raw = await frame.evaluate(scanFrame, { includeHidden: !!this.opts.includeHidden }).catch(() => [] as RawField[]);
+      const raw = await frame
+        .evaluate(scanFrame, { includeHidden: !!this.opts.includeHidden })
+        .catch(() => [] as RawField[]);
       raw.forEach((r, n) => fields.push({ ...r, id: `f${i}_${n}`, frameIndex: i, frameUrl: frame.url() }));
     }
     return fields;

@@ -19,34 +19,41 @@ email or a fresh ticket of the same user, cascade removes all user rows includin
 records kept but detached, other users untouched.
 
 ## 1. Create the project (owner)
+
 Supabase dashboard → New project (region: Mumbai `ap-south-1` for Indian users). Save the database password.
 
 ## 2. Give the environment the credentials (owner, never paste them into chat)
+
 Environment settings → environment variables:
 
-| Variable | Where in Supabase | Used by |
-|---|---|---|
-| `SUPABASE_DB_URL` | Project Settings → Database → Connection string (URI, session pooler, port 5432) | `migrate.sh` |
-| `SUPABASE_URL` | Project Settings → API → Project URL | desktop build, scrapers |
-| `SUPABASE_ANON_KEY` | Project Settings → API → anon public key | desktop build |
+| Variable                    | Where in Supabase                                                                   | Used by                 |
+| --------------------------- | ----------------------------------------------------------------------------------- | ----------------------- |
+| `SUPABASE_DB_URL`           | Project Settings → Database → Connection string (URI, session pooler, port 5432)    | `migrate.sh`            |
+| `SUPABASE_URL`              | Project Settings → API → Project URL                                                | desktop build, scrapers |
+| `SUPABASE_ANON_KEY`         | Project Settings → API → anon public key                                            | desktop build           |
 | `SUPABASE_SERVICE_ROLE_KEY` | Project Settings → API → service_role key (operator only, never shipped in the app) | scrapers, admin scripts |
 
 Network access must allow `*.supabase.co` and `*.pooler.supabase.com`.
 
 ## 3a. Fresh project (one paste)
+
 Open the project's SQL editor, paste `packages/supabase/baseline/supabase_full_setup.sql` (001–011, 015, 016; or `baseline_001_010.sql` for 001–010 only), click Run. It creates the final
 schema of migrations 001–010 in one transaction and records them in `schema_migrations`, so `migrate.sh` later only
 applies 011+. Verified on a fresh PostgreSQL with Supabase's default grants, plus the `anon` smoke test.
 
 ## 3b. Existing project: apply migrations
+
 ```
 bash packages/supabase/scripts/migrate.sh --dry-run   # list what will run
 bash packages/supabase/scripts/migrate.sh             # apply; re-running only applies new files
 ```
+
 Each file runs in one transaction and is recorded in `public.schema_migrations`.
 
 ## 4. Create your admin (owner, SQL editor)
+
 Migration 002 no longer seeds an admin with a placeholder password.
+
 ```sql
 INSERT INTO public.users_profile (email, full_name, subscription_tier, role, status)
 VALUES ('you@example.com', 'Your Name', 'max', 'admin', 'active');
@@ -54,10 +61,12 @@ SELECT public.set_user_password('you@example.com', '<strong password>');
 ```
 
 ## 5. After the new desktop build ships
+
 `UPDATE public.app_security SET require_login_ticket = true;` (SECURITY_CHECKLIST S3), after a manual sign-in,
 sign-up and device-takeover test against this project.
 
 ## 6. Billing (F9)
+
 Deploy `packages/supabase/functions/razorpay-webhook` with `RAZORPAY_WEBHOOK_SECRET` set.
 
 In-app checkout opens a Razorpay **Payment Page** in the browser. Create one page per paid plan (amount ₹249 for Pro,
@@ -65,10 +74,10 @@ In-app checkout opens a Razorpay **Payment Page** in the browser. Create one pag
 custom fields in the payment notes; the webhook reads `notes.user_id`, then the payer email). Then set these build
 environment variables for the desktop build (public URLs, not secrets):
 
-| Variable | Value |
-|---|---|
+| Variable                    | Value                                                                               |
+| --------------------------- | ----------------------------------------------------------------------------------- |
 | `RAZORPAY_CHECKOUT_URL_PRO` | the Pro payment page URL (`https://pages.razorpay.com/...` or `https://rzp.io/...`) |
-| `RAZORPAY_CHECKOUT_URL_MAX` | the Max payment page URL |
+| `RAZORPAY_CHECKOUT_URL_MAX` | the Max payment page URL                                                            |
 
 The app appends `?email=...&user_id=...` to pre-fill them and only opens https Razorpay hosts. Without these
 variables the upgrade dialog offers the manual WhatsApp route instead. The plan is always derived from the amount paid
@@ -78,6 +87,7 @@ Plan limits live in `packages/config/src/plans.ts`. After changing a limit, upda
 migration; `packages/supabase/src/__tests__/entitlements-parity.test.ts` fails until SQL and config agree.
 
 ## 7. Google sign-in (SECURITY_CHECKLIST S9)
+
 Desktop Google sign-in uses the installed-app flow (authorization code + PKCE on the loopback redirect
 `http://127.0.0.1:42813/callback`). The desktop sends the Google ID token to the `google-sign-in` Edge Function, which
 verifies it (signature via Google's JWKS, issuer, audience = the client id below, expiry, verified email) and calls
@@ -91,6 +101,7 @@ Google account for a linked email refused; suspended refused; expired plan still
 get permission denied on `google_sign_in`.
 
 Owner steps, in order:
+
 1. **Google Cloud Console → APIs & Services → OAuth consent screen**: user type External, app name "Nomadic",
    support email, scopes `openid`, `email`, `profile`. Publish the app (in "Testing" only listed test users can sign in).
 2. **Credentials → Create credentials → OAuth client ID → Application type "Desktop app"**. Desktop clients accept
@@ -112,8 +123,8 @@ Owner steps, in order:
 7. Test with a new Google account and with a Google account whose email already has a password account (it is linked,
    keeps its plan and role). Then `require_login_ticket` (step 5) can be turned on without breaking Google sign-in.
 
-
 ## 8. Password reset and email verification (019 + Edge Function)
+
 1. Apply `migrations/019_email_codes.sql` (`migrate.sh`, or paste it in the SQL editor). Rehearsed on PostgreSQL 16:
    ```
    # after shim + baseline + 012, 017, 018, 019 on a scratch database (never on the real project):
@@ -140,22 +151,24 @@ What unverified accounts can do: everything. Verification only records `users_pr
 offers it after sign-up and shows a reminder in Settings > Account. A completed password reset also marks the email
 verified.
 
-
 ## 9. AI proxy (DECISIONS #12, #20, #23)
+
 Apply `020_ai_usage.sql` (`migrate.sh`), then deploy the Edge Function **with JWT verification on** (the default; do not
 pass `--no-verify-jwt`):
+
 ```
 supabase functions deploy ai-proxy --project-ref grqkiddfwoyicktpgdea
 ```
+
 The key is read from Vault (`gemini_api_key`, already stored) through `server_secret` with the function's service-role
 client; `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided by Supabase. Optional function secrets:
 
-| Secret | Default | Meaning |
-|---|---|---|
-| `AI_PROVIDER` | `gemini` | `groq` is a stub until it is implemented and benchmarked |
-| `AI_MODEL` | `gemini-3.8-flash` | any Gemini model id the key can use (e.g. `gemini-3.5-flash-lite`) |
+| Secret               | Default                                     | Meaning                                                                                                 |
+| -------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `AI_PROVIDER`        | `gemini`                                    | `groq` is a stub until it is implemented and benchmarked                                                |
+| `AI_MODEL`           | `gemini-3.8-flash`                          | any Gemini model id the key can use (e.g. `gemini-3.5-flash-lite`)                                      |
 | `AI_FALLBACK_MODELS` | `gemini-3.6-flash,gemini-flash-lite-latest` | models tried in order when the main one answers 503 (overloaded), 429 or 404; `none` turns fallback off |
-| `AI_TIMEOUT_MS` | `25000` | per model attempt; one retry on timeouts, 429/5xx and invalid output |
+| `AI_TIMEOUT_MS`      | `25000`                                     | per model attempt; one retry on timeouts, 429/5xx and invalid output                                    |
 
 The desktop calls `{SUPABASE_URL}/functions/v1/ai-proxy` with the anon key as bearer. If the project switches to the new
 non-JWT publishable keys, the gateway's JWT check would reject them: keep a legacy anon JWT for this call or move the
@@ -174,5 +187,6 @@ Pro feedback limit 30 then refused, expired Pro falls back to Free, Max limits, 
 `get_entitlements` unaffected, and unknown metrics rejected by the check constraint.
 
 ## Live status (2026-10-03)
+
 - Migrations 001–012, 014–018, 021 applied. Edge Functions `google-sign-in`, `send-email-code` and `ai-proxy` deployed (v1, JWT verification on); 019 applied by the owner. 020, 022 and the Learn content seed applied by the owner (content verified against the bundle by checksum). Security advisor: no errors (only by-design notices). **019 must be pasted by the owner** (`baseline/apply_019.sql`; contains DELETEs that the MCP connector cannot confirm).
 - Vault: `resend_api_key`, `gemini_api_key` set. Still needed: `google_oauth_client_id` (owner), `email_from` once a sending domain is verified.

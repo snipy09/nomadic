@@ -23,7 +23,15 @@ export const KIND_INFO: Record<OutreachContactKind, { label: string; why: string
 };
 
 /** Kinds offered when adding a person, in the order shown. */
-export const PICKABLE_KINDS: OutreachContactKind[] = ['recruiter', 'hiring_manager', 'founder', 'employee', 'alumni', 'team_inbox', 'unknown'];
+export const PICKABLE_KINDS: OutreachContactKind[] = [
+  'recruiter',
+  'hiring_manager',
+  'founder',
+  'employee',
+  'alumni',
+  'team_inbox',
+  'unknown',
+];
 
 export const PURPOSE_LABELS: Record<OutreachPurpose, string> = {
   referral: 'Ask for a referral',
@@ -40,7 +48,10 @@ export const REPORT_REASON_LABELS: Record<OutreachReportReason, string> = {
   other: 'Something else',
 };
 
-export const STATUS_INFO: Record<OutreachMessageStatus, { label: string; tone: 'neutral' | 'accent' | 'success' | 'warning' | 'danger' }> = {
+export const STATUS_INFO: Record<
+  OutreachMessageStatus,
+  { label: string; tone: 'neutral' | 'accent' | 'success' | 'warning' | 'danger' }
+> = {
   draft: { label: 'Draft', tone: 'neutral' },
   ready: { label: 'Reviewed', tone: 'accent' },
   sent: { label: 'Sent', tone: 'success' },
@@ -56,8 +67,20 @@ export interface SenderFacts {
   skills: string;
 }
 
-export function senderFacts(p: { firstName?: string; lastName?: string; preferredName?: string; desiredTitle?: string; techStack?: string }): SenderFacts {
-  const name = (p.preferredName?.trim() || [p.firstName, p.lastName].map((s) => s?.trim()).filter(Boolean).join(' ')).trim();
+export function senderFacts(p: {
+  firstName?: string;
+  lastName?: string;
+  preferredName?: string;
+  desiredTitle?: string;
+  techStack?: string;
+}): SenderFacts {
+  const name = (
+    p.preferredName?.trim() ||
+    [p.firstName, p.lastName]
+      .map((s) => s?.trim())
+      .filter(Boolean)
+      .join(' ')
+  ).trim();
   const skills = (p.techStack ?? '')
     .split(',')
     .map((s) => s.trim())
@@ -83,7 +106,10 @@ export interface TemplateInput {
  * A starting draft. Only known facts are filled in; everything else is a visible `[gap]`
  * that the review step refuses to send until the user fills or removes it.
  */
-export function templateFor({ purpose, channel, person, sender, jobTitle }: TemplateInput): { subject: string; body: string } {
+export function templateFor({ purpose, channel, person, sender, jobTitle }: TemplateInput): {
+  subject: string;
+  body: string;
+} {
   const role = jobTitle?.trim() || sender.desiredTitle || '[role]';
   const me = sender.name || '[Your name]';
   const hi = firstName(person) ? `Hi ${firstName(person)},` : 'Hello,';
@@ -117,14 +143,20 @@ export function templateFor({ purpose, channel, person, sender, jobTitle }: Temp
 }
 
 /** What still blocks review, in the order the user should fix it. Empty when ready to review. */
-export function draftProblems(d: { channel: OutreachChannel; subject: string; body: string }, person: Pick<OutreachPerson, 'email' | 'linkedinUrl'> | null): string[] {
+export function draftProblems(
+  d: { channel: OutreachChannel; subject: string; body: string },
+  person: Pick<OutreachPerson, 'email' | 'linkedinUrl'> | null
+): string[] {
   const out: string[] = [];
   if (!person) return ['Pick who this message is for.'];
-  if (d.channel === 'email' && !person.email) out.push('This person has no email address. Add one or write a LinkedIn note.');
-  if (d.channel === 'linkedin' && !person.linkedinUrl) out.push('This person has no LinkedIn profile link. Add one or write an email.');
+  if (d.channel === 'email' && !person.email)
+    out.push('This person has no email address. Add one or write a LinkedIn note.');
+  if (d.channel === 'linkedin' && !person.linkedinUrl)
+    out.push('This person has no LinkedIn profile link. Add one or write an email.');
   if (d.channel === 'email' && !d.subject.trim()) out.push('Add a subject.');
   if (!d.body.trim()) out.push('Write the message.');
-  if (d.channel === 'linkedin' && d.body.length > LINKEDIN_NOTE_LIMIT) out.push(`LinkedIn notes can be at most ${LINKEDIN_NOTE_LIMIT} characters.`);
+  if (d.channel === 'linkedin' && d.body.length > LINKEDIN_NOTE_LIMIT)
+    out.push(`LinkedIn notes can be at most ${LINKEDIN_NOTE_LIMIT} characters.`);
   const gaps = findPlaceholders(`${d.channel === 'email' ? d.subject : ''}\n${d.body}`);
   if (gaps.length) out.push(`Fill in or remove: ${gaps.slice(0, 3).join(', ')}`);
   return out;

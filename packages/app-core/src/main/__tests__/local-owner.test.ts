@@ -4,7 +4,9 @@ import { claimLocalDataFor, getLocalOwner, migrateLocalMetaSchema } from '../ser
 
 let SQL: Awaited<ReturnType<typeof initSqlJs>>;
 let db: Database;
-beforeAll(async () => { SQL = await initSqlJs(); });
+beforeAll(async () => {
+  SQL = await initSqlJs();
+});
 
 beforeEach(() => {
   db = new SQL.Database();

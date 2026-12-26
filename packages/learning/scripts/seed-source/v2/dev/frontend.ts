@@ -28,7 +28,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-profile-card',
           kind: 'build',
-          title: 'Build a ProfileCard component (photo, name, college, skills list) and render three cards with different data from App',
+          title:
+            'Build a ProfileCard component (photo, name, college, skills list) and render three cards with different data from App',
           minutes: 40,
         },
       ],
@@ -75,13 +76,15 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-card-layout',
           kind: 'build',
-          title: 'Build a reusable Card with a title prop and children, then compose a dashboard of three different cards with it',
+          title:
+            'Build a reusable Card with a title prop and children, then compose a dashboard of three different cards with it',
           minutes: 35,
         },
         {
           key: 'practice-callback-props',
           kind: 'practice',
-          title: 'Add a Delete button to each ProfileCard that calls an onDelete prop, and remove that card in the parent',
+          title:
+            'Add a Delete button to each ProfileCard that calls an onDelete prop, and remove that card in the parent',
           minutes: 25,
           optional: true,
         },
@@ -136,7 +139,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-todo-list',
           kind: 'build',
-          title: 'Build a to-do list with add, toggle-done and delete, keeping the items array in state and updating it immutably',
+          title:
+            'Build a to-do list with add, toggle-done and delete, keeping the items array in state and updating it immutably',
           minutes: 45,
         },
       ],
@@ -184,13 +188,15 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-filterable-list',
           kind: 'build',
-          title: 'Build a searchable job list: a text input filters an array of 20 jobs by title, with an empty-state message',
+          title:
+            'Build a searchable job list: a text input filters an array of 20 jobs by title, with an empty-state message',
           minutes: 40,
         },
         {
           key: 'practice-signup-form',
           kind: 'practice',
-          title: 'Build a sign-up form with controlled inputs, inline validation errors and a submit button disabled until valid',
+          title:
+            'Build a sign-up form with controlled inputs, inline validation errors and a submit button disabled until valid',
           minutes: 30,
           optional: true,
         },
@@ -239,7 +245,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-user-fetch',
           kind: 'build',
-          title: 'Build a user page that fetches a profile when userId changes, shows loading and error states, and aborts stale requests',
+          title:
+            'Build a user page that fetches a profile when userId changes, shows loading and error states, and aborts stale requests',
           minutes: 45,
         },
       ],
@@ -292,7 +299,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-custom-hooks',
           kind: 'build',
-          title: 'Write useDebounce(value, delay) and useLocalStorage(key, initial), then use both in a search box that remembers its query',
+          title:
+            'Write useDebounce(value, delay) and useLocalStorage(key, initial), then use both in a search box that remembers its query',
           minutes: 40,
         },
         {
@@ -353,7 +361,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-profile-rerenders',
           kind: 'practice',
-          title: 'Render 2,000 rows with a filter box, profile typing in the DevTools Profiler, then fix it with memo and moved state',
+          title:
+            'Render 2,000 rows with a filter box, profile typing in the DevTools Profiler, then fix it with memo and moved state',
           minutes: 45,
         },
       ],
@@ -407,7 +416,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-comment-actions',
           kind: 'build',
-          title: 'Build a comment form with a form action, useActionState for errors, useFormStatus for the button and useOptimistic',
+          title:
+            'Build a comment form with a form action, useActionState for errors, useFormStatus for the button and useOptimistic',
           minutes: 50,
         },
       ],
@@ -460,7 +470,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-theme-auth-context',
           kind: 'build',
-          title: 'Add a ThemeContext and an AuthContext to a small app; show the user in the header and toggle dark mode in settings',
+          title:
+            'Add a ThemeContext and an AuthContext to a small app; show the user in the header and toggle dark mode in settings',
           minutes: 40,
         },
       ],
@@ -515,7 +526,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-query-store',
           kind: 'build',
-          title: 'Build a job board: TanStack Query for the job list, a Zustand store for saved jobs, and a mutation that invalidates the list',
+          title:
+            'Build a job board: TanStack Query for the job list, a Zustand store for saved jobs, and a mutation that invalidates the list',
           minutes: 50,
         },
       ],
@@ -566,7 +578,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-next-routes',
           kind: 'build',
-          title: 'Create a Next.js app with /, /jobs and /jobs/[id] routes, a shared layout with navigation, and loading and not-found pages',
+          title:
+            'Create a Next.js app with /, /jobs and /jobs/[id] routes, a shared layout with navigation, and loading and not-found pages',
           minutes: 45,
         },
       ],
@@ -615,7 +628,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-server-client-split',
           kind: 'build',
-          title: 'Build a jobs page where a Server Component loads the data and a small Client Component adds a save-job toggle',
+          title:
+            'Build a jobs page where a Server Component loads the data and a small Client Component adds a save-job toggle',
           minutes: 40,
         },
       ],
@@ -664,7 +678,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-rendering-modes',
           kind: 'practice',
-          title: 'Build a blog with static post pages via generateStaticParams, a dynamic dashboard reading cookies, and timed revalidation',
+          title:
+            'Build a blog with static post pages via generateStaticParams, a dynamic dashboard reading cookies, and timed revalidation',
           minutes: 45,
         },
       ],
@@ -717,7 +732,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-server-action-crud',
           kind: 'build',
-          title: 'Add a create-job form backed by a Server Action with zod validation, field errors, a session check and revalidation',
+          title:
+            'Add a create-job form backed by a Server Action with zod validation, field errors, a session check and revalidation',
           minutes: 50,
         },
       ],
@@ -774,7 +790,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-responsive-landing',
           kind: 'build',
-          title: 'Rebuild a landing page hero, three feature cards and a pricing table in Tailwind: one column on mobile, three on desktop',
+          title:
+            'Rebuild a landing page hero, three feature cards and a pricing table in Tailwind: one column on mobile, three on desktop',
           minutes: 45,
         },
       ],
@@ -828,7 +845,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-design-tokens',
           kind: 'build',
-          title: 'Define a brand palette and font in @theme, add a dark-mode toggle, and build a Button with primary, secondary and danger variants',
+          title:
+            'Define a brand palette and font in @theme, add a dark-mode toggle, and build a Button with primary, secondary and danger variants',
           minutes: 40,
         },
       ],
@@ -885,7 +903,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-package-json',
           kind: 'practice',
-          title: 'Start a project from scratch, add one dependency and one devDependency, write dev/build/test scripts and read the lockfile diff',
+          title:
+            'Start a project from scratch, add one dependency and one devDependency, write dev/build/test scripts and read the lockfile diff',
           minutes: 30,
         },
       ],
@@ -934,7 +953,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-vite-bundle',
           kind: 'practice',
-          title: 'In a Vite React app, lazy-load a heavy chart page, compare build output before and after, and add a dev proxy for /api',
+          title:
+            'In a Vite React app, lazy-load a heavy chart page, compare build output before and after, and add a dev proxy for /api',
           minutes: 40,
         },
       ],
@@ -990,7 +1010,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-test-counter-form',
           kind: 'practice',
-          title: 'Write Vitest and Testing Library tests for a counter and a login form: initial render, button states and error messages',
+          title:
+            'Write Vitest and Testing Library tests for a counter and a login form: initial render, button states and error messages',
           minutes: 40,
         },
       ],
@@ -1043,7 +1064,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-test-fetching',
           kind: 'practice',
-          title: 'Test a job search component with MSW: loading state, results, empty results, a server error and a debounced input',
+          title:
+            'Test a job search component with MSW: loading state, results, empty results, a server error and a debounced input',
           minutes: 45,
         },
       ],
@@ -1097,7 +1119,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-playwright-journey',
           kind: 'practice',
-          title: 'Write Playwright tests for signing in, searching jobs and saving one, reusing stored auth state and running headless',
+          title:
+            'Write Playwright tests for signing in, searching jobs and saving one, reusing stored auth state and running headless',
           minutes: 50,
         },
       ],
@@ -1154,7 +1177,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-measure-vitals',
           kind: 'practice',
-          title: 'Audit a site you built with Lighthouse and the Performance panel, find its LCP element and longest task, and log web-vitals',
+          title:
+            'Audit a site you built with Lighthouse and the Performance panel, find its LCP element and longest task, and log web-vitals',
           minutes: 40,
         },
       ],
@@ -1197,7 +1221,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-improve-lcp',
           kind: 'practice',
-          title: 'Take a slow page and improve its LCP: resize and convert the hero image, set fetchpriority, defer scripts, then re-measure',
+          title:
+            'Take a slow page and improve its LCP: resize and convert the hero image, set fetchpriority, defer scripts, then re-measure',
           minutes: 45,
         },
       ],
@@ -1251,7 +1276,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-fix-inp-cls',
           kind: 'practice',
-          title: 'Fix a page with a slow filter and jumping images: chunk the filter work, use a transition, add image dimensions, re-measure',
+          title:
+            'Fix a page with a slow filter and jumping images: chunk the filter work, use a transition, add image dimensions, re-measure',
           minutes: 45,
         },
       ],
@@ -1303,7 +1329,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-vue-job-list',
           kind: 'build',
-          title: 'Build a Vue job list page with v-for cards, a v-if empty state, a class binding for saved jobs and a click handler',
+          title:
+            'Build a Vue job list page with v-for cards, a v-if empty state, a class binding for saved jobs and a click handler',
           minutes: 40,
         },
       ],
@@ -1351,7 +1378,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-vue-cart',
           kind: 'build',
-          title: 'Build a shopping cart with ref items, a computed total and item count, and a watch that saves the cart to localStorage',
+          title:
+            'Build a shopping cart with ref items, a computed total and item count, and a watch that saves the cart to localStorage',
           minutes: 40,
         },
       ],
@@ -1399,7 +1427,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-vue-modal-input',
           kind: 'build',
-          title: 'Build a reusable Modal with header, body and footer slots, and a SearchInput that supports v-model through defineModel',
+          title:
+            'Build a reusable Modal with header, body and footer slots, and a SearchInput that supports v-model through defineModel',
           minutes: 40,
         },
       ],
@@ -1453,7 +1482,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-vue-router-app',
           kind: 'build',
-          title: 'Build a Vue Router app with a job list and a job detail page loaded by a useFetch composable, plus a guarded /saved route',
+          title:
+            'Build a Vue Router app with a job list and a job detail page loaded by a useFetch composable, plus a guarded /saved route',
           minutes: 50,
         },
       ],
@@ -1497,7 +1527,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-pinia-cart',
           kind: 'build',
-          title: 'Move the cart from the reactivity exercise into a Pinia setup store used by a header badge and a cart page',
+          title:
+            'Move the cart from the reactivity exercise into a Pinia setup store used by a header badge and a cart page',
           minutes: 40,
         },
       ],
@@ -1553,7 +1584,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-angular-job-cards',
           kind: 'build',
-          title: 'Generate an Angular app with a JobCard component; render jobs with @for and track, an @if empty state and pipes',
+          title:
+            'Generate an Angular app with a JobCard component; render jobs with @for and track, an @if empty state and pipes',
           minutes: 45,
         },
       ],
@@ -1596,7 +1628,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-angular-signal-cart',
           kind: 'build',
-          title: 'Build a cart with signal state, a computed total, an effect that saves it, and a child component using input() and output()',
+          title:
+            'Build a cart with signal state, a computed total, an effect that saves it, and a child component using input() and output()',
           minutes: 45,
         },
       ],
@@ -1643,7 +1676,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-angular-service',
           kind: 'build',
-          title: 'Create a SavedJobsService with signal state, inject it into a list and a header badge, and provide a fake in a test',
+          title:
+            'Create a SavedJobsService with signal state, inject it into a list and a header badge, and provide a fake in a test',
           minutes: 40,
         },
       ],
@@ -1696,7 +1730,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-angular-routes-forms',
           kind: 'build',
-          title: 'Add routing with a lazy-loaded admin page and an auth guard, plus a reactive sign-up form with validators and errors',
+          title:
+            'Add routing with a lazy-loaded admin page and an auth guard, plus a reactive sign-up form with validators and errors',
           minutes: 50,
         },
       ],
@@ -1745,7 +1780,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'build-angular-search',
           kind: 'build',
-          title: 'Build a job search box: debounced input, switchMap to the API, a loading signal, error handling and an auth interceptor',
+          title:
+            'Build a job search box: debounced input, switchMap to the API, a loading signal, error handling and an auth interceptor',
           minutes: 50,
         },
       ],
@@ -1794,7 +1830,8 @@ export const FRONTEND_SYLLABUS: DevSyllabus = {
         {
           key: 'practice-angular-onpush-defer',
           kind: 'practice',
-          title: 'Convert a dashboard to OnPush components with signals, defer a heavy chart with @defer (on viewport), compare in DevTools',
+          title:
+            'Convert a dashboard to OnPush components with signals, defer a heavy chart with @defer (on viewport), compare in DevTools',
           minutes: 45,
         },
       ],

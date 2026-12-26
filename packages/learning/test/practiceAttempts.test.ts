@@ -40,10 +40,20 @@ describe('practice attempts -> learning events', () => {
   });
 
   it('produces a valid learning event that round-trips back to the attempt', () => {
-    const a = attempt({ mode: 'mock', mock_id: '00000000-0000-4000-8000-0000000000aa', outcome: 'partial', score: 0.5 });
+    const a = attempt({
+      mode: 'mock',
+      mock_id: '00000000-0000-4000-8000-0000000000aa',
+      outcome: 'partial',
+      score: 0.5,
+    });
     const event = attemptToEvent(a, 'user-1');
     expect(LearningEventSchema.safeParse(event).success).toBe(true);
-    expect(event).toMatchObject({ type: 'quiz_failed', item_id: 'lc:two-sum', skill_id: 'dsa', payload: { source: 'practice', score: 0.5 } });
+    expect(event).toMatchObject({
+      type: 'quiz_failed',
+      item_id: 'lc:two-sum',
+      skill_id: 'dsa',
+      payload: { source: 'practice', score: 0.5 },
+    });
     expect(attemptsFromEvents([event])).toEqual([a]);
   });
 
@@ -83,21 +93,32 @@ describe('weakTopics', () => {
     const old = attempt({ topics: ['Tree'], score: 0, created_at: '2026-08-01T00:00:00.000Z' });
     const recent = attempt({ topics: ['Tree'], score: 1, created_at: '2026-10-03T11:00:00.000Z' });
     expect(weakTopics([old, recent], { now: NOW })).toEqual([]);
-    const flipped = [attempt({ topics: ['Tree'], score: 1, created_at: '2026-08-01T00:00:00.000Z' }), attempt({ topics: ['Tree'], score: 0, created_at: '2026-10-03T11:00:00.000Z' })];
+    const flipped = [
+      attempt({ topics: ['Tree'], score: 1, created_at: '2026-08-01T00:00:00.000Z' }),
+      attempt({ topics: ['Tree'], score: 0, created_at: '2026-10-03T11:00:00.000Z' }),
+    ];
     expect(weakTopics(flipped, { now: NOW })[0].topic).toBe('Tree');
   });
 
   it('falls back to the skill id and drops skill_id when topics span skills', () => {
     const weak = weakTopics(
-      [attempt({ topics: [], skill_id: 'sql', score: 0 }), attempt({ topics: [], skill_id: 'sql', score: 0 }), attempt({ topics: ['Mixed'], skill_id: 'a', score: 0 }), attempt({ topics: ['Mixed'], skill_id: 'b', score: 0 })],
-      { now: NOW },
+      [
+        attempt({ topics: [], skill_id: 'sql', score: 0 }),
+        attempt({ topics: [], skill_id: 'sql', score: 0 }),
+        attempt({ topics: ['Mixed'], skill_id: 'a', score: 0 }),
+        attempt({ topics: ['Mixed'], skill_id: 'b', score: 0 }),
+      ],
+      { now: NOW }
     );
     expect(weak.find((w) => w.topic === 'sql')?.skill_id).toBe('sql');
     expect(weak.find((w) => w.topic === 'Mixed')?.skill_id).toBeNull();
   });
 
   it('respects the limit', () => {
-    const list = ['A', 'B', 'C'].flatMap((t) => [attempt({ topics: [t], score: 0 }), attempt({ topics: [t], score: 0 })]);
+    const list = ['A', 'B', 'C'].flatMap((t) => [
+      attempt({ topics: [t], score: 0 }),
+      attempt({ topics: [t], score: 0 }),
+    ]);
     expect(weakTopics(list, { now: NOW, limit: 2 })).toHaveLength(2);
   });
 });

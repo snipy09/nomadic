@@ -6,12 +6,31 @@ import userEvent from '@testing-library/user-event';
 import { UIProvider } from '@nomadic/ui';
 import { ProfileView } from '../features/profile/ProfileView';
 
-afterEach(() => { cleanup(); delete (window as any).api; });
+afterEach(() => {
+  cleanup();
+  delete (window as any).api;
+});
 
-const profile = { firstName: 'Asha', lastName: 'Rao', email: 'asha@example.com', phone: '', linkedin: '', github: '', sponsorship: 'No', desiredSalary: '', noticePeriod: '', resumeText: '', customAnswers: {} } as any;
+const profile = {
+  firstName: 'Asha',
+  lastName: 'Rao',
+  email: 'asha@example.com',
+  phone: '',
+  linkedin: '',
+  github: '',
+  sponsorship: 'No',
+  desiredSalary: '',
+  noticePeriod: '',
+  resumeText: '',
+  customAnswers: {},
+} as any;
 
 const setup = (onSaveProfile = vi.fn().mockResolvedValue(true)) => {
-  render(<UIProvider><ProfileView profile={profile} onSaveProfile={onSaveProfile} /></UIProvider>);
+  render(
+    <UIProvider>
+      <ProfileView profile={profile} onSaveProfile={onSaveProfile} />
+    </UIProvider>
+  );
   return onSaveProfile;
 };
 

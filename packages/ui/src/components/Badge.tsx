@@ -43,7 +43,7 @@ const dotColor: Record<Tone, string> = {
 /** Compact status / metadata label. Not interactive. */
 export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
   { tone = 'neutral', variant = 'subtle', size = 'md', dot, icon, className, children, ...rest },
-  ref,
+  ref
 ) {
   return (
     <span
@@ -56,11 +56,16 @@ export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(function Badg
         variant === 'outline' && outline[tone],
         variant === 'solid' && solid[tone],
         '[&_svg]:size-3 [&_svg]:shrink-0',
-        className,
+        className
       )}
       {...rest}
     >
-      {dot && <span className={cn('size-1.5 shrink-0 rounded-full', variant === 'solid' ? 'bg-current' : dotColor[tone])} aria-hidden="true" />}
+      {dot && (
+        <span
+          className={cn('size-1.5 shrink-0 rounded-full', variant === 'solid' ? 'bg-current' : dotColor[tone])}
+          aria-hidden="true"
+        />
+      )}
       {icon}
       <span className="truncate">{children}</span>
     </span>

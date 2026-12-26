@@ -22,7 +22,11 @@ export interface MxOptions {
 
 const NO_MAIL_CODES = new Set(['ENOTFOUND', 'ENODATA', 'NXDOMAIN', 'ENONAME']);
 
-async function lookup(domain: string, resolveMx: (d: string) => Promise<MxRecord[]>, timeoutMs: number): Promise<MxResult> {
+async function lookup(
+  domain: string,
+  resolveMx: (d: string) => Promise<MxRecord[]>,
+  timeoutMs: number
+): Promise<MxResult> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<'timeout'>((resolve) => {
     timer = setTimeout(() => resolve('timeout'), timeoutMs);

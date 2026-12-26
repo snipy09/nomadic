@@ -17,19 +17,19 @@ bar (News, Learn, Jobs, Dashboard, More; the Tracker opens from Jobs and lights 
 
 Only Android. Changes here cannot affect the Windows or Mac apps.
 
-| Path | What it does |
-|---|---|
-| `src/main.tsx` | Entry: Android back button, `bootHost()`, then `mountApp()` from `packages/app-ui`; logs `[Nomadic] host ready` (the emulator smoke test waits for it). |
-| `src/host/electron.ts` | `ipcMain` / `ipcRenderer` / `contextBridge` / `shell` / `app` inside the WebView; the shared IPC handlers from `packages/app-core/src/main/ipc` register here with the same zod validation. Unregistered channels answer "This works in the Nomadic desktop app". |
-| `src/host/boot.ts` | Registers what the phone offers (auth, profile, feed, billing, learner, admin, data safety, tracker, phone versions of system channels), then loads the shared preload that builds `window.api`. **Add a new channel here if the phone should have it.** |
-| `src/host/db.ts` | Replaces `packages/app-core/src/main/db.ts`: the same SQLite schema and migrations (sql.js) stored in IndexedDB. |
-| `src/host/device.ts` | Replaces `packages/app-core/src/main/device.ts`: per-install id, fingerprint `mobile-<sha256>` (one phone + one computer per account, migration 032). |
-| `src/host/node/*`, `src/host/stubs/*` | Browser versions of `crypto`, `path`, `os`, `fs`, `http(s)`; stubs for Sentry, updater, unpdf, automation, scrapers. |
-| `vite.config.ts` | `VITE_PLATFORM=android`; aliases Electron/Node modules to `src/host`; a resolve plugin swaps app-core's `db.ts`/`device.ts` for the host ones however they are imported; CSP adds `'wasm-unsafe-eval'` (sql.js). |
-| `tailwind.config.cjs` | Shared Tailwind base + touch sizes (`ctl-*` = 40/44/48 px instead of 28/32/36). |
-| `src/touch.css` | Phone-only sizing of tab pills, chips and scrolling tab lists. |
-| `android/` | Native Capacitor project (Gradle; `versionName` and the default `versionCode` read from `package.json`). |
-| `scripts/emulator-smoke.sh` | Installs the APK on an emulator and checks it boots to the sign-in screen. |
+| Path                                  | What it does                                                                                                                                                                                                                                                      |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/main.tsx`                        | Entry: Android back button, `bootHost()`, then `mountApp()` from `packages/app-ui`; logs `[Nomadic] host ready` (the emulator smoke test waits for it).                                                                                                           |
+| `src/host/electron.ts`                | `ipcMain` / `ipcRenderer` / `contextBridge` / `shell` / `app` inside the WebView; the shared IPC handlers from `packages/app-core/src/main/ipc` register here with the same zod validation. Unregistered channels answer "This works in the Nomadic desktop app". |
+| `src/host/boot.ts`                    | Registers what the phone offers (auth, profile, feed, billing, learner, admin, data safety, tracker, phone versions of system channels), then loads the shared preload that builds `window.api`. **Add a new channel here if the phone should have it.**          |
+| `src/host/db.ts`                      | Replaces `packages/app-core/src/main/db.ts`: the same SQLite schema and migrations (sql.js) stored in IndexedDB.                                                                                                                                                  |
+| `src/host/device.ts`                  | Replaces `packages/app-core/src/main/device.ts`: per-install id, fingerprint `mobile-<sha256>` (one phone + one computer per account, migration 032).                                                                                                             |
+| `src/host/node/*`, `src/host/stubs/*` | Browser versions of `crypto`, `path`, `os`, `fs`, `http(s)`; stubs for Sentry, updater, unpdf, automation, scrapers.                                                                                                                                              |
+| `vite.config.ts`                      | `VITE_PLATFORM=android`; aliases Electron/Node modules to `src/host`; a resolve plugin swaps app-core's `db.ts`/`device.ts` for the host ones however they are imported; CSP adds `'wasm-unsafe-eval'` (sql.js).                                                  |
+| `tailwind.config.cjs`                 | Shared Tailwind base + touch sizes (`ctl-*` = 40/44/48 px instead of 28/32/36).                                                                                                                                                                                   |
+| `src/touch.css`                       | Phone-only sizing of tab pills, chips and scrolling tab lists.                                                                                                                                                                                                    |
+| `android/`                            | Native Capacitor project (Gradle; `versionName` and the default `versionCode` read from `package.json`).                                                                                                                                                          |
+| `scripts/emulator-smoke.sh`           | Installs the APK on an emulator and checks it boots to the sign-in screen.                                                                                                                                                                                        |
 
 Phone-only screens that still live in `packages/app-ui` behind `IS_MOBILE` (`features/onboarding/MobileOnboarding.tsx`,
 `components/shell/MobileShell.tsx`, the More page, ~18 files with `IS_MOBILE` branches): move one here (as a slot passed

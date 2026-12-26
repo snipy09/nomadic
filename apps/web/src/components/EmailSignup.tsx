@@ -54,7 +54,7 @@ export default function EmailSignup({ source, className = '' }: EmailSignupProps
           {message}
         </p>
       ) : (
-        <form noValidate onSubmit={onSubmit}>
+        <form noValidate onSubmit={onSubmit} aria-busy={status === 'sending'}>
           <label htmlFor={`${id}-email`} className="block font-bold">
             {SIGNUP.label}
           </label>

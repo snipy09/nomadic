@@ -6,8 +6,14 @@
  */
 
 /** Current value of a field's control, normalized per kind (`@file` for an attached file). */
-export function readValueInPage(el: Element, f: { kind: string; multiple?: boolean; optionSelectors: string[] }): string {
-  const clean = (s: string | null | undefined) => String(s || '').replace(/\s+/g, ' ').trim();
+export function readValueInPage(
+  el: Element,
+  f: { kind: string; multiple?: boolean; optionSelectors: string[] }
+): string {
+  const clean = (s: string | null | undefined) =>
+    String(s || '')
+      .replace(/\s+/g, ' ')
+      .trim();
   const root = el.getRootNode() as Document | ShadowRoot;
   const labelOf = (inp: Element): string => {
     const id = inp.getAttribute('id');
@@ -21,7 +27,12 @@ export function readValueInPage(el: Element, f: { kind: string; multiple?: boole
   };
   const isOn = (o: Element) => {
     if (o instanceof HTMLInputElement) return o.checked;
-    return o.getAttribute('aria-pressed') === 'true' || o.getAttribute('aria-checked') === 'true' || o.getAttribute('aria-selected') === 'true' || /(^|\s)(active|selected|_active_|_selected_|is-selected|checked)(\s|$)/.test(o.className);
+    return (
+      o.getAttribute('aria-pressed') === 'true' ||
+      o.getAttribute('aria-checked') === 'true' ||
+      o.getAttribute('aria-selected') === 'true' ||
+      /(^|\s)(active|selected|_active_|_selected_|is-selected|checked)(\s|$)/.test(o.className)
+    );
   };
   if (f.kind === 'radio' || f.kind === 'checkbox') {
     const opts = f.optionSelectors.map((s) => root.querySelector(s)).filter((x): x is Element => !!x);
@@ -56,9 +67,16 @@ export function readValueInPage(el: Element, f: { kind: string; multiple?: boole
 
 /** Validation messages shown in the field's own container. */
 export function fieldErrorInPage(el: Element): string {
-  const c = el.closest('[data-field], .field, .application-question, fieldset, .form-group, [data-automation-id^="formField"], .text-input-wrapper, .select__container, li') || el.parentElement;
+  const c =
+    el.closest(
+      '[data-field], .field, .application-question, fieldset, .form-group, [data-automation-id^="formField"], .text-input-wrapper, .select__container, li'
+    ) || el.parentElement;
   if (!c) return '';
-  const errs = Array.from(c.querySelectorAll('[role="alert"], .error, .error-message, [class*="errorMessage"], [class*="error-message"], [class*="_error"], .invalid-feedback, [data-automation-id="errorMessage"]'))
+  const errs = Array.from(
+    c.querySelectorAll(
+      '[role="alert"], .error, .error-message, [class*="errorMessage"], [class*="error-message"], [class*="_error"], .invalid-feedback, [data-automation-id="errorMessage"]'
+    )
+  )
     .filter((e) => {
       const r = (e as HTMLElement).getBoundingClientRect();
       return r.width > 0 && r.height > 0 && (e.textContent || '').trim();
@@ -69,7 +87,11 @@ export function fieldErrorInPage(el: Element): string {
 
 /** Validation messages visible anywhere in this document. */
 export function pageErrorsInPage(): string[] {
-  return Array.from(document.querySelectorAll('[role="alert"], .error-message, [class*="errorCallout"], [data-automation-id="errorMessage"]'))
+  return Array.from(
+    document.querySelectorAll(
+      '[role="alert"], .error-message, [class*="errorCallout"], [data-automation-id="errorMessage"]'
+    )
+  )
     .filter((e) => {
       const r = (e as HTMLElement).getBoundingClientRect();
       return r.width > 0 && r.height > 0 && (e.textContent || '').trim();
@@ -88,17 +110,29 @@ export function wallsInPage(): string[] {
   const out: string[] = [];
   const pw = Array.from(document.querySelectorAll('input[type="password"]')).some(vis);
   if (pw && /sign in|log in|login|create account|password/.test(text)) out.push('login');
-  if (/sign in to apply|log in to apply|create an account to apply|register to apply|login to continue/.test(text)) out.push('login');
-  const cap = Array.from(document.querySelectorAll('iframe[src*="recaptcha"], iframe[src*="hcaptcha"], iframe[src*="turnstile"], iframe[src*="challenges.cloudflare"], .g-recaptcha, .h-captcha, .cf-turnstile')).some(vis);
+  if (/sign in to apply|log in to apply|create an account to apply|register to apply|login to continue/.test(text))
+    out.push('login');
+  const cap = Array.from(
+    document.querySelectorAll(
+      'iframe[src*="recaptcha"], iframe[src*="hcaptcha"], iframe[src*="turnstile"], iframe[src*="challenges.cloudflare"], .g-recaptcha, .h-captcha, .cf-turnstile'
+    )
+  ).some(vis);
   if (cap) out.push('captcha');
-  if (/verify your email|verification code|we (have )?sent (you )?(a|an) (code|email)|enter the (6-digit |)code/.test(text)) out.push('email_verification');
+  if (
+    /verify your email|verification code|we (have )?sent (you )?(a|an) (code|email)|enter the (6-digit |)code/.test(
+      text
+    )
+  )
+    out.push('email_verification');
   return out;
 }
 
 /** The page shows an "application received" confirmation. */
 export function isConfirmationInPage(): boolean {
   const t = (document.body?.innerText || '').toLowerCase();
-  return /thank you for (applying|your application)|application (has been )?(submitted|received)|we have received your application|successfully submitted|applied successfully/.test(t);
+  return /thank you for (applying|your application)|application (has been )?(submitted|received)|we have received your application|successfully submitted|applied successfully/.test(
+    t
+  );
 }
 
 /**
@@ -107,9 +141,17 @@ export function isConfirmationInPage(): boolean {
  */
 export function findButtonInPage({ src, preferSubmit }: { src: string; preferSubmit: boolean }): Element | null {
   const re = new RegExp(src, 'i');
-  const vis = (el: Element) => { const r = (el as HTMLElement).getBoundingClientRect(); return r.width > 0 && r.height > 0 && !(el as HTMLButtonElement).disabled; };
-  const cands = Array.from(document.querySelectorAll('button, input[type="submit"], input[type="button"], a[role="button"]')).filter(vis);
-  const text = (el: Element) => ((el as HTMLInputElement).value && el.tagName === 'INPUT' ? (el as HTMLInputElement).value : el.textContent || '').replace(/\s+/g, ' ').trim();
+  const vis = (el: Element) => {
+    const r = (el as HTMLElement).getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && !(el as HTMLButtonElement).disabled;
+  };
+  const cands = Array.from(
+    document.querySelectorAll('button, input[type="submit"], input[type="button"], a[role="button"]')
+  ).filter(vis);
+  const text = (el: Element) =>
+    ((el as HTMLInputElement).value && el.tagName === 'INPUT' ? (el as HTMLInputElement).value : el.textContent || '')
+      .replace(/\s+/g, ' ')
+      .trim();
   const score = (c: Element): number => {
     const t = text(c);
     if (/next|continue|back|cancel|save draft/i.test(t) && preferSubmit) return -1;
@@ -120,6 +162,9 @@ export function findButtonInPage({ src, preferSubmit }: { src: string; preferSub
     if ((c as HTMLButtonElement).type === 'submit' && preferSubmit) s += 1;
     return s;
   };
-  const ranked = cands.map((c) => ({ c, s: score(c) })).filter((x) => x.s >= (preferSubmit ? 3 : 4)).sort((a, b) => b.s - a.s);
+  const ranked = cands
+    .map((c) => ({ c, s: score(c) }))
+    .filter((x) => x.s >= (preferSubmit ? 3 : 4))
+    .sort((a, b) => b.s - a.s);
   return ranked[0]?.c || null;
 }

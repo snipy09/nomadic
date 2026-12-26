@@ -14,9 +14,20 @@ import { fillApplication } from '../../../form-engine/src/remote/apply.ts';
 import { attachPlaywrightBridge } from '../../../form-engine/src/remote/playwright-bridge.ts';
 import type { PortalId } from '../../../form-engine/src/adapters.ts';
 
-const ADAPTER_FOR_ATS: Record<string, PortalId> = { ashby: 'ashby', greenhouse: 'greenhouse', lever: 'lever', internshala: 'internshala', workday: 'workday', other: 'generic' };
+const ADAPTER_FOR_ATS: Record<string, PortalId> = {
+  ashby: 'ashby',
+  greenhouse: 'greenhouse',
+  lever: 'lever',
+  internshala: 'internshala',
+  workday: 'workday',
+  other: 'generic',
+};
 
-const MIME: Record<string, string> = { '.pdf': 'application/pdf', '.doc': 'application/msword', '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
+const MIME: Record<string, string> = {
+  '.pdf': 'application/pdf',
+  '.doc': 'application/msword',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+};
 
 export function createAgentEngine(opts: { llm: 'mock' | 'none' }): BenchEngine {
   let channel: AgentChannel | null = null;
@@ -39,22 +50,31 @@ export function createAgentEngine(opts: { llm: 'mock' | 'none' }): BenchEngine {
         resolveResume: (p) => p.resumeFilePath || null,
         loadFile: async (ref) => {
           if (!fs.existsSync(ref)) return null;
-          return { name: path.basename(ref), mimeType: MIME[path.extname(ref).toLowerCase()] || 'application/octet-stream', base64: fs.readFileSync(ref).toString('base64') };
+          return {
+            name: path.basename(ref),
+            mimeType: MIME[path.extname(ref).toLowerCase()] || 'application/octet-stream',
+            base64: fs.readFileSync(ref).toString('base64'),
+          };
         },
       });
       const report = res.report;
       if (res.status === 'error') throw new Error(res.error);
       return {
-        fields: report?.fields.map((o) => ({
-          frameIndex: o.field.frameIndex,
-          selector: o.field.selector,
-          shadowHostPath: o.field.shadowHostPath,
-          optionSelectors: (o.field.options || []).map((x) => x.selector).filter((s): s is string => !!s),
-        })) || [],
+        fields:
+          report?.fields.map((o) => ({
+            frameIndex: o.field.frameIndex,
+            selector: o.field.selector,
+            shadowHostPath: o.field.shadowHostPath,
+            optionSelectors: (o.field.options || []).map((x) => x.selector).filter((s): s is string => !!s),
+          })) || [],
         needsUser: report?.needsUser,
         walls: report?.walls,
         llmCalls: report?.llmCalls,
-        notes: [`status ${res.status}`, ...(report?.fields.filter((o) => o.status === 'failed').map((o) => `failed: ${o.field.label}: ${o.reason}`) || [])],
+        notes: [
+          `status ${res.status}`,
+          ...(report?.fields.filter((o) => o.status === 'failed').map((o) => `failed: ${o.field.label}: ${o.reason}`) ||
+            []),
+        ],
       };
     },
   };

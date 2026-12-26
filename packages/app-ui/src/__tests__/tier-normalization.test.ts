@@ -3,7 +3,20 @@ import { normalizeTier, getTierLevel, hasFeatureAccess, getTierDisplayName } fro
 
 describe('Tier gating during the open beta (every account on Max)', () => {
   it('treats every stored tier as Max', () => {
-    for (const tier of ['free', 'trial', null, undefined, 'pro', 'lite', 'learner_pro', 'seeker', 'max', 'enterprise', 'lifetime', 'turbo']) {
+    for (const tier of [
+      'free',
+      'trial',
+      null,
+      undefined,
+      'pro',
+      'lite',
+      'learner_pro',
+      'seeker',
+      'max',
+      'enterprise',
+      'lifetime',
+      'turbo',
+    ]) {
       expect(normalizeTier(tier)).toBe('max');
     }
   });

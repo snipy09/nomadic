@@ -25,8 +25,20 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'Undo shared work: git revert <commit> vs git reset --soft/--hard, and why reset rewrites history',
       ],
       tasks: [
-        { key: 'practice-git-history', kind: 'practice', title: 'Create a repo, make five small commits with clear messages, then inspect them with git log --oneline and git show', minutes: 25 },
-        { key: 'practice-git-undo', kind: 'practice', title: 'Break a file on purpose three ways and undo each: restore an edit, unstage a file, revert a bad commit', minutes: 20 },
+        {
+          key: 'practice-git-history',
+          kind: 'practice',
+          title:
+            'Create a repo, make five small commits with clear messages, then inspect them with git log --oneline and git show',
+          minutes: 25,
+        },
+        {
+          key: 'practice-git-undo',
+          kind: 'practice',
+          title:
+            'Break a file on purpose three ways and undo each: restore an edit, unstage a file, revert a bad commit',
+          minutes: 20,
+        },
       ],
       quiz: [
         {
@@ -70,8 +82,20 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'Recovery: git stash for unfinished work and git reflog to find a commit you thought was lost',
       ],
       tasks: [
-        { key: 'practice-merge-conflict', kind: 'practice', title: 'Create two branches that edit the same line, merge them, and resolve the conflict by hand', minutes: 25 },
-        { key: 'build-pull-request', kind: 'build', title: 'Push a feature branch to GitHub, open a pull request with a clear description, and merge it after self-review', minutes: 30, optional: true },
+        {
+          key: 'practice-merge-conflict',
+          kind: 'practice',
+          title: 'Create two branches that edit the same line, merge them, and resolve the conflict by hand',
+          minutes: 25,
+        },
+        {
+          key: 'build-pull-request',
+          kind: 'build',
+          title:
+            'Push a feature branch to GitHub, open a pull request with a clear description, and merge it after self-review',
+          minutes: 30,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -112,7 +136,13 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'Windows equivalents: Get-ChildItem (ls), Set-Location (cd), Remove-Item (rm) in PowerShell',
       ],
       tasks: [
-        { key: 'practice-cli-files', kind: 'practice', title: 'Using only the terminal, create a project folder with src, tests and docs, add files, then rename and tidy them', minutes: 25 },
+        {
+          key: 'practice-cli-files',
+          kind: 'practice',
+          title:
+            'Using only the terminal, create a project folder with src, tests and docs, add files, then rename and tidy them',
+          minutes: 25,
+        },
       ],
       quiz: [
         {
@@ -134,7 +164,7 @@ export const DATA_SYLLABUS: DevSyllabus = {
       title: 'Pipes, grep, environment variables and processes',
       min: 35,
       depth: 'standard',
-      sum: 'The shell becomes powerful when you combine small tools: a **pipe** (`|`) sends one command\'s output into the next, and **redirection** writes output to files. Learn to search with `grep` and `find`, use **environment variables** and `PATH`, and manage running processes. These skills make debugging servers and build scripts much faster.',
+      sum: "The shell becomes powerful when you combine small tools: a **pipe** (`|`) sends one command's output into the next, and **redirection** writes output to files. Learn to search with `grep` and `find`, use **environment variables** and `PATH`, and manage running processes. These skills make debugging servers and build scripts much faster.",
       pts: [
         '> overwrites a file, >> appends, and 2> redirects error output.',
         'grep -rn "text" . searches every file below the current folder with line numbers.',
@@ -151,8 +181,21 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'Processes: ps, top, Ctrl+C, Ctrl+Z, bg, kill <pid>, and finding what holds a port with lsof -i :3000',
       ],
       tasks: [
-        { key: 'practice-log-pipeline', kind: 'practice', title: 'Given a web server log, use grep, cut, sort and uniq -c in one pipeline to list the ten most requested paths', minutes: 30 },
-        { key: 'practice-env-path', kind: 'practice', title: 'Write a tiny script, put its folder on PATH, and make it print an environment variable you set with export', minutes: 20, optional: true },
+        {
+          key: 'practice-log-pipeline',
+          kind: 'practice',
+          title:
+            'Given a web server log, use grep, cut, sort and uniq -c in one pipeline to list the ten most requested paths',
+          minutes: 30,
+        },
+        {
+          key: 'practice-env-path',
+          kind: 'practice',
+          title:
+            'Write a tiny script, put its folder on PATH, and make it print an environment variable you set with export',
+          minutes: 20,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -203,11 +246,17 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'Statelessness: how cookies (Set-Cookie, Cookie) and bearer tokens carry identity across requests',
       ],
       tasks: [
-        { key: 'practice-curl-api', kind: 'practice', title: 'Call a public JSON API with curl -v using GET and POST, and note the method, status code and three headers each time', minutes: 25 },
+        {
+          key: 'practice-curl-api',
+          kind: 'practice',
+          title:
+            'Call a public JSON API with curl -v using GET and POST, and note the method, status code and three headers each time',
+          minutes: 25,
+        },
       ],
       quiz: [
         {
-          q: 'A user who is signed in tries to delete someone else\'s post. Which status code fits best?',
+          q: "A user who is signed in tries to delete someone else's post. Which status code fits best?",
           options: ['401 Unauthorized', '403 Forbidden', '404 Not Found', '500 Internal Server Error'],
           answer: 1,
           why: '403 means the server knows who you are but you are not allowed; 401 means you are not authenticated at all.',
@@ -242,8 +291,21 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'HTTP versions: HTTP/1.1 keep-alive, HTTP/2 multiplexing over one connection, HTTP/3 over QUIC',
       ],
       tasks: [
-        { key: 'build-cors-fix', kind: 'build', title: 'Run a frontend and an API on different ports, reproduce the CORS error, then fix it with the right response headers', minutes: 35 },
-        { key: 'practice-dns-trace', kind: 'practice', title: 'Use nslookup and curl -v on a site you use daily and write down each step from DNS to the first byte of HTML', minutes: 20, optional: true },
+        {
+          key: 'build-cors-fix',
+          kind: 'build',
+          title:
+            'Run a frontend and an API on different ports, reproduce the CORS error, then fix it with the right response headers',
+          minutes: 35,
+        },
+        {
+          key: 'practice-dns-trace',
+          kind: 'practice',
+          title:
+            'Use nslookup and curl -v on a site you use daily and write down each step from DNS to the first byte of HTML',
+          minutes: 20,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -294,7 +356,13 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'Running tests: watch mode, running one file or one test, and reading a failure message and stack trace',
       ],
       tasks: [
-        { key: 'practice-unit-tests', kind: 'practice', title: 'Write eight unit tests for a slugify(text) function, including empty input, extra spaces and symbols, and make them pass', minutes: 35 },
+        {
+          key: 'practice-unit-tests',
+          kind: 'practice',
+          title:
+            'Write eight unit tests for a slugify(text) function, including empty input, extra spaces and symbols, and make them pass',
+          minutes: 35,
+        },
       ],
       quiz: [
         {
@@ -337,8 +405,21 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'Flaky tests: common causes (time, order, network, shared state) and how to make them deterministic',
       ],
       tasks: [
-        { key: 'practice-mock-api', kind: 'practice', title: 'Test a getWeather(city) function that calls an API: mock fetch for success, a 404 and a network error', minutes: 35 },
-        { key: 'practice-fake-timers', kind: 'practice', title: 'Test a debounce helper with fake timers so the test runs instantly and checks the function fires once', minutes: 20, optional: true },
+        {
+          key: 'practice-mock-api',
+          kind: 'practice',
+          title:
+            'Test a getWeather(city) function that calls an API: mock fetch for success, a 404 and a network error',
+          minutes: 35,
+        },
+        {
+          key: 'practice-fake-timers',
+          kind: 'practice',
+          title:
+            'Test a debounce helper with fake timers so the test runs instantly and checks the function fires once',
+          minutes: 20,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -382,8 +463,20 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'CI: a GitHub Actions workflow that installs dependencies and runs npm test on every push and pull request',
       ],
       tasks: [
-        { key: 'build-api-tests', kind: 'build', title: 'Write integration tests for a small REST API covering create, read, a 404 and a validation error, using a test database', minutes: 50 },
-        { key: 'build-ci-workflow', kind: 'build', title: 'Add a GitHub Actions workflow that runs your tests on every push and show a red, then green, run', minutes: 30, optional: true },
+        {
+          key: 'build-api-tests',
+          kind: 'build',
+          title:
+            'Write integration tests for a small REST API covering create, read, a 404 and a validation error, using a test database',
+          minutes: 50,
+        },
+        {
+          key: 'build-ci-workflow',
+          kind: 'build',
+          title: 'Add a GitHub Actions workflow that runs your tests on every push and show a red, then green, run',
+          minutes: 30,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -416,7 +509,7 @@ export const DATA_SYLLABUS: DevSyllabus = {
       pts: [
         'Static hosting serves files; a backend needs a process that keeps running.',
         'Read the port from process.env.PORT; platforms assign it at run time.',
-        'Secrets go in the platform\'s environment settings, never in Git.',
+        "Secrets go in the platform's environment settings, never in Git.",
         'Most platforms redeploy automatically when you push to the main branch.',
       ],
       learn: [
@@ -429,7 +522,13 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'First debugging: read build logs and runtime logs, and check a failed deploy before changing code',
       ],
       tasks: [
-        { key: 'build-deploy-static', kind: 'build', title: 'Deploy a small frontend from a GitHub repo to a static host and confirm a push to main triggers a new deploy', minutes: 30 },
+        {
+          key: 'build-deploy-static',
+          kind: 'build',
+          title:
+            'Deploy a small frontend from a GitHub repo to a static host and confirm a push to main triggers a new deploy',
+          minutes: 30,
+        },
       ],
       quiz: [
         {
@@ -448,11 +547,11 @@ export const DATA_SYLLABUS: DevSyllabus = {
           options: [
             'In a config.js file committed to the repo',
             'In the README so the team can find it',
-            'In the platform\'s environment variable settings',
+            "In the platform's environment variable settings",
             'In a comment above the database connection code',
           ],
           answer: 2,
-          why: 'Secrets belong in the host\'s environment settings so they never enter Git history.',
+          why: "Secrets belong in the host's environment settings so they never enter Git history.",
         },
       ],
     },
@@ -478,7 +577,13 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'Preview deploys: a temporary address per pull request to test changes before merging',
       ],
       tasks: [
-        { key: 'build-health-rollback', kind: 'build', title: 'Add a /health route to a deployed API, deploy a deliberate bug, then roll back to the previous deploy', minutes: 35 },
+        {
+          key: 'build-health-rollback',
+          kind: 'build',
+          title:
+            'Add a /health route to a deployed API, deploy a deliberate bug, then roll back to the previous deploy',
+          minutes: 35,
+        },
       ],
       quiz: [
         {
@@ -524,18 +629,24 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'Tables: rows, columns and types (INTEGER, TEXT or VARCHAR, NUMERIC, BOOLEAN, DATE, TIMESTAMP)',
         'CREATE TABLE with a PRIMARY KEY, then INSERT INTO ... VALUES for one row and for several rows',
         'SELECT: pick columns, alias with AS, SELECT DISTINCT, and why SELECT * is fine to explore but not in app code',
-        'WHERE: =, <>, <, >, AND, OR, NOT, IN (...), BETWEEN, LIKE \'a%\' and parentheses for mixed AND/OR',
+        "WHERE: =, <>, <, >, AND, OR, NOT, IN (...), BETWEEN, LIKE 'a%' and parentheses for mixed AND/OR",
         'NULL: IS NULL, IS NOT NULL, COALESCE(col, 0), and why NULL = NULL is not true',
         'ORDER BY col ASC or DESC on several columns, LIMIT and OFFSET for pages of results',
         'UPDATE ... SET ... WHERE and DELETE ... WHERE; run the same WHERE as a SELECT first to check the rows',
       ],
       tasks: [
-        { key: 'practice-sql-basics', kind: 'practice', title: 'Create a students table with ten rows and write eight SELECTs using WHERE, IN, LIKE, IS NULL, ORDER BY and LIMIT', minutes: 35 },
+        {
+          key: 'practice-sql-basics',
+          kind: 'practice',
+          title:
+            'Create a students table with ten rows and write eight SELECTs using WHERE, IN, LIKE, IS NULL, ORDER BY and LIMIT',
+          minutes: 35,
+        },
       ],
       quiz: [
         {
           q: 'Which condition finds rows where the phone column has no value?',
-          options: ['phone = NULL', 'phone = \'\'', 'phone IS NULL', 'phone == NULL'],
+          options: ['phone = NULL', "phone = ''", 'phone IS NULL', 'phone == NULL'],
           answer: 2,
           why: 'Comparisons with NULL return unknown, so SQL uses the special IS NULL test.',
         },
@@ -573,7 +684,13 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'Row multiplication: why joining two one-to-many tables at once inflates counts, and how to check with COUNT',
       ],
       tasks: [
-        { key: 'practice-sql-joins', kind: 'practice', title: 'Join customers, orders and products to list order details, customers with no orders and each product\'s buyers', minutes: 35 },
+        {
+          key: 'practice-sql-joins',
+          kind: 'practice',
+          title:
+            "Join customers, orders and products to list order details, customers with no orders and each product's buyers",
+          minutes: 35,
+        },
       ],
       quiz: [
         {
@@ -616,7 +733,13 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'Joins with aggregates: total spend per customer name via JOIN then GROUP BY, sorted by total DESC',
       ],
       tasks: [
-        { key: 'practice-sql-reports', kind: 'practice', title: 'Write six report queries on orders: orders per day, top five customers by spend, cities with over ten orders', minutes: 35 },
+        {
+          key: 'practice-sql-reports',
+          kind: 'practice',
+          title:
+            'Write six report queries on orders: orders per day, top five customers by spend, cities with over ten orders',
+          minutes: 35,
+        },
       ],
       quiz: [
         {
@@ -648,14 +771,20 @@ export const DATA_SYLLABUS: DevSyllabus = {
       learn: [
         'Scalar subquery: employees paid above the company average with WHERE salary > (SELECT AVG(salary) ...)',
         'IN with a subquery: customers who ordered a given product; compare it with the same query written as a JOIN',
-        'Correlated subquery: employees paid above their own department\'s average; it runs per outer row',
+        "Correlated subquery: employees paid above their own department's average; it runs per outer row",
         'EXISTS and NOT EXISTS, and why NOT IN breaks when the subquery returns a NULL',
         'Derived tables: a subquery in FROM with an alias, used to aggregate then filter',
         'UNION vs UNION ALL: matching column counts and types, and when duplicates matter',
-        'CASE: label rows (salary bands) and conditional counts such as SUM(CASE WHEN status = \'paid\' THEN 1 ELSE 0 END)',
+        "CASE: label rows (salary bands) and conditional counts such as SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END)",
       ],
       tasks: [
-        { key: 'practice-sql-subqueries', kind: 'practice', title: 'Solve five questions with a subquery and again with a JOIN, including second highest salary and above-average pay', minutes: 40 },
+        {
+          key: 'practice-sql-subqueries',
+          kind: 'practice',
+          title:
+            'Solve five questions with a subquery and again with a JOIN, including second highest salary and above-average pay',
+          minutes: 40,
+        },
       ],
       quiz: [
         {
@@ -704,7 +833,13 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'Constraint errors: read a unique or foreign key violation and turn it into a clear API error such as 409',
       ],
       tasks: [
-        { key: 'practice-sql-transactions', kind: 'practice', title: 'Add a CHECK on account balance, write a transfer in a transaction, and show a failing step rolls back both updates', minutes: 30 },
+        {
+          key: 'practice-sql-transactions',
+          kind: 'practice',
+          title:
+            'Add a CHECK on account balance, write a transfer in a transaction, and show a failing step rolls back both updates',
+          minutes: 30,
+        },
       ],
       quiz: [
         {
@@ -750,7 +885,13 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'CTE vs subquery vs temporary table: readability, reuse within one query, and when each is the better choice',
       ],
       tasks: [
-        { key: 'practice-recursive-cte', kind: 'practice', title: 'Write a recursive CTE that prints a company org chart with each person\'s level and full chain of managers', minutes: 35 },
+        {
+          key: 'practice-recursive-cte',
+          kind: 'practice',
+          title:
+            "Write a recursive CTE that prints a company org chart with each person's level and full chain of managers",
+          minutes: 35,
+        },
       ],
       quiz: [
         {
@@ -793,13 +934,25 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'PARTITION BY and ORDER BY inside OVER: per-department salary ranking',
         'ROW_NUMBER, RANK and DENSE_RANK on tied values, written out on a five-row example',
         'Top N per group: ROW_NUMBER in a CTE, then WHERE rn <= 3 in the outer query',
-        'LAG and LEAD: day-over-day change in revenue and the gap between a user\'s consecutive logins',
+        "LAG and LEAD: day-over-day change in revenue and the gap between a user's consecutive logins",
         'Running totals: SUM(amount) OVER (ORDER BY day) and a 7-day moving average with ROWS BETWEEN 6 PRECEDING AND CURRENT ROW',
         'NTILE and percent: split customers into quartiles by spend',
       ],
       tasks: [
-        { key: 'practice-window-functions', kind: 'practice', title: 'Use window functions for top-three salaries per department, monthly revenue change and a running total', minutes: 40 },
-        { key: 'practice-window-streaks', kind: 'practice', title: 'Find each user\'s longest streak of consecutive login days using ROW_NUMBER and date differences', minutes: 30, optional: true },
+        {
+          key: 'practice-window-functions',
+          kind: 'practice',
+          title:
+            'Use window functions for top-three salaries per department, monthly revenue change and a running total',
+          minutes: 40,
+        },
+        {
+          key: 'practice-window-streaks',
+          kind: 'practice',
+          title: "Find each user's longest streak of consecutive login days using ROW_NUMBER and date differences",
+          minutes: 30,
+          optional: true,
+        },
       ],
       quiz: [
         {
@@ -838,21 +991,27 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'CREATE INDEX on a foreign key and a frequently filtered column; unique indexes and primary keys',
         'Composite indexes: leftmost-prefix rule for (customer_id, created_at) and matching ORDER BY',
         'EXPLAIN vs EXPLAIN ANALYZE: Seq Scan, Index Scan, estimated vs actual rows, and total time',
-        'Sargable queries: avoid functions on indexed columns and leading-wildcard LIKE \'%term\'',
+        "Sargable queries: avoid functions on indexed columns and leading-wildcard LIKE '%term'",
         'Pagination: OFFSET cost on deep pages vs keyset pagination with WHERE id > last_seen_id',
         'N+1 queries from app code: spot many tiny queries in logs and replace them with one JOIN or IN query',
       ],
       tasks: [
-        { key: 'practice-explain-index', kind: 'practice', title: 'Load 100,000 rows, time a filtered query with EXPLAIN ANALYZE, add the right index, and compare the two plans', minutes: 40 },
+        {
+          key: 'practice-explain-index',
+          kind: 'practice',
+          title:
+            'Load 100,000 rows, time a filtered query with EXPLAIN ANALYZE, add the right index, and compare the two plans',
+          minutes: 40,
+        },
       ],
       quiz: [
         {
           q: 'A table has an index on (city, created_at). Which filter can use it most effectively?',
           options: [
-            'WHERE created_at > \'2026-01-01\' only',
-            'WHERE city = \'Pune\' AND created_at > \'2026-01-01\'',
-            'WHERE LOWER(city) = \'pune\'',
-            'WHERE name = \'Ravi\'',
+            "WHERE created_at > '2026-01-01' only",
+            "WHERE city = 'Pune' AND created_at > '2026-01-01'",
+            "WHERE LOWER(city) = 'pune'",
+            "WHERE name = 'Ravi'",
           ],
           answer: 1,
           why: 'A composite index is sorted by its first column first, so it serves filters that start with city.',
@@ -890,11 +1049,17 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'One-to-one, one-to-many and many-to-many, with one real example of each',
         'Foreign keys: place them correctly, e.g. events.club_id, and enforce them with a FOREIGN KEY constraint',
         'Junction tables: registrations(student_id, event_id) with a composite primary key and extra columns such as registered_at',
-        'ER diagrams: draw entities, attributes and crow\'s-foot cardinality on paper or in a diagram tool',
+        "ER diagrams: draw entities, attributes and crow's-foot cardinality on paper or in a diagram tool",
         'Naming: plural or singular table names chosen once, snake_case columns, and id and <table>_id conventions',
       ],
       tasks: [
-        { key: 'build-er-diagram', kind: 'build', title: 'Design an ER diagram and CREATE TABLE script for a college event app: students, clubs, events, registrations', minutes: 45 },
+        {
+          key: 'build-er-diagram',
+          kind: 'build',
+          title:
+            'Design an ER diagram and CREATE TABLE script for a college event app: students, clubs, events, registrations',
+          minutes: 45,
+        },
       ],
       quiz: [
         {
@@ -910,14 +1075,9 @@ export const DATA_SYLLABUS: DevSyllabus = {
         },
         {
           q: 'In a one-to-many relationship between authors and books, where does the foreign key go?',
-          options: [
-            'books.author_id',
-            'authors.book_id',
-            'In a separate settings table',
-            'In both tables',
-          ],
+          options: ['books.author_id', 'authors.book_id', 'In a separate settings table', 'In both tables'],
           answer: 0,
-          why: 'Each book has one author, so the many side (books) stores the author\'s id.',
+          why: "Each book has one author, so the many side (books) stores the author's id.",
         },
       ],
     },
@@ -942,7 +1102,13 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'Denormalisation: cached counts, copied prices on orders, and why an order should keep the price paid',
       ],
       tasks: [
-        { key: 'practice-normalise', kind: 'practice', title: 'Take a flat spreadsheet of college course enrolments and normalise it to 3NF, writing down each dependency you remove', minutes: 35 },
+        {
+          key: 'practice-normalise',
+          kind: 'practice',
+          title:
+            'Take a flat spreadsheet of college course enrolments and normalise it to 3NF, writing down each dependency you remove',
+          minutes: 35,
+        },
       ],
       quiz: [
         {
@@ -979,14 +1145,20 @@ export const DATA_SYLLABUS: DevSyllabus = {
       learn: [
         'Migrations: up and down scripts, a migrations table recording what ran, and running them in CI and deploys',
         'Safe changes: add a nullable column, backfill, then add NOT NULL; avoid renaming columns in one step',
-        'Time: created_at and updated_at in UTC, timestamptz vs timestamp, and storing a user\'s time zone separately',
+        "Time: created_at and updated_at in UTC, timestamptz vs timestamp, and storing a user's time zone separately",
         'Money and numbers: NUMERIC(12,2) or integer paise; why FLOAT gives rounding errors',
         'Status fields: a CHECK constraint or enum for allowed values such as pending, paid, failed',
         'Soft vs hard deletes: deleted_at, partial unique indexes, and privacy laws that require real deletion',
         'IDs: identity integers vs UUIDs (v4 random, v7 time-ordered) and what each means for URLs and indexes',
       ],
       tasks: [
-        { key: 'build-migrations', kind: 'build', title: 'Write three migrations for an app: create tables, add a nullable column with a backfill, then make it NOT NULL', minutes: 40 },
+        {
+          key: 'build-migrations',
+          kind: 'build',
+          title:
+            'Write three migrations for an app: create tables, add a nullable column with a backfill, then make it NOT NULL',
+          minutes: 40,
+        },
       ],
       quiz: [
         {
@@ -1032,7 +1204,13 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'Loading data: \\copy from a CSV file and pg_dump or pg_restore for backups of a small database',
       ],
       tasks: [
-        { key: 'practice-psql-setup', kind: 'practice', title: 'Run PostgreSQL in Docker, create an app database and user, load a CSV with \\copy, and query it in psql', minutes: 35 },
+        {
+          key: 'practice-psql-setup',
+          kind: 'practice',
+          title:
+            'Run PostgreSQL in Docker, create an app database and user, load a CSV with \\copy, and query it in psql',
+          minutes: 35,
+        },
       ],
       quiz: [
         {
@@ -1070,7 +1248,13 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'Views and materialised views: save a reporting query, and REFRESH MATERIALIZED VIEW for heavy summaries',
       ],
       tasks: [
-        { key: 'build-pg-upsert-search', kind: 'build', title: 'Build a jobs table with a JSONB details column and tags array; add an upsert by external id and a full-text search query', minutes: 45 },
+        {
+          key: 'build-pg-upsert-search',
+          kind: 'build',
+          title:
+            'Build a jobs table with a JSONB details column and tags array; add an upsert by external id and a full-text search query',
+          minutes: 45,
+        },
       ],
       quiz: [
         {
@@ -1114,7 +1298,13 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'Operations basics: pg_stat_activity to see running queries, statement_timeout, and daily pg_dump backups',
       ],
       tasks: [
-        { key: 'practice-pg-concurrency', kind: 'practice', title: 'In two psql sessions reproduce a lost update, then fix it with an atomic UPDATE and with SELECT ... FOR UPDATE', minutes: 40 },
+        {
+          key: 'practice-pg-concurrency',
+          kind: 'practice',
+          title:
+            'In two psql sessions reproduce a lost update, then fix it with an atomic UPDATE and with SELECT ... FOR UPDATE',
+          minutes: 40,
+        },
       ],
       quiz: [
         {
@@ -1160,7 +1350,12 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'Validation: a JSON schema validator on a collection, or a schema library such as Mongoose or zod in the app',
       ],
       tasks: [
-        { key: 'practice-mongo-crud', kind: 'practice', title: 'Run MongoDB in Docker, add 20 job documents and write ten queries using filters, $set, $inc and sort', minutes: 35 },
+        {
+          key: 'practice-mongo-crud',
+          kind: 'practice',
+          title: 'Run MongoDB in Docker, add 20 job documents and write ten queries using filters, $set, $inc and sort',
+          minutes: 35,
+        },
       ],
       quiz: [
         {
@@ -1170,7 +1365,7 @@ export const DATA_SYLLABUS: DevSyllabus = {
           why: 'Graph databases store relationships as edges, so multi-hop traversals like friends of friends are natural and fast.',
         },
         {
-          q: 'Which MongoDB update increases a post\'s likes by one?',
+          q: "Which MongoDB update increases a post's likes by one?",
           options: [
             'updateOne({ _id: id }, { likes: +1 })',
             'updateOne({ _id: id }, { $inc: { likes: 1 } })',
@@ -1196,7 +1391,7 @@ export const DATA_SYLLABUS: DevSyllabus = {
       ],
       learn: [
         'Embed vs reference: addresses inside a user vs orders in their own collection, and the reasoning for each',
-        'Design from access patterns: list the app\'s top queries first, then shape documents to answer them',
+        "Design from access patterns: list the app's top queries first, then shape documents to answer them",
         'Aggregation pipeline: $match, $group with $sum and $avg, $sort, $project, $lookup and $unwind',
         'Transactions in MongoDB: single-document writes are atomic; multi-document transactions exist but cost more',
         'CAP and consistency: partitions, consistency vs availability, and eventual consistency in replicated stores',
@@ -1204,7 +1399,13 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'Choosing: when PostgreSQL with JSONB is enough, and when a document, key-value or graph store is justified',
       ],
       tasks: [
-        { key: 'build-mongo-model', kind: 'build', title: 'Model a blog (users, posts, comments) in MongoDB, justify each embed or reference, and aggregate the top authors', minutes: 45 },
+        {
+          key: 'build-mongo-model',
+          kind: 'build',
+          title:
+            'Model a blog (users, posts, comments) in MongoDB, justify each embed or reference, and aggregate the top authors',
+          minutes: 45,
+        },
       ],
       quiz: [
         {
@@ -1213,7 +1414,7 @@ export const DATA_SYLLABUS: DevSyllabus = {
             'In a separate reviews collection that references the product',
             'As an array embedded inside the product document',
             'As a comma-separated string field on the product',
-            'In the product\'s _id field',
+            "In the product's _id field",
           ],
           answer: 0,
           why: 'Unbounded, growing data should be referenced; embedding it risks the 16 MB document limit and slow reads.',
@@ -1255,7 +1456,13 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'Parameterisation: why ORM queries prevent SQL injection and why string-built raw SQL does not',
       ],
       tasks: [
-        { key: 'build-orm-crud', kind: 'build', title: 'Set up an ORM with PostgreSQL, define User and Post models, generate a migration and build CRUD endpoints for posts', minutes: 50 },
+        {
+          key: 'build-orm-crud',
+          kind: 'build',
+          title:
+            'Set up an ORM with PostgreSQL, define User and Post models, generate a migration and build CRUD endpoints for posts',
+          minutes: 50,
+        },
       ],
       quiz: [
         {
@@ -1291,7 +1498,7 @@ export const DATA_SYLLABUS: DevSyllabus = {
       pts: [
         'N+1: 1 query for 50 posts plus 50 queries for authors; eager loading makes it 1 or 2.',
         'Select only the fields you need, especially for large text or JSON columns.',
-        'Use the ORM\'s transaction API for writes that must succeed together.',
+        "Use the ORM's transaction API for writes that must succeed together.",
         'Raw SQL is fine for complex reports; always pass values as parameters.',
       ],
       learn: [
@@ -1304,7 +1511,13 @@ export const DATA_SYLLABUS: DevSyllabus = {
         'Testing with an ORM: a test database, migrations before tests, and resetting data between tests',
       ],
       tasks: [
-        { key: 'practice-fix-n-plus-one', kind: 'practice', title: 'Log the SQL of a post list with authors, show the N+1 pattern, fix it with eager loading and compare query counts', minutes: 35 },
+        {
+          key: 'practice-fix-n-plus-one',
+          kind: 'practice',
+          title:
+            'Log the SQL of a post list with authors, show the N+1 pattern, fix it with eager loading and compare query counts',
+          minutes: 35,
+        },
       ],
       quiz: [
         {
@@ -1321,7 +1534,7 @@ export const DATA_SYLLABUS: DevSyllabus = {
         {
           q: 'Creating an order and reducing stock must both succeed or both fail. What should you use?',
           options: [
-            'The ORM\'s transaction API around both writes',
+            "The ORM's transaction API around both writes",
             'Two separate API requests',
             'A background job for the stock update',
             'A longer database timeout',

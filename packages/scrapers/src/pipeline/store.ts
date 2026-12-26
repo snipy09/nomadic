@@ -90,7 +90,9 @@ export interface ActiveIndex {
 
 export const rowKey = (sourceKey: string, sourceId: string) => `${sourceKey}|${sourceId}`;
 
-function buildIndex(rows: { source_key: string; source_id: string; dedupe_key?: string | null; canonical_url?: string | null }[]): ActiveIndex {
+function buildIndex(
+  rows: { source_key: string; source_id: string; dedupe_key?: string | null; canonical_url?: string | null }[]
+): ActiveIndex {
   const index: ActiveIndex = { ids: new Set(), byDedupeKey: new Map(), byUrl: new Map() };
   for (const row of rows) {
     const key = rowKey(row.source_key, row.source_id);
@@ -194,7 +196,12 @@ export class MemoryJobStore implements JobStore {
   async expireUnseen(sourceKey: string, seenSince: string, reason: string, idPrefix?: string): Promise<number> {
     let n = 0;
     for (const job of this.jobs.values()) {
-      if (job.source_key === sourceKey && job.status === 'active' && job.last_seen < seenSince && (!idPrefix || job.source_id.startsWith(idPrefix))) {
+      if (
+        job.source_key === sourceKey &&
+        job.status === 'active' &&
+        job.last_seen < seenSince &&
+        (!idPrefix || job.source_id.startsWith(idPrefix))
+      ) {
         this.expire(job, reason);
         n++;
       }
@@ -349,7 +356,8 @@ export class SupabaseJobStore implements JobStore {
   }
 
   async getActiveIndex(): Promise<ActiveIndex> {
-    const rows: { source_key: string; source_id: string; dedupe_key: string | null; canonical_url: string | null }[] = [];
+    const rows: { source_key: string; source_id: string; dedupe_key: string | null; canonical_url: string | null }[] =
+      [];
     const PAGE = 1000;
     for (let from = 0; ; from += PAGE) {
       const { data, error } = await this.client

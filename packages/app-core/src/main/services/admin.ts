@@ -63,7 +63,8 @@ export const ADMIN_ERROR_MESSAGES: Record<string, string> = {
   version_conflict: 'This was changed by someone else since you opened it. Reload to get the latest version.',
   invalid_transition: 'That status change is not allowed. Lessons go draft, then review, then published.',
   urls_not_allowed: 'Lesson text cannot contain links. Links come only from curated resources.',
-  invalid_content: 'Check the title (up to 200 characters), text (up to 20,000) and key points (up to 20, 300 characters each).',
+  invalid_content:
+    'Check the title (up to 200 characters), text (up to 20,000) and key points (up to 20, 300 characters each).',
   link_check_required: 'Only resources that passed their last link check can be made active.',
   invalid_kind: 'Unknown content type.',
   invalid_decision: 'Choose approve or reject.',
@@ -113,7 +114,8 @@ export async function callAdminRpc(fn: string, params: Record<string, unknown>):
     });
     if (error) {
       const code = (error as { code?: string }).code;
-      const missing = code === 'PGRST202' || code === '42883' || /could not find the function/i.test(error.message ?? '');
+      const missing =
+        code === 'PGRST202' || code === '42883' || /could not find the function/i.test(error.message ?? '');
       log(`[Admin] ${fn} failed: ${error.message}`);
       return fail(missing ? 'server_outdated' : 'network');
     }
@@ -407,11 +409,13 @@ export async function listUpiOrders(q: AdminUpiQuery): Promise<AdminResult<Admin
 }
 
 export async function reviewUpiOrder(input: AdminUpiReviewInput): Promise<AdminResult<AdminUpiReviewResult>> {
-  const res = upiOutdated(await callAdminRpc('admin_review_upi_order', {
-    p_order_id: input.orderId,
-    p_decision: input.decision,
-    p_reason: input.reason.trim(),
-  }));
+  const res = upiOutdated(
+    await callAdminRpc('admin_review_upi_order', {
+      p_order_id: input.orderId,
+      p_decision: input.decision,
+      p_reason: input.reason.trim(),
+    })
+  );
   if (res.ok) log(`[Admin] UPI order ${input.orderId} ${input.decision}d (audit #${num(res.data['audit_id'])})`);
   return mapOk(res, (b) => ({
     auditId: num(b['audit_id']),

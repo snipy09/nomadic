@@ -18,7 +18,13 @@ const gaps = {
   16: 'gap-16',
 } as const;
 
-const aligns = { start: 'items-start', center: 'items-center', end: 'items-end', stretch: 'items-stretch', baseline: 'items-baseline' };
+const aligns = {
+  start: 'items-start',
+  center: 'items-center',
+  end: 'items-end',
+  stretch: 'items-stretch',
+  baseline: 'items-baseline',
+};
 const justifies = {
   start: 'justify-start',
   center: 'justify-center',
@@ -42,7 +48,7 @@ export interface StackProps extends React.HTMLAttributes<HTMLElement> {
 /** Flex layout on the spacing grid. */
 export const Stack = React.forwardRef<HTMLElement, StackProps>(function Stack(
   { direction = 'column', gap = 2, align, justify, wrap, as: Comp = 'div', className, ...rest },
-  ref,
+  ref
 ) {
   return (
     <Comp
@@ -54,14 +60,17 @@ export const Stack = React.forwardRef<HTMLElement, StackProps>(function Stack(
         align && aligns[align],
         justify && justifies[justify],
         wrap && 'flex-wrap',
-        className,
+        className
       )}
       {...rest}
     />
   );
 });
 
-export const HStack = React.forwardRef<HTMLElement, Omit<StackProps, 'direction'>>(function HStack({ align = 'center', ...rest }, ref) {
+export const HStack = React.forwardRef<HTMLElement, Omit<StackProps, 'direction'>>(function HStack(
+  { align = 'center', ...rest },
+  ref
+) {
   return <Stack ref={ref} direction="row" align={align} {...rest} />;
 });
 

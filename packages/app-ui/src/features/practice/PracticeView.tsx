@@ -9,7 +9,15 @@ import { EntryDetail } from './EntryDetail';
 import { EntryList } from './EntryList';
 import { MockMode } from './MockMode';
 import { PracticeFilters } from './PracticeFilters';
-import { EMPTY_FILTERS, filterEntries, isFiltered, latestByEntry, topicOptions, usageLabel, type PracticeFilters as Filters } from './practiceLogic';
+import {
+  EMPTY_FILTERS,
+  filterEntries,
+  isFiltered,
+  latestByEntry,
+  topicOptions,
+  usageLabel,
+  type PracticeFilters as Filters,
+} from './practiceLogic';
 import { usePractice } from './usePractice';
 import { WeakTopicsCard } from './WeakTopicsCard';
 
@@ -34,9 +42,14 @@ export function PracticeView({ currentUser, onOpenUpgrade, onLog }: PracticeView
   const dailyLimit = plan.limits.practicePerDay;
   // The main process strips company data unless the server-reported plan includes it.
   const companyLocked = !plan.limits.companyQuestionSets || data.catalog?.companyLocked === true;
-  const effective = useMemo(() => (companyLocked && filters.company ? { ...filters, company: '' } : filters), [filters, companyLocked]);
+  const effective = useMemo(
+    () => (companyLocked && filters.company ? { ...filters, company: '' } : filters),
+    [filters, companyLocked]
+  );
 
-  useEffect(() => { setShown(PAGE); }, [filters]);
+  useEffect(() => {
+    setShown(PAGE);
+  }, [filters]);
 
   const entries = data.catalog?.entries ?? [];
   const filtered = useMemo(() => filterEntries(entries, effective), [entries, effective]);
@@ -44,7 +57,8 @@ export function PracticeView({ currentUser, onOpenUpgrade, onLog }: PracticeView
   const latest = useMemo(() => latestByEntry(data.attempts), [data.attempts]);
   // The side column only appears once there is something to say; an empty card next to the list is noise.
   const hasWeak = useMemo(() => weakTopics(data.attempts).length > 0, [data.attempts]);
-  const remainingToday = Number.isFinite(dailyLimit) && data.usedToday !== null ? Math.max(0, dailyLimit - data.usedToday) : null;
+  const remainingToday =
+    Number.isFinite(dailyLimit) && data.usedToday !== null ? Math.max(0, dailyLimit - data.usedToday) : null;
   const limitReached = data.limitReached || remainingToday === 0;
 
   const record: typeof data.record = async (attempt) => {
@@ -58,7 +72,11 @@ export function PracticeView({ currentUser, onOpenUpgrade, onLog }: PracticeView
     <div className="mx-auto flex max-w-6xl flex-col gap-4 pb-24">
       <PageHeader
         title="Practice"
-        description={data.loading ? 'Loading…' : `${entries.length.toLocaleString('en-IN')} coding problems, interview questions and quizzes`}
+        description={
+          data.loading
+            ? 'Loading…'
+            : `${entries.length.toLocaleString('en-IN')} coding problems, interview questions and quizzes`
+        }
         actions={
           <Badge tone={limitReached ? 'warning' : 'neutral'}>
             {data.signedIn ? usageLabel(dailyLimit, data.usedToday) : 'Sign in to save attempts'}
@@ -67,9 +85,18 @@ export function PracticeView({ currentUser, onOpenUpgrade, onLog }: PracticeView
       />
 
       {data.syncError && data.signedIn && (
-        <Card variant="sunken" padding="sm" className="flex flex-wrap items-center justify-between gap-2 text-caption text-fg-muted">
-          <span>Your practice history could not be refreshed from the server ({data.syncError}). Showing what is saved on this device.</span>
-          <Button size="sm" variant="secondary" leftIcon={<RefreshCw />} onClick={data.retry}>Retry</Button>
+        <Card
+          variant="sunken"
+          padding="sm"
+          className="flex flex-wrap items-center justify-between gap-2 text-caption text-fg-muted"
+        >
+          <span>
+            Your practice history could not be refreshed from the server ({data.syncError}). Showing what is saved on
+            this device.
+          </span>
+          <Button size="sm" variant="secondary" leftIcon={<RefreshCw />} onClick={data.retry}>
+            Retry
+          </Button>
         </Card>
       )}
 
@@ -81,10 +108,18 @@ export function PracticeView({ currentUser, onOpenUpgrade, onLog }: PracticeView
       </Tabs>
 
       {data.error ? (
-        <EmptyState tone="danger" bordered title="Could not load practice questions" description={data.error} actions={<Button onClick={data.retry}>Try again</Button>} />
+        <EmptyState
+          tone="danger"
+          bordered
+          title="Could not load practice questions"
+          description={data.error}
+          actions={<Button onClick={data.retry}>Try again</Button>}
+        />
       ) : data.loading || !data.catalog ? (
         <div className="flex flex-col gap-2" aria-busy="true" aria-label="Loading practice questions">
-          {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} height={56} radius="md" />)}
+          {Array.from({ length: 6 }, (_, i) => (
+            <Skeleton key={i} height={56} radius="md" />
+          ))}
         </div>
       ) : (
         <>
@@ -123,8 +158,18 @@ export function PracticeView({ currentUser, onOpenUpgrade, onLog }: PracticeView
                     bordered
                     icon={<GraduationCap />}
                     title={entries.length === 0 ? 'No practice questions yet' : 'Nothing matches these filters'}
-                    description={entries.length === 0 ? 'The question sets in this install are empty.' : 'Try another topic, role or difficulty.'}
-                    actions={isFiltered(effective) ? <Button variant="secondary" onClick={() => setFilters(EMPTY_FILTERS)}>Clear filters</Button> : undefined}
+                    description={
+                      entries.length === 0
+                        ? 'The question sets in this install are empty.'
+                        : 'Try another topic, role or difficulty.'
+                    }
+                    actions={
+                      isFiltered(effective) ? (
+                        <Button variant="secondary" onClick={() => setFilters(EMPTY_FILTERS)}>
+                          Clear filters
+                        </Button>
+                      ) : undefined
+                    }
                   />
                 ) : (
                   <EntryList

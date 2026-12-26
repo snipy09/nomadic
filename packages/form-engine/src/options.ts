@@ -18,7 +18,9 @@ function parseRange(label: string): [number, number] | null {
   const s = norm(label).replace(/,/g, '');
   let m = s.match(/^(?:less than|under|fewer than|<)\s*(\d+(?:\.\d+)?)/);
   if (m) return [-Infinity, parseFloat(m[1]) - 1e-9];
-  m = s.match(/(\d+(?:\.\d+)?)\s*(?:\+|or more|and above|plus|or greater)/) || s.match(/^(?:more than|over|>)\s*(\d+(?:\.\d+)?)/);
+  m =
+    s.match(/(\d+(?:\.\d+)?)\s*(?:\+|or more|and above|plus|or greater)/) ||
+    s.match(/^(?:more than|over|>)\s*(\d+(?:\.\d+)?)/);
   if (m) return [parseFloat(m[1]) + (/more than|over|>/.test(s) ? 1e-9 : 0), Infinity];
   m = s.match(/(\d+(?:\.\d+)?)\s*(?:-|–|to)\s*(\d+(?:\.\d+)?)/);
   if (m) return [parseFloat(m[1]), parseFloat(m[2])];
@@ -73,6 +75,14 @@ export function pickOption(options: string[], q: OptionQuery): number {
 /** Convenience: yes/no answer query. */
 export function yesNo(yes: boolean): OptionQuery {
   return yes
-    ? { value: 'Yes', match: ['^yes\\b', '^(i am|i\'m|i can|i will|i do)\\b(?!.*\\bnot\\b)', '\\b(authori[sz]ed|eligible|willing|able)\\b(?!.*\\bnot\\b)', '^true$'] }
-    : { value: 'No', match: ['^no\\b', '\\b(not|don\'t|do not|won\'t|will not)\\b', '^false$'] };
+    ? {
+        value: 'Yes',
+        match: [
+          '^yes\\b',
+          "^(i am|i'm|i can|i will|i do)\\b(?!.*\\bnot\\b)",
+          '\\b(authori[sz]ed|eligible|willing|able)\\b(?!.*\\bnot\\b)',
+          '^true$',
+        ],
+      }
+    : { value: 'No', match: ['^no\\b', "\\b(not|don't|do not|won't|will not)\\b", '^false$'] };
 }

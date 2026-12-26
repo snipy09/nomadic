@@ -102,7 +102,7 @@ export function LearnView({ suggestedRole, onOpenUpgrade, onLog, initialTab }: L
   // Setup: no v3 roadmap yet, or the student asked for a new one.
   if (mode === 'building' && building) return <BuildingRoadmap role={building.role} />;
   if (!roadmap || !progress || mode === 'setup') {
-    const v2Role = data.roadmap ? roleById(data.roadmap.track_id)?.name ?? null : null;
+    const v2Role = data.roadmap ? (roleById(data.roadmap.track_id)?.name ?? null) : null;
     const initial: RoleRoadmapRequest = building ?? {
       role: roadmap?.role ?? v2Role ?? suggestedRole?.trim() ?? '',
       level: roadmap?.level ?? 'beginner',
@@ -116,20 +116,33 @@ export function LearnView({ suggestedRole, onOpenUpgrade, onLog, initialTab }: L
         error={error}
         banner={
           !roadmap && v2Role ? (
-            <div role="status" className="rounded-lg border border-accent/40 bg-accent-subtle px-4 py-3 text-body text-fg">
-              <strong>Learn has a new layout.</strong> Build your {v2Role} roadmap again: every topic now has its own YouTube and ChatGPT buttons, and the roadmap ends with projects.
+            <div
+              role="status"
+              className="rounded-lg border border-accent/40 bg-accent-subtle px-4 py-3 text-body text-fg"
+            >
+              <strong>Learn has a new layout.</strong> Build your {v2Role} roadmap again: every topic now has its own
+              YouTube and ChatGPT buttons, and the roadmap ends with projects.
             </div>
           ) : null
         }
         onBuild={(req) => void build(req)}
-        onCancel={roadmap ? () => { setError(null); setMode('roadmap'); } : undefined}
+        onCancel={
+          roadmap
+            ? () => {
+                setError(null);
+                setMode('roadmap');
+              }
+            : undefined
+        }
       />
     );
   }
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 pb-16">
-      {data.pendingSync > 0 && <p className="text-caption text-fg-subtle">Saved on this device; syncs when you are online.</p>}
+      {data.pendingSync > 0 && (
+        <p className="text-caption text-fg-subtle">Saved on this device; syncs when you are online.</p>
+      )}
       <RoadmapView
         key={roadmap.id}
         roadmap={roadmap}
@@ -138,15 +151,38 @@ export function LearnView({ suggestedRole, onOpenUpgrade, onLog, initialTab }: L
         notice={notice}
         startOnProjects={initialTab === 'projects'}
         onDismissNotice={() => setNotice(null)}
-        onToggleTopic={(ref, isDone) => record(doneEvent(topicKey(ref.moduleId, ref.topicId), isDone, { role: roadmap.role, topic: ref.title.slice(0, 120) }))}
+        onToggleTopic={(ref, isDone) =>
+          record(
+            doneEvent(topicKey(ref.moduleId, ref.topicId), isDone, {
+              role: roadmap.role,
+              topic: ref.title.slice(0, 120),
+            })
+          )
+        }
         onSave={(next) => data.saveRole(next)}
-        onChangeRole={() => { setBuilding(null); setError(null); setMode('setup'); }}
+        onChangeRole={() => {
+          setBuilding(null);
+          setError(null);
+          setMode('setup');
+        }}
         onPickCapstone={async (projectId) => {
           const res = await data.buildCapstone(projectId);
-          if (res.ok) toast({ title: 'Capstone ready', description: 'Work through the steps in order; each has its own help.', tone: 'success' });
+          if (res.ok)
+            toast({
+              title: 'Capstone ready',
+              description: 'Work through the steps in order; each has its own help.',
+              tone: 'success',
+            });
           return res;
         }}
-        onToggleStep={(projectId, step, isDone) => record(doneEvent(capstoneStepKey(projectId, step.id), isDone, { role: roadmap.role, step: step.title.slice(0, 120) }))}
+        onToggleStep={(projectId, step, isDone) =>
+          record(
+            doneEvent(capstoneStepKey(projectId, step.id), isDone, {
+              role: roadmap.role,
+              step: step.title.slice(0, 120),
+            })
+          )
+        }
         onAskStep={data.askCapstone}
         onOpenUpgrade={onOpenUpgrade}
       />

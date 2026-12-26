@@ -17,13 +17,21 @@ export interface NewsFeed {
 export const NEWS_FEEDS: NewsFeed[] = [
   { id: 'et-jobs', name: 'Economic Times', url: 'https://economictimes.indiatimes.com/jobs/rssfeeds/107115.cms' },
   { id: 'et-tech', name: 'ET Tech', url: 'https://economictimes.indiatimes.com/tech/rssfeeds/13357270.cms' },
-  { id: 'et-it', name: 'ET Tech', url: 'https://economictimes.indiatimes.com/tech/information-tech/rssfeeds/78570530.cms' },
+  {
+    id: 'et-it',
+    name: 'ET Tech',
+    url: 'https://economictimes.indiatimes.com/tech/information-tech/rssfeeds/78570530.cms',
+  },
   { id: 'inc42', name: 'Inc42', url: 'https://inc42.com/feed/' },
   { id: 'yourstory', name: 'YourStory', url: 'https://yourstory.com/feed' },
   { id: 'entrackr', name: 'Entrackr', url: 'https://entrackr.com/rss' },
   { id: 'mint-companies', name: 'Mint', url: 'https://www.livemint.com/rss/companies' },
   { id: 'mint-tech', name: 'Mint', url: 'https://www.livemint.com/rss/technology' },
-  { id: 'businessline-it', name: 'BusinessLine', url: 'https://www.thehindubusinessline.com/info-tech/feeder/default.rss' },
+  {
+    id: 'businessline-it',
+    name: 'BusinessLine',
+    url: 'https://www.thehindubusinessline.com/info-tech/feeder/default.rss',
+  },
   // Business Standard (robots.txt answers 403) and Financial Express (feeds switched off, 410) were removed 18 Oct 2026.
   // ie-jobs and moneycontrol were removed 18 Oct 2026: every item was older than 30 days (feeds no longer updated).
   // Their ids stay in old news_items rows; do not reuse them for another feed.

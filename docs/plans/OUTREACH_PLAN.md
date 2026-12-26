@@ -15,14 +15,14 @@ follow up. The student sends every message from their own account, and only afte
 
 The target is anyone at the company who can move an application forward, not only HR:
 
-| Kind | Who | Why they help | Default ask |
-| --- | --- | --- | --- |
-| `recruiter` | Recruiters, talent acquisition, HR, people team | They own the pipeline and can put a resume in front of the hiring team | Consider me for this role |
-| `hiring_manager` | Engineering managers, team leads, heads of a function, directors | They decide who is interviewed for their team | A short note on fit for their team |
-| `employee` | Engineers and other employees, including the people who post "we're hiring" | Most companies run employee referral programmes; a referral usually gets a resume read | Ask for a referral, give them what they need to submit it |
-| `founder` | Founders, CEOs, CTOs at startups | At small companies they hire directly | A short note on why this company |
-| `alumni` | People from the student's own college who work there | A shared college is the easiest reason to reply | Ask for advice first, a referral if it goes well |
-| `team_inbox` | Role addresses such as careers@ or jobs@ | Monitored by the hiring team | Application with resume |
+| Kind             | Who                                                                         | Why they help                                                                          | Default ask                                               |
+| ---------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `recruiter`      | Recruiters, talent acquisition, HR, people team                             | They own the pipeline and can put a resume in front of the hiring team                 | Consider me for this role                                 |
+| `hiring_manager` | Engineering managers, team leads, heads of a function, directors            | They decide who is interviewed for their team                                          | A short note on fit for their team                        |
+| `employee`       | Engineers and other employees, including the people who post "we're hiring" | Most companies run employee referral programmes; a referral usually gets a resume read | Ask for a referral, give them what they need to submit it |
+| `founder`        | Founders, CEOs, CTOs at startups                                            | At small companies they hire directly                                                  | A short note on why this company                          |
+| `alumni`         | People from the student's own college who work there                        | A shared college is the easiest reason to reply                                        | Ask for advice first, a referral if it goes well          |
+| `team_inbox`     | Role addresses such as careers@ or jobs@                                    | Monitored by the hiring team                                                           | Application with resume                                   |
 
 `unknown` is kept when a public post gives an address but does not say who it belongs to. The app never guesses a
 kind it cannot see; the student can change it.

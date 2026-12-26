@@ -70,49 +70,73 @@ export const DOMAINS: DomainSpec[] = [
         name: 'React & Next.js Web Developer',
         skills: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Redux / Zustand'],
         topics: ['Server Components', 'Hydration', 'App Router', 'State Management'],
-        interviewQuestions: ['Explain React 18 Concurrent Rendering and useTransition.', 'How do Server Components optimize Core Web Vitals?'],
+        interviewQuestions: [
+          'Explain React 18 Concurrent Rendering and useTransition.',
+          'How do Server Components optimize Core Web Vitals?',
+        ],
       },
       {
         name: 'Vue.js & Nuxt Frontend Specialist',
         skills: ['Vue 3', 'Nuxt.js', 'Pinia', 'TypeScript', 'Vite'],
         topics: ['Composition API', 'Reactivity System', 'Server Side Rendering', 'Vite Bundling'],
-        interviewQuestions: ['How does Vue 3 Reactivity Proxy compare to Vue 2 Object.defineProperty?', 'Explain Nuxt SSR hydration lifecycles.'],
+        interviewQuestions: [
+          'How does Vue 3 Reactivity Proxy compare to Vue 2 Object.defineProperty?',
+          'Explain Nuxt SSR hydration lifecycles.',
+        ],
       },
       {
         name: 'Design Systems & UI Component Engineer',
         skills: ['Storybook', 'Figma Tokens', 'Tailwind CSS', 'Radix UI', 'CSS Architecture'],
         topics: ['Design Tokens', 'Accessibility (WCAG AA)', 'Micro-Interactions', 'Component Packaging'],
-        interviewQuestions: ['How do you ensure WCAG 2.1 AA keyboard focus trap compliance in modals?', 'How do you structure versioned design tokens?'],
+        interviewQuestions: [
+          'How do you ensure WCAG 2.1 AA keyboard focus trap compliance in modals?',
+          'How do you structure versioned design tokens?',
+        ],
       },
       {
         name: 'WebGL, Three.js & 3D Interactive Web Developer',
         skills: ['Three.js', 'WebGL', 'GLSL Shaders', 'React Three Fiber', 'Blender Pipeline'],
         topics: ['3D Canvas', 'Custom Shaders', 'GPU Draw Call Optimization', 'Spatial UI'],
-        interviewQuestions: ['How do you minimize GPU draw calls when rendering thousands of meshes in Three.js?', 'Explain vertex vs fragment shaders.'],
+        interviewQuestions: [
+          'How do you minimize GPU draw calls when rendering thousands of meshes in Three.js?',
+          'Explain vertex vs fragment shaders.',
+        ],
       },
       {
         name: 'Web Performance & Core Web Vitals Specialist',
         skills: ['Lighthouse', 'Web Workers', 'Bundle Splitting', 'Chrome DevTools', 'Edge Caching'],
         topics: ['LCP / INP Optimization', 'Tree Shaking', 'Critical Rendering Path', 'CDN Pre-fetching'],
-        interviewQuestions: ['How do you diagnose and eliminate Interaction to Next Paint (INP) bottlenecks?', 'Explain the browser critical rendering path.'],
+        interviewQuestions: [
+          'How do you diagnose and eliminate Interaction to Next Paint (INP) bottlenecks?',
+          'Explain the browser critical rendering path.',
+        ],
       },
       {
         name: 'Angular & Enterprise Web Application Architect',
         skills: ['Angular 17', 'RxJS', 'TypeScript', 'NgRx', 'Nx Monorepo'],
         topics: ['Signals', 'Reactive Streams', 'Dependency Injection', 'Zone.js Optimization'],
-        interviewQuestions: ['Explain how Angular Signals improve change detection over Zone.js.', 'How do you handle complex RxJS higher-order mapping operators?'],
+        interviewQuestions: [
+          'Explain how Angular Signals improve change detection over Zone.js.',
+          'How do you handle complex RxJS higher-order mapping operators?',
+        ],
       },
       {
         name: 'Micro-Frontend & Platform UI Engineer',
         skills: ['Module Federation', 'Webpack 5', 'TypeScript', 'Single-SPA', 'Monorepos'],
         topics: ['Runtime Remote Loading', 'Shared Dependencies', 'Isolated CSS', 'Independent Deployments'],
-        interviewQuestions: ['How do you solve shared state and dependency version conflicts in Webpack Module Federation?', 'Explain Single-SPA routing.'],
+        interviewQuestions: [
+          'How do you solve shared state and dependency version conflicts in Webpack Module Federation?',
+          'Explain Single-SPA routing.',
+        ],
       },
       {
         name: 'Mobile-First Progressive Web App (PWA) Developer',
         skills: ['Service Workers', 'IndexedDB', 'Web Push', 'PWA Manifest', 'Workbox'],
         topics: ['Offline Caching', 'Background Sync', 'Cache-First Strategy', 'Install Banners'],
-        interviewQuestions: ['How does the Cache-First with Network Fallback strategy work in Service Workers?', 'How do you handle IndexedDB schema migrations?'],
+        interviewQuestions: [
+          'How does the Cache-First with Network Fallback strategy work in Service Workers?',
+          'How do you handle IndexedDB schema migrations?',
+        ],
       },
     ],
   },
@@ -126,49 +150,73 @@ export const DOMAINS: DomainSpec[] = [
         name: 'Node.js & TypeScript Microservices Architect',
         skills: ['Node.js', 'TypeScript', 'Fastify / Express', 'PostgreSQL', 'Redis', 'Docker'],
         topics: ['Event Loop Internals', 'Microservices', 'Database Connection Pooling', 'Worker Threads'],
-        interviewQuestions: ['Explain the phases of the Node.js event loop and libuv threadpool allocation.', 'How do you implement distributed locking in Redis?'],
+        interviewQuestions: [
+          'Explain the phases of the Node.js event loop and libuv threadpool allocation.',
+          'How do you implement distributed locking in Redis?',
+        ],
       },
       {
         name: 'Go (Golang) High-Throughput Systems Engineer',
         skills: ['Go', 'gRPC', 'Protobuf', 'PostgreSQL', 'Kafka', 'Docker'],
         topics: ['Goroutines & Channels', 'Concurrent Memory Safety', 'Low-Latency APIs', 'Zero-Allocation I/O'],
-        interviewQuestions: ['How does Go scheduler work (GMP model)?', 'How do you prevent goroutine leaks in long-running services?'],
+        interviewQuestions: [
+          'How does Go scheduler work (GMP model)?',
+          'How do you prevent goroutine leaks in long-running services?',
+        ],
       },
       {
         name: 'Python & FastAPI Distributed Backend Engineer',
         skills: ['Python 3.12', 'FastAPI', 'Celery', 'PostgreSQL', 'AsyncIO', 'Redis'],
         topics: ['AsyncIO Event Loop', 'Dependency Injection', 'Pydantic V2', 'Task Queues'],
-        interviewQuestions: ['Explain GIL impact on CPU-bound vs I/O-bound Python tasks.', 'How does FastAPI leverage AsyncIO under the hood?'],
+        interviewQuestions: [
+          'Explain GIL impact on CPU-bound vs I/O-bound Python tasks.',
+          'How does FastAPI leverage AsyncIO under the hood?',
+        ],
       },
       {
         name: 'Java & Spring Boot Enterprise Architect',
         skills: ['Java 21', 'Spring Boot 3', 'Hibernate', 'PostgreSQL', 'Kafka', 'Virtual Threads'],
         topics: ['Project Loom Virtual Threads', 'Spring Cloud', 'JPA Performance', 'CQRS Architecture'],
-        interviewQuestions: ['How do Virtual Threads in Java 21 differ from platform OS threads?', 'How do you solve the N+1 problem in Hibernate?'],
+        interviewQuestions: [
+          'How do Virtual Threads in Java 21 differ from platform OS threads?',
+          'How do you solve the N+1 problem in Hibernate?',
+        ],
       },
       {
         name: 'Rust Systems & High-Performance Infrastructure Engineer',
         skills: ['Rust', 'Tokio', 'Actix-Web / Axum', 'PostgreSQL', 'Memory Safety', 'SIMD'],
         topics: ['Ownership & Borrowing', 'Async Rust', 'Zero-Cost Abstractions', 'Unsafe Rust Auditing'],
-        interviewQuestions: ['Explain how the Rust borrow checker prevents data races at compile time.', 'How does Tokio event polling work?'],
+        interviewQuestions: [
+          'Explain how the Rust borrow checker prevents data races at compile time.',
+          'How does Tokio event polling work?',
+        ],
       },
       {
         name: 'Distributed Database & PostgreSQL Performance Engineer',
         skills: ['PostgreSQL', 'PgBouncer', 'Query Tuning', 'WAL Streaming', 'Sharding / Citus'],
         topics: ['Index Architecture (B-Tree/GIN)', 'Query Plans & EXPLAIN ANALYZE', 'VACUUM & MVCC', 'Replication'],
-        interviewQuestions: ['How does Postgres MVCC work and what causes table bloat?', 'When would you use a GIN or BRIN index over a B-Tree?'],
+        interviewQuestions: [
+          'How does Postgres MVCC work and what causes table bloat?',
+          'When would you use a GIN or BRIN index over a B-Tree?',
+        ],
       },
       {
         name: 'Event-Driven Streaming & Kafka Infrastructure Engineer',
         skills: ['Apache Kafka', 'Kafka Streams', 'RabbitMQ', 'Event Sourcing', 'Debezium CDC'],
         topics: ['Consumer Groups & Partitions', 'Exactly-Once Semantics', 'Dead Letter Queues', 'Change Data Capture'],
-        interviewQuestions: ['How does Kafka guarantee message ordering across partitions?', 'Explain Exactly-Once Semantics (EOS) in Kafka.'],
+        interviewQuestions: [
+          'How does Kafka guarantee message ordering across partitions?',
+          'Explain Exactly-Once Semantics (EOS) in Kafka.',
+        ],
       },
       {
         name: 'API Gateway & GraphQL Platform Engineer',
         skills: ['GraphQL', 'Apollo Federation', 'Kong / Envoy', 'REST', 'gRPC'],
         topics: ['Federated Subgraphs', 'Query Complexity Analysis', 'Rate Limiting', 'mTLS'],
-        interviewQuestions: ['How do you protect a GraphQL endpoint against deep nested malicious queries?', 'Explain Apollo Federation entity resolvers.'],
+        interviewQuestions: [
+          'How do you protect a GraphQL endpoint against deep nested malicious queries?',
+          'Explain Apollo Federation entity resolvers.',
+        ],
       },
     ],
   },
@@ -181,38 +229,61 @@ export const DOMAINS: DomainSpec[] = [
       {
         name: 'Generative AI & LLM Application Engineer',
         skills: ['Python', 'LangChain', 'LlamaIndex', 'OpenAI / Groq API', 'Vector DBs (Chroma/Pinecone)'],
-        topics: ['Retrieval Augmented Generation (RAG)', 'Prompt Engineering', 'Context Window Caching', 'Agentic Workflows'],
-        interviewQuestions: ['How do you architect a hybrid semantic + keyword search RAG pipeline?', 'How do you reduce hallucination rates in LLM tool calling?'],
+        topics: [
+          'Retrieval Augmented Generation (RAG)',
+          'Prompt Engineering',
+          'Context Window Caching',
+          'Agentic Workflows',
+        ],
+        interviewQuestions: [
+          'How do you architect a hybrid semantic + keyword search RAG pipeline?',
+          'How do you reduce hallucination rates in LLM tool calling?',
+        ],
       },
       {
         name: 'AI Autonomous Agents & Multi-Agent Systems Architect',
         skills: ['AutoGPT', 'LangGraph', 'CrewAI', 'Python', 'Function Calling', 'Web Scraping'],
         topics: ['ReAct Framework', 'Human-in-the-Loop', 'Stateful Memory', 'Multi-Agent Consensus'],
-        interviewQuestions: ['How does the ReAct (Reason + Act) prompting loop prevent infinite execution cycles?', 'Explain LangGraph checkpointing.'],
+        interviewQuestions: [
+          'How does the ReAct (Reason + Act) prompting loop prevent infinite execution cycles?',
+          'Explain LangGraph checkpointing.',
+        ],
       },
       {
         name: 'Fine-Tuning & Open-Source LLM Specialist',
         skills: ['Hugging Face', 'PyTorch', 'LoRA / QLoRA', 'vLLM', 'PEFT', 'DeepSpeed'],
         topics: ['Quantization (GGUF/AWQ)', 'Dataset Preparation', 'Loss Curves', 'GPU Memory Allocation'],
-        interviewQuestions: ['Explain the mathematical mechanics of LoRA (Low-Rank Adaptation).', 'How does vLLM PagedAttention optimize GPU inference throughput?'],
+        interviewQuestions: [
+          'Explain the mathematical mechanics of LoRA (Low-Rank Adaptation).',
+          'How does vLLM PagedAttention optimize GPU inference throughput?',
+        ],
       },
       {
         name: 'MLOps & Machine Learning Infrastructure Engineer',
         skills: ['MLflow', 'Kubeflow', 'Docker', 'Triton Inference Server', 'AWS SageMaker'],
         topics: ['Model Registry', 'Data Drift Detection', 'Automated CI/CD for Models', 'Real-Time Inference Serving'],
-        interviewQuestions: ['How do you detect concept drift and trigger automated model re-training?', 'Explain Triton multi-model dynamic batching.'],
+        interviewQuestions: [
+          'How do you detect concept drift and trigger automated model re-training?',
+          'Explain Triton multi-model dynamic batching.',
+        ],
       },
       {
         name: 'Computer Vision & Deep Learning Engineer',
         skills: ['OpenCV', 'PyTorch', 'YOLO v8/v9', 'Segment Anything (SAM)', 'TensorRT'],
         topics: ['Object Detection', 'Semantic Segmentation', 'Edge Device Deployment', 'Image Embeddings'],
-        interviewQuestions: ['How does YOLO anchor-free detection compare to traditional two-stage detectors?', 'How do you quantize models with TensorRT?'],
+        interviewQuestions: [
+          'How does YOLO anchor-free detection compare to traditional two-stage detectors?',
+          'How do you quantize models with TensorRT?',
+        ],
       },
       {
         name: 'Natural Language Processing (NLP) Research Engineer',
         skills: ['Transformers', 'BERT / RoBERTa', 'SpaCy', 'Sentence Transformers', 'PyTorch'],
         topics: ['Tokenization', 'Attention Mechanisms', 'Named Entity Recognition (NER)', 'Semantic Similarity'],
-        interviewQuestions: ['Explain the Scaled Dot-Product Attention mechanism in the original Transformer paper.', 'How do cross-encoders compare to bi-encoders?'],
+        interviewQuestions: [
+          'Explain the Scaled Dot-Product Attention mechanism in the original Transformer paper.',
+          'How do cross-encoders compare to bi-encoders?',
+        ],
       },
     ],
   },
@@ -226,25 +297,42 @@ export const DOMAINS: DomainSpec[] = [
         name: 'Modern Next.js & Serverless Full Stack Developer',
         skills: ['Next.js 14', 'TypeScript', 'Tailwind CSS', 'PostgreSQL / Supabase', 'Prisma / Drizzle'],
         topics: ['Server Actions', 'Edge Functions', 'End-to-End Type Safety', 'Stripe / Razorpay Billing'],
-        interviewQuestions: ['How do Next.js 14 Server Actions handle CSRF protection and optimistic UI updates?', 'Explain Drizzle ORM query compilation.'],
+        interviewQuestions: [
+          'How do Next.js 14 Server Actions handle CSRF protection and optimistic UI updates?',
+          'Explain Drizzle ORM query compilation.',
+        ],
       },
       {
         name: 'MERN / TypeScript Full Stack Specialist',
         skills: ['React', 'Node.js', 'Express', 'MongoDB / PostgreSQL', 'TypeScript', 'Docker'],
         topics: ['RESTful API Design', 'JWT & OAuth Authentication', 'State Synchronization', 'Containerization'],
-        interviewQuestions: ['How do you secure JWT stored in HTTP-only cookies against XSS and CSRF?', 'Explain database transactions in Mongoose vs Prisma.'],
+        interviewQuestions: [
+          'How do you secure JWT stored in HTTP-only cookies against XSS and CSRF?',
+          'Explain database transactions in Mongoose vs Prisma.',
+        ],
       },
       {
         name: 'Python & React SaaS Platform Engineer',
         skills: ['Python FastAPI', 'React', 'TypeScript', 'PostgreSQL', 'Redis', 'Tailwind CSS'],
-        topics: ['SaaS Multi-Tenancy', 'Background Webhooks', 'Database Migrations', 'Role-Based Access Control (RBAC)'],
-        interviewQuestions: ['How do you implement row-level multi-tenancy in PostgreSQL with RLS?', 'How do you handle idempotent webhook processing?'],
+        topics: [
+          'SaaS Multi-Tenancy',
+          'Background Webhooks',
+          'Database Migrations',
+          'Role-Based Access Control (RBAC)',
+        ],
+        interviewQuestions: [
+          'How do you implement row-level multi-tenancy in PostgreSQL with RLS?',
+          'How do you handle idempotent webhook processing?',
+        ],
       },
       {
         name: 'Go & React High-Scale Web Engineer',
         skills: ['Go', 'React', 'PostgreSQL', 'Redis', 'Docker', 'Tailwind CSS'],
         topics: ['Concurrency', 'High TPS Architecture', 'Real-Time WebSockets', 'Clean Architecture'],
-        interviewQuestions: ['How do you architect a WebSocket cluster with Redis Pub/Sub backplane?', 'Explain repository pattern in Go backend services.'],
+        interviewQuestions: [
+          'How do you architect a WebSocket cluster with Redis Pub/Sub backplane?',
+          'Explain repository pattern in Go backend services.',
+        ],
       },
     ],
   },
@@ -258,25 +346,52 @@ export const DOMAINS: DomainSpec[] = [
         name: 'Site Reliability Engineer (SRE)',
         skills: ['Prometheus', 'Grafana', 'Kubernetes', 'Linux Internals', 'Python / Go', 'OpenTelemetry'],
         topics: ['SLIs / SLOs / SLAs', 'Error Budgets', 'Incident Response Runbooks', 'Chaos Engineering'],
-        interviewQuestions: ['How do you define actionable SLIs and calculate an Error Budget for an API?', 'How do you debug high CPU load in a Kubernetes pod?'],
+        interviewQuestions: [
+          'How do you define actionable SLIs and calculate an Error Budget for an API?',
+          'How do you debug high CPU load in a Kubernetes pod?',
+        ],
       },
       {
         name: 'Kubernetes & Platform Engineer',
         skills: ['Kubernetes', 'Helm', 'ArgoCD', 'Terraform', 'Docker', 'Envoy'],
-        topics: ['GitOps Workflows', 'Custom Resource Definitions (CRD)', 'Ingress Controllers', 'Service Mesh (Istio)'],
-        interviewQuestions: ['Explain GitOps reconciler loop in ArgoCD.', 'How does Kubernetes scheduler choose nodes for pod placement?'],
+        topics: [
+          'GitOps Workflows',
+          'Custom Resource Definitions (CRD)',
+          'Ingress Controllers',
+          'Service Mesh (Istio)',
+        ],
+        interviewQuestions: [
+          'Explain GitOps reconciler loop in ArgoCD.',
+          'How does Kubernetes scheduler choose nodes for pod placement?',
+        ],
       },
       {
         name: 'AWS Cloud Infrastructure Architect',
         skills: ['AWS (ECS, EKS, RDS, S3, IAM)', 'Terraform', 'CloudFormation', 'CloudWatch', 'VPC Networking'],
-        topics: ['Well-Architected Framework', 'Multi-Region High Availability', 'Zero Trust IAM', 'FinOps Cost Optimization'],
-        interviewQuestions: ['How do you design a multi-AZ VPC architecture with private subnets and NAT gateways?', 'Explain IAM role assumption with STS.'],
+        topics: [
+          'Well-Architected Framework',
+          'Multi-Region High Availability',
+          'Zero Trust IAM',
+          'FinOps Cost Optimization',
+        ],
+        interviewQuestions: [
+          'How do you design a multi-AZ VPC architecture with private subnets and NAT gateways?',
+          'Explain IAM role assumption with STS.',
+        ],
       },
       {
         name: 'CI/CD & Developer Experience (DevEx) Engineer',
         skills: ['GitHub Actions', 'Docker', 'Bash / Python', 'Turborepo', 'SonarQube'],
-        topics: ['Pipeline Caching', 'Ephemeral Test Environments', 'Security SAST/DAST Scanning', 'Automated Semantic Releases'],
-        interviewQuestions: ['How do you optimize a 30-minute monorepo build pipeline down to 4 minutes?', 'How do you enforce signed commits and image provenance?'],
+        topics: [
+          'Pipeline Caching',
+          'Ephemeral Test Environments',
+          'Security SAST/DAST Scanning',
+          'Automated Semantic Releases',
+        ],
+        interviewQuestions: [
+          'How do you optimize a 30-minute monorepo build pipeline down to 4 minutes?',
+          'How do you enforce signed commits and image provenance?',
+        ],
       },
     ],
   },
@@ -289,14 +404,30 @@ export const DOMAINS: DomainSpec[] = [
       {
         name: 'Data Pipeline & Apache Spark Engineer',
         skills: ['Apache Spark', 'PySpark', 'Python', 'Databricks', 'Delta Lake', 'Airflow'],
-        topics: ['Batch & Streaming Pipelines', 'Shuffle Partition Tuning', 'Data Lakehouse Architecture', 'DAG Scheduling'],
-        interviewQuestions: ['How do you eliminate data skew and OOM errors during Spark shuffles?', 'Explain ACID transactions in Delta Lake.'],
+        topics: [
+          'Batch & Streaming Pipelines',
+          'Shuffle Partition Tuning',
+          'Data Lakehouse Architecture',
+          'DAG Scheduling',
+        ],
+        interviewQuestions: [
+          'How do you eliminate data skew and OOM errors during Spark shuffles?',
+          'Explain ACID transactions in Delta Lake.',
+        ],
       },
       {
         name: 'Snowflake & Analytics Data Warehouse Engineer',
         skills: ['Snowflake', 'dbt', 'SQL', 'Python', 'Fivetran'],
-        topics: ['Data Modeling (Star/Snowflake Schema)', 'dbt Semantic Layer', 'Micro-Partitioning', 'Zero-Copy Cloning'],
-        interviewQuestions: ['How does Snowflake micro-partitioning work without manual indexing?', 'Explain dbt incremental model strategies.'],
+        topics: [
+          'Data Modeling (Star/Snowflake Schema)',
+          'dbt Semantic Layer',
+          'Micro-Partitioning',
+          'Zero-Copy Cloning',
+        ],
+        interviewQuestions: [
+          'How does Snowflake micro-partitioning work without manual indexing?',
+          'Explain dbt incremental model strategies.',
+        ],
       },
     ],
   },
@@ -310,13 +441,24 @@ export const DOMAINS: DomainSpec[] = [
         name: 'Application Security (AppSec) Engineer',
         skills: ['OWASP Top 10', 'Burp Suite', 'SAST / DAST', 'Python / Go', 'OAuth / OIDC'],
         topics: ['Vulnerability Remediation', 'Threat Modeling (STRIDE)', 'Secure Code Review', 'API Security'],
-        interviewQuestions: ['Explain Server-Side Request Forgery (SSRF) and how to protect cloud metadata endpoints.', 'How do you perform a STRIDE threat model on a payment service?'],
+        interviewQuestions: [
+          'Explain Server-Side Request Forgery (SSRF) and how to protect cloud metadata endpoints.',
+          'How do you perform a STRIDE threat model on a payment service?',
+        ],
       },
       {
         name: 'Cloud Security & DevSecOps Engineer',
         skills: ['AWS IAM', 'Trivy', 'Falco', 'Kubernetes Security', 'Terraform Sentinel'],
-        topics: ['Shift-Left Security', 'Container Runtime Protection', 'Secrets Management (Vault)', 'Compliance (SOC2 / ISO 27001)'],
-        interviewQuestions: ['How do you detect container privilege escalations using Falco in Kubernetes?', 'Explain HashiCorp Vault dynamic database credentials.'],
+        topics: [
+          'Shift-Left Security',
+          'Container Runtime Protection',
+          'Secrets Management (Vault)',
+          'Compliance (SOC2 / ISO 27001)',
+        ],
+        interviewQuestions: [
+          'How do you detect container privilege escalations using Falco in Kubernetes?',
+          'Explain HashiCorp Vault dynamic database credentials.',
+        ],
       },
     ],
   },
@@ -330,25 +472,37 @@ export const DOMAINS: DomainSpec[] = [
         name: 'React Native Cross-Platform Mobile Engineer',
         skills: ['React Native', 'TypeScript', 'Expo', 'Redux / Zustand', 'Native Modules'],
         topics: ['New Architecture (JSI / Fabric)', 'Offline Sync', 'Push Notifications', 'Animation (Reanimated)'],
-        interviewQuestions: ['Explain the difference between the legacy React Native Bridge and the new JSI/Fabric architecture.', 'How do you achieve 60fps gesture animations with React Native Reanimated?'],
+        interviewQuestions: [
+          'Explain the difference between the legacy React Native Bridge and the new JSI/Fabric architecture.',
+          'How do you achieve 60fps gesture animations with React Native Reanimated?',
+        ],
       },
       {
         name: 'Flutter & Dart Mobile Application Developer',
         skills: ['Flutter', 'Dart', 'Bloc / Riverpod', 'Firebase', 'REST / GraphQL'],
         topics: ['Widget Tree Lifecycle', 'State Management', 'Native Channels', 'Custom Canvas Painting'],
-        interviewQuestions: ['Explain the RenderObject tree vs Element tree vs Widget tree in Flutter.', 'How do Flutter platform channels communicate with native Kotlin/Swift?'],
+        interviewQuestions: [
+          'Explain the RenderObject tree vs Element tree vs Widget tree in Flutter.',
+          'How do Flutter platform channels communicate with native Kotlin/Swift?',
+        ],
       },
       {
         name: 'iOS Swift & SwiftUI Application Developer',
         skills: ['Swift 5.9', 'SwiftUI', 'Combine', 'CoreData / SwiftData', 'Xcode'],
         topics: ['View Builders', 'Actor Concurrency', 'Memory Leaks (Retain Cycles)', 'App Store Deployment'],
-        interviewQuestions: ['How does Swift Concurrency (async/await, actors) eliminate data races?', 'How do you detect and fix memory retain cycles in Swift closures?'],
+        interviewQuestions: [
+          'How does Swift Concurrency (async/await, actors) eliminate data races?',
+          'How do you detect and fix memory retain cycles in Swift closures?',
+        ],
       },
       {
         name: 'Android Kotlin & Jetpack Compose Engineer',
         skills: ['Kotlin', 'Jetpack Compose', 'Coroutines / Flow', 'Room DB', 'Hilt Dependency Injection'],
         topics: ['Recomposition', 'ViewModel Architecture', 'StateFlow', 'WorkManager'],
-        interviewQuestions: ['How do you optimize Recomposition in Jetpack Compose using remember and keys?', 'Explain the difference between CoroutineScope and SupervisorJob.'],
+        interviewQuestions: [
+          'How do you optimize Recomposition in Jetpack Compose using remember and keys?',
+          'Explain the difference between CoroutineScope and SupervisorJob.',
+        ],
       },
     ],
   },
@@ -361,14 +515,30 @@ export const DOMAINS: DomainSpec[] = [
       {
         name: 'SDET (Software Development Engineer in Test)',
         skills: ['Playwright', 'TypeScript', 'Cypress', 'Jest / Vitest', 'Docker', 'CI/CD'],
-        topics: ['End-to-End Test Automation', 'Page Object Model (POM)', 'Mock Service Worker (MSW)', 'Parallel Test Execution'],
-        interviewQuestions: ['How does Playwright auto-waiting compare to Cypress retry-ability?', 'How do you structure a flakiness-resistant test suite for micro-frontends?'],
+        topics: [
+          'End-to-End Test Automation',
+          'Page Object Model (POM)',
+          'Mock Service Worker (MSW)',
+          'Parallel Test Execution',
+        ],
+        interviewQuestions: [
+          'How does Playwright auto-waiting compare to Cypress retry-ability?',
+          'How do you structure a flakiness-resistant test suite for micro-frontends?',
+        ],
       },
       {
         name: 'Performance, Load & Chaos Test Engineer',
         skills: ['k6', 'JMeter', 'Chaos Mesh', 'Grafana', 'Python'],
-        topics: ['Stress & Spike Testing', 'Latency Percentiles (p95 / p99)', 'Fault Injection', 'Bottleneck Identification'],
-        interviewQuestions: ['Why is p99 latency more important than average latency in distributed microservices?', 'How do you simulate network latency and packet loss with Chaos Mesh?'],
+        topics: [
+          'Stress & Spike Testing',
+          'Latency Percentiles (p95 / p99)',
+          'Fault Injection',
+          'Bottleneck Identification',
+        ],
+        interviewQuestions: [
+          'Why is p99 latency more important than average latency in distributed microservices?',
+          'How do you simulate network latency and packet loss with Chaos Mesh?',
+        ],
       },
     ],
   },
@@ -382,13 +552,19 @@ export const DOMAINS: DomainSpec[] = [
         name: 'Associate Product Manager (APM) - Tech & AI',
         skills: ['User Stories', 'SQL / Mixpanel', 'Figma', 'PRD Authoring', 'A/B Testing'],
         topics: ['Product Discovery', 'Feature Prioritization (RICE)', 'User Onboarding Funnels', 'Product Analytics'],
-        interviewQuestions: ['Walk me through how you would prioritize 5 competing engineering requests with the RICE framework.', 'How do you design a metric-driven A/B test for a signup funnel?'],
+        interviewQuestions: [
+          'Walk me through how you would prioritize 5 competing engineering requests with the RICE framework.',
+          'How do you design a metric-driven A/B test for a signup funnel?',
+        ],
       },
       {
         name: 'Technical Program Manager (TPM)',
         skills: ['Jira / Linear', 'System Architecture', 'Risk Mitigation', 'Cross-Functional Roadmapping', 'SQL'],
         topics: ['Dependency Management', 'Release Management', 'Postmortems', 'Engineering Velocity'],
-        interviewQuestions: ['How do you manage an unmovable cross-team release date when a core platform team is 3 weeks delayed?', 'Explain how you track team velocity and sprint burn-down.'],
+        interviewQuestions: [
+          'How do you manage an unmovable cross-team release date when a core platform team is 3 weeks delayed?',
+          'Explain how you track team velocity and sprint burn-down.',
+        ],
       },
     ],
   },
@@ -477,7 +653,6 @@ export function generate10KJobRoles(): JobRole[] {
             keyTopics: [...track.topics],
             interviewQuestions: [...track.interviewQuestions],
           });
-
         }
       }
     }
@@ -525,7 +700,13 @@ export function inferRoleDetails(title: string) {
       interviewQuestions: ['How do you optimize LLM context windows and latency in production?'],
     };
   }
-  if (lower.includes('cloud') || lower.includes('aws') || lower.includes('devops') || lower.includes('sre') || lower.includes('infrastructure')) {
+  if (
+    lower.includes('cloud') ||
+    lower.includes('aws') ||
+    lower.includes('devops') ||
+    lower.includes('sre') ||
+    lower.includes('infrastructure')
+  ) {
     return {
       domain: 'Cloud Architecture & DevOps',
       roadmapId: 'backend',
@@ -536,7 +717,12 @@ export function inferRoleDetails(title: string) {
       interviewQuestions: ['How do you design multi-region disaster recovery in AWS?'],
     };
   }
-  if (lower.includes('account') || lower.includes('finance') || lower.includes('payable') || lower.includes('receivable')) {
+  if (
+    lower.includes('account') ||
+    lower.includes('finance') ||
+    lower.includes('payable') ||
+    lower.includes('receivable')
+  ) {
     return {
       domain: 'Finance & Accounting Operations',
       roadmapId: 'product-management',
@@ -547,7 +733,13 @@ export function inferRoleDetails(title: string) {
       interviewQuestions: ['Explain the ASC 606 five-step model for revenue recognition.'],
     };
   }
-  if (lower.includes('product') || lower.includes('project') || lower.includes('manager') || lower.includes('agile') || lower.includes('scrum')) {
+  if (
+    lower.includes('product') ||
+    lower.includes('project') ||
+    lower.includes('manager') ||
+    lower.includes('agile') ||
+    lower.includes('scrum')
+  ) {
     return {
       domain: 'Product & Project Leadership',
       roadmapId: 'product-management',
@@ -586,13 +778,25 @@ export function suggestRolesFromUserInput(userInput: string, limit = 5): JobRole
   // Check curated dataset first for fast exact / prefix matches
   const curatedMatches: JobRole[] = [];
   for (const c of CURATED_JOB_TITLES) {
-    if (c.searchable === normalizedQuery || c.searchable.startsWith(normalizedQuery) || c.searchable.includes(normalizedQuery)) {
+    if (
+      c.searchable === normalizedQuery ||
+      c.searchable.startsWith(normalizedQuery) ||
+      c.searchable.includes(normalizedQuery)
+    ) {
       const details = inferRoleDetails(c.title);
       curatedMatches.push({
         id: c.id,
         title: c.title,
         domain: details.domain,
-        seniority: c.title.includes('Senior') ? 'Senior' : (c.title.includes('Lead') ? 'Lead' : (c.title.includes('Manager') || c.title.includes('Director') ? 'Lead' : (c.title.includes('Junior') || c.title.includes('Associate') || c.title.includes('Assistant') ? 'Associate' : 'Mid-Level'))),
+        seniority: c.title.includes('Senior')
+          ? 'Senior'
+          : c.title.includes('Lead')
+            ? 'Lead'
+            : c.title.includes('Manager') || c.title.includes('Director')
+              ? 'Lead'
+              : c.title.includes('Junior') || c.title.includes('Associate') || c.title.includes('Assistant')
+                ? 'Associate'
+                : 'Mid-Level',
         industry: 'Enterprise & Technology',
         coreSkills: details.coreSkills,
         salaryIndia: details.salaryIndia,
@@ -607,7 +811,7 @@ export function suggestRolesFromUserInput(userInput: string, limit = 5): JobRole
   }
 
   const dataset = generate10KJobRoles();
-  const rawTokens = normalizedQuery.split(/[^a-z0-9+#.]+/).filter(t => t.length > 1);
+  const rawTokens = normalizedQuery.split(/[^a-z0-9+#.]+/).filter((t) => t.length > 1);
 
   // Score each role against user text input
   const scored = dataset.map((role) => {
@@ -692,7 +896,14 @@ export function suggestRolesFromUserInput(userInput: string, limit = 5): JobRole
 
   // Take top unique titles, prioritizing curated matches
   const merged: JobRole[] = [...curatedMatches];
-  const seenTitles = new Set<string>(curatedMatches.map(c => c.title.replace(/\s*\([^)]*\)/g, '').trim().toLowerCase()));
+  const seenTitles = new Set<string>(
+    curatedMatches.map((c) =>
+      c.title
+        .replace(/\s*\([^)]*\)/g, '')
+        .trim()
+        .toLowerCase()
+    )
+  );
 
   for (const item of scored) {
     if (merged.length >= limit) break;
@@ -709,12 +920,13 @@ export function suggestRolesFromUserInput(userInput: string, limit = 5): JobRole
     }
   }
 
-  const finalResults = (merged.length === 0 || (merged[0].matchScore || 0) < 68)
-    ? dataset.slice(0, limit).map((r, i) => ({
-        ...r,
-        matchScore: 85 - i * 3,
-      }))
-    : merged;
+  const finalResults =
+    merged.length === 0 || (merged[0].matchScore || 0) < 68
+      ? dataset.slice(0, limit).map((r, i) => ({
+          ...r,
+          matchScore: 85 - i * 3,
+        }))
+      : merged;
 
   if (QUERY_CACHE.size > 500) QUERY_CACHE.clear();
   QUERY_CACHE.set(cacheKey, finalResults);
@@ -739,7 +951,10 @@ export function searchRoleTitles(query: string, limit = 6): string[] {
   if (titles.size < limit) {
     const roles = suggestRolesFromUserInput(query, limit * 3);
     for (const r of roles) {
-      const clean = r.title.replace(/\s*-\s*[^-]+$/, '').replace(/\s*\([^)]*\)/g, '').trim();
+      const clean = r.title
+        .replace(/\s*-\s*[^-]+$/, '')
+        .replace(/\s*\([^)]*\)/g, '')
+        .trim();
       if (clean) titles.add(clean);
       if (titles.size >= limit) break;
     }
@@ -808,15 +1023,13 @@ export function generateTailoredRoadmapForRole(role: JobRole): TailoredRoadmapSu
         hours: 32,
       },
     ],
-    interviewQuestions: role.interviewQuestions.length > 0 ? role.interviewQuestions : [
-      `How do you design a scalable architecture for a high-traffic ${role.title} system?`,
-      `Explain a challenging production bug you diagnosed in ${role.coreSkills[0] || 'your stack'} and how you resolved it.`,
-    ],
-    recommendedKeywords: [
-      role.title,
-      ...role.coreSkills,
-      ...role.keyTopics,
-      role.domain,
-    ],
+    interviewQuestions:
+      role.interviewQuestions.length > 0
+        ? role.interviewQuestions
+        : [
+            `How do you design a scalable architecture for a high-traffic ${role.title} system?`,
+            `Explain a challenging production bug you diagnosed in ${role.coreSkills[0] || 'your stack'} and how you resolved it.`,
+          ],
+    recommendedKeywords: [role.title, ...role.coreSkills, ...role.keyTopics, role.domain],
   };
 }

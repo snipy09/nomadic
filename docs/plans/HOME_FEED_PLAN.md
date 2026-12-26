@@ -36,15 +36,15 @@ Status: plan (7 Oct 2026). Nothing here is built yet. Next free Supabase migrati
 
 ## 2. Feed item types
 
-| Type | Example | Source | Expiry |
-|---|---|---|---|
-| `hiring_burst` | "Google posted 14 SDE / SWE intern roles in the last 48 h" | computed from `jobs` (count by company + role family) | 7 days |
-| `hiring_window` | "Oracle hiring Nov 2026 – Jan 2027 for Associate SE, QA" | company careers / campus pages, admin-reviewed | window end |
-| `drive_opens` | "Amazon SDE-1 applications open Sat 10 Oct" | careers page with a date, admin-reviewed | open date + 7 d |
-| `hackathon` | "HackXYZ, Bengaluru, 14–15 Nov, register by 5 Nov" | Devfolio / Unstop / MLH / Devpost / HackerEarth, admin queue | end date |
-| `deadline` | "Registration for HackXYZ closes tomorrow" | derived from a saved item | deadline |
-| `learning` | "Day 12: Prefix sums, 3 tasks, 9 reviews due" | Learn v2 state (local) | end of day |
-| `tracker` | "Follow up with Razorpay today" | tracker follow-ups | end of day |
+| Type            | Example                                                    | Source                                                       | Expiry          |
+| --------------- | ---------------------------------------------------------- | ------------------------------------------------------------ | --------------- |
+| `hiring_burst`  | "Google posted 14 SDE / SWE intern roles in the last 48 h" | computed from `jobs` (count by company + role family)        | 7 days          |
+| `hiring_window` | "Oracle hiring Nov 2026 – Jan 2027 for Associate SE, QA"   | company careers / campus pages, admin-reviewed               | window end      |
+| `drive_opens`   | "Amazon SDE-1 applications open Sat 10 Oct"                | careers page with a date, admin-reviewed                     | open date + 7 d |
+| `hackathon`     | "HackXYZ, Bengaluru, 14–15 Nov, register by 5 Nov"         | Devfolio / Unstop / MLH / Devpost / HackerEarth, admin queue | end date        |
+| `deadline`      | "Registration for HackXYZ closes tomorrow"                 | derived from a saved item                                    | deadline        |
+| `learning`      | "Day 12: Prefix sums, 3 tasks, 9 reviews due"              | Learn v2 state (local)                                       | end of day      |
+| `tracker`       | "Follow up with Razorpay today"                            | tracker follow-ups                                           | end of day      |
 
 `hiring_burst` items are pure aggregation of real rows, so they need no review. Every other server item goes through
 the existing Admin content screen (`draft → published`, versions, audit log) before anyone sees it.
@@ -55,9 +55,11 @@ Each step ends green: `npx tsc --noEmit -p apps/desktop`, `npm test`, desktop bu
 L ≈ 1–2 weeks (solo).
 
 ### Step 1. Data supply (M) — scraper built 7 Oct 2026
+
 Built: `packages/scrapers/src/feed` + migration 031 (`companies`, `company_openings`, `company_hiring_snapshots`,
 `hackathons`); see `docs/guides/SCRAPER_LAPTOP.md` "Feed". Left: first live run on the laptop, fix failing boards, admin
 form for hiring windows. The original notes for this step follow.
+
 - Owner: set `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` repo secrets so `scrape.yml` runs daily. Without it the
   feed is thin; this is the main blocker.
 - Add company identity: `companies` table (031): `slug`, `name`, `domain`, `logo_url`, `careers_url`, `hq_city`,
@@ -73,6 +75,7 @@ form for hiring windows. The original notes for this step follow.
 - Tests: normaliser fixtures, event parser fixtures per source, "no row without source_url" check.
 
 ### Step 2. Feed backend (M)
+
 - 032 `feed_items`: `id`, `type`, `company_slug?`, `event_id?`, `title`, `body`, `roles text[]`, `city?`,
   `starts_at?`, `ends_at?`, `source_url`, `source_name`, `verified_at`, `status`, `expires_at`, `created_at`.
   RLS: read published, unexpired only (like active jobs). Writes service role / admin RPCs only.
@@ -85,6 +88,7 @@ form for hiring windows. The original notes for this step follow.
   freshness decay (half-life 48 h) + deadline soon (+2 within 72 h); hide expired and hidden. Deterministic, no AI.
 
 ### Step 3. Likes, saves, follows and company pages (M)
+
 - 033 `user_company_follows` (follow = "save company", drives alerts), `user_feed_reactions` (`like` on an item,
   `save` on an item), RPCs `feed_react`, `company_follow`, `company_unfollow`, `follows_pull`. Synced like 026
   (union on pull, local-only uploaded).
@@ -96,6 +100,7 @@ form for hiring windows. The original notes for this step follow.
 - Onboarding: one new page "Pick companies to follow" (search + 12 suggestions by target role), skippable.
 
 ### Step 4. Home feed UI on desktop (M)
+
 - `features/home/`: `FeedList`, `FeedCard` (one per type), `feedLogic.ts`, `useFeed.ts` (paged, stale-safe,
   optimistic like/save with rollback). Segments: **For you / Following / Hackathons / Saved**.
 - Card actions: Like, Save, Hide ("Not interested"), Open source, Add to calendar (`.ics` for events and windows).
@@ -104,23 +109,25 @@ form for hiring windows. The original notes for this step follow.
 - Keyboard: J/K move, L like, S save, H hide, Enter open; works at 1024 px.
 
 ### Step 5. Notification module (L)
+
 - 034 `notifications` (`user_id`, `kind`, `feed_item_id?`, `title`, `body`, `deep_link`, `priority 0–2`,
   `created_at`, `read_at`, `pushed_at`), `notification_prefs` (per kind on/off, push cap/day, quiet hours, digest
   time), `push_tokens` (device, platform, token). RPCs: `notif_pull`, `notif_mark_read`, `notif_prefs_set`,
   `push_token_register`.
 - Kinds and expected daily volume for an active user who follows ~8 companies:
 
-  | Kind | Per day |
-  |---|---|
-  | New matching roles at followed companies (bundled per company) | 4–8 |
-  | Hiring window / drive opens or closes in 3 days | 1–3 |
-  | Hackathon in your city / registration closes | 1–3 |
-  | Learn: today's plan (morning), reviews due, streak at risk (evening), quiz result | 3–4 |
-  | Tracker: follow-ups due, status changes | 1–3 |
-  | Weekly-ish: projects nudge, roadmap re-plan suggestion | 0–1 |
-  | **Total inbox** | **~12–22**, 20+ for heavy followers |
+  | Kind                                                                              | Per day                             |
+  | --------------------------------------------------------------------------------- | ----------------------------------- |
+  | New matching roles at followed companies (bundled per company)                    | 4–8                                 |
+  | Hiring window / drive opens or closes in 3 days                                   | 1–3                                 |
+  | Hackathon in your city / registration closes                                      | 1–3                                 |
+  | Learn: today's plan (morning), reviews due, streak at risk (evening), quiz result | 3–4                                 |
+  | Tracker: follow-ups due, status changes                                           | 1–3                                 |
+  | Weekly-ish: projects nudge, roadmap re-plan suggestion                            | 0–1                                 |
+  | **Total inbox**                                                                   | **~12–22**, 20+ for heavy followers |
 
   If supply runs dry, do not pad with filler; 20+ depends on step 1.
+
 - Generator: Edge Function `notify-build` on `pg_cron` every 30 min creates rows from new feed items and follows;
   Learn and tracker notifications are built **locally** from local state (Learn state lives on the device) so they
   work without a server round trip.
@@ -134,7 +141,9 @@ form for hiring windows. The original notes for this step follow.
 - Telemetry (opt-in only): opened/dismissed per kind, to tune caps. No third-party trackers.
 
 ### Step 6. iOS-inspired UI pass (S–M)
+
 Desktop already uses the Apple design language (1.4.0). For the feed, inbox and phone app follow Apple HIG:
+
 - Large titles that collapse on scroll; grouped inset lists; segmented control for feed filters.
 - Cards: 16 px radius, system grey fills, one accent colour, no gradients or glass (anti-slop rule).
 - Swipe actions on list rows (right: Save, left: Hide), long-press context menu (Like, Follow company, Share, Hide).
@@ -146,6 +155,7 @@ Desktop already uses the Apple design language (1.4.0). For the feed, inbox and 
   tests.
 
 ### Step 7. Phone app shell (L) — built 7 Oct 2026 (apps/android, docs/guides/MOBILE_APP.md; push notifications not yet)
+
 - Owner decision first: change the one-device rule to **one desktop + one phone** (`register_device_session` keyed by
   platform). New migration; security checklist updated.
 - `apps/android`: Capacitor 8, reuses the renderer. The renderer calls `window.api` (Electron main) today, so add
@@ -160,10 +170,12 @@ Desktop already uses the Apple design language (1.4.0). For the feed, inbox and 
 - Billing decision before Play Store: Play Billing vs user choice billing for Pro/Max (open, see ANDROID_APPLY.md).
 
 ### Step 8. Plans and limits (S)
+
 - Feed, follows and inbox are free (they drive retention). Limits in `packages/config/src/plans.ts` only: Free
   follows 10 companies, Pro 50, Max unlimited; push cap is user-controlled on every plan. SQL copies parity-tested.
 
 ### Step 9. Launch checklist (S)
+
 - Owner pastes 031–035, sets FCM key in Vault, deploys `notify-build` / `notify-push`.
 - Seed: 50 companies with careers URLs, 20 hiring windows, current hackathons, all reviewed in Admin.
 - Live check with the owner account only: follow 8 companies, confirm 12+ inbox items in 24 h, push cap held, quiet

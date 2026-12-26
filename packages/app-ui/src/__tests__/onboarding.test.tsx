@@ -15,18 +15,37 @@ afterEach(() => {
 });
 
 const emptyProfile = {
-  firstName: '', lastName: '', email: '', phone: '', linkedin: '', github: '', sponsorship: 'No',
-  desiredSalary: '', noticePeriod: '', resumeText: '', customAnswers: {}, onboardingCompleted: false,
+  firstName: '',
+  lastName: '',
+  email: '',
+  phone: '',
+  linkedin: '',
+  github: '',
+  sponsorship: 'No',
+  desiredSalary: '',
+  noticePeriod: '',
+  resumeText: '',
+  customAnswers: {},
+  onboardingCompleted: false,
 } as any;
 
-const resume = { id: 7, name: 'Asha_CV.pdf', targetRole: 'Data Analyst', filePath: 'C:/cv/Asha_CV.pdf', isDefault: true };
+const resume = {
+  id: 7,
+  name: 'Asha_CV.pdf',
+  targetRole: 'Data Analyst',
+  filePath: 'C:/cv/Asha_CV.pdf',
+  isDefault: true,
+};
 
 function stubApi(overrides: Record<string, any> = {}): Record<string, any> {
   let stored: unknown[] = [];
   const api = {
     getResumes: vi.fn(async () => stored),
     pickResumeFile: vi.fn().mockResolvedValue({ canceled: false, filePath: resume.filePath, fileName: resume.name }),
-    saveResume: vi.fn(async () => { stored = [resume]; return { success: true }; }),
+    saveResume: vi.fn(async () => {
+      stored = [resume];
+      return { success: true };
+    }),
     saveMasterProfile: vi.fn().mockResolvedValue({ success: true }),
     learnRoleRoadmapGenerate: vi.fn(async (req: any) => ({ success: true, roadmap: { role: req.role }, notice: null })),
     learningRecordEvents: vi.fn(async (events: any[]) => ({ success: true, events })),
@@ -39,8 +58,12 @@ function stubApi(overrides: Record<string, any> = {}): Record<string, any> {
 const renderOnboarding = (onComplete = vi.fn()) => {
   render(
     <UIProvider>
-      <Onboarding initialProfile={emptyProfile} currentUser={{ email: 'asha@example.com', fullName: 'Asha Rao' }} onComplete={onComplete} />
-    </UIProvider>,
+      <Onboarding
+        initialProfile={emptyProfile}
+        currentUser={{ email: 'asha@example.com', fullName: 'Asha Rao' }}
+        onComplete={onComplete}
+      />
+    </UIProvider>
   );
   return onComplete;
 };
@@ -90,7 +113,9 @@ describe('Onboarding', () => {
     expect(await screen.findByRole('heading', { name: /add your resume/i })).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: /upload resume/i }));
     expect(await screen.findByText('Asha_CV.pdf')).toBeTruthy();
-    expect(api.saveResume).toHaveBeenCalledWith(expect.objectContaining({ name: 'Asha_CV.pdf', filePath: resume.filePath, isDefault: true }));
+    expect(api.saveResume).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'Asha_CV.pdf', filePath: resume.filePath, isDefault: true })
+    );
     await userEvent.click(continueBtn());
 
     expect(await screen.findByRole('heading', { name: /what are you aiming for/i })).toBeTruthy();
@@ -104,7 +129,9 @@ describe('Onboarding', () => {
     await userEvent.click(continueBtn());
 
     expect(await screen.findByRole('heading', { name: /answers for applications/i })).toBeTruthy();
-    await userEvent.click(within(screen.getByRole('group', { name: /willing to relocate/i })).getByRole('button', { name: 'Yes' }));
+    await userEvent.click(
+      within(screen.getByRole('group', { name: /willing to relocate/i })).getByRole('button', { name: 'Yes' })
+    );
     await userEvent.click(continueBtn());
 
     expect(await screen.findByRole('heading', { name: /choose your workspace/i })).toBeTruthy();
@@ -123,8 +150,14 @@ describe('Onboarding', () => {
 
     await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
     expect(api.learnRoleRoadmapGenerate).toHaveBeenCalledTimes(1);
-    expect(api.learnRoleRoadmapGenerate.mock.calls[0][0]).toEqual({ role: 'Quant trader', level: 'intermediate', note: '' });
-    expect(api.learnRoleRoadmapGenerate.mock.invocationCallOrder[0]).toBeLessThan(api.saveMasterProfile.mock.invocationCallOrder[0]);
+    expect(api.learnRoleRoadmapGenerate.mock.calls[0][0]).toEqual({
+      role: 'Quant trader',
+      level: 'intermediate',
+      note: '',
+    });
+    expect(api.learnRoleRoadmapGenerate.mock.invocationCallOrder[0]).toBeLessThan(
+      api.saveMasterProfile.mock.invocationCallOrder[0]
+    );
     const saved = api.saveMasterProfile.mock.calls[0][0];
     expect(saved.onboarding_completed).toBe(1);
     expect(saved.firstName).toBe('Asha');
@@ -142,11 +175,15 @@ describe('Onboarding', () => {
   }, 20_000);
 
   it('reads the resume, drafts answers with AI and saves only what the user kept', async () => {
-    const resumeText = 'Asha Rao\nasha@example.com | github.com/asharao\nB.Tech in Computer Science, 2026\nSkills: Python, SQL';
+    const resumeText =
+      'Asha Rao\nasha@example.com | github.com/asharao\nB.Tech in Computer Science, 2026\nSkills: Python, SQL';
     const api = stubApi({
       getResumes: vi.fn().mockResolvedValue([resume]),
       readDocumentText: vi.fn().mockResolvedValue({ success: true, text: resumeText, fileName: 'Asha_CV.pdf' }),
-      draftProfileAnswers: vi.fn().mockResolvedValue({ success: true, answers: { university: 'Delhi Technological University', why_hire: 'I ship data tools.' } }),
+      draftProfileAnswers: vi.fn().mockResolvedValue({
+        success: true,
+        answers: { university: 'Delhi Technological University', why_hire: 'I ship data tools.' },
+      }),
     });
     const onComplete = renderOnboarding();
     await userEvent.type(screen.getByLabelText(/phone/i), '9876543210');
@@ -160,7 +197,7 @@ describe('Onboarding', () => {
 
     await screen.findByRole('heading', { name: /answers for applications/i });
     await waitFor(() => expect(api.draftProfileAnswers).toHaveBeenCalledTimes(1));
-    const university = await screen.findByLabelText(/college or university/i) as HTMLInputElement;
+    const university = (await screen.findByLabelText(/college or university/i)) as HTMLInputElement;
     await waitFor(() => expect(university.value).toBe('Delhi Technological University'));
     expect(screen.getAllByText(/draft, check it/i).length).toBeGreaterThan(0);
     await userEvent.click(continueBtn());
@@ -177,8 +214,12 @@ describe('Onboarding', () => {
   it('saves no answers when the answers step is skipped', async () => {
     const api = stubApi({
       getResumes: vi.fn().mockResolvedValue([resume]),
-      readDocumentText: vi.fn().mockResolvedValue({ success: true, text: 'Asha Rao, B.Tech Computer Science, Python and SQL projects.' }),
-      draftProfileAnswers: vi.fn().mockResolvedValue({ success: true, answers: { university: 'Delhi Technological University' } }),
+      readDocumentText: vi
+        .fn()
+        .mockResolvedValue({ success: true, text: 'Asha Rao, B.Tech Computer Science, Python and SQL projects.' }),
+      draftProfileAnswers: vi
+        .fn()
+        .mockResolvedValue({ success: true, answers: { university: 'Delhi Technological University' } }),
     });
     const onComplete = renderOnboarding();
     await userEvent.type(screen.getByLabelText(/phone/i), '9876543210');
@@ -216,7 +257,8 @@ describe('Onboarding', () => {
   });
 
   it('keeps the user on the last step and does not complete when the save fails', async () => {
-    const saveMasterProfile = vi.fn()
+    const saveMasterProfile = vi
+      .fn()
       .mockResolvedValueOnce({ success: false, error: 'Disk is full.' })
       .mockResolvedValueOnce({ success: true });
     stubApi({ saveMasterProfile });
@@ -234,7 +276,9 @@ describe('Onboarding', () => {
   });
 
   it('does not complete or save the profile when the roadmap cannot be saved', async () => {
-    const api = stubApi({ learnRoleRoadmapGenerate: vi.fn().mockResolvedValue({ success: false, error: 'Database locked.' }) });
+    const api = stubApi({
+      learnRoleRoadmapGenerate: vi.fn().mockResolvedValue({ success: false, error: 'Database locked.' }),
+    });
     const onComplete = renderOnboarding();
     await userEvent.click(continueBtn());
     await skipStep(/add your links/i);
@@ -261,9 +305,9 @@ describe('Onboarding', () => {
     await userEvent.click(continueBtn());
     await userEvent.type(await screen.findByLabelText(/github/i), 'github.com/asha');
     await userEvent.click(screen.getByRole('button', { name: /^back$/i }));
-    expect((await screen.findByLabelText(/phone/i) as HTMLInputElement).value).toBe('9876543210');
+    expect(((await screen.findByLabelText(/phone/i)) as HTMLInputElement).value).toBe('9876543210');
     await userEvent.click(continueBtn());
-    expect((await screen.findByLabelText(/github/i) as HTMLInputElement).value).toBe('github.com/asha');
+    expect(((await screen.findByLabelText(/github/i)) as HTMLInputElement).value).toBe('github.com/asha');
   });
 });
 
@@ -277,7 +321,11 @@ describe('CompleteProfileModal', () => {
       onProfileCompleted: vi.fn(),
       ...props,
     };
-    render(<UIProvider><CompleteProfileModal {...p} /></UIProvider>);
+    render(
+      <UIProvider>
+        <CompleteProfileModal {...p} />
+      </UIProvider>
+    );
     return p;
   };
 

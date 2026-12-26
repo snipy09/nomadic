@@ -23,7 +23,9 @@ const ALL_STEPS = [
 export type StepId = (typeof ALL_STEPS)[number]['id'];
 
 /** The phone app cannot read resume files, so its onboarding has no resume step (resumes are added on the desktop). */
-export const STEPS: ReadonlyArray<(typeof ALL_STEPS)[number]> = IS_MOBILE ? ALL_STEPS.filter((s) => s.id !== 'resume') : ALL_STEPS;
+export const STEPS: ReadonlyArray<(typeof ALL_STEPS)[number]> = IS_MOBILE
+  ? ALL_STEPS.filter((s) => s.id !== 'resume')
+  : ALL_STEPS;
 
 /** Steps the user may skip: nothing on them is required to get value from the app. Skipping the last step finishes setup. */
 export const SKIPPABLE: ReadonlySet<StepId> = new Set<StepId>(['links', 'target', 'resume', 'answers', 'roadmap']);
@@ -46,7 +48,7 @@ const MAX_RESUME_SKILLS = 15;
  */
 export function applyResumeFacts(
   form: ProfileForm,
-  facts: { phone?: string; linkedin?: string; github?: string; portfolio?: string; skills: string[] },
+  facts: { phone?: string; linkedin?: string; github?: string; portfolio?: string; skills: string[] }
 ): ProfileForm {
   const next = { ...form };
   if (!next.phone.trim() && facts.phone) next.phone = facts.phone;
@@ -54,7 +56,9 @@ export function applyResumeFacts(
   if (!next.github.trim() && facts.github) next.github = facts.github;
   if (!next.portfolio.trim() && facts.portfolio) next.portfolio = facts.portfolio;
   const have = new Set(next.skills.map((s) => s.toLowerCase()));
-  const added = facts.skills.filter((s) => !have.has(s.toLowerCase())).slice(0, Math.max(0, MAX_RESUME_SKILLS - next.skills.length));
+  const added = facts.skills
+    .filter((s) => !have.has(s.toLowerCase()))
+    .slice(0, Math.max(0, MAX_RESUME_SKILLS - next.skills.length));
   if (added.length) next.skills = [...next.skills, ...added];
   return next;
 }
@@ -112,7 +116,7 @@ export function toggleSkill(list: string[], skill: string): string[] {
 export function buildOnboardingProfile(
   form: ProfileForm,
   base: Partial<MasterProfile> | null,
-  resumes: ResumeRecord[],
+  resumes: ResumeRecord[]
 ): MasterProfile {
   const profile = toMasterProfile(form, base);
   const def = resumes.find((r) => r.isDefault) ?? resumes[0];

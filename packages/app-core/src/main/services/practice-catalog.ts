@@ -60,7 +60,9 @@ export function normalizeCompanyDataset(raw: unknown): Pick<PracticeCatalog, 'en
       const slug = m[1];
       const freq = Number.parseFloat(String(p.frequency ?? ''));
       const frequency = Number.isFinite(freq) ? Math.max(0, Math.min(100, freq)) : null;
-      const topics = Array.isArray(p.topics) ? p.topics.filter((t): t is string => typeof t === 'string' && t.trim() !== '').map((t) => t.trim()) : [];
+      const topics = Array.isArray(p.topics)
+        ? p.topics.filter((t): t is string => typeof t === 'string' && t.trim() !== '').map((t) => t.trim())
+        : [];
       const entry = bySlug.get(slug) ?? {
         id: `lc:${slug}`,
         kind: 'problem' as const,
@@ -87,7 +89,8 @@ export function normalizeCompanyDataset(raw: unknown): Pick<PracticeCatalog, 'en
   }
 
   const entries = [...bySlug.values()];
-  for (const e of entries) e.companies.sort((a, b) => (b.frequency ?? -1) - (a.frequency ?? -1) || a.name.localeCompare(b.name));
+  for (const e of entries)
+    e.companies.sort((a, b) => (b.frequency ?? -1) - (a.frequency ?? -1) || a.name.localeCompare(b.name));
   companies.sort((a, b) => a.name.localeCompare(b.name));
   return { entries, companies };
 }
@@ -95,7 +98,7 @@ export function normalizeCompanyDataset(raw: unknown): Pick<PracticeCatalog, 'en
 // ── Written questions ──────────────────────────────────────────────────────
 
 const ROLE_BY_LEGACY_ROADMAP = new Map<string, RoleFamilyId>(
-  roles.flatMap((r) => r.legacy_roadmap_ids.map((legacy) => [legacy, r.id as RoleFamilyId] as const)),
+  roles.flatMap((r) => r.legacy_roadmap_ids.map((legacy) => [legacy, r.id as RoleFamilyId] as const))
 );
 
 /** Interview questions per role domain (jobRolesDataset), one entry per distinct question. */
@@ -142,11 +145,22 @@ export function buildRoleQuestionEntries(domains: DomainSpec[]): PracticeEntry[]
  */
 export function buildVaultEntries(questions: VaultQuestion[]): PracticeEntry[] {
   return questions.map((q) => {
-    const examples = q.examples.map((e) => `Input: ${e.input}\nOutput: ${e.output}${e.explanation ? `\n${e.explanation}` : ''}`);
-    const prompt = [q.prompt, examples.length ? `Examples:\n${examples.join('\n\n')}` : '', q.constraints.length ? `Constraints:\n${q.constraints.map((c) => `- ${c}`).join('\n')}` : '']
+    const examples = q.examples.map(
+      (e) => `Input: ${e.input}\nOutput: ${e.output}${e.explanation ? `\n${e.explanation}` : ''}`
+    );
+    const prompt = [
+      q.prompt,
+      examples.length ? `Examples:\n${examples.join('\n\n')}` : '',
+      q.constraints.length ? `Constraints:\n${q.constraints.map((c) => `- ${c}`).join('\n')}` : '',
+    ]
       .filter(Boolean)
       .join('\n\n');
-    const complexity = [q.timeComplexity ? `Time: ${q.timeComplexity}` : '', q.spaceComplexity ? `Space: ${q.spaceComplexity}` : ''].filter(Boolean).join('\n');
+    const complexity = [
+      q.timeComplexity ? `Time: ${q.timeComplexity}` : '',
+      q.spaceComplexity ? `Space: ${q.spaceComplexity}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
     const reference = [q.detailedExplanation, complexity, q.solutionCode ?? ''].filter(Boolean).join('\n\n');
     return {
       id: `vault:${slugify(q.id)}`,
@@ -177,7 +191,9 @@ export function buildQuizEntries(items: unknown[]): PracticeEntry[] {
     if (!parsed.success) continue;
     const item = parsed.data;
     if (item.status !== 'published' || item.kind === 'code') continue;
-    const itemRoles = [...new Set(role_skills.filter((r) => r.skill_id === item.skill_id).map((r) => r.role_id as RoleFamilyId))];
+    const itemRoles = [
+      ...new Set(role_skills.filter((r) => r.skill_id === item.skill_id).map((r) => r.role_id as RoleFamilyId)),
+    ];
     out.push({
       id: item.id,
       kind: 'quiz',

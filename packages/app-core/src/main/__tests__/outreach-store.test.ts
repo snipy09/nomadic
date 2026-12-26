@@ -1,14 +1,29 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import initSqlJs, { type Database } from 'sql.js';
 import {
-  assertSendable, deletePerson, findPlaceholders, getMessage, listMessages, listPeople, markSent, migrateOutreachSchema,
-  readSmtpSettings, reviewMessage, saveMessage, savePerson, setStatus, smtpSendStats, writeSmtpSettings,
+  assertSendable,
+  deletePerson,
+  findPlaceholders,
+  getMessage,
+  listMessages,
+  listPeople,
+  markSent,
+  migrateOutreachSchema,
+  readSmtpSettings,
+  reviewMessage,
+  saveMessage,
+  savePerson,
+  setStatus,
+  smtpSendStats,
+  writeSmtpSettings,
 } from '../services/outreach-store';
 import type { OutreachMessage } from '../../shared/ipc';
 
 let SQL: Awaited<ReturnType<typeof initSqlJs>>;
 let db: Database;
-beforeAll(async () => { SQL = await initSqlJs(); });
+beforeAll(async () => {
+  SQL = await initSqlJs();
+});
 beforeEach(() => {
   db = new SQL.Database();
   migrateOutreachSchema(db);
@@ -17,11 +32,26 @@ beforeEach(() => {
 const NOW = '2026-10-05T10:00:00.000Z';
 
 function person(extra: Record<string, unknown> = {}) {
-  return savePerson(db, { name: 'Priya Shah', email: 'Priya@Example.com', company: 'Acme', kind: 'hiring_manager', ...extra }, NOW);
+  return savePerson(
+    db,
+    { name: 'Priya Shah', email: 'Priya@Example.com', company: 'Acme', kind: 'hiring_manager', ...extra },
+    NOW
+  );
 }
 
 function message(personId: number, extra: Record<string, unknown> = {}): OutreachMessage {
-  const m = saveMessage(db, { personId, channel: 'email', purpose: 'referral', subject: 'Referral for SDE', body: 'Hi Priya, could you refer me?', ...extra }, NOW);
+  const m = saveMessage(
+    db,
+    {
+      personId,
+      channel: 'email',
+      purpose: 'referral',
+      subject: 'Referral for SDE',
+      body: 'Hi Priya, could you refer me?',
+      ...extra,
+    },
+    NOW
+  );
   if ('error' in m) throw new Error(m.error);
   return m;
 }
@@ -83,7 +113,11 @@ describe('review gate', () => {
     const p = person();
     const m = message(p.id);
     reviewMessage(db, m.id, NOW);
-    savePerson(db, { id: p.id, name: 'Priya Shah', email: 'other@example.com', company: 'Acme', kind: 'hiring_manager' }, NOW);
+    savePerson(
+      db,
+      { id: p.id, name: 'Priya Shah', email: 'other@example.com', company: 'Acme', kind: 'hiring_manager' },
+      NOW
+    );
     expect(assertSendable(db, m.id)).toMatchObject({ ok: false, code: 'not_reviewed' });
   });
 
@@ -95,7 +129,9 @@ describe('review gate', () => {
     markSent(db, m.id, 'manual', '2026-10-06T10:00:00.000Z', null);
     const sent = getMessage(db, m.id)!;
     expect(sent).toMatchObject({ status: 'sent', sentVia: 'smtp', sentAt: NOW, applicationId: 7 });
-    expect(saveMessage(db, { id: m.id, personId: p.id, channel: 'email', purpose: 'referral', subject: 's', body: 'b' }, NOW)).toEqual({ error: 'already_sent' });
+    expect(
+      saveMessage(db, { id: m.id, personId: p.id, channel: 'email', purpose: 'referral', subject: 's', body: 'b' }, NOW)
+    ).toEqual({ error: 'already_sent' });
     expect(setStatus(db, m.id, 'replied', NOW)?.status).toBe('replied');
   });
 });
@@ -118,7 +154,13 @@ describe('send stats and SMTP settings', () => {
   it('round-trips settings without a password', () => {
     expect(readSmtpSettings(db)).toBeNull();
     writeSmtpSettings(db, { host: 'smtp.gmail.com', port: 587, secure: false, user: 'me@gmail.com', fromName: 'Me' });
-    expect(readSmtpSettings(db)).toEqual({ host: 'smtp.gmail.com', port: 587, secure: false, user: 'me@gmail.com', fromName: 'Me' });
+    expect(readSmtpSettings(db)).toEqual({
+      host: 'smtp.gmail.com',
+      port: 587,
+      secure: false,
+      user: 'me@gmail.com',
+      fromName: 'Me',
+    });
     expect(JSON.stringify(db.exec('SELECT value FROM local_meta'))).not.toMatch(/pass/i);
     writeSmtpSettings(db, null);
     expect(readSmtpSettings(db)).toBeNull();

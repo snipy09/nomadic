@@ -3,7 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // The desktop's only path to a model: the ai-proxy Edge Function. No user key is read;
 // the anon key is the bearer and the device session travels in the body.
 
-const session = { userId: 'u-1' as string | null, sessionToken: 'tok' as string | null, deviceFingerprint: 'fp' as string | null };
+const session = {
+  userId: 'u-1' as string | null,
+  sessionToken: 'tok' as string | null,
+  deviceFingerprint: 'fp' as string | null,
+};
 const logs: string[] = [];
 
 vi.mock('electron', () => ({ ipcMain: { handle: vi.fn() }, app: { getPath: () => '/tmp/nomadic-test' } }));
@@ -15,7 +19,13 @@ vi.mock('../services/session.js', () => ({
       : null,
 }));
 
-import { aiErrorMessage, aiProxyUrl, callAiProxy, createProxyFormAnswerClient, requestRubricFeedback } from '../services/ai-proxy';
+import {
+  aiErrorMessage,
+  aiProxyUrl,
+  callAiProxy,
+  createProxyFormAnswerClient,
+  requestRubricFeedback,
+} from '../services/ai-proxy';
 import { validateArgs } from '../ipc/handle';
 import { aiRubricFeedbackArgs } from '../ipc/schemas';
 
@@ -44,22 +54,39 @@ afterEach(() => {
 
 describe('AI proxy client (main)', () => {
   it('posts to the ai-proxy function with the anon key and the device session', async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(reply(200, {
-      ok: true,
-      result: { items: [{ criterion_id: 'correctness', score: 3, quote: 'a thing', comment: 'Good.' }, { criterion_id: 'depth', score: 1, quote: '', comment: 'More.' }], summary: 'OK' },
-      quota: { plan: 'pro', limit: 30, used: 2, remaining: 28, resets_at: '2026-10-03T18:30:00Z' },
-    }));
+    const fetchImpl = vi.fn().mockResolvedValue(
+      reply(200, {
+        ok: true,
+        result: {
+          items: [
+            { criterion_id: 'correctness', score: 3, quote: 'a thing', comment: 'Good.' },
+            { criterion_id: 'depth', score: 1, quote: '', comment: 'More.' },
+          ],
+          summary: 'OK',
+        },
+        quota: { plan: 'pro', limit: 30, used: 2, remaining: 28, resets_at: '2026-10-03T18:30:00Z' },
+      })
+    );
     const res = await requestRubricFeedback(req, { fetchImpl });
     expect(res).toEqual({
       success: true,
-      feedback: { summary: 'OK', items: [{ criterionId: 'correctness', score: 3, quote: 'a thing', comment: 'Good.' }, { criterionId: 'depth', score: 1, quote: '', comment: 'More.' }] },
+      feedback: {
+        summary: 'OK',
+        items: [
+          { criterionId: 'correctness', score: 3, quote: 'a thing', comment: 'Good.' },
+          { criterionId: 'depth', score: 1, quote: '', comment: 'More.' },
+        ],
+      },
       quota: { plan: 'pro', limit: 30, used: 2, remaining: 28, resetsAt: '2026-10-03T18:30:00Z' },
     });
     const [url, init] = fetchImpl.mock.calls[0];
     expect(url).toBe('https://proj.supabase.co/functions/v1/ai-proxy');
     expect(init.headers).toMatchObject({ Authorization: 'Bearer anon-public-key', apikey: 'anon-public-key' });
     expect(JSON.parse(init.body)).toEqual({
-      kind: 'rubric_feedback', user_id: 'u-1', session_token: 'tok', device_fingerprint: 'fp',
+      kind: 'rubric_feedback',
+      user_id: 'u-1',
+      session_token: 'tok',
+      device_fingerprint: 'fp',
       payload: { entry_id: 'roleq:x', question: 'Explain X', answer: req.answer, rubric: RUBRIC },
     });
     expect(logs.join('\n')).not.toContain(req.answer);
@@ -84,26 +111,53 @@ describe('AI proxy client (main)', () => {
     [503, 'ai_unavailable', 'unavailable', /not available right now/],
     [502, 'ai_failed', 'failed', /usable answer/],
   ])('maps HTTP %i %s to %s', async (status, error, code, message) => {
-    const fetchImpl = vi.fn().mockResolvedValue(reply(status, { ok: false, error, message: 'server text', quota: { limit: 30, used: 30, remaining: 0 } }));
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(
+        reply(status, { ok: false, error, message: 'server text', quota: { limit: 30, used: 30, remaining: 0 } })
+      );
     const res = await requestRubricFeedback(req, { fetchImpl });
     expect(res).toMatchObject({ success: false, code });
     expect(!res.success && res.error).toMatch(message);
   });
 
   it('treats a gateway 401 without our error body as the service being unavailable', async () => {
-    const fetchImpl = vi.fn().mockResolvedValue({ ok: false, status: 401, json: async () => { throw new Error('not json'); } });
-    expect(await callAiProxy('rubric_feedback', {}, 'AI feedback', { fetchImpl })).toMatchObject({ ok: false, code: 'unavailable' });
+    const fetchImpl = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      json: async () => {
+        throw new Error('not json');
+      },
+    });
+    expect(await callAiProxy('rubric_feedback', {}, 'AI feedback', { fetchImpl })).toMatchObject({
+      ok: false,
+      code: 'unavailable',
+    });
   });
 
   it('times out and reports network errors', async () => {
-    const hang = vi.fn((_u: string, init: RequestInit) => new Promise<Response>((_r, reject) => init.signal?.addEventListener('abort', () => reject(new Error('aborted')))));
-    expect(await callAiProxy('rubric_feedback', {}, 'AI feedback', { fetchImpl: hang, timeoutMs: 10 })).toMatchObject({ ok: false, code: 'network', error: expect.stringMatching(/too long/) });
+    const hang = vi.fn(
+      (_u: string, init: RequestInit) =>
+        new Promise<Response>((_r, reject) =>
+          init.signal?.addEventListener('abort', () => reject(new Error('aborted')))
+        )
+    );
+    expect(await callAiProxy('rubric_feedback', {}, 'AI feedback', { fetchImpl: hang, timeoutMs: 10 })).toMatchObject({
+      ok: false,
+      code: 'network',
+      error: expect.stringMatching(/too long/),
+    });
     const down = vi.fn().mockRejectedValue(new TypeError('fetch failed'));
-    expect(await callAiProxy('rubric_feedback', {}, 'AI feedback', { fetchImpl: down })).toMatchObject({ ok: false, code: 'network' });
+    expect(await callAiProxy('rubric_feedback', {}, 'AI feedback', { fetchImpl: down })).toMatchObject({
+      ok: false,
+      code: 'network',
+    });
   });
 
   it('rejects a malformed success reply', async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(reply(200, { ok: true, result: { items: [{ criterion_id: 'x', score: 9 }] } }));
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(reply(200, { ok: true, result: { items: [{ criterion_id: 'x', score: 9 }] } }));
     expect(await requestRubricFeedback(req, { fetchImpl })).toMatchObject({ success: false, code: 'failed' });
   });
 
@@ -111,10 +165,18 @@ describe('AI proxy client (main)', () => {
     const formReq = {
       candidate: { name: 'A' },
       job: { title: 'SRE' },
-      questions: [{ id: 'q1', question: 'Why us?', type: 'open_ended' as const, max_chars: 700 }, { id: 'q2', question: 'Cover', type: 'cover_letter' as const, max_chars: 1200 }],
+      questions: [
+        { id: 'q1', question: 'Why us?', type: 'open_ended' as const, max_chars: 700 },
+        { id: 'q2', question: 'Cover', type: 'cover_letter' as const, max_chars: 1200 },
+      ],
     };
-    const ok = vi.fn().mockResolvedValue(reply(200, { ok: true, result: { answers: { q1: 'Because.', q2: null, q3: 'extra' } } }));
-    expect(await createProxyFormAnswerClient({ fetchImpl: ok }).answerForm(formReq)).toEqual({ q1: 'Because.', q2: null });
+    const ok = vi
+      .fn()
+      .mockResolvedValue(reply(200, { ok: true, result: { answers: { q1: 'Because.', q2: null, q3: 'extra' } } }));
+    expect(await createProxyFormAnswerClient({ fetchImpl: ok }).answerForm(formReq)).toEqual({
+      q1: 'Because.',
+      q2: null,
+    });
     expect(ok).toHaveBeenCalledTimes(1);
     expect(JSON.parse(ok.mock.calls[0][1].body)).toMatchObject({ kind: 'form_answers', payload: formReq });
     const refused = vi.fn().mockResolvedValue(reply(429, { ok: false, error: 'quota_exceeded' }));

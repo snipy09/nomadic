@@ -36,7 +36,10 @@ function serve(root: string, getOriginB: () => string, csp?: string): http.Serve
       const ext = path.extname(file).toLowerCase();
       let body: Buffer | string = fs.readFileSync(file);
       if (ext === '.html') body = body.toString('utf8').split('{{ORIGIN_B}}').join(getOriginB());
-      const headers: Record<string, string> = { 'content-type': TYPES[ext] || 'application/octet-stream', 'cache-control': 'no-store' };
+      const headers: Record<string, string> = {
+        'content-type': TYPES[ext] || 'application/octet-stream',
+        'cache-control': 'no-store',
+      };
       if (csp && ext === '.html') headers['content-security-policy'] = csp;
       res.writeHead(200, headers);
       res.end(body);

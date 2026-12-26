@@ -68,7 +68,10 @@ const DIRECTORY_ERRORS: Record<string, { code: OutreachErrorCode; error: string 
   unauthorized: { code: 'unauthorized', error: 'Your session has ended. Sign in again.' },
   account_suspended: { code: 'account_suspended', error: 'This account is suspended. Contact support.' },
   bad_request: { code: 'bad_request', error: 'That search was not valid.' },
-  daily_limit: { code: 'daily_limit', error: 'You have looked through today\'s contact allowance. It resets at midnight IST.' },
+  daily_limit: {
+    code: 'daily_limit',
+    error: "You have looked through today's contact allowance. It resets at midnight IST.",
+  },
 };
 
 const contactRow = z
@@ -153,7 +156,9 @@ export async function listDirectoryContacts(q: OutreachContactQuery): Promise<Ou
       const known = DIRECTORY_ERRORS[String(row.error ?? '')];
       return known ? fail(known.code, known.error) : fail('network', 'Could not load contacts. Try again.');
     }
-    const contacts = (Array.isArray(row.contacts) ? row.contacts : []).map(mapDirectoryContact).filter((c): c is DirectoryContact => c !== null);
+    const contacts = (Array.isArray(row.contacts) ? row.contacts : [])
+      .map(mapDirectoryContact)
+      .filter((c): c is DirectoryContact => c !== null);
     return {
       success: true,
       contacts,
@@ -224,7 +229,9 @@ export function deleteOutreachPerson(id: number): OutreachResult {
 export function saveOutreachMessage(input: OutreachMessageInput): OutreachMessageResult {
   const res = saveMessage(getDb(), input, now());
   if ('error' in res) {
-    return res.error === 'already_sent' ? fail('bad_request', 'A sent message cannot be edited.') : fail('not_found', 'That person or message no longer exists.');
+    return res.error === 'already_sent'
+      ? fail('bad_request', 'A sent message cannot be edited.')
+      : fail('not_found', 'That person or message no longer exists.');
   }
   persistDb();
   return { success: true, message: res };
@@ -263,7 +270,14 @@ function recordInTracker(msg: OutreachMessage, person: OutreachPerson, uid: stri
   }
 }
 
-function smtpConfig(): { host: string; port: number; secure: boolean; user: string; fromName: string; pass: string } | null {
+function smtpConfig(): {
+  host: string;
+  port: number;
+  secure: boolean;
+  user: string;
+  fromName: string;
+  pass: string;
+} | null {
   const db = getDb();
   const settings = readSmtpSettings(db);
   const pass = readSecret('smtp_password', db);
@@ -281,18 +295,26 @@ export async function sendOutreachMessage(id: number): Promise<OutreachMessageRe
   const check = assertSendable(db, id);
   if (!check.ok) return fail(check.code, check.error);
   const { message, person, uid } = check;
-  if (message.channel !== 'email' || !person.email) return fail('bad_request', 'Only email messages are sent from Nomadic. Open LinkedIn messages instead.');
+  if (message.channel !== 'email' || !person.email)
+    return fail('bad_request', 'Only email messages are sent from Nomadic. Open LinkedIn messages instead.');
   const cfg = smtpConfig();
   if (!cfg) return fail('smtp_not_configured', 'Connect your email account first (Outreach → Email account).');
   const stats = smtpSendStats(db, new Date());
-  if (stats.sentToday >= OUTREACH_SEND_LIMIT) return fail('send_limit', `You have sent ${OUTREACH_SEND_LIMIT} emails today. Send more tomorrow.`);
+  if (stats.sentToday >= OUTREACH_SEND_LIMIT)
+    return fail('send_limit', `You have sent ${OUTREACH_SEND_LIMIT} emails today. Send more tomorrow.`);
   if (stats.lastSentAt !== null && Date.now() - stats.lastSentAt < OUTREACH_SEND_GAP_MS) {
     return fail('send_limit', 'Wait a minute between emails so your account is not flagged as spam.');
   }
   const sender = new SmtpSender({ host: cfg.host, port: cfg.port, secure: cfg.secure, user: cfg.user, pass: cfg.pass });
   try {
-    const res = await sender.send({ from: fromHeader(cfg.fromName, cfg.user), to: person.email, subject: message.subject, text: message.body });
-    if (res.rejected.length && !res.accepted.length) return fail('smtp_failed', 'Your mail server refused this address.');
+    const res = await sender.send({
+      from: fromHeader(cfg.fromName, cfg.user),
+      to: person.email,
+      subject: message.subject,
+      text: message.body,
+    });
+    if (res.rejected.length && !res.accepted.length)
+      return fail('smtp_failed', 'Your mail server refused this address.');
   } catch (err) {
     log(`[Outreach] SMTP send failed: ${err instanceof Error ? err.name : 'error'}`);
     return fail('smtp_failed', `Your mail server did not accept the email: ${errorMessage(err).slice(0, 200)}`);
@@ -325,14 +347,19 @@ export async function openOutreachMessage(input: OutreachOpenInput): Promise<Out
   const { message, person } = check;
   try {
     if (input.via === 'linkedin') {
-      if (message.channel !== 'linkedin') return fail('bad_request', 'This is an email. Open it in Gmail or your mail app.');
+      if (message.channel !== 'linkedin')
+        return fail('bad_request', 'This is an email. Open it in Gmail or your mail app.');
       if (!person.linkedinUrl) return fail('bad_request', 'Add their LinkedIn profile link first.');
       clipboard.writeText(message.body);
       await shell.openExternal(person.linkedinUrl);
       return { success: true, copied: true };
     }
-    if (message.channel !== 'email' || !person.email) return fail('bad_request', 'This is a LinkedIn note. Open it on LinkedIn.');
-    const url = input.via === 'gmail' ? gmailComposeUrl(person.email, message.subject, message.body) : mailtoUrl(person.email, message.subject, message.body);
+    if (message.channel !== 'email' || !person.email)
+      return fail('bad_request', 'This is a LinkedIn note. Open it on LinkedIn.');
+    const url =
+      input.via === 'gmail'
+        ? gmailComposeUrl(person.email, message.subject, message.body)
+        : mailtoUrl(person.email, message.subject, message.body);
     await shell.openExternal(url);
     return { success: true };
   } catch (err) {
@@ -378,8 +405,15 @@ export function candidateFacts(profile: Record<string, unknown> | null): Record<
   let answers: Record<string, unknown> = {};
   try {
     const raw = profile.custom_answers_json;
-    answers = typeof raw === 'string' ? (JSON.parse(raw) as Record<string, unknown>) : raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
-  } catch { /* unreadable answers: no extras */ }
+    answers =
+      typeof raw === 'string'
+        ? (JSON.parse(raw) as Record<string, unknown>)
+        : raw && typeof raw === 'object'
+          ? (raw as Record<string, unknown>)
+          : {};
+  } catch {
+    /* unreadable answers: no extras */
+  }
   const { extras } = splitProfileExtras(answers);
   const name = [txt(profile.first_name), txt(profile.last_name)].filter(Boolean).join(' ');
   const years = extras.yearsOfExperience != null ? Number.parseFloat(extras.yearsOfExperience) : NaN;
@@ -414,7 +448,12 @@ export async function draftOutreachWithAi(input: OutreachDraftInput): Promise<Ou
   if (!parsed.success || !parsed.data.body) {
     return { success: false, code: 'failed', error: aiErrorMessage('failed', feature), quota: res.quota };
   }
-  return { success: true, subject: input.channel === 'linkedin' ? null : parsed.data.subject, body: parsed.data.body, quota: res.quota };
+  return {
+    success: true,
+    subject: input.channel === 'linkedin' ? null : parsed.data.subject,
+    body: parsed.data.body,
+    quota: res.quota,
+  };
 }
 
 // ── SMTP account (the user's own; password stays on this computer) ─────────
@@ -453,7 +492,13 @@ export async function saveSmtpSettings(input: OutreachSmtpInput): Promise<Outrea
   } finally {
     sender.close();
   }
-  writeSmtpSettings(db, { host: input.host, port: input.port, secure: input.secure, user: input.user, fromName: input.fromName?.trim() ?? '' });
+  writeSmtpSettings(db, {
+    host: input.host,
+    port: input.port,
+    secure: input.secure,
+    user: input.user,
+    fromName: input.fromName?.trim() ?? '',
+  });
   if (input.password) storePassword(input.password);
   persistDb();
   return { success: true };

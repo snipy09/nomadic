@@ -32,7 +32,10 @@ export function FilterBar({ className, children, ...rest }: FilterBarProps) {
   return (
     <div
       role="group"
-      className={cn('flex flex-wrap items-center gap-2 [&>button[role=combobox]]:w-auto [&>button[role=combobox]]:min-w-[9.5rem]', className)}
+      className={cn(
+        'flex flex-wrap items-center gap-2 [&>button[role=combobox]]:w-auto [&>button[role=combobox]]:min-w-[9.5rem]',
+        className
+      )}
       {...rest}
     >
       {children}

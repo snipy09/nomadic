@@ -22,14 +22,13 @@ export function extractJobLinksFromHtml(html: string, baseUrl: string): RawJob[]
       const isEngineeringRole =
         titleLower.includes('engineer') ||
         titleLower.includes('developer') ||
-        (titleLower.includes('manager') && (
-          titleLower.includes('engineering') ||
-          titleLower.includes('technical') ||
-          titleLower.includes('software') ||
-          titleLower.includes('devops') ||
-          titleLower.includes('platform') ||
-          titleLower.includes('infrastructure')
-        ));
+        (titleLower.includes('manager') &&
+          (titleLower.includes('engineering') ||
+            titleLower.includes('technical') ||
+            titleLower.includes('software') ||
+            titleLower.includes('devops') ||
+            titleLower.includes('platform') ||
+            titleLower.includes('infrastructure')));
 
       if (title.length > 5 && isEngineeringRole) {
         if (!href.startsWith('http')) {
@@ -50,7 +49,7 @@ export function extractJobLinksFromHtml(html: string, baseUrl: string): RawJob[]
           description: '',
           applyUrl: href,
           source: 'DOM Engine',
-          jobHash: hash
+          jobHash: hash,
         });
       }
     }
@@ -59,9 +58,34 @@ export function extractJobLinksFromHtml(html: string, baseUrl: string): RawJob[]
 }
 
 const KNOWN_TECH_KEYWORDS = [
-  'react', 'typescript', 'javascript', 'node.js', 'node', 'python', 'java', 'c++', 'c#',
-  'go', 'golang', 'rust', 'ruby', 'rails', 'php', 'swift', 'kotlin', 'aws', 'gcp', 'azure',
-  'docker', 'kubernetes', 'postgresql', 'postgres', 'mysql', 'mongodb', 'redis', 'graphql'
+  'react',
+  'typescript',
+  'javascript',
+  'node.js',
+  'node',
+  'python',
+  'java',
+  'c++',
+  'c#',
+  'go',
+  'golang',
+  'rust',
+  'ruby',
+  'rails',
+  'php',
+  'swift',
+  'kotlin',
+  'aws',
+  'gcp',
+  'azure',
+  'docker',
+  'kubernetes',
+  'postgresql',
+  'postgres',
+  'mysql',
+  'mongodb',
+  'redis',
+  'graphql',
 ];
 
 export function extractTechStackFromText(text: string): string[] {

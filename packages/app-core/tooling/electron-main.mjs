@@ -33,13 +33,17 @@ const env = (...names) => names.map((n) => process.env[n]).find(Boolean) ?? '';
 function copyRuntimeFiles(appDir) {
   const outMain = path.join(appDir, 'out', 'main');
   fs.mkdirSync(path.join(outMain, 'data'), { recursive: true });
-  const wasm = [path.join(repoRoot, 'node_modules/sql.js/dist/sql-wasm.wasm'), path.join(appDir, 'node_modules/sql.js/dist/sql-wasm.wasm')].find((p) =>
-    fs.existsSync(p)
-  );
+  const wasm = [
+    path.join(repoRoot, 'node_modules/sql.js/dist/sql-wasm.wasm'),
+    path.join(appDir, 'node_modules/sql.js/dist/sql-wasm.wasm'),
+  ].find((p) => fs.existsSync(p));
   if (wasm) fs.copyFileSync(wasm, path.join(outMain, 'sql-wasm.wasm'));
   else console.warn('[build-main] sql-wasm.wasm not found in node_modules/sql.js/dist');
   // Practice question sets: read by the main process at runtime, never bundled into the renderer.
-  fs.copyFileSync(path.join(coreDir, 'data/practice/leetcode-companies.json'), path.join(outMain, 'data', 'leetcode-companies.json'));
+  fs.copyFileSync(
+    path.join(coreDir, 'data/practice/leetcode-companies.json'),
+    path.join(outMain, 'data', 'leetcode-companies.json')
+  );
   // The window icon fallback (the packaged app uses the platform icon).
   const logo = path.join(appDir, 'assets/logo-icon.png');
   if (fs.existsSync(logo)) {
@@ -80,7 +84,16 @@ export async function buildElectronMain({ appDir, entry, watch = false }) {
     ...shared,
     entryPoints: [entry],
     outfile: path.join(appDir, 'out/main/index.cjs'),
-    external: ['electron', 'electron-reload', 'fsevents', 'playwright', 'playwright-core', 'chromium-bidi', 'chromium-bidi/*', 'unpdf'],
+    external: [
+      'electron',
+      'electron-reload',
+      'fsevents',
+      'playwright',
+      'playwright-core',
+      'chromium-bidi',
+      'chromium-bidi/*',
+      'unpdf',
+    ],
     sourcemap: !production,
     minify: production,
     banner: { js: `// Nomadic main process (${pkg.name} ${pkg.version})` },

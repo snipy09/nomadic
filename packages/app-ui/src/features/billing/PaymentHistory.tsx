@@ -7,9 +7,7 @@ import type { PaymentRecord } from '@nomadic/app-core/shared/ipc';
 import { formatDate, receiptText } from './billingLogic';
 
 type State =
-  | { status: 'loading' }
-  | { status: 'ready'; payments: PaymentRecord[] }
-  | { status: 'error'; error: string };
+  { status: 'loading' } | { status: 'ready'; payments: PaymentRecord[] } | { status: 'error'; error: string };
 
 const planName = (p: PaymentRecord) => (p.plan === 'lifetime' ? 'Lifetime' : getPlan(p.plan).name);
 
@@ -36,7 +34,9 @@ export function PaymentHistory({ email }: { email?: string }) {
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const copyReceipt = async (p: PaymentRecord) => {
     try {
@@ -52,12 +52,21 @@ export function PaymentHistory({ email }: { email?: string }) {
     return (
       <div className="flex flex-wrap items-center gap-3" role="status">
         <p className="mr-auto text-body text-fg-muted">{state.error}</p>
-        <Button variant="secondary" size="sm" onClick={() => void load()}>Try again</Button>
+        <Button variant="secondary" size="sm" onClick={() => void load()}>
+          Try again
+        </Button>
       </div>
     );
   }
   if (state.payments.length === 0) {
-    return <EmptyState size="sm" icon={<Receipt />} title="No payments yet" description="Payments for Pro or Max show up here once Razorpay confirms them." />;
+    return (
+      <EmptyState
+        size="sm"
+        icon={<Receipt />}
+        title="No payments yet"
+        description="Payments for Pro or Max show up here once Razorpay confirms them."
+      />
+    );
   }
   return (
     <ul className="flex flex-col divide-y divide-line" aria-label="Payments">
@@ -66,9 +75,21 @@ export function PaymentHistory({ email }: { email?: string }) {
           <span className="w-28 text-body text-fg">{formatDate(p.paidAt) ?? '—'}</span>
           <span className="text-body text-fg">{planName(p)}</span>
           <span className="text-body text-fg-muted">{p.amountInr === null ? '—' : formatPrice(p.amountInr)}</span>
-          {p.status !== 'captured' && <Badge size="sm" tone={p.status === 'refunded' ? 'neutral' : 'danger'}>{p.status === 'refunded' ? 'Refunded' : 'Failed'}</Badge>}
-          <span className="truncate text-caption text-fg-subtle" title="Razorpay payment ID">{p.paymentId}</span>
-          <Button className="ml-auto" size="sm" variant="ghost" onClick={() => void copyReceipt(p)} aria-label={`Copy receipt for ${p.paymentId}`}>
+          {p.status !== 'captured' && (
+            <Badge size="sm" tone={p.status === 'refunded' ? 'neutral' : 'danger'}>
+              {p.status === 'refunded' ? 'Refunded' : 'Failed'}
+            </Badge>
+          )}
+          <span className="truncate text-caption text-fg-subtle" title="Razorpay payment ID">
+            {p.paymentId}
+          </span>
+          <Button
+            className="ml-auto"
+            size="sm"
+            variant="ghost"
+            onClick={() => void copyReceipt(p)}
+            aria-label={`Copy receipt for ${p.paymentId}`}
+          >
             Copy receipt
           </Button>
         </li>

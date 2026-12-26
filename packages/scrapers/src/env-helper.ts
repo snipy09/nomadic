@@ -41,7 +41,10 @@ export function getScraperEnv(): ScraperEnv {
           const eqIdx = trimmed.indexOf('=');
           if (eqIdx > 0) {
             const key = trimmed.slice(0, eqIdx).trim();
-            const val = trimmed.slice(eqIdx + 1).trim().replace(/^['"]|['"]$/g, '');
+            const val = trimmed
+              .slice(eqIdx + 1)
+              .trim()
+              .replace(/^['"]|['"]$/g, '');
             if (key === 'SUPABASE_URL' && !supabaseUrl) supabaseUrl = val;
             if ((key === 'SUPABASE_SERVICE_ROLE_KEY' || key === 'SUPABASE_ANON_KEY') && !supabaseKey) {
               supabaseKey = val;
@@ -59,7 +62,8 @@ export function getScraperEnv(): ScraperEnv {
     supabaseUrl = 'https://grqkiddfwoyicktpgdea.supabase.co';
   }
   if (!supabaseKey) {
-    supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdycWtpZGRmd295aWNrdHBnZGVhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEwNTAyNDAsImV4cCI6MjEwNjYyNjI0MH0.ZTuqnzhEbYtmOHgDLTwX8ENFBIkKmrLVo-y6O1Mvsek';
+    supabaseKey =
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdycWtpZGRmd295aWNrdHBnZGVhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEwNTAyNDAsImV4cCI6MjEwNjYyNjI0MH0.ZTuqnzhEbYtmOHgDLTwX8ENFBIkKmrLVo-y6O1Mvsek';
   }
 
   return {

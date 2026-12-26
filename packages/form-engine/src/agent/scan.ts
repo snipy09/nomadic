@@ -16,8 +16,16 @@ export type RawField = Omit<FormField, 'id' | 'frameIndex' | 'frameUrl'>;
 export function scanFrame(opts: { includeHidden: boolean }): RawField[] {
   const out: RawField[] = [];
   const clean = (s: string | null | undefined) =>
-    String(s || '').replace(/[✱✳]/g, ' ').replace(/\s+/g, ' ').trim();
-  const stripReq = (s: string) => clean(s).replace(/\s*\*\s*$/, '').replace(/^\*\s*/, '').replace(/\s*\(required\)\s*$/i, '').trim();
+    String(s || '')
+      .replace(/[✱✳]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const stripReq = (s: string) =>
+    clean(s)
+      .replace(/\s*\*\s*$/, '')
+      .replace(/^\*\s*/, '')
+      .replace(/\s*\(required\)\s*$/i, '')
+      .trim();
   const q = (v: string) => '"' + v.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
 
   const isShown = (el: Element | null): boolean => {
@@ -58,7 +66,15 @@ export function scanFrame(opts: { includeHidden: boolean }): RawField[] {
         if (root.querySelectorAll(withVal).length === 1) return withVal;
       }
     }
-    for (const attr of ['data-automation-id', 'data-qa', 'data-testid', 'aria-label', 'data-name', 'data-rselect', 'data-wd-select']) {
+    for (const attr of [
+      'data-automation-id',
+      'data-qa',
+      'data-testid',
+      'aria-label',
+      'data-name',
+      'data-rselect',
+      'data-wd-select',
+    ]) {
       const v = el.getAttribute(attr);
       if (v) {
         const s = `${tag}[${attr}=${q(v)}]`;
@@ -69,7 +85,10 @@ export function scanFrame(opts: { includeHidden: boolean }): RawField[] {
     let cur: Element | null = el;
     while (cur && cur.parentElement) {
       const cid = cur.getAttribute('id');
-      if (cid && cur !== el && root.querySelectorAll(`[id=${q(cid)}]`).length === 1) { parts.unshift(`[id=${q(cid)}]`); break; }
+      if (cid && cur !== el && root.querySelectorAll(`[id=${q(cid)}]`).length === 1) {
+        parts.unshift(`[id=${q(cid)}]`);
+        break;
+      }
       const p: Element = cur.parentElement;
       const same = Array.from(p.children).filter((c) => c.tagName === cur!.tagName);
       parts.unshift(`${cur.tagName.toLowerCase()}${same.length > 1 ? `:nth-of-type(${same.indexOf(cur) + 1})` : ''}`);
@@ -79,7 +98,8 @@ export function scanFrame(opts: { includeHidden: boolean }): RawField[] {
     return parts.join(' > ');
   };
 
-  const SKIP_TEXT = 'input, select, textarea, option, button, [role="listbox"], .select__menu, script, style, [role="alert"], .bench-error, .select2-container, .select__single-value, .select__placeholder';
+  const SKIP_TEXT =
+    'input, select, textarea, option, button, [role="listbox"], .select__menu, script, style, [role="alert"], .bench-error, .select2-container, .select__single-value, .select__placeholder';
   const textOf = (node: Node): string => {
     if (node.nodeType === 3) return node.textContent || '';
     if (node.nodeType !== 1) return '';
@@ -92,12 +112,17 @@ export function scanFrame(opts: { includeHidden: boolean }): RawField[] {
   const isOptionLabel = (l: Element, scope: Element | Document | ShadowRoot): boolean => {
     if (l.tagName !== 'LABEL') return false;
     const forId = l.getAttribute('for');
-    const target = forId ? (scope as Element).querySelector?.(`[id=${q(forId)}]`) || (l.getRootNode() as Document).querySelector?.(`[id=${q(forId)}]`) : l.querySelector('input');
+    const target = forId
+      ? (scope as Element).querySelector?.(`[id=${q(forId)}]`) ||
+        (l.getRootNode() as Document).querySelector?.(`[id=${q(forId)}]`)
+      : l.querySelector('input');
     return !!target && ['radio', 'checkbox'].includes((target as HTMLInputElement).type);
   };
 
-  const CONTROL_SEL = 'input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]), textarea, select, [contenteditable="true"], [contenteditable=""], button[aria-haspopup="listbox"]';
-  const LABELISH = 'label, legend, .application-label, [class*="_heading_"], [class*="heading"], .label, [class*="label"], .assessment_question, .lbl, h3, h4, h5, p.question, .question-title';
+  const CONTROL_SEL =
+    'input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]), textarea, select, [contenteditable="true"], [contenteditable=""], button[aria-haspopup="listbox"]';
+  const LABELISH =
+    'label, legend, .application-label, [class*="_heading_"], [class*="heading"], .label, [class*="label"], .assessment_question, .lbl, h3, h4, h5, p.question, .question-title';
 
   const groupKeyOf = (el: Element): string => {
     const t = (el as HTMLInputElement).type;
@@ -109,18 +134,28 @@ export function scanFrame(opts: { includeHidden: boolean }): RawField[] {
   /** The nearest ancestor that holds only this field's controls. */
   const fieldContainer = (el: Element, root: Document | ShadowRoot): Element | null => {
     const gk = groupKeyOf(el);
-    const members = gk ? Array.from(root.querySelectorAll(`input[type=${q((el as HTMLInputElement).type)}][name=${q(el.getAttribute('name') || '')}]`)) : [el];
+    const members = gk
+      ? Array.from(
+          root.querySelectorAll(
+            `input[type=${q((el as HTMLInputElement).type)}][name=${q(el.getAttribute('name') || '')}]`
+          )
+        )
+      : [el];
     let cur: Element | null = el.parentElement;
     let best: Element | null = null;
     for (let depth = 0; cur && depth < 8; depth++) {
       if (cur.tagName === 'FORM' || cur.tagName === 'BODY') break;
-      const ctrls = Array.from(cur.querySelectorAll(CONTROL_SEL)).filter((c) => c === el || (isShown(c) || ancestorsShown(c) && (c as HTMLInputElement).type === 'file') );
+      const ctrls = Array.from(cur.querySelectorAll(CONTROL_SEL)).filter(
+        (c) => c === el || isShown(c) || (ancestorsShown(c) && (c as HTMLInputElement).type === 'file')
+      );
       const others = ctrls.filter((c) => c !== el && (!gk || groupKeyOf(c) !== gk));
       if (others.length) break;
       best = cur;
       const c = cur;
       if (members.every((m) => c.contains(m))) {
-        const hasLabel = Array.from(cur.querySelectorAll(LABELISH)).some((l) => !l.contains(el) && !isOptionLabel(l, c) && textWithoutControls(l));
+        const hasLabel = Array.from(cur.querySelectorAll(LABELISH)).some(
+          (l) => !l.contains(el) && !isOptionLabel(l, c) && textWithoutControls(l)
+        );
         if (hasLabel) return cur;
       }
       cur = cur.parentElement;
@@ -129,7 +164,9 @@ export function scanFrame(opts: { includeHidden: boolean }): RawField[] {
   };
 
   const headingIn = (container: Element, el: Element): string => {
-    const cands = Array.from(container.querySelectorAll(LABELISH)).filter((l) => !l.contains(el) && !(l as Element).closest('[role="listbox"]'));
+    const cands = Array.from(container.querySelectorAll(LABELISH)).filter(
+      (l) => !l.contains(el) && !(l as Element).closest('[role="listbox"]')
+    );
     for (const c of cands) {
       if (isOptionLabel(c, container)) continue;
       const t = textWithoutControls(c);
@@ -145,30 +182,70 @@ export function scanFrame(opts: { includeHidden: boolean }): RawField[] {
     return !!lbl && /\*|✱/.test(lbl.textContent || '');
   };
 
-  const labelFor = (el: Element, root: Document | ShadowRoot): { label: string; container: Element | null; requiredMark: boolean } => {
+  const labelFor = (
+    el: Element,
+    root: Document | ShadowRoot
+  ): { label: string; container: Element | null; requiredMark: boolean } => {
     const container = fieldContainer(el, root);
     const parts: string[] = [];
     let requiredMark = false;
     const lb = el.getAttribute('aria-labelledby');
     if (lb) {
-      const t = lb.split(/\s+/).map((id) => (root as Document).getElementById ? (root as Document).getElementById(id) : root.querySelector(`[id=${q(id)}]`))
-        .filter((n): n is HTMLElement => !!n && n !== el && !(n.tagName === 'BUTTON' && n === el)).map((n) => textWithoutControls(n)).filter(Boolean).join(' ');
-      if (t) { parts.push(t); requiredMark = /\*/.test(t); }
+      const t = lb
+        .split(/\s+/)
+        .map((id) =>
+          (root as Document).getElementById
+            ? (root as Document).getElementById(id)
+            : root.querySelector(`[id=${q(id)}]`)
+        )
+        .filter((n): n is HTMLElement => !!n && n !== el && !(n.tagName === 'BUTTON' && n === el))
+        .map((n) => textWithoutControls(n))
+        .filter(Boolean)
+        .join(' ');
+      if (t) {
+        parts.push(t);
+        requiredMark = /\*/.test(t);
+      }
     }
     // File inputs: the <label for> is often just the "Attach" button; the upload group names the field.
-    const group = !parts.length && (el as HTMLInputElement).type === 'file' ? el.closest('[role="group"][aria-labelledby]') : null;
+    const group =
+      !parts.length && (el as HTMLInputElement).type === 'file' ? el.closest('[role="group"][aria-labelledby]') : null;
     if (group) {
-      const t = (group.getAttribute('aria-labelledby') || '').split(/\s+/).map((gid) => root.querySelector(`[id=${q(gid)}]`)).filter((n): n is Element => !!n).map((n) => textWithoutControls(n)).filter(Boolean).join(' ');
-      if (t) { parts.push(t); requiredMark = /\*/.test(t) || group.getAttribute('aria-required') === 'true'; }
+      const t = (group.getAttribute('aria-labelledby') || '')
+        .split(/\s+/)
+        .map((gid) => root.querySelector(`[id=${q(gid)}]`))
+        .filter((n): n is Element => !!n)
+        .map((n) => textWithoutControls(n))
+        .filter(Boolean)
+        .join(' ');
+      if (t) {
+        parts.push(t);
+        requiredMark = /\*/.test(t) || group.getAttribute('aria-required') === 'true';
+      }
     }
     const id = el.getAttribute('id');
     if (!parts.length && id) {
       const l = root.querySelector(`label[for=${q(id)}]`);
-      if (l) { const t = textWithoutControls(l); if (t) { parts.push(t); requiredMark = /\*|✱/.test(l.textContent || '') || !!l.querySelector('abbr, .asterisk, .required') || /_required_/.test(l.className); } }
+      if (l) {
+        const t = textWithoutControls(l);
+        if (t) {
+          parts.push(t);
+          requiredMark =
+            /\*|✱/.test(l.textContent || '') ||
+            !!l.querySelector('abbr, .asterisk, .required') ||
+            /_required_/.test(l.className);
+        }
+      }
     }
     if (!parts.length) {
       const wrap = el.closest('label');
-      if (wrap) { const t = textWithoutControls(wrap); if (t) { parts.push(t); requiredMark = /\*|✱/.test(wrap.textContent || ''); } }
+      if (wrap) {
+        const t = textWithoutControls(wrap);
+        if (t) {
+          parts.push(t);
+          requiredMark = /\*|✱/.test(wrap.textContent || '');
+        }
+      }
     }
     if (!parts.length) {
       const al = el.getAttribute('aria-label');
@@ -189,7 +266,10 @@ export function scanFrame(opts: { includeHidden: boolean }): RawField[] {
       for (let i = 0; sib && i < 3; i++, sib = sib.previousElementSibling) {
         if (sib.matches(CONTROL_SEL) || sib.querySelector(CONTROL_SEL)) break;
         const t = textWithoutControls(sib);
-        if (t) { parts.push(t); break; }
+        if (t) {
+          parts.push(t);
+          break;
+        }
       }
     }
     if (!parts.length) {
@@ -250,12 +330,24 @@ export function scanFrame(opts: { includeHidden: boolean }): RawField[] {
       const input = el as HTMLInputElement;
       const tag = el.tagName;
       const type = (input.type || '').toLowerCase();
-      if ((el as HTMLElement).closest('[role="listbox"], .select__menu, .wd-popup, #nomadic-auto-apply-overlay')) continue;
+      if ((el as HTMLElement).closest('[role="listbox"], .select__menu, .wd-popup, #nomadic-auto-apply-overlay'))
+        continue;
       // Validation proxies (e.g. react-select's hidden "required" input on Greenhouse boards): not a field of their own.
-      if (tag === 'INPUT' && el.getAttribute('aria-hidden') === 'true' && el.getAttribute('tabindex') === '-1' && !['file', 'radio', 'checkbox'].includes(type) && !input.name) continue;
+      if (
+        tag === 'INPUT' &&
+        el.getAttribute('aria-hidden') === 'true' &&
+        el.getAttribute('tabindex') === '-1' &&
+        !['file', 'radio', 'checkbox'].includes(type) &&
+        !input.name
+      )
+        continue;
 
       const visibleSelf = isShown(el);
-      const usable = visibleSelf || (ancestorsShown(el.parentElement || el) && (type === 'file' || type === 'radio' || type === 'checkbox' || tag === 'SELECT') && isShown(fieldContainer(el, root) || el.parentElement));
+      const usable =
+        visibleSelf ||
+        (ancestorsShown(el.parentElement || el) &&
+          (type === 'file' || type === 'radio' || type === 'checkbox' || tag === 'SELECT') &&
+          isShown(fieldContainer(el, root) || el.parentElement));
       if (!usable && !opts.includeHidden) continue;
 
       let kind: FieldKind;
@@ -266,7 +358,9 @@ export function scanFrame(opts: { includeHidden: boolean }): RawField[] {
         kind = 'select';
         multiple = (el as HTMLSelectElement).multiple;
         options = Array.from((el as HTMLSelectElement).options)
-          .filter((o, i) => !(i === 0 && (!o.value || /^(select|choose|please|--)/i.test(o.text.trim()))) && o.value !== '')
+          .filter(
+            (o, i) => !(i === 0 && (!o.value || /^(select|choose|please|--)/i.test(o.text.trim()))) && o.value !== ''
+          )
           .map((o) => ({ label: clean(o.text), value: o.value }));
       } else if (tag === 'BUTTON') kind = 'combobox';
       else if ((el as HTMLElement).isContentEditable) kind = 'richtext';
@@ -274,14 +368,17 @@ export function scanFrame(opts: { includeHidden: boolean }): RawField[] {
         const name = input.name;
         const gk = groupKeyOf(el);
         if (gk && seenGroups.has(gk)) continue;
-        const group = name ? Array.from(root.querySelectorAll(`input[type=${q(type)}][name=${q(name)}]`)) as HTMLInputElement[] : [input];
+        const group = name
+          ? (Array.from(root.querySelectorAll(`input[type=${q(type)}][name=${q(name)}]`)) as HTMLInputElement[])
+          : [input];
         if (gk) seenGroups.add(gk);
         kind = type as FieldKind;
         multiple = type === 'checkbox' && group.length > 1;
         options = group.map((g) => ({ label: optionLabel(g, root), value: g.value, selector: selectorFor(g, root) }));
       } else if (type === 'file') kind = 'file';
       else if (type === 'date' || type === 'month' || type === 'datetime-local') kind = 'date';
-      else if (input.getAttribute('role') === 'combobox' || input.getAttribute('aria-autocomplete') === 'list') kind = 'combobox';
+      else if (input.getAttribute('role') === 'combobox' || input.getAttribute('aria-autocomplete') === 'list')
+        kind = 'combobox';
       else if (/^(mm|dd|yyyy)[\/.-]/i.test(input.placeholder || '')) kind = 'date';
       else kind = 'text';
 
@@ -303,13 +400,21 @@ export function scanFrame(opts: { includeHidden: boolean }): RawField[] {
         currentValue = c >= 0 ? options[c].label : '';
       } else if (kind === 'checkbox' && options) {
         const group = options.map((o) => root.querySelector(o.selector!) as HTMLInputElement | null);
-        currentValue = multiple ? group.map((g, i) => (g?.checked ? options![i].label : '')).filter(Boolean).join('|') : String(!!group[0]?.checked);
+        currentValue = multiple
+          ? group
+              .map((g, i) => (g?.checked ? options![i].label : ''))
+              .filter(Boolean)
+              .join('|')
+          : String(!!group[0]?.checked);
       } else if (kind === 'combobox' && tag === 'INPUT') {
         let shell: Element | null = el;
         for (let i = 0; i < 5 && shell; i++) {
           shell = shell.parentElement;
           const sv = shell?.querySelector('[class*="single-value"], [class*="singleValue"]');
-          if (sv) { if (clean(sv.textContent)) currentValue = clean(sv.textContent); break; }
+          if (sv) {
+            if (clean(sv.textContent)) currentValue = clean(sv.textContent);
+            break;
+          }
         }
       }
       out.push({
@@ -324,7 +429,12 @@ export function scanFrame(opts: { includeHidden: boolean }): RawField[] {
         required,
         options,
         multiple: multiple || undefined,
-        group: (container?.closest('fieldset, section, [class*="section"]')?.querySelector('h2, h3, h4, legend') as HTMLElement | null)?.innerText?.trim() || undefined,
+        group:
+          (
+            container
+              ?.closest('fieldset, section, [class*="section"]')
+              ?.querySelector('h2, h3, h4, legend') as HTMLElement | null
+          )?.innerText?.trim() || undefined,
         selector: selectorFor(el, root),
         shadowHostPath: hosts.length ? hosts : undefined,
         currentValue,
@@ -338,7 +448,11 @@ export function scanFrame(opts: { includeHidden: boolean }): RawField[] {
     root.querySelectorAll('[role="radiogroup"], div, span').forEach((g) => {
       const kids = Array.from(g.children);
       if (kids.length < 2 || kids.length > 6) return;
-      const btns = kids.filter((k) => (k.tagName === 'BUTTON' && (k as HTMLButtonElement).type !== 'submit') || (k.getAttribute('role') === 'radio' && k.tagName !== 'INPUT'));
+      const btns = kids.filter(
+        (k) =>
+          (k.tagName === 'BUTTON' && (k as HTMLButtonElement).type !== 'submit') ||
+          (k.getAttribute('role') === 'radio' && k.tagName !== 'INPUT')
+      );
       if (btns.length !== kids.length) return;
       if (btns.some((b) => clean(b.textContent).length > 40 || !clean(b.textContent))) return;
       if (g.closest('nav, [role="toolbar"], [role="tablist"], header, .select__menu, [role="listbox"]')) return;
@@ -354,14 +468,20 @@ export function scanFrame(opts: { includeHidden: boolean }): RawField[] {
       if (near?.querySelector('input[type="file"]')) continue;
       const { label, container, requiredMark } = labelFor(first, root);
       const heading = container ? headingIn(container, first) : label;
-      const pressed = btns.find((b) => b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-checked') === 'true');
+      const pressed = btns.find(
+        (b) => b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-checked') === 'true'
+      );
       const hiddenReq = container?.querySelector('input[required]');
       if (!stripReq(heading || label)) continue;
       out.push({
         kind: 'radio',
         label: stripReq(heading || label),
         required: requiredMark || !!hiddenReq,
-        options: btns.map((b) => ({ label: clean(b.textContent), value: clean(b.textContent), selector: selectorFor(b, root) })),
+        options: btns.map((b) => ({
+          label: clean(b.textContent),
+          value: clean(b.textContent),
+          selector: selectorFor(b, root),
+        })),
         selector: selectorFor(g, root),
         shadowHostPath: hosts.length ? hosts : undefined,
         currentValue: pressed ? clean(pressed.textContent) : '',

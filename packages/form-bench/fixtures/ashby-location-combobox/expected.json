@@ -50,10 +50,7 @@
       "required": true
     },
     "Which of the following technologies have you used professionally?": {
-      "expected": [
-        "TypeScript",
-        "PostgreSQL"
-      ],
+      "expected": ["TypeScript", "PostgreSQL"],
       "selector": "input[name=\"64b350b4-cfcb-4074-ac78-8c78241764b3\"]",
       "read": "checkboxes",
       "category": "profile",

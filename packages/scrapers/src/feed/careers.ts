@@ -36,7 +36,8 @@ export interface CareersContext {
   now: Date;
 }
 
-const iso = (ms: number): string | null => (Number.isFinite(ms) && ms > Date.UTC(2000, 0, 1) ? new Date(ms).toISOString() : null);
+const iso = (ms: number): string | null =>
+  Number.isFinite(ms) && ms > Date.UTC(2000, 0, 1) ? new Date(ms).toISOString() : null;
 
 /** Dates as careers sites print them ("2026-10-05", "October 5, 2026", epoch seconds); never in the future. */
 export function parsePostedDate(value: unknown, now: Date): string | null {
@@ -84,7 +85,11 @@ const fromJobCandidate = (j: JobCandidate): RawOpening => ({
 
 // ── Workday (public CXS endpoint the careers site itself calls) ────────────────
 
-export function normalizeWorkdayPosting(item: any, a: Extract<CareersAdapter, { kind: 'workday' }>, now: Date): RawOpening | null {
+export function normalizeWorkdayPosting(
+  item: any,
+  a: Extract<CareersAdapter, { kind: 'workday' }>,
+  now: Date
+): RawOpening | null {
   const path = typeof item?.externalPath === 'string' ? item.externalPath : '';
   const title = cleanText(item?.title);
   if (!path || !title) return null;
@@ -117,7 +122,8 @@ async function workday(a: Extract<CareersAdapter, { kind: 'workday' }>, ctx: Car
       const o = normalizeWorkdayPosting(item, a, ctx.now);
       if (o) openings.push(o);
     }
-    if (items.length < PAGE || (total !== null && (page + 1) * PAGE >= total)) return { openings, total, truncated: false };
+    if (items.length < PAGE || (total !== null && (page + 1) * PAGE >= total))
+      return { openings, total, truncated: false };
   }
   return { openings, total, truncated: true };
 }
@@ -142,7 +148,10 @@ export function normalizeSmartRecruitersPosting(item: any, company: string, now:
   };
 }
 
-async function smartRecruiters(a: Extract<CareersAdapter, { kind: 'smartrecruiters' }>, ctx: CareersContext): Promise<CareersResult> {
+async function smartRecruiters(
+  a: Extract<CareersAdapter, { kind: 'smartrecruiters' }>,
+  ctx: CareersContext
+): Promise<CareersResult> {
   const PAGE = 100;
   const openings: RawOpening[] = [];
   let total: number | null = null;
@@ -156,20 +165,26 @@ async function smartRecruiters(a: Extract<CareersAdapter, { kind: 'smartrecruite
       const o = normalizeSmartRecruitersPosting(item, a.company, ctx.now);
       if (o) openings.push(o);
     }
-    if (items.length < PAGE || (total !== null && (page + 1) * PAGE >= total)) return { openings, total, truncated: false };
+    if (items.length < PAGE || (total !== null && (page + 1) * PAGE >= total))
+      return { openings, total, truncated: false };
   }
   return { openings, total, truncated: true };
 }
 
 // ── Eightfold (careers sites of Microsoft, Netflix, Qualcomm) ─────────────────
 
-export function normalizeEightfoldPosition(item: any, a: Extract<CareersAdapter, { kind: 'eightfold' }>, now: Date): RawOpening | null {
+export function normalizeEightfoldPosition(
+  item: any,
+  a: Extract<CareersAdapter, { kind: 'eightfold' }>,
+  now: Date
+): RawOpening | null {
   const id = item?.id !== undefined && item?.id !== null ? String(item.id) : '';
   const title = cleanText(item?.name);
   if (!id || !title) return null;
   const locations: string[] = Array.isArray(item?.locations) ? item.locations.map(String) : [];
   const location = cleanText(locations.length ? locations.join('; ') : item?.location);
-  const link = [item?.canonicalPositionUrl, item?.positionUrl].find((u) => typeof u === 'string' && u.length > 0) as string | undefined;
+  const link = [item?.canonicalPositionUrl, item?.positionUrl].find((u) => typeof u === 'string' && u.length > 0) as
+    string | undefined;
   const url = link
     ? link.startsWith('http')
       ? link
@@ -187,7 +202,10 @@ export function normalizeEightfoldPosition(item: any, a: Extract<CareersAdapter,
   };
 }
 
-async function eightfold(a: Extract<CareersAdapter, { kind: 'eightfold' }>, ctx: CareersContext): Promise<CareersResult> {
+async function eightfold(
+  a: Extract<CareersAdapter, { kind: 'eightfold' }>,
+  ctx: CareersContext
+): Promise<CareersResult> {
   const PAGE = 10;
   const openings: RawOpening[] = [];
   let total: number | null = null;
@@ -204,7 +222,8 @@ async function eightfold(a: Extract<CareersAdapter, { kind: 'eightfold' }>, ctx:
           : await ctx.http.json(`https://${a.host}/api/apply/v2/jobs?${q}&num=${PAGE}`);
     } catch (err) {
       // Still rate limited after the retry, partway through: keep what was read; truncated, so nothing is expired.
-      if (page > 0 && err instanceof Error && /^HTTP 429 /.test(err.message)) return { openings, total, truncated: true };
+      if (page > 0 && err instanceof Error && /^HTTP 429 /.test(err.message))
+        return { openings, total, truncated: true };
       throw err;
     }
     total = typeof data?.count === 'number' ? data.count : total;
@@ -213,14 +232,19 @@ async function eightfold(a: Extract<CareersAdapter, { kind: 'eightfold' }>, ctx:
       const o = normalizeEightfoldPosition(item, a, ctx.now);
       if (o) openings.push(o);
     }
-    if (items.length < PAGE || (total !== null && (page + 1) * PAGE >= total)) return { openings, total, truncated: false };
+    if (items.length < PAGE || (total !== null && (page + 1) * PAGE >= total))
+      return { openings, total, truncated: false };
   }
   return { openings, total, truncated: true };
 }
 
 // ── Oracle Recruiting Cloud (Oracle, Dell) ────────────────────────────────────
 
-export function normalizeOracleRequisition(item: any, a: Extract<CareersAdapter, { kind: 'oracle' }>, now: Date): RawOpening | null {
+export function normalizeOracleRequisition(
+  item: any,
+  a: Extract<CareersAdapter, { kind: 'oracle' }>,
+  now: Date
+): RawOpening | null {
   const id = item?.Id ? String(item.Id) : '';
   const title = cleanText(item?.Title);
   if (!id || !title) return null;
@@ -253,7 +277,8 @@ async function oracle(a: Extract<CareersAdapter, { kind: 'oracle' }>, ctx: Caree
       const o = normalizeOracleRequisition(item, a, ctx.now);
       if (o) openings.push(o);
     }
-    if (items.length < PAGE || (total !== null && (page + 1) * PAGE >= total)) return { openings, total, truncated: false };
+    if (items.length < PAGE || (total !== null && (page + 1) * PAGE >= total))
+      return { openings, total, truncated: false };
   }
   return { openings, total, truncated: true };
 }
@@ -291,7 +316,8 @@ async function amazon(ctx: CareersContext): Promise<CareersResult> {
       const o = normalizeAmazonJob(item, ctx.now);
       if (o) openings.push(o);
     }
-    if (items.length < PAGE || (total !== null && (page + 1) * PAGE >= total)) return { openings, total, truncated: false };
+    if (items.length < PAGE || (total !== null && (page + 1) * PAGE >= total))
+      return { openings, total, truncated: false };
   }
   return { openings, total, truncated: true };
 }
@@ -305,11 +331,23 @@ export async function fetchCompanyOpenings(company: CompanyDef, ctx: CareersCont
   const fetchImpl = ctx.http.asFetch();
   switch (a.kind) {
     case 'greenhouse':
-      return { openings: (await fetchGreenhouseBoard(fetchImpl, board(a.board))).map(fromJobCandidate), total: null, truncated: false };
+      return {
+        openings: (await fetchGreenhouseBoard(fetchImpl, board(a.board))).map(fromJobCandidate),
+        total: null,
+        truncated: false,
+      };
     case 'lever':
-      return { openings: (await fetchLeverBoard(fetchImpl, board(a.board))).map(fromJobCandidate), total: null, truncated: false };
+      return {
+        openings: (await fetchLeverBoard(fetchImpl, board(a.board))).map(fromJobCandidate),
+        total: null,
+        truncated: false,
+      };
     case 'ashby':
-      return { openings: (await fetchAshbyBoard(fetchImpl, board(a.board))).map(fromJobCandidate), total: null, truncated: false };
+      return {
+        openings: (await fetchAshbyBoard(fetchImpl, board(a.board))).map(fromJobCandidate),
+        total: null,
+        truncated: false,
+      };
     case 'workday':
       return workday(a, ctx);
     case 'smartrecruiters':

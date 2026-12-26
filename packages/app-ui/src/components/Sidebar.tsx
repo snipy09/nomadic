@@ -1,9 +1,37 @@
 import React from 'react';
 import {
-  PanelLeftClose, PanelLeft, BookOpen, MessageSquare, Settings as SettingsIcon, LifeBuoy,
-  Briefcase, Mail, LayoutGrid, Shield, Compass, Target, MessageSquareText, Hammer, Home, Search, Newspaper,
+  PanelLeftClose,
+  PanelLeft,
+  BookOpen,
+  MessageSquare,
+  Settings as SettingsIcon,
+  LifeBuoy,
+  Briefcase,
+  Mail,
+  LayoutGrid,
+  Shield,
+  Compass,
+  Target,
+  MessageSquareText,
+  Hammer,
+  Home,
+  Search,
+  Newspaper,
 } from 'lucide-react';
-import { NavItem, NavSection, IconButton, Badge, Kbd, NomadicLogo, NomadicMark, Tooltip, cn, focusRing, useAppShell, type ThemePreference } from '@nomadic/ui';
+import {
+  NavItem,
+  NavSection,
+  IconButton,
+  Badge,
+  Kbd,
+  NomadicLogo,
+  NomadicMark,
+  Tooltip,
+  cn,
+  focusRing,
+  useAppShell,
+  type ThemePreference,
+} from '@nomadic/ui';
 import { TabType, AppUser, WorkspaceMode } from '../types';
 import { isTabEnabled } from '../features';
 import { IS_MOBILE } from '../platform';
@@ -74,7 +102,8 @@ export const HOME_ITEM: NavDef = { id: 'home', label: 'Home', icon: Home };
  * A unified workspace shows Learn and Jobs together, so nothing is hidden behind a mode switch.
  */
 export function getNavSections(mode: WorkspaceMode = 'unified'): SectionDef[] {
-  const groups = mode === 'learner_only' ? [LEARN_SECTION] : mode === 'seeker_only' ? [JOBS_SECTION] : [LEARN_SECTION, JOBS_SECTION];
+  const groups =
+    mode === 'learner_only' ? [LEARN_SECTION] : mode === 'seeker_only' ? [JOBS_SECTION] : [LEARN_SECTION, JOBS_SECTION];
   return groups
     .map((s) => ({
       ...s,
@@ -96,7 +125,16 @@ export function allNavItems(isAdmin: boolean): NavDef[] {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
-  activeTab, onSelectTab, currentUser, workspaceMode = 'unified', onToggleCollapsed, onOpenUpgrade, onOpenSearch, onLogout, theme = 'light', onThemeChange,
+  activeTab,
+  onSelectTab,
+  currentUser,
+  workspaceMode = 'unified',
+  onToggleCollapsed,
+  onOpenUpgrade,
+  onOpenSearch,
+  onLogout,
+  theme = 'light',
+  onThemeChange,
 }) => {
   const { collapsed } = useAppShell();
   const sections = getNavSections(workspaceMode);
@@ -109,8 +147,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label={label}
       icon={<Icon />}
       shortcut={goShortcut(id)}
-      trailing={soon ? <Badge tone="neutral" size="sm">Soon</Badge> : undefined}
-      active={activeTab === id || (id === 'settings' && activeTab === 'profile') || (id === 'admin-overview' && activeTab.startsWith('admin'))}
+      trailing={
+        soon ? (
+          <Badge tone="neutral" size="sm">
+            Soon
+          </Badge>
+        ) : undefined
+      }
+      active={
+        activeTab === id ||
+        (id === 'settings' && activeTab === 'profile') ||
+        (id === 'admin-overview' && activeTab.startsWith('admin'))
+      }
       onClick={() => onSelectTab(id)}
     />
   );
@@ -124,7 +172,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       className={cn(
         'flex h-8 w-full items-center gap-2.5 rounded-md text-body text-fg-subtle transition-colors duration-fast hover:bg-surface-hover hover:text-fg [&_svg]:size-4',
         collapsed ? 'justify-center' : 'border border-line bg-surface-sunken px-2.5',
-        focusRing,
+        focusRing
       )}
     >
       <Search aria-hidden="true" />
@@ -135,23 +183,36 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className={cn('flex h-12 shrink-0 items-center', collapsed ? 'justify-center' : 'justify-between pl-4 pr-2')}>
+      <div
+        className={cn('flex h-12 shrink-0 items-center', collapsed ? 'justify-center' : 'justify-between pl-4 pr-2')}
+      >
         <button
           type="button"
           onClick={() => onSelectTab('home')}
           aria-label="Nomadic home"
           className="flex items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          {collapsed
-            ? <NomadicMark title={null} className="h-6" />
-            : <NomadicLogo title={null} className="h-5" />}
+          {collapsed ? <NomadicMark title={null} className="h-6" /> : <NomadicLogo title={null} className="h-5" />}
         </button>
         {!collapsed && (
-          <IconButton label="Collapse sidebar" shortcut={['[']} icon={<PanelLeftClose />} variant="ghost" size="sm" onClick={onToggleCollapsed} />
+          <IconButton
+            label="Collapse sidebar"
+            shortcut={['[']}
+            icon={<PanelLeftClose />}
+            variant="ghost"
+            size="sm"
+            onClick={onToggleCollapsed}
+          />
         )}
       </div>
       <div className="px-2 pb-2">
-        {collapsed ? <Tooltip content="Search" shortcut={['Ctrl', 'K']} side="right">{search}</Tooltip> : search}
+        {collapsed ? (
+          <Tooltip content="Search" shortcut={['Ctrl', 'K']} side="right">
+            {search}
+          </Tooltip>
+        ) : (
+          search
+        )}
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-2 pb-2">
         <NavSection>{item(HOME_ITEM)}</NavSection>
@@ -162,10 +223,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ))}
       </div>
       <div className="flex flex-col gap-px border-t border-line p-2">
-        {!collapsed && <div className="pb-1 [&>button]:w-full"><TopBarUpdateButton /></div>}
+        {!collapsed && (
+          <div className="pb-1 [&>button]:w-full">
+            <TopBarUpdateButton />
+          </div>
+        )}
         {footer.map(item)}
         {collapsed && (
-          <IconButton label="Expand sidebar" shortcut={['[']} icon={<PanelLeft />} variant="ghost" size="sm" onClick={onToggleCollapsed} className="mx-auto my-1" />
+          <IconButton
+            label="Expand sidebar"
+            shortcut={['[']}
+            icon={<PanelLeft />}
+            variant="ghost"
+            size="sm"
+            onClick={onToggleCollapsed}
+            className="mx-auto my-1"
+          />
         )}
         <div className="mt-1 border-t border-line pt-2">
           <UserMenu

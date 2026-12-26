@@ -20,15 +20,7 @@ interface RevealProps {
  * Plays its entrance the first time it scrolls into view. Content is always in the HTML:
  * without scripts, or with reduced motion, it simply shows.
  */
-export default function Reveal({
-  kind = 'up',
-  as = 'div',
-  delay = 0,
-  id,
-  className,
-  style,
-  children,
-}: RevealProps) {
+export default function Reveal({ kind = 'up', as = 'div', delay = 0, id, className, style, children }: RevealProps) {
   const ref = useReveal<HTMLElement>();
   const inner = kind === 'line' ? <span className="block">{children}</span> : children;
 
@@ -41,6 +33,6 @@ export default function Reveal({
       'data-reveal': kind,
       style: { ...style, '--d': `${delay}ms` } as CSSProperties,
     },
-    inner,
+    inner
   );
 }

@@ -33,7 +33,8 @@ export const PLAN_OPTIONS: { value: AdminAssignableTier; label: string }[] = [
 /** Error text for a reason, or null when it is acceptable. */
 export function validateReason(reason: string): string | null {
   const n = reason.trim().length;
-  if (n < ADMIN_REASON_MIN) return `Add a reason of at least ${ADMIN_REASON_MIN} characters. It is saved in the audit log.`;
+  if (n < ADMIN_REASON_MIN)
+    return `Add a reason of at least ${ADMIN_REASON_MIN} characters. It is saved in the audit log.`;
   if (n > ADMIN_REASON_MAX) return `Keep the reason under ${ADMIN_REASON_MAX} characters.`;
   return null;
 }
@@ -75,7 +76,13 @@ export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return 'Never';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return 'Unknown';
-  return d.toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 
 export function formatRelative(iso: string | null | undefined, now = Date.now()): string {
@@ -182,7 +189,7 @@ export interface SourceHealthView extends ScrapeSourceHealth {
 /** Joins per-source run stats with active job counts; failing sources first. */
 export function buildSourceHealth(
   sources: ScrapeSourceHealth[],
-  activeJobsBySource: Record<string, number>,
+  activeJobsBySource: Record<string, number>
 ): SourceHealthView[] {
   const seen = new Set<string>();
   const views: SourceHealthView[] = sources.map((s) => {
@@ -197,9 +204,21 @@ export function buildSourceHealth(
   for (const [source, n] of Object.entries(activeJobsBySource)) {
     if (seen.has(source)) continue;
     views.push({
-      source, runs: 0, failures: 0, lastRunAt: null, lastStatus: null, lastOkAt: null, lastError: null,
-      fetched: 0, upserted: 0, linkFailed: 0, avgDurationMs: 0, activeJobs: n, failureRate: 0,
-      tone: 'warning', label: 'No recent runs',
+      source,
+      runs: 0,
+      failures: 0,
+      lastRunAt: null,
+      lastStatus: null,
+      lastOkAt: null,
+      lastError: null,
+      fetched: 0,
+      upserted: 0,
+      linkFailed: 0,
+      avgDurationMs: 0,
+      activeJobs: n,
+      failureRate: 0,
+      tone: 'warning',
+      label: 'No recent runs',
     });
   }
   const rank = (v: SourceHealthView) => (v.tone === 'danger' ? 0 : v.tone === 'warning' ? 1 : 2);
@@ -257,11 +276,14 @@ export function linkCheckPassed(r: Pick<AdminResourceItem, 'lastChecked' | 'http
   return !!r.lastChecked && r.httpStatus !== null && r.httpStatus >= 200 && r.httpStatus < 400;
 }
 
-export function resourceStatusOptions(r: AdminResourceItem): { value: ResourceStatus; label: string; disabled?: boolean }[] {
+export function resourceStatusOptions(
+  r: AdminResourceItem
+): { value: ResourceStatus; label: string; disabled?: boolean }[] {
   const ok = linkCheckPassed(r);
   return (Object.keys(RESOURCE_STATUS_LABELS) as ResourceStatus[]).map((s) => ({
     value: s,
-    label: s === 'active' && !ok ? `${RESOURCE_STATUS_LABELS[s]} (needs a passing link check)` : RESOURCE_STATUS_LABELS[s],
+    label:
+      s === 'active' && !ok ? `${RESOURCE_STATUS_LABELS[s]} (needs a passing link check)` : RESOURCE_STATUS_LABELS[s],
     disabled: s === 'active' && !ok,
   }));
 }
@@ -279,7 +301,10 @@ const URL_RE = /https?:\/\//i;
 
 /** Key points are edited one per line. */
 export const parseKeyPoints = (text: string): string[] =>
-  text.split('\n').map((l) => l.trim()).filter(Boolean);
+  text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
 
 export function validateLessonDraft(d: LessonDraft): LessonDraftErrors {
   const e: LessonDraftErrors = {};
@@ -300,7 +325,7 @@ export function validateLessonDraft(d: LessonDraft): LessonDraftErrors {
 
 export function lessonDraftChanged(
   d: LessonDraft,
-  original: { title: string; summaryMd: string; keyPoints: string[]; status: ContentStatus },
+  original: { title: string; summaryMd: string; keyPoints: string[]; status: ContentStatus }
 ): boolean {
   const a = parseKeyPoints(d.keyPoints);
   return (

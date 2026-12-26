@@ -18,14 +18,14 @@ export async function askNomadicAssistant(data: AssistantRequest): Promise<Assis
     /write\s+(my|this|the)?.*(college|university|school|class)?.*(essay|paper|assignment|homework)/i,
     /cheat\s+on/i,
     /submit\s+for\s+my\s+(grade|grading|class|school|college)/i,
-    /for\s+my\s+(school|college|university)\s+(class|grade|course|homework|assignment)/i
+    /for\s+my\s+(school|college|university)\s+(class|grade|course|homework|assignment)/i,
   ];
 
-  if (EXPLOITATION_KEYWORDS.some(rgx => rgx.test(message))) {
+  if (EXPLOITATION_KEYWORDS.some((rgx) => rgx.test(message))) {
     return {
       success: true,
       reply: `⚠️ **Academic Integrity Policy**\n\nNomadic Assistant cannot complete school or university assignments, homework, or exams on your behalf.\n\nHowever, I can explain the underlying **system architecture**, algorithm trade-offs, or point you to textbooks in your **CS Vault**! What technical concept would you like to explore?`,
-      action: { type: 'NAVIGATE', target: 'learner-resources' }
+      action: { type: 'NAVIGATE', target: 'learner-resources' },
     };
   }
 
@@ -37,8 +37,9 @@ export async function askNomadicAssistant(data: AssistantRequest): Promise<Assis
   if (serverTier !== 'max') {
     return {
       success: false,
-      reply: '⚠️ **Exclusive Max Plan Feature**\n\nThe Autonomous AI Assistant on Steroids is exclusively unlocked for Nomadic Max members. Upgrade your subscription to access app-wide autonomous execution, real-time query resolution, and live interview calibration.',
-      action: { type: 'NONE' }
+      reply:
+        '⚠️ **Exclusive Max Plan Feature**\n\nThe Autonomous AI Assistant on Steroids is exclusively unlocked for Nomadic Max members. Upgrade your subscription to access app-wide autonomous execution, real-time query resolution, and live interview calibration.',
+      action: { type: 'NONE' },
     };
   }
   let candidateName = 'Candidate';
@@ -84,6 +85,6 @@ Return strictly JSON:
   return {
     success: true,
     reply: `I have processed your request for **${targetRole}**. You can ask me to navigate the app, trigger 1-click auto-applies, or coach you on technical interviews!`,
-    action: { type: 'NONE' }
+    action: { type: 'NONE' },
   };
 }

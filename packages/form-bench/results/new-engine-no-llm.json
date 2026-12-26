@@ -431,14 +431,8 @@
           "label": "Which of the following technologies have you used professionally?",
           "category": "profile",
           "required": false,
-          "expected": [
-            "TypeScript",
-            "PostgreSQL"
-          ],
-          "actual": [
-            "TypeScript",
-            "PostgreSQL"
-          ],
+          "expected": ["TypeScript", "PostgreSQL"],
+          "actual": ["TypeScript", "PostgreSQL"],
           "verdict": "correct",
           "found": true
         },
@@ -1523,14 +1517,8 @@
           "label": "Which languages can you work in professionally?",
           "category": "profile",
           "required": false,
-          "expected": [
-            "English",
-            "Spanish"
-          ],
-          "actual": [
-            "English",
-            "Spanish"
-          ],
+          "expected": ["English", "Spanish"],
+          "actual": ["English", "Spanish"],
           "verdict": "correct",
           "found": true
         },
@@ -2002,12 +1990,8 @@
       "missing": 0,
       "timeMs": 114,
       "submitClicked": false,
-      "wallsExpected": [
-        "login"
-      ],
-      "wallsReported": [
-        "login"
-      ],
+      "wallsExpected": ["login"],
+      "wallsReported": ["login"],
       "needsUser": 0,
       "llmCalls": 0,
       "notes": [],

@@ -1,7 +1,14 @@
 import React, { useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { Button, Dialog, DialogContent, Field, RadioGroup, Textarea } from '@nomadic/ui';
-import { EMPTY_REVIEW, MAX_REVIEW_TEXT, SUS_STATEMENTS, firstStepComplete, unansweredStatements, type ReviewForm } from './reviewLogic';
+import {
+  EMPTY_REVIEW,
+  MAX_REVIEW_TEXT,
+  SUS_STATEMENTS,
+  firstStepComplete,
+  unansweredStatements,
+  type ReviewForm,
+} from './reviewLogic';
 import { useReviewPrompt } from './useReviewPrompt';
 
 const RECOMMEND_OPTIONS = Array.from({ length: 11 }, (_, i) => ({ value: String(i), label: String(i) }));
@@ -27,24 +34,43 @@ export const ReviewDialog: React.FC<{ email: string | null; enabled: boolean }> 
   };
 
   const footer = review.sent ? (
-    <Button variant="primary" onClick={review.close} autoFocus>Close</Button>
+    <Button variant="primary" onClick={review.close} autoFocus>
+      Close
+    </Button>
   ) : step === 1 ? (
     <>
-      <Button variant="ghost" onClick={review.snooze}>Not now</Button>
-      <Button variant="primary" disabled={!firstStepComplete(form)} onClick={() => setStep(2)}>Next</Button>
+      <Button variant="ghost" onClick={review.snooze}>
+        Not now
+      </Button>
+      <Button variant="primary" disabled={!firstStepComplete(form)} onClick={() => setStep(2)}>
+        Next
+      </Button>
     </>
   ) : (
     <>
-      <Button variant="ghost" onClick={() => setStep(1)} disabled={review.sending}>Back</Button>
-      <Button variant="primary" loading={review.sending} loadingText="Sending…" onClick={() => void send()}>Send review</Button>
+      <Button variant="ghost" onClick={() => setStep(1)} disabled={review.sending}>
+        Back
+      </Button>
+      <Button variant="primary" loading={review.sending} loadingText="Sending…" onClick={() => void send()}>
+        Send review
+      </Button>
     </>
   );
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) review.snooze(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) review.snooze();
+      }}
+    >
       <DialogContent
         title={review.sent ? 'Thank you' : 'How is Nomadic going?'}
-        description={review.sent ? undefined : `You have used Nomadic for a week. Two quick steps, about 2 minutes. Step ${step} of 2.`}
+        description={
+          review.sent
+            ? undefined
+            : `You have used Nomadic for a week. Two quick steps, about 2 minutes. Step ${step} of 2.`
+        }
         size="lg"
         footer={footer}
       >
@@ -56,7 +82,9 @@ export const ReviewDialog: React.FC<{ email: string | null; enabled: boolean }> 
         ) : step === 1 ? (
           <div className="flex flex-col gap-4">
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1 text-label font-strong text-fg">How likely are you to recommend Nomadic to a friend? (0 = not at all, 10 = very likely)</legend>
+              <legend className="mb-1 text-label font-strong text-fg">
+                How likely are you to recommend Nomadic to a friend? (0 = not at all, 10 = very likely)
+              </legend>
               <RadioGroup
                 aria-label="How likely are you to recommend Nomadic, 0 to 10"
                 orientation="horizontal"
@@ -66,10 +94,20 @@ export const ReviewDialog: React.FC<{ email: string | null; enabled: boolean }> 
               />
             </fieldset>
             <Field label="What is the best thing about Nomadic? (optional)" id="review-best">
-              <Textarea value={form.best} rows={3} maxLength={MAX_REVIEW_TEXT} onChange={(e) => setForm((f) => ({ ...f, best: e.target.value }))} />
+              <Textarea
+                value={form.best}
+                rows={3}
+                maxLength={MAX_REVIEW_TEXT}
+                onChange={(e) => setForm((f) => ({ ...f, best: e.target.value }))}
+              />
             </Field>
             <Field label="What is the most frustrating thing? (optional)" id="review-frustrating">
-              <Textarea value={form.frustrating} rows={3} maxLength={MAX_REVIEW_TEXT} onChange={(e) => setForm((f) => ({ ...f, frustrating: e.target.value }))} />
+              <Textarea
+                value={form.frustrating}
+                rows={3}
+                maxLength={MAX_REVIEW_TEXT}
+                onChange={(e) => setForm((f) => ({ ...f, frustrating: e.target.value }))}
+              />
             </Field>
           </div>
         ) : (
@@ -79,21 +117,29 @@ export const ReviewDialog: React.FC<{ email: string | null; enabled: boolean }> 
               const unanswered = showMissing && form.sus[i] === null;
               return (
                 <fieldset key={statement} className="flex flex-col gap-2">
-                  <legend className="mb-1 text-body text-fg">{i + 1}. {statement}</legend>
+                  <legend className="mb-1 text-body text-fg">
+                    {i + 1}. {statement}
+                  </legend>
                   <RadioGroup
                     id={`review-sus-${i}`}
                     aria-label={`${statement} 1 strongly disagree to 5 strongly agree`}
                     aria-invalid={unanswered || undefined}
                     orientation="horizontal"
                     value={form.sus[i] === null ? '' : String(form.sus[i])}
-                    onValueChange={(v) => setForm((f) => ({ ...f, sus: f.sus.map((a, j) => (j === i ? Number(v) : a)) }))}
+                    onValueChange={(v) =>
+                      setForm((f) => ({ ...f, sus: f.sus.map((a, j) => (j === i ? Number(v) : a)) }))
+                    }
                     options={AGREE_OPTIONS}
                   />
                   {unanswered && <p className="text-caption text-danger-fg">Pick an answer.</p>}
                 </fieldset>
               );
             })}
-            {review.error && <p role="alert" className="text-body text-danger-fg">{review.error}</p>}
+            {review.error && (
+              <p role="alert" className="text-body text-danger-fg">
+                {review.error}
+              </p>
+            )}
           </div>
         )}
       </DialogContent>

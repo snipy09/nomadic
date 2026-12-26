@@ -49,10 +49,10 @@ function readStored(key: string | null | undefined): ThemePreference | null {
 /** Theme preference state, applied to <html> and kept in sync with the OS when 'system'. */
 export function useTheme({ storageKey = 'nomadic.theme', defaultTheme = 'system' }: UseThemeOptions = {}) {
   const [theme, setThemeState] = React.useState<ThemePreference>(() =>
-    typeof window === 'undefined' ? defaultTheme : readStored(storageKey) ?? defaultTheme,
+    typeof window === 'undefined' ? defaultTheme : (readStored(storageKey) ?? defaultTheme)
   );
   const [resolved, setResolved] = React.useState<ResolvedTheme>(() =>
-    typeof window === 'undefined' ? 'light' : resolveTheme(theme),
+    typeof window === 'undefined' ? 'light' : resolveTheme(theme)
   );
 
   React.useEffect(() => {
@@ -76,7 +76,7 @@ export function useTheme({ storageKey = 'nomadic.theme', defaultTheme = 'system'
         }
       }
     },
-    [storageKey],
+    [storageKey]
   );
 
   return { theme, resolvedTheme: resolved, setTheme } as const;

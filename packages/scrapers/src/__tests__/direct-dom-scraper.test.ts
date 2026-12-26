@@ -20,7 +20,7 @@ describe('extractJobLinksFromHtml', () => {
     // Marketing Manager is filtered out by isEngineeringRole filter
     expect(result).toHaveLength(4);
 
-    const titles = result.map(j => j.title);
+    const titles = result.map((j) => j.title);
     expect(titles).toContain('Senior Software Engineer');
     expect(titles).toContain('Frontend Developer');
     expect(titles).toContain('Backend Engineer');
@@ -29,7 +29,7 @@ describe('extractJobLinksFromHtml', () => {
 
   it('resolves relative URLs against baseUrl', () => {
     const result = extractJobLinksFromHtml(sampleHtml, 'https://example.com');
-    const seniorLink = result.find(j => j.title === 'Senior Software Engineer');
+    const seniorLink = result.find((j) => j.title === 'Senior Software Engineer');
     expect(seniorLink?.applyUrl).toBe('https://example.com/careers/senior-software-engineer');
   });
 
@@ -42,7 +42,8 @@ describe('extractJobLinksFromHtml', () => {
 
 describe('extractTechStackFromText', () => {
   it('detects known technologies from raw job description text', () => {
-    const text = 'We are looking for a Senior React Engineer with experience in TypeScript, Node.js, and Docker on AWS.';
+    const text =
+      'We are looking for a Senior React Engineer with experience in TypeScript, Node.js, and Docker on AWS.';
     const tech = extractTechStackFromText(text);
 
     expect(tech).toContain('react');

@@ -98,7 +98,12 @@ export async function learnPlanLimits(): Promise<LearnPlanLimits> {
   const res = await getEntitlements();
   const plan: PlanId = res.success && res.entitlements.accountStatus === 'active' ? res.entitlements.plan : 'free';
   const l = getPlan(plan).limits;
-  return { plan, beginnerOnly: plan === 'free', activeProjects: l.learnProjectsActive, companyBoost: l.companyQuestionSets };
+  return {
+    plan,
+    beginnerOnly: plan === 'free',
+    activeProjects: l.learnProjectsActive,
+    companyBoost: l.companyQuestionSets,
+  };
 }
 
 // ── State documents ─────────────────────────────────────────────────────────
@@ -175,7 +180,10 @@ const hours = (m: number) => Math.round((m / 60) * 10) / 10;
 export function buildAiCatalog(intake: Intake, idx: CatalogIndex = learnCatalog()): AiCatalog {
   const streams = enabledStreams(intake);
   const fits = idx.catalog.modules.filter(
-    (m) => streams.includes(m.stream) && (m.language === null || m.language === intake.language) && (m.aims.length === 0 || m.aims.includes(intake.aim))
+    (m) =>
+      streams.includes(m.stream) &&
+      (m.language === null || m.language === intake.language) &&
+      (m.aims.length === 0 || m.aims.includes(intake.aim))
   );
   const forRole = fits.filter((m) => m.role_families.length === 0 || m.role_families.includes(intake.role));
   const ids = new Set(forRole.map((m) => m.id));
@@ -191,9 +199,11 @@ export function buildAiCatalog(intake: Intake, idx: CatalogIndex = learnCatalog(
   const topicLines = (m: (typeof modules)[number]) =>
     (idx.topicsByModule.get(m.id) ?? []).map((t) => `  T|${t.id}|${t.title}|${t.tier}`);
   const projectLines = projects.map(
-    (p) => `P|${p.id}|${p.title}|${p.level}|h ${hours(projectMinutes(p))}|after ${p.prerequisite_modules.join(',') || '-'}|skills ${p.skill_ids.join(',')}`
+    (p) =>
+      `P|${p.id}|${p.title}|${p.level}|h ${hours(projectMinutes(p))}|after ${p.prerequisite_modules.join(',') || '-'}|skills ${p.skill_ids.join(',')}`
   );
-  const header = 'Format: M|module_id|title|stream|level|hours light/standard/deep|pre hard prerequisites|skills; T|topic_id|title|tier; P|project_id|title|level|hours|after modules|skills';
+  const header =
+    'Format: M|module_id|title|stream|level|hours light/standard/deep|pre hard prerequisites|skills; T|topic_id|title|tier; P|project_id|title|level|hours|after modules|skills';
   const withTopics = [header, ...modules.flatMap((m) => [moduleLine(m), ...topicLines(m)]), ...projectLines].join('\n');
   const text =
     withTopics.length <= AI_CATALOG_MAX_CHARS
@@ -203,7 +213,9 @@ export function buildAiCatalog(intake: Intake, idx: CatalogIndex = learnCatalog(
     text,
     module_ids: modules.map((m) => m.id),
     project_ids: projects.map((p) => p.id),
-    topic_ids: text.includes('  T|') ? modules.flatMap((m) => (idx.topicsByModule.get(m.id) ?? []).map((t) => t.id)) : [],
+    topic_ids: text.includes('  T|')
+      ? modules.flatMap((m) => (idx.topicsByModule.get(m.id) ?? []).map((t) => t.id))
+      : [],
   };
 }
 
@@ -228,18 +240,37 @@ async function companyDataset(): Promise<CompanyDataset | null> {
 }
 
 /** Adds company-boost problems (paid plans) for the roadmap's topics. */
-export async function withBoosts(roadmap: Roadmap, allowed: boolean, idx: CatalogIndex = learnCatalog()): Promise<Roadmap> {
+export async function withBoosts(
+  roadmap: Roadmap,
+  allowed: boolean,
+  idx: CatalogIndex = learnCatalog()
+): Promise<Roadmap> {
   if (!allowed || !roadmap.intake.companies.length) return { ...roadmap, boosts: [] };
   const dataset = await companyDataset();
   if (!dataset) return { ...roadmap, boosts: [] };
-  const topicIds = [...new Set(expandRoadmap({ ...roadmap, boosts: [] }, idx).map((t) => t.topic_id).filter((t): t is string => !!t))];
+  const topicIds = [
+    ...new Set(
+      expandRoadmap({ ...roadmap, boosts: [] }, idx)
+        .map((t) => t.topic_id)
+        .filter((t): t is string => !!t)
+    ),
+  ];
   if (!problemLookup) {
     // Every dataset problem; the catalogue's entries win (they carry the checked paid-only flag).
     problemLookup = new Map(buildProblemIndex(dataset).map((p) => [p.ref, p]));
     for (const [ref, p] of idx.problems) problemLookup.set(ref, p);
   }
-  const boosts = companyBoosts({ dataset, index: idx, topicIds, companies: roadmap.intake.companies, problems: problemLookup });
-  return { ...roadmap, boosts: boosts.map((b) => ({ topic_id: b.topic_id, problems: b.problems, companies: b.companies })) };
+  const boosts = companyBoosts({
+    dataset,
+    index: idx,
+    topicIds,
+    companies: roadmap.intake.companies,
+    problems: problemLookup,
+  });
+  return {
+    ...roadmap,
+    boosts: boosts.map((b) => ({ topic_id: b.topic_id, problems: b.problems, companies: b.companies })),
+  };
 }
 
 function currentPace(userId: string): number {
@@ -254,7 +285,8 @@ function currentPace(userId: string): number {
  */
 export async function generateRoadmap(userId: string, input: IntakeInput): Promise<LearnGenerateResult> {
   const parsed = IntakeSchema.safeParse(input);
-  if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? 'The plan details are not valid.' };
+  if (!parsed.success)
+    return { success: false, error: parsed.error.issues[0]?.message ?? 'The plan details are not valid.' };
   const intake = parsed.data;
   const idx = learnCatalog();
   const limits = await learnPlanLimits();
@@ -308,24 +340,33 @@ export async function generateRoadmap(userId: string, input: IntakeInput): Promi
   const draft: LearnDraft = { roadmap: fit.roadmap, schedule: fit.schedule, notice, created_at: at.toISOString() };
   putDoc(getDb(), userId, 'draft', draft, at.toISOString());
   persistDb();
-  log(`[Learn] Roadmap draft built (${fit.roadmap.source}, ${fit.roadmap.modules.length} modules, ${fit.schedule.left_out.length} tasks left out).`);
+  log(
+    `[Learn] Roadmap draft built (${fit.roadmap.source}, ${fit.roadmap.modules.length} modules, ${fit.schedule.left_out.length} tasks left out).`
+  );
   return { success: true, draft, quota };
 }
 
 // ── Adjust ──────────────────────────────────────────────────────────────────
 
 /** Compact text of the current roadmap and progress for roadmap_adjust. */
-export function roadmapSummaryText(roadmap: Roadmap, schedule: Schedule, evs: LearningEvent[], idx: CatalogIndex = learnCatalog()): string {
+export function roadmapSummaryText(
+  roadmap: Roadmap,
+  schedule: Schedule,
+  evs: LearningEvent[],
+  idx: CatalogIndex = learnCatalog()
+): string {
   const tasks = expandRoadmap(roadmap, idx);
   const done = doneEntries(evs);
   const progress = new Map(moduleProgress(tasks, done, schedule).map((m) => [m.module_id, m]));
   const i = roadmap.intake;
   const lines = [
     `role ${i.role}; aim ${i.aim}; ${i.start_date} to ${i.end_date}; weekday ${i.weekday_minutes} min; weekend ${i.weekend_minutes} min; study days ${i.study_days.join(',')}; blackouts ${i.blackouts.length}`,
-    `streams ${Object.entries(roadmap.streams).map(([s, p]) => `${s} ${p}%`).join(', ')}`,
+    `streams ${Object.entries(roadmap.streams)
+      .map(([s, p]) => `${s} ${p}%`)
+      .join(', ')}`,
     ...roadmap.modules.map((m) => {
       const p = progress.get(m.module_id);
-      const title = m.custom ? m.custom.title : idx.modules.get(m.module_id)?.title ?? m.module_id;
+      const title = m.custom ? m.custom.title : (idx.modules.get(m.module_id)?.title ?? m.module_id);
       return `module ${m.module_id} (${title}) ${m.emphasis}; ${p ? `${p.percent}% done` : 'not started'}`;
     }),
     ...roadmap.projects.map((p) => `project ${p.project_id}${p.after_module ? ` after ${p.after_module}` : ''}`),
@@ -343,7 +384,9 @@ export async function adjustRoadmap(userId: string, instruction: string): Promis
   const idx = learnCatalog();
   const evs = events(userId);
   const today = localToday(now(), -now().getTimezoneOffset());
-  const moduleIds = idx.catalog.modules.filter((m) => m.language === null || m.language === roadmap.intake.language).map((m) => m.id);
+  const moduleIds = idx.catalog.modules
+    .filter((m) => m.language === null || m.language === roadmap.intake.language)
+    .map((m) => m.id);
   const ai = await callAiProxy(
     'roadmap_adjust',
     {
@@ -357,7 +400,12 @@ export async function adjustRoadmap(userId: string, instruction: string): Promis
   );
   if (!ai.ok) return { success: false, error: ai.error, code: ai.code, quota: ai.quota ?? null };
   const diff = RoadmapDiffSchema.safeParse(ai.result);
-  if (!diff.success) return { success: false, error: 'The AI answer could not be used. Try again or edit the roadmap yourself.', quota: ai.quota };
+  if (!diff.success)
+    return {
+      success: false,
+      error: 'The AI answer could not be used. Try again or edit the roadmap yourself.',
+      quota: ai.quota,
+    };
   return { ...proposeChange(roadmap, schedule, diff.data, today, evs), quota: ai.quota };
 }
 
@@ -407,7 +455,8 @@ export function acceptRoadmap(userId: string, rawRoadmap: unknown, rawSchedule: 
   if (!r.success || !s.success) return { success: false, error: 'The roadmap could not be saved: it is not valid.' };
   const idx = learnCatalog();
   const unknown = knownModules(r.data, idx);
-  if (unknown) return { success: false, error: `The roadmap names a module that is not in the catalogue (${unknown}).` };
+  if (unknown)
+    return { success: false, error: `The roadmap names a module that is not in the catalogue (${unknown}).` };
   if (s.data.roadmap_id !== r.data.id) return { success: false, error: 'The schedule belongs to a different roadmap.' };
   try {
     const at = now().toISOString();
@@ -440,7 +489,8 @@ export function saveSchedule(userId: string, raw: unknown): SuccessResult {
   if (!s.success) return { success: false, error: 'The schedule is not valid.' };
   const db = getDb();
   const roadmap = readRoadmap(db, userId);
-  if (!roadmap || roadmap.id !== s.data.roadmap_id) return { success: false, error: 'The schedule does not belong to your roadmap.' };
+  if (!roadmap || roadmap.id !== s.data.roadmap_id)
+    return { success: false, error: 'The schedule does not belong to your roadmap.' };
   try {
     putDoc(db, userId, 'schedule', s.data, now().toISOString());
     persistDb();
@@ -475,11 +525,29 @@ export async function saveProject(userId: string, raw: unknown): Promise<LearnPr
     const at = now().toISOString();
     putDoc(db, userId, 'projects', projects, at);
     if (p.data.status === 'active' && prev?.status !== 'active') {
-      insertEvents(db, userId, [{ id: randomUuid(), type: 'project_started', skill_id: null, item_id: project.id, payload: {}, duration_s: 0, created_at: at }]);
+      insertEvents(db, userId, [
+        {
+          id: randomUuid(),
+          type: 'project_started',
+          skill_id: null,
+          item_id: project.id,
+          payload: {},
+          duration_s: 0,
+          created_at: at,
+        },
+      ]);
     }
     if (p.data.status === 'done' && prev?.status !== 'done') {
       insertEvents(db, userId, [
-        { id: randomUuid(), type: 'project_done', skill_id: null, item_id: project.id, payload: { skill_ids: project.skill_ids }, duration_s: 0, created_at: at },
+        {
+          id: randomUuid(),
+          type: 'project_done',
+          skill_id: null,
+          item_id: project.id,
+          payload: { skill_ids: project.skill_ids },
+          duration_s: 0,
+          created_at: at,
+        },
       ]);
     }
     persistDb();
@@ -497,7 +565,9 @@ export function saveProblemNote(userId: string, raw: unknown): LearnNoteSaveResu
   if (!n.success) return { success: false, error: 'The note is not valid.' };
   const db = getDb();
   const empty = !n.data.note.trim() && !n.data.resolve_later;
-  const notes = [...readNotes(db, userId).filter((x) => x.ref !== n.data.ref), ...(empty ? [] : [n.data])].slice(-MAX_NOTES);
+  const notes = [...readNotes(db, userId).filter((x) => x.ref !== n.data.ref), ...(empty ? [] : [n.data])].slice(
+    -MAX_NOTES
+  );
   try {
     putDoc(db, userId, 'notes', notes, now().toISOString());
     persistDb();
@@ -519,13 +589,18 @@ export async function checkProjectRepo(userId: string, req: LearnRepoCheckReques
   const res = await checkRepo(req.repoUrl, stage.repo_rules, since);
   if (up && up.repo_url !== req.repoUrl.trim()) {
     const updated = { ...up, repo_url: req.repoUrl.trim().slice(0, 200), updated_at: now().toISOString() };
-    putDoc(db, userId, 'projects', [...readProjects(db, userId).filter((p) => p.project_id !== project.id), updated], updated.updated_at);
+    putDoc(
+      db,
+      userId,
+      'projects',
+      [...readProjects(db, userId).filter((p) => p.project_id !== project.id), updated],
+      updated.updated_at
+    );
     persistDb();
   }
   if (!res.ok) return { success: false, error: res.error, rateLimited: res.rateLimited };
   return { success: true, passed: res.passed, checks: res.checks, commits: res.commits, checkedAt: res.checkedAt };
 }
-
 
 // ── Help inside a guided project (ai-proxy `project_help`) ─────────────────
 
@@ -540,7 +615,8 @@ export async function askProjectHelp(req: LearnProjectHelpRequest): Promise<Lear
   const feature = 'project help';
   const project = projectFor(req.projectId);
   const stage = project?.stages.find((s) => s.id === req.stageId);
-  if (!project || !stage) return { success: false, code: 'not_found', error: 'That project stage is not in the library.' };
+  if (!project || !stage)
+    return { success: false, code: 'not_found', error: 'That project stage is not in the library.' };
   const step = req.stepIndex != null ? stage.steps[req.stepIndex] : undefined;
   const payload: Record<string, unknown> = {
     project: project.title,
@@ -554,6 +630,13 @@ export async function askProjectHelp(req: LearnProjectHelpRequest): Promise<Lear
   const res = await callAiProxy('project_help', payload, feature);
   if (!res.ok) return { success: false, code: res.code, error: res.error, quota: res.quota ?? null };
   const parsed = projectHelpSchema.safeParse(res.result);
-  if (!parsed.success) return { success: false, code: 'failed', error: aiErrorMessage('failed', feature), quota: res.quota };
-  return { success: true, answer: parsed.data.answer, nextSteps: parsed.data.next_steps, code: parsed.data.code, quota: res.quota };
+  if (!parsed.success)
+    return { success: false, code: 'failed', error: aiErrorMessage('failed', feature), quota: res.quota };
+  return {
+    success: true,
+    answer: parsed.data.answer,
+    nextSteps: parsed.data.next_steps,
+    code: parsed.data.code,
+    quota: res.quota,
+  };
 }

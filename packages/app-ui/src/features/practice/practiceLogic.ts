@@ -29,12 +29,25 @@ export interface PracticeFilters {
   topic: string;
 }
 
-export const EMPTY_FILTERS: PracticeFilters = { search: '', kind: 'all', company: '', role: '', difficulty: 'all', topic: '' };
+export const EMPTY_FILTERS: PracticeFilters = {
+  search: '',
+  kind: 'all',
+  company: '',
+  role: '',
+  difficulty: 'all',
+  topic: '',
+};
 
 export const isFiltered = (f: PracticeFilters) =>
-  f.search.trim() !== '' || f.kind !== 'all' || f.company !== '' || f.role !== '' || f.difficulty !== 'all' || f.topic !== '';
+  f.search.trim() !== '' ||
+  f.kind !== 'all' ||
+  f.company !== '' ||
+  f.role !== '' ||
+  f.difficulty !== 'all' ||
+  f.topic !== '';
 
-const companyFrequency = (e: PracticeEntry, company: string) => e.companies.find((c) => c.name === company)?.frequency ?? -1;
+const companyFrequency = (e: PracticeEntry, company: string) =>
+  e.companies.find((c) => c.name === company)?.frequency ?? -1;
 
 /**
  * Entries matching every filter. An entry with no roles is general and
@@ -78,7 +91,8 @@ export interface AttemptInput {
 }
 
 export function buildAttempt(entry: PracticeEntry, input: AttemptInput): PracticeAttempt {
-  const score = typeof input.result === 'number' ? Math.max(0, Math.min(1, input.result)) : SELF_GRADE_SCORE[input.result];
+  const score =
+    typeof input.result === 'number' ? Math.max(0, Math.min(1, input.result)) : SELF_GRADE_SCORE[input.result];
   const outcome = typeof input.result === 'number' ? outcomeFromScore(score) : input.result;
   return {
     id: input.id ?? randomUuid(),

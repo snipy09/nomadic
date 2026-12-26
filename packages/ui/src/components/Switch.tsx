@@ -22,7 +22,7 @@ const thumb = {
 /** On/off toggle (role="switch"). Space or Enter toggles. */
 export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(function Switch(
   { label, description, size = 'md', labelPosition = 'end', id, className, disabled, ...rest },
-  ref,
+  ref
 ) {
   const autoId = React.useId().replace(/:/g, '');
   const controlId = id ?? `nm-switch-${autoId}`;
@@ -41,7 +41,7 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(function 
         'disabled:cursor-not-allowed disabled:opacity-50',
         track[size],
         focusRing,
-        !label && className,
+        !label && className
       )}
       {...rest}
     >
@@ -49,7 +49,7 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(function 
         className={cn(
           'pointer-events-none block translate-x-0 rounded-full bg-white shadow-[0_2px_4px_rgb(0_0_0/0.2),0_0_0_0.5px_rgb(0_0_0/0.04)]',
           'transition-transform duration-base ease-out',
-          thumb[size],
+          thumb[size]
         )}
       />
     </SwitchPrimitive.Root>
@@ -59,7 +59,10 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(function 
 
   const text = (
     <span className="flex min-w-0 flex-col">
-      <label htmlFor={controlId} className={cn('cursor-default select-none text-body text-fg', disabled && 'text-fg-disabled')}>
+      <label
+        htmlFor={controlId}
+        className={cn('cursor-default select-none text-body text-fg', disabled && 'text-fg-disabled')}
+      >
         {label}
       </label>
       {description && (

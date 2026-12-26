@@ -39,7 +39,22 @@ export function saveAttempt(db: Database, userId: string, a: PracticeAttempt): b
     `INSERT OR IGNORE INTO practice_attempts
        (id, user_id, entry_id, entry_kind, skill_id, topics, difficulty, grading, outcome, score, mode, mock_id, duration_s, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [a.id, userId, a.entry_id, a.entry_kind, a.skill_id, JSON.stringify(a.topics), a.difficulty, a.grading, a.outcome, a.score, a.mode, a.mock_id, a.duration_s, a.created_at],
+    [
+      a.id,
+      userId,
+      a.entry_id,
+      a.entry_kind,
+      a.skill_id,
+      JSON.stringify(a.topics),
+      a.difficulty,
+      a.grading,
+      a.outcome,
+      a.score,
+      a.mode,
+      a.mock_id,
+      a.duration_s,
+      a.created_at,
+    ]
   );
   return db.getRowsModified() > 0;
 }
@@ -54,14 +69,22 @@ function parseTopics(v: SqlValue): unknown {
 
 /** One user's attempts, newest first; rows that no longer parse are skipped. */
 export function listAttempts(db: Database, userId: string, limit = ATTEMPTS_LIST_LIMIT): PracticeAttempt[] {
-  const res = db.exec('SELECT * FROM practice_attempts WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT ?', [userId, limit]);
+  const res = db.exec('SELECT * FROM practice_attempts WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT ?', [
+    userId,
+    limit,
+  ]);
   if (!res.length) return [];
   const cols = res[0].columns;
   const out: PracticeAttempt[] = [];
   for (const values of res[0].values) {
     // user_id is dropped by the schema (zod strips unknown keys).
     const r = Object.fromEntries(cols.map((c, i) => [c, values[i]]));
-    const parsed = PracticeAttemptSchema.safeParse({ ...r, topics: parseTopics(r.topics), score: Number(r.score), duration_s: Number(r.duration_s) });
+    const parsed = PracticeAttemptSchema.safeParse({
+      ...r,
+      topics: parseTopics(r.topics),
+      score: Number(r.score),
+      duration_s: Number(r.duration_s),
+    });
     if (parsed.success) out.push(parsed.data);
   }
   return out;

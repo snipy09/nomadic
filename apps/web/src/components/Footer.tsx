@@ -1,7 +1,7 @@
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF, LEGAL_NAME, REGISTERED_ADDRESS } from '@nomadic/config';
 import Logo from './Logo';
 
-const LINK ='inline-flex min-h-11 items-center underline decoration-2 underline-offset-4 hover:text-marigold';
+const LINK = 'inline-flex min-h-11 items-center underline decoration-2 underline-offset-4 hover:text-marigold';
 
 export default function Footer() {
   return (
@@ -11,9 +11,7 @@ export default function Footer() {
           <a href="/" aria-label="Nomadic home" className="inline-flex min-h-11 items-center">
             <Logo tone="dark" className="h-8" />
           </a>
-          <p className="mt-3 max-w-sm text-ink-pale">
-            An AI career copilot for Indian engineering freshers.
-          </p>
+          <p className="mt-3 max-w-sm text-ink-pale">An AI career copilot for Indian engineering freshers.</p>
           <a
             href="https://www.producthunt.com/products/nomadic?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-nomadic"
             target="_blank"
@@ -59,7 +57,11 @@ export default function Footer() {
       </div>
       <div className="border-t border-white/15">
         <p className="mx-auto max-w-6xl px-4 py-5 text-sm text-ink-pale sm:px-6">
-          © 2026 {LEGAL_NAME} (Nomadic).{REGISTERED_ADDRESS ? ` ${REGISTERED_ADDRESS}.` : ''} Phone: <a href={CONTACT_PHONE_HREF} className="underline">{CONTACT_PHONE}</a>. All sample companies, people and listings on this site are fictional.
+          © 2026 {LEGAL_NAME} (Nomadic).{REGISTERED_ADDRESS ? ` ${REGISTERED_ADDRESS}.` : ''} Phone:{' '}
+          <a href={CONTACT_PHONE_HREF} className="underline">
+            {CONTACT_PHONE}
+          </a>
+          . All sample companies, people and listings on this site are fictional.
         </p>
       </div>
     </footer>

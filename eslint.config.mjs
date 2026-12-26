@@ -90,5 +90,5 @@ export default defineConfig(
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   // Must be last: turns off stylistic rules that conflict with Prettier.
-  prettier,
+  prettier
 );

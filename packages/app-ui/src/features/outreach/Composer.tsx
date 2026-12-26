@@ -3,7 +3,14 @@ import { ExternalLink, FileText, Linkedin, Mail, Send, Sparkles } from 'lucide-r
 import { Badge, Button, Checkbox, Field, Input, Select, Textarea, useToast } from '@nomadic/ui';
 import type { OutreachChannel, OutreachMessage, OutreachPerson, OutreachPurpose } from '@nomadic/app-core/shared/ipc';
 import { OUTREACH_PURPOSES } from '@nomadic/app-core/shared/ipc';
-import { draftProblems, LINKEDIN_NOTE_LIMIT, PURPOSE_LABELS, STATUS_INFO, templateFor, type SenderFacts } from './outreachLogic';
+import {
+  draftProblems,
+  LINKEDIN_NOTE_LIMIT,
+  PURPOSE_LABELS,
+  STATUS_INFO,
+  templateFor,
+  type SenderFacts,
+} from './outreachLogic';
 import type { useOutreach } from './useOutreach';
 
 type Outreach = ReturnType<typeof useOutreach>;
@@ -26,7 +33,8 @@ interface Draft {
 }
 
 function toDraft(m: OutreachMessage | null, person: OutreachPerson): Draft {
-  if (m) return { channel: m.channel, purpose: m.purpose, jobTitle: m.jobTitle ?? '', subject: m.subject, body: m.body };
+  if (m)
+    return { channel: m.channel, purpose: m.purpose, jobTitle: m.jobTitle ?? '', subject: m.subject, body: m.body };
   return { channel: person.email ? 'email' : 'linkedin', purpose: 'referral', jobTitle: '', subject: '', body: '' };
 }
 
@@ -59,16 +67,26 @@ export function Composer({ person, message, sender, outreach, onSaved, onLog }: 
     if (err) setError(err);
   };
 
-  const useTemplate = () => set(templateFor({ purpose: draft.purpose, channel: draft.channel, person, sender, jobTitle: draft.jobTitle }));
+  const useTemplate = () =>
+    set(templateFor({ purpose: draft.purpose, channel: draft.channel, person, sender, jobTitle: draft.jobTitle }));
 
   const draftWithAi = () =>
     act('ai', async () => {
       const a = window.api;
       if (!a?.outreachDraftAi) return 'Nomadic AI is not available in this build.';
-      const r = await a.outreachDraftAi({ personId: person.id, channel: draft.channel, purpose: draft.purpose, jobTitle: draft.jobTitle || null });
+      const r = await a.outreachDraftAi({
+        personId: person.id,
+        channel: draft.channel,
+        purpose: draft.purpose,
+        jobTitle: draft.jobTitle || null,
+      });
       if (!r.success) return r.error;
-      set({ subject: draft.channel === 'email' ? r.subject ?? draft.subject : '', body: r.body ?? draft.body });
-      toast({ title: 'Draft written', description: 'Read it, fix anything that is not true, then save and review.', tone: 'success' });
+      set({ subject: draft.channel === 'email' ? (r.subject ?? draft.subject) : '', body: r.body ?? draft.body });
+      toast({
+        title: 'Draft written',
+        description: 'Read it, fix anything that is not true, then save and review.',
+        tone: 'success',
+      });
       return null;
     });
 
@@ -111,7 +129,12 @@ export function Composer({ person, message, sender, outreach, onSaved, onLog }: 
       if (!message) return null;
       const r = await outreach.openMessage(message.id, via);
       if (!r.ok) return r.error;
-      if (r.value.copied) toast({ title: 'Note copied', description: 'Paste it into the connection request, then mark it as sent here.', tone: 'neutral' });
+      if (r.value.copied)
+        toast({
+          title: 'Note copied',
+          description: 'Paste it into the connection request, then mark it as sent here.',
+          tone: 'neutral',
+        });
       return null;
     });
 
@@ -129,7 +152,9 @@ export function Composer({ person, message, sender, outreach, onSaved, onLog }: 
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={STATUS_INFO[status].tone}>{STATUS_INFO[status].label}</Badge>
-        {message?.sentAt && <span className="text-caption text-fg-muted">Sent {new Date(message.sentAt).toLocaleString()}</span>}
+        {message?.sentAt && (
+          <span className="text-caption text-fg-muted">Sent {new Date(message.sentAt).toLocaleString()}</span>
+        )}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
@@ -153,35 +178,61 @@ export function Composer({ person, message, sender, outreach, onSaved, onLog }: 
           />
         </Field>
         <Field label="Role you want">
-          <Input value={draft.jobTitle} disabled={locked} onChange={(e) => set({ jobTitle: e.target.value })} placeholder="Optional" />
+          <Input
+            value={draft.jobTitle}
+            disabled={locked}
+            onChange={(e) => set({ jobTitle: e.target.value })}
+            placeholder="Optional"
+          />
         </Field>
       </div>
 
       {!locked && (
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="secondary" leftIcon={<FileText />} onClick={useTemplate}>Start from a template</Button>
-          <Button size="sm" variant="secondary" leftIcon={<Sparkles />} loading={busy === 'ai'} onClick={draftWithAi}>Draft with Nomadic AI</Button>
+          <Button size="sm" variant="secondary" leftIcon={<FileText />} onClick={useTemplate}>
+            Start from a template
+          </Button>
+          <Button size="sm" variant="secondary" leftIcon={<Sparkles />} loading={busy === 'ai'} onClick={draftWithAi}>
+            Draft with Nomadic AI
+          </Button>
         </div>
       )}
 
       {draft.channel === 'email' && (
         <Field label="Subject">
-          <Input value={draft.subject} disabled={locked} onChange={(e) => set({ subject: e.target.value })} maxLength={300} />
+          <Input
+            value={draft.subject}
+            disabled={locked}
+            onChange={(e) => set({ subject: e.target.value })}
+            maxLength={300}
+          />
         </Field>
       )}
       <Field
         label="Message"
         hint={draft.channel === 'linkedin' ? `${draft.body.length} / ${LINKEDIN_NOTE_LIMIT} characters` : undefined}
       >
-        <Textarea value={draft.body} disabled={locked} onChange={(e) => set({ body: e.target.value })} rows={draft.channel === 'linkedin' ? 4 : 10} maxLength={5000} />
+        <Textarea
+          value={draft.body}
+          disabled={locked}
+          onChange={(e) => set({ body: e.target.value })}
+          rows={draft.channel === 'linkedin' ? 4 : 10}
+          maxLength={5000}
+        />
       </Field>
 
       {!locked && problems.length > 0 && (
         <ul className="flex flex-col gap-1 text-caption text-fg-muted">
-          {problems.map((p) => <li key={p}>• {p}</li>)}
+          {problems.map((p) => (
+            <li key={p}>• {p}</li>
+          ))}
         </ul>
       )}
-      {error && <p role="alert" className="text-caption text-danger-fg">{error}</p>}
+      {error && (
+        <p role="alert" className="text-caption text-danger-fg">
+          {error}
+        </p>
+      )}
 
       {!locked && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
@@ -192,7 +243,12 @@ export function Composer({ person, message, sender, outreach, onSaved, onLog }: 
             disabled={dirty || !message || problems.length > 0 || busy !== null}
             onCheckedChange={(c) => review(c === true)}
           />
-          <Button variant={dirty ? 'primary' : 'secondary'} disabled={!dirty || !draft.body.trim()} loading={busy === 'save'} onClick={save}>
+          <Button
+            variant={dirty ? 'primary' : 'secondary'}
+            disabled={!dirty || !draft.body.trim()}
+            loading={busy === 'save'}
+            onClick={save}
+          >
             {message ? 'Save changes' : 'Save draft'}
           </Button>
         </div>
@@ -211,13 +267,31 @@ export function Composer({ person, message, sender, outreach, onSaved, onLog }: 
               >
                 Send from my email
               </Button>
-              <Button variant="secondary" leftIcon={<ExternalLink />} loading={busy === 'gmail'} onClick={() => open('gmail')}>Open in Gmail</Button>
-              <Button variant="secondary" leftIcon={<Mail />} loading={busy === 'mailto'} onClick={() => open('mailto')}>Open in mail app</Button>
+              <Button
+                variant="secondary"
+                leftIcon={<ExternalLink />}
+                loading={busy === 'gmail'}
+                onClick={() => open('gmail')}
+              >
+                Open in Gmail
+              </Button>
+              <Button
+                variant="secondary"
+                leftIcon={<Mail />}
+                loading={busy === 'mailto'}
+                onClick={() => open('mailto')}
+              >
+                Open in mail app
+              </Button>
             </>
           ) : (
-            <Button leftIcon={<Linkedin />} loading={busy === 'linkedin'} onClick={() => open('linkedin')}>Copy note and open LinkedIn</Button>
+            <Button leftIcon={<Linkedin />} loading={busy === 'linkedin'} onClick={() => open('linkedin')}>
+              Copy note and open LinkedIn
+            </Button>
           )}
-          <Button variant="ghost" loading={busy === 'mark-sent'} onClick={() => mark('sent')}>I sent it myself</Button>
+          <Button variant="ghost" loading={busy === 'mark-sent'} onClick={() => mark('sent')}>
+            I sent it myself
+          </Button>
         </div>
       )}
       {reviewed && draft.channel === 'email' && (
@@ -231,9 +305,33 @@ export function Composer({ person, message, sender, outreach, onSaved, onLog }: 
       {locked && (
         <div className="flex flex-wrap gap-2 border-t border-line pt-3">
           <span className="self-center text-caption text-fg-muted">What happened?</span>
-          <Button size="sm" variant="secondary" disabled={status === 'replied'} loading={busy === 'mark-replied'} onClick={() => mark('replied')}>Replied</Button>
-          <Button size="sm" variant="secondary" disabled={status === 'no_reply'} loading={busy === 'mark-no_reply'} onClick={() => mark('no_reply')}>No reply</Button>
-          <Button size="sm" variant="secondary" disabled={status === 'bounced'} loading={busy === 'mark-bounced'} onClick={() => mark('bounced')}>Bounced</Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={status === 'replied'}
+            loading={busy === 'mark-replied'}
+            onClick={() => mark('replied')}
+          >
+            Replied
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={status === 'no_reply'}
+            loading={busy === 'mark-no_reply'}
+            onClick={() => mark('no_reply')}
+          >
+            No reply
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={status === 'bounced'}
+            loading={busy === 'mark-bounced'}
+            onClick={() => mark('bounced')}
+          >
+            Bounced
+          </Button>
         </div>
       )}
     </div>

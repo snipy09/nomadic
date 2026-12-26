@@ -7,16 +7,16 @@ Project-wide context: [`context/README.md`](../../context/README.md). The Linux 
 
 Only what is specific to Linux.
 
-| File | What it does |
-|---|---|
-| `src/main.ts` | Linux entry: the Chromium sandbox stays on where unprivileged user namespaces are allowed, off where the kernel restricts them (Ubuntu 24.04 AppArmor, Debian `unprivileged_userns_clone=0`) or `NOMADIC_DISABLE_SANDBOX=true`; `NOMADIC_DISABLE_GPU=true` turns GPU acceleration off; then `startDesktopApp({ id: 'linux', … })`. |
-| `src/sandbox.ts` | `canUseNamespaceSandbox`, the /proc/sys check behind that choice. Tested in `src/__tests__/sandbox.test.ts`. |
-| `src/menu.ts` | The Linux menu bar (File → Quit, Edit, View, Help). Tested in `src/__tests__/menu.test.ts`. |
-| `renderer/` | `index.html`, `main.tsx` (`mountApp()` from `packages/app-ui`), `public/assets`. |
-| `vite.config.ts` | Shared renderer config with `VITE_PLATFORM=linux` (the UI treats it as the Windows desktop UI), dev port 5177. |
-| `build-main.mjs` | Bundles `src/main.ts` + the shared preload. |
-| `package.json` → `build` | electron-builder AppImage, x64. The icon is `assets/logo-icon.png` (1024×1024). |
-| `CONTEXT.md` | This file. |
+| File                     | What it does                                                                                                                                                                                                                                                                                                                       |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/main.ts`            | Linux entry: the Chromium sandbox stays on where unprivileged user namespaces are allowed, off where the kernel restricts them (Ubuntu 24.04 AppArmor, Debian `unprivileged_userns_clone=0`) or `NOMADIC_DISABLE_SANDBOX=true`; `NOMADIC_DISABLE_GPU=true` turns GPU acceleration off; then `startDesktopApp({ id: 'linux', … })`. |
+| `src/sandbox.ts`         | `canUseNamespaceSandbox`, the /proc/sys check behind that choice. Tested in `src/__tests__/sandbox.test.ts`.                                                                                                                                                                                                                       |
+| `src/menu.ts`            | The Linux menu bar (File → Quit, Edit, View, Help). Tested in `src/__tests__/menu.test.ts`.                                                                                                                                                                                                                                        |
+| `renderer/`              | `index.html`, `main.tsx` (`mountApp()` from `packages/app-ui`), `public/assets`.                                                                                                                                                                                                                                                   |
+| `vite.config.ts`         | Shared renderer config with `VITE_PLATFORM=linux` (the UI treats it as the Windows desktop UI), dev port 5177.                                                                                                                                                                                                                     |
+| `build-main.mjs`         | Bundles `src/main.ts` + the shared preload.                                                                                                                                                                                                                                                                                        |
+| `package.json` → `build` | electron-builder AppImage, x64. The icon is `assets/logo-icon.png` (1024×1024).                                                                                                                                                                                                                                                    |
+| `CONTEXT.md`             | This file.                                                                                                                                                                                                                                                                                                                         |
 
 ## Commands
 

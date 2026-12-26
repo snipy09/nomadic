@@ -9,7 +9,12 @@ import { readValueInPage } from '../agent/inpage.js';
 
 export type Answered = Extract<Answer, { status: 'answered' }>;
 
-export const fail = (field: FormField, error: string, actual?: string): WriteResult => ({ fieldId: field.id, ok: false, error, actual });
+export const fail = (field: FormField, error: string, actual?: string): WriteResult => ({
+  fieldId: field.id,
+  ok: false,
+  error,
+  actual,
+});
 export const success = (field: FormField, actual: string): WriteResult => ({ fieldId: field.id, ok: true, actual });
 
 export { valuesMatch } from '../values.js';
@@ -19,7 +24,11 @@ export async function readFieldValue(page: Page, field: FormField): Promise<stri
   const h = await resolveField(page, field);
   if (!h) return '';
   try {
-    return await h.evaluate(readValueInPage, { kind: field.kind, multiple: field.multiple, optionSelectors: (field.options || []).map((o) => o.selector || '').filter(Boolean) });
+    return await h.evaluate(readValueInPage, {
+      kind: field.kind,
+      multiple: field.multiple,
+      optionSelectors: (field.options || []).map((o) => o.selector || '').filter(Boolean),
+    });
   } catch {
     return '';
   } finally {
@@ -30,13 +39,18 @@ export async function readFieldValue(page: Page, field: FormField): Promise<stri
 /** Click an element as a user would; falls back to a DOM click when Playwright's actionability checks fail. */
 export async function clickLikeUser(h: ElementHandle<Element>, opts: { preferLabel?: boolean } = {}): Promise<void> {
   if (opts.preferLabel) {
-    const clicked = await h.evaluate((el: Element) => {
-      const inp = el as HTMLInputElement;
-      const root = el.getRootNode() as Document | ShadowRoot;
-      const lbl = (inp.id && root.querySelector(`label[for="${CSS.escape(inp.id)}"]`)) || inp.closest('label');
-      if (lbl) { (lbl as HTMLElement).click(); return true; }
-      return false;
-    }).catch(() => false);
+    const clicked = await h
+      .evaluate((el: Element) => {
+        const inp = el as HTMLInputElement;
+        const root = el.getRootNode() as Document | ShadowRoot;
+        const lbl = (inp.id && root.querySelector(`label[for="${CSS.escape(inp.id)}"]`)) || inp.closest('label');
+        if (lbl) {
+          (lbl as HTMLElement).click();
+          return true;
+        }
+        return false;
+      })
+      .catch(() => false);
     if (clicked) return;
   }
   try {
@@ -46,53 +60,84 @@ export async function clickLikeUser(h: ElementHandle<Element>, opts: { preferLab
   }
 }
 
-export interface VisibleOption { index: number; text: string }
+export interface VisibleOption {
+  index: number;
+  text: string;
+}
 
 /** Visible [role=option] elements in the field's frame (portals included). */
 export async function listVisibleOptions(page: Page, field: FormField): Promise<VisibleOption[]> {
   const frame = frameAt(page, field.frameIndex);
   if (!frame) return [];
   await prepareFrame(frame);
-  return frame.evaluate((hosts: string[]) => {
-    const roots: Array<Document | ShadowRoot> = [document];
-    let r: Document | ShadowRoot = document;
-    for (const h of hosts) {
-      const host: Element | null = r.querySelector(h);
-      if (!host?.shadowRoot) break;
-      r = host.shadowRoot;
-      roots.push(r);
-    }
-    const all: Element[] = [];
-    for (const root of roots) all.push(...Array.from(root.querySelectorAll('[role="option"], .select2-result, li[data-automation-id="promptOption"]')));
-    const uniq = Array.from(new Set(all));
-    return uniq
-      .map((el, index) => ({ el, index }))
-      .filter(({ el }) => {
-        const he = el as HTMLElement;
-        const rect = he.getBoundingClientRect();
-        const st = getComputedStyle(he);
-        return rect.width > 0 && rect.height > 0 && st.visibility !== 'hidden' && st.display !== 'none' && el.getAttribute('aria-disabled') !== 'true';
-      })
-      .map(({ el, index }) => ({ index, text: String(el.textContent || '').replace(/\s+/g, ' ').trim() }));
-  }, field.shadowHostPath || []).catch(() => []);
+  return frame
+    .evaluate((hosts: string[]) => {
+      const roots: Array<Document | ShadowRoot> = [document];
+      let r: Document | ShadowRoot = document;
+      for (const h of hosts) {
+        const host: Element | null = r.querySelector(h);
+        if (!host?.shadowRoot) break;
+        r = host.shadowRoot;
+        roots.push(r);
+      }
+      const all: Element[] = [];
+      for (const root of roots)
+        all.push(
+          ...Array.from(
+            root.querySelectorAll('[role="option"], .select2-result, li[data-automation-id="promptOption"]')
+          )
+        );
+      const uniq = Array.from(new Set(all));
+      return uniq
+        .map((el, index) => ({ el, index }))
+        .filter(({ el }) => {
+          const he = el as HTMLElement;
+          const rect = he.getBoundingClientRect();
+          const st = getComputedStyle(he);
+          return (
+            rect.width > 0 &&
+            rect.height > 0 &&
+            st.visibility !== 'hidden' &&
+            st.display !== 'none' &&
+            el.getAttribute('aria-disabled') !== 'true'
+          );
+        })
+        .map(({ el, index }) => ({
+          index,
+          text: String(el.textContent || '')
+            .replace(/\s+/g, ' ')
+            .trim(),
+        }));
+    }, field.shadowHostPath || [])
+    .catch(() => []);
 }
 
 export async function clickVisibleOption(page: Page, field: FormField, index: number): Promise<boolean> {
   const frame = frameAt(page, field.frameIndex);
   if (!frame) return false;
-  const handle = await frame.evaluateHandle(({ hosts, index }) => {
-    const roots: Array<Document | ShadowRoot> = [document];
-    let r: Document | ShadowRoot = document;
-    for (const h of hosts) {
-      const host: Element | null = r.querySelector(h);
-      if (!host?.shadowRoot) break;
-      r = host.shadowRoot;
-      roots.push(r);
-    }
-    const all: Element[] = [];
-    for (const root of roots) all.push(...Array.from(root.querySelectorAll('[role="option"], .select2-result, li[data-automation-id="promptOption"]')));
-    return Array.from(new Set(all))[index] || null;
-  }, { hosts: field.shadowHostPath || [], index }).catch(() => null);
+  const handle = await frame
+    .evaluateHandle(
+      ({ hosts, index }) => {
+        const roots: Array<Document | ShadowRoot> = [document];
+        let r: Document | ShadowRoot = document;
+        for (const h of hosts) {
+          const host: Element | null = r.querySelector(h);
+          if (!host?.shadowRoot) break;
+          r = host.shadowRoot;
+          roots.push(r);
+        }
+        const all: Element[] = [];
+        for (const root of roots)
+          all.push(
+            ...Array.from(
+              root.querySelectorAll('[role="option"], .select2-result, li[data-automation-id="promptOption"]')
+            )
+          );
+        return Array.from(new Set(all))[index] || null;
+      },
+      { hosts: field.shadowHostPath || [], index }
+    )
+    .catch(() => null);
   const el = handle?.asElement();
   if (!el) return false;
   await clickLikeUser(el as ElementHandle<Element>);
@@ -116,9 +161,15 @@ export async function setNativeValue(h: ElementHandle<Element>, value: string): 
   await h.evaluate((el: Element, v: string) => {
     const he = el as HTMLInputElement;
     he.focus();
-    const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+    const proto =
+      el instanceof HTMLTextAreaElement
+        ? HTMLTextAreaElement.prototype
+        : el instanceof HTMLSelectElement
+          ? HTMLSelectElement.prototype
+          : HTMLInputElement.prototype;
     const desc = Object.getOwnPropertyDescriptor(proto, 'value');
-    if (desc?.set) desc.set.call(el, v); else he.value = v;
+    if (desc?.set) desc.set.call(el, v);
+    else he.value = v;
     el.dispatchEvent(new Event('input', { bubbles: true }));
     el.dispatchEvent(new Event('change', { bubbles: true }));
     he.blur();

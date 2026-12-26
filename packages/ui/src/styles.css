@@ -50,7 +50,7 @@
 
   --nm-overlay-alpha: 0.28;
   --nm-shadow-e1: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 1px 3px 0 rgb(0 0 0 / 0.04);
-  --nm-shadow-e2: 0 6px 20px -4px rgb(0 0 0 / 0.10), 0 2px 6px -2px rgb(0 0 0 / 0.05);
+  --nm-shadow-e2: 0 6px 20px -4px rgb(0 0 0 / 0.1), 0 2px 6px -2px rgb(0 0 0 / 0.05);
   --nm-shadow-e3: 0 24px 60px -12px rgb(0 0 0 / 0.22), 0 8px 20px -6px rgb(0 0 0 / 0.08), 0 0 0 0.5px rgb(0 0 0 / 0.06);
 }
 
@@ -136,7 +136,9 @@
 /* ---------- Shape, type and motion (theme independent) ---------- */
 
 :root {
-  --nm-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter Variable', Inter, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --nm-font-sans:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter Variable', Inter,
+    'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
   --nm-font-mono: ui-monospace, 'SF Mono', SFMono-Regular, 'Cascadia Code', Menlo, Consolas, monospace;
 
   --nm-radius-sm: 6px;

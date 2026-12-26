@@ -40,19 +40,25 @@ export class DomVerifier implements Verifier {
       const f = o.field;
       if (o.status === 'filled' && f.kind === 'file') {
         const path = o.answer?.status === 'answered' ? o.answer.value : '';
-        if (!(await fileAttached(page, f, path))) issues.push({ fieldId: f.id, kind: 'value_mismatch', message: 'file is no longer attached' });
+        if (!(await fileAttached(page, f, path)))
+          issues.push({ fieldId: f.id, kind: 'value_mismatch', message: 'file is no longer attached' });
       } else if (o.status === 'filled') {
         const actual = await readFieldValue(page, f);
         const expected = o.write?.actual ?? (o.answer?.status === 'answered' ? o.answer.value : '');
         if (!sameValue(f, actual, expected)) {
-          issues.push({ fieldId: f.id, kind: 'value_mismatch', message: `expected "${expected.slice(0, 60)}", found "${actual.slice(0, 60)}"` });
+          issues.push({
+            fieldId: f.id,
+            kind: 'value_mismatch',
+            message: `expected "${expected.slice(0, 60)}", found "${actual.slice(0, 60)}"`,
+          });
           continue;
         }
         const err = await fieldError(page, f);
         if (err) issues.push({ fieldId: f.id, kind: 'validation_error', message: err });
       } else if (f.required && o.status !== 'skipped') {
         const actual = await readFieldValue(page, f);
-        if (!actual || actual === 'false') issues.push({ fieldId: f.id, kind: 'required_empty', message: o.reason || 'required field is empty' });
+        if (!actual || actual === 'false')
+          issues.push({ fieldId: f.id, kind: 'required_empty', message: o.reason || 'required field is empty' });
       }
     }
     return { issues, pageErrors: await pageErrors(page) };

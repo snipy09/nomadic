@@ -32,8 +32,18 @@ const USER_ID = '11111111-1111-1111-1111-111111111111';
 
 function authRow(overrides: Record<string, unknown> = {}) {
   return {
-    ok: true, reason: 'ok', id: USER_ID, email: 'a@b.co', full_name: 'A B', tier: 'trial', role: 'user',
-    status: 'active', license_key: 'NOMADIC-X', expires_at: null, apps_count: 0, login_ticket: 'ticket-123',
+    ok: true,
+    reason: 'ok',
+    id: USER_ID,
+    email: 'a@b.co',
+    full_name: 'A B',
+    tier: 'trial',
+    role: 'user',
+    status: 'active',
+    license_key: 'NOMADIC-X',
+    expires_at: null,
+    apps_count: 0,
+    login_ticket: 'ticket-123',
     ...overrides,
   };
 }
@@ -105,7 +115,10 @@ describe('password login', () => {
   it('returns the server message and registers nothing on bad credentials', async () => {
     rpc.mockImplementation(async (name: string) => {
       if (name === 'authenticate_user') {
-        return { data: [authRow({ ok: false, reason: 'Incorrect email or password.', login_ticket: null })], error: null };
+        return {
+          data: [authRow({ ok: false, reason: 'Incorrect email or password.', login_ticket: null })],
+          error: null,
+        };
       }
       return { data: null, error: null };
     });
@@ -121,7 +134,10 @@ describe('password login', () => {
     rpc.mockImplementation(async (name: string) => {
       if (name === 'authenticate_user') return { data: [authRow()], error: null };
       if (name === 'register_device_session') {
-        return { data: [{ ok: false, conflict: false, reason: 'Sign in again to register this device.' }], error: null };
+        return {
+          data: [{ ok: false, conflict: false, reason: 'Sign in again to register this device.' }],
+          error: null,
+        };
       }
       return { data: null, error: null };
     });
@@ -152,7 +168,8 @@ describe('sign-up', () => {
   it('does not use a ticket issued for a different user id', async () => {
     rpc.mockImplementation(async (name: string) => {
       if (name === 'register_user') return { data: [authRow()], error: null };
-      if (name === 'authenticate_user') return { data: [authRow({ id: 'someone-else', login_ticket: 'x' })], error: null };
+      if (name === 'authenticate_user')
+        return { data: [authRow({ id: 'someone-else', login_ticket: 'x' })], error: null };
       if (name === 'register_device_session') return { data: [{ ok: true, conflict: false }], error: null };
       return { data: null, error: null };
     });
@@ -167,7 +184,10 @@ describe('sign-up', () => {
       if (name === 'register_user') return { data: [authRow()], error: null };
       if (name === 'authenticate_user') return { data: null, error: { message: 'down' } };
       if (name === 'register_device_session') {
-        return { data: [{ ok: false, conflict: false, reason: 'Sign in again to register this device.' }], error: null };
+        return {
+          data: [{ ok: false, conflict: false, reason: 'Sign in again to register this device.' }],
+          error: null,
+        };
       }
       return { data: null, error: null };
     });

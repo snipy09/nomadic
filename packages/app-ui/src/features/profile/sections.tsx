@@ -2,7 +2,19 @@ import React, { useState } from 'react';
 import { BETA_ALL_MAX_PLAN } from '@nomadic/config';
 import { ExternalLink, FileText, Trash2, Upload, X } from 'lucide-react';
 import {
-  Badge, Button, Card, CardContent, CardHeader, EmptyState, Field, IconButton, Input, RadioGroup, Skeleton, Switch, VStack,
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  EmptyState,
+  Field,
+  IconButton,
+  Input,
+  RadioGroup,
+  Skeleton,
+  Switch,
+  VStack,
 } from '@nomadic/ui';
 import { getApi, type AppUser } from '../../types';
 import { PaymentHistory } from '../billing/PaymentHistory';
@@ -19,7 +31,10 @@ interface FormProps {
 
 export const PersonalSection: React.FC<FormProps> = ({ form, errors, set }) => (
   <Card>
-    <CardHeader title="Personal details" description="Used to fill application forms. Only what you enter here is ever submitted." />
+    <CardHeader
+      title="Personal details"
+      description="Used to fill application forms. Only what you enter here is ever submitted."
+    />
     <CardContent>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Full name" required error={errors.fullName}>
@@ -32,7 +47,11 @@ export const PersonalSection: React.FC<FormProps> = ({ form, errors, set }) => (
           <Input type="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} autoComplete="tel" />
         </Field>
         <Field label="Preferred name" hint="Optional. Forms that ask get your first name otherwise.">
-          <Input value={form.preferredName} onChange={(e) => set('preferredName', e.target.value)} autoComplete="nickname" />
+          <Input
+            value={form.preferredName}
+            onChange={(e) => set('preferredName', e.target.value)}
+            autoComplete="nickname"
+          />
         </Field>
         <Field label="Location" hint="City, state">
           <Input value={form.location} onChange={(e) => set('location', e.target.value)} />
@@ -41,7 +60,11 @@ export const PersonalSection: React.FC<FormProps> = ({ form, errors, set }) => (
           <Input value={form.country} onChange={(e) => set('country', e.target.value)} autoComplete="country-name" />
         </Field>
         <Field label="LinkedIn" error={errors.linkedin}>
-          <Input value={form.linkedin} onChange={(e) => set('linkedin', e.target.value)} placeholder="linkedin.com/in/…" />
+          <Input
+            value={form.linkedin}
+            onChange={(e) => set('linkedin', e.target.value)}
+            placeholder="linkedin.com/in/…"
+          />
         </Field>
         <Field label="GitHub" error={errors.github}>
           <Input value={form.github} onChange={(e) => set('github', e.target.value)} placeholder="github.com/…" />
@@ -63,7 +86,10 @@ export const TargetingSection: React.FC<FormProps> = ({ form, errors, set }) => 
   };
   return (
     <Card>
-      <CardHeader title="What you are looking for" description="Drives job matching and what the apply flow tells employers." />
+      <CardHeader
+        title="What you are looking for"
+        description="Drives job matching and what the apply flow tells employers."
+      />
       <CardContent>
         <VStack gap={4}>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -72,23 +98,38 @@ export const TargetingSection: React.FC<FormProps> = ({ form, errors, set }) => 
             </Field>
             <Field label="Years of experience" error={errors.yearsOfExperience} hint="Leave empty if you are a fresher">
               <Input
-                type="number" min={0} max={60}
+                type="number"
+                min={0}
+                max={60}
                 value={form.yearsOfExperience ?? ''}
                 onChange={(e) => set('yearsOfExperience', e.target.value === '' ? null : Number(e.target.value))}
               />
             </Field>
             <Field label="Expected salary" hint="Shared only if a form asks. Optional.">
-              <Input value={form.expectedSalary} onChange={(e) => set('expectedSalary', e.target.value)} placeholder="e.g. ₹6 LPA" />
+              <Input
+                value={form.expectedSalary}
+                onChange={(e) => set('expectedSalary', e.target.value)}
+                placeholder="e.g. ₹6 LPA"
+              />
             </Field>
             <Field label="Notice period" hint="Optional">
-              <Input value={form.noticePeriod} onChange={(e) => set('noticePeriod', e.target.value)} placeholder="e.g. Immediate" />
+              <Input
+                value={form.noticePeriod}
+                onChange={(e) => set('noticePeriod', e.target.value)}
+                placeholder="e.g. Immediate"
+              />
             </Field>
           </div>
           <Field label="Skills" hint="Press Enter to add">
             <Input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  add();
+                }
+              }}
               onBlur={add}
               placeholder="Add a skill"
             />
@@ -102,7 +143,12 @@ export const TargetingSection: React.FC<FormProps> = ({ form, errors, set }) => 
                     <button
                       type="button"
                       aria-label={`Remove ${s}`}
-                      onClick={() => set('skills', form.skills.filter((x) => x !== s))}
+                      onClick={() =>
+                        set(
+                          'skills',
+                          form.skills.filter((x) => x !== s)
+                        )
+                      }
                       className="rounded p-0.5 hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
                     >
                       <X className="size-3" aria-hidden="true" />
@@ -125,7 +171,9 @@ export const PreferencesSection: React.FC<FormProps> = ({ form, set }) => (
       <VStack gap={4}>
         <Field label="Focus">
           <RadioGroup
-            variant="cards" orientation="horizontal" value={form.workspaceMode}
+            variant="cards"
+            orientation="horizontal"
+            value={form.workspaceMode}
             onValueChange={(v) => set('workspaceMode', v as ProfileForm['workspaceMode'])}
             options={[
               { value: 'unified', label: 'Learn and Seek', description: 'Both workspaces' },
@@ -136,7 +184,9 @@ export const PreferencesSection: React.FC<FormProps> = ({ form, set }) => (
         </Field>
         <Field label="Opportunity type">
           <RadioGroup
-            variant="cards" orientation="horizontal" value={form.targetOpportunityType}
+            variant="cards"
+            orientation="horizontal"
+            value={form.targetOpportunityType}
             onValueChange={(v) => set('targetOpportunityType', v as ProfileForm['targetOpportunityType'])}
             options={[
               { value: 'both', label: 'Jobs and internships' },
@@ -155,7 +205,13 @@ export const AnswersSection: React.FC<FormProps & { onOpenAnswers?: () => void }
     <CardHeader
       title="Application answers"
       description="Work authorisation is here. Education, notice period, relocation, your own questions and answers remembered from applications are on the Answers page."
-      actions={onOpenAnswers ? <Button size="sm" variant="secondary" onClick={onOpenAnswers}>Open Answers</Button> : undefined}
+      actions={
+        onOpenAnswers ? (
+          <Button size="sm" variant="secondary" onClick={onOpenAnswers}>
+            Open Answers
+          </Button>
+        ) : undefined
+      }
     />
     <CardContent>
       <VStack gap={4}>
@@ -184,19 +240,39 @@ export const ResumesSection: React.FC<{ state: ResumesState; targetRole: string 
       <CardHeader
         title="Resumes"
         description="Attach PDF resumes. The default one is used when you apply."
-        actions={<Button size="sm" leftIcon={<Upload />} loading={busy} onClick={() => state.upload(targetRole)}>Upload resume</Button>}
+        actions={
+          <Button size="sm" leftIcon={<Upload />} loading={busy} onClick={() => state.upload(targetRole)}>
+            Upload resume
+          </Button>
+        }
       />
       <CardContent>
         {error && (
           <EmptyState
-            size="sm" tone="danger" title="Something went wrong" description={error}
-            actions={<Button size="sm" variant="secondary" onClick={() => state.reload()}>Try again</Button>}
+            size="sm"
+            tone="danger"
+            title="Something went wrong"
+            description={error}
+            actions={
+              <Button size="sm" variant="secondary" onClick={() => state.reload()}>
+                Try again
+              </Button>
+            }
           />
         )}
         {loading ? (
-          <VStack gap={2} aria-busy="true" aria-label="Loading resumes"><Skeleton height={44} /><Skeleton height={44} /></VStack>
+          <VStack gap={2} aria-busy="true" aria-label="Loading resumes">
+            <Skeleton height={44} />
+            <Skeleton height={44} />
+          </VStack>
         ) : resumes.length === 0 && !error ? (
-          <EmptyState bordered size="sm" icon={<FileText />} title="No resumes yet" description="Upload a PDF to apply with one click." />
+          <EmptyState
+            bordered
+            size="sm"
+            icon={<FileText />}
+            title="No resumes yet"
+            description="Upload a PDF to apply with one click."
+          />
         ) : (
           <ul className="flex flex-col gap-2">
             {resumes.map((r) => (
@@ -205,12 +281,27 @@ export const ResumesSection: React.FC<{ state: ResumesState; targetRole: string 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="truncate text-body font-strong text-fg">{r.name}</span>
-                    {r.isDefault && <Badge tone="success" size="sm">Default</Badge>}
+                    {r.isDefault && (
+                      <Badge tone="success" size="sm">
+                        Default
+                      </Badge>
+                    )}
                   </div>
                   <div className="truncate text-caption text-fg-subtle">{r.targetRole}</div>
                 </div>
-                {!r.isDefault && <Button size="sm" variant="ghost" disabled={busy} onClick={() => state.makeDefault(r.id)}>Make default</Button>}
-                <IconButton label={`Delete ${r.name}`} icon={<Trash2 />} variant="ghost" size="sm" disabled={busy} onClick={() => state.remove(r.id)} />
+                {!r.isDefault && (
+                  <Button size="sm" variant="ghost" disabled={busy} onClick={() => state.makeDefault(r.id)}>
+                    Make default
+                  </Button>
+                )}
+                <IconButton
+                  label={`Delete ${r.name}`}
+                  icon={<Trash2 />}
+                  variant="ghost"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => state.remove(r.id)}
+                />
               </li>
             ))}
           </ul>
@@ -221,10 +312,30 @@ export const ResumesSection: React.FC<{ state: ResumesState; targetRole: string 
 };
 
 const PORTALS = [
-  { name: 'Internshala', note: 'Internships and fresher roles in India', login: 'https://internshala.com/login/user', register: 'https://internshala.com/registration/student' },
-  { name: 'Naukri', note: 'Jobs across India', login: 'https://www.naukri.com/nlogin/login', register: 'https://www.naukri.com/registration/createAccount' },
-  { name: 'LinkedIn', note: 'Easy Apply and company pages', login: 'https://www.linkedin.com/login', register: 'https://www.linkedin.com/signup' },
-  { name: 'Google', note: 'Needed for Google sign-in on some portals', login: 'https://accounts.google.com/', register: 'https://accounts.google.com/signup' },
+  {
+    name: 'Internshala',
+    note: 'Internships and fresher roles in India',
+    login: 'https://internshala.com/login/user',
+    register: 'https://internshala.com/registration/student',
+  },
+  {
+    name: 'Naukri',
+    note: 'Jobs across India',
+    login: 'https://www.naukri.com/nlogin/login',
+    register: 'https://www.naukri.com/registration/createAccount',
+  },
+  {
+    name: 'LinkedIn',
+    note: 'Easy Apply and company pages',
+    login: 'https://www.linkedin.com/login',
+    register: 'https://www.linkedin.com/signup',
+  },
+  {
+    name: 'Google',
+    note: 'Needed for Google sign-in on some portals',
+    login: 'https://accounts.google.com/',
+    register: 'https://accounts.google.com/signup',
+  },
 ];
 
 type PortalStatus = { tone: 'info' | 'error'; text: string } | null;
@@ -236,8 +347,16 @@ type PortalStatus = { tone: 'info' | 'error'; text: string } | null;
 async function openInApplyBrowser(url: string): Promise<PortalStatus> {
   const api = getApi();
   if (api?.openInApplyBrowser) {
-    const res = await api.openInApplyBrowser(url).catch((err: unknown) => ({ success: false, browser: undefined, error: err instanceof Error ? err.message : String(err) }));
-    if (res.success) return { tone: 'info', text: `Opened in ${res.browser ?? 'your browser'}. Sign in there and tick “Remember me”.` };
+    const res = await api.openInApplyBrowser(url).catch((err: unknown) => ({
+      success: false,
+      browser: undefined,
+      error: err instanceof Error ? err.message : String(err),
+    }));
+    if (res.success)
+      return {
+        tone: 'info',
+        text: `Opened in ${res.browser ?? 'your browser'}. Sign in there and tick “Remember me”.`,
+      };
     return { tone: 'error', text: res.error || 'Could not open your browser.' };
   }
   if (api?.openExternalUrl) void api.openExternalUrl(url);
@@ -274,21 +393,45 @@ export const PortalsSection: React.FC = () => {
                 <div className="text-caption text-fg-subtle">{p.note}</div>
               </div>
               <div className="flex gap-2">
-                <Button size="sm" variant="secondary" rightIcon={<ExternalLink />} disabled={opening !== null} onClick={() => void open(`${p.name}-login`, p.login)}>Sign in</Button>
-                <Button size="sm" variant="ghost" disabled={opening !== null} onClick={() => void open(`${p.name}-register`, p.register)}>Register</Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  rightIcon={<ExternalLink />}
+                  disabled={opening !== null}
+                  onClick={() => void open(`${p.name}-login`, p.login)}
+                >
+                  Sign in
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={opening !== null}
+                  onClick={() => void open(`${p.name}-register`, p.register)}
+                >
+                  Register
+                </Button>
               </div>
             </li>
           ))}
         </ul>
-        <p role="status" aria-live="polite" className={`mt-3 text-caption ${status?.tone === 'error' ? 'text-danger' : 'text-fg-muted'}`}>
-          {opening ? 'Opening your browser…' : status?.text ?? ''}
+        <p
+          role="status"
+          aria-live="polite"
+          className={`mt-3 text-caption ${status?.tone === 'error' ? 'text-danger' : 'text-fg-muted'}`}
+        >
+          {opening ? 'Opening your browser…' : (status?.text ?? '')}
         </p>
       </CardContent>
     </Card>
   );
 };
 
-export const AccountSection: React.FC<{ user?: AppUser | null; onLogout?: () => void; onRerunOnboarding?: () => void; onOpenUpgrade?: () => void }> = ({ user, onLogout, onRerunOnboarding, onOpenUpgrade }) => (
+export const AccountSection: React.FC<{
+  user?: AppUser | null;
+  onLogout?: () => void;
+  onRerunOnboarding?: () => void;
+  onOpenUpgrade?: () => void;
+}> = ({ user, onLogout, onRerunOnboarding, onOpenUpgrade }) => (
   <Card>
     <CardHeader title="Account" description="Your plan, sign-in and data." />
     <CardContent>
@@ -301,15 +444,36 @@ export const AccountSection: React.FC<{ user?: AppUser | null; onLogout?: () => 
               {user && <EmailVerificationNotice email={user.email} />}
             </dd>
           </div>
-          <div><dt className="mb-1 text-caption text-fg-subtle">Plan</dt><dd><PlanStatus onUpgrade={onOpenUpgrade} /></dd></div>
-          {!BETA_ALL_MAX_PLAN && <div><dt className="mb-1 text-caption text-fg-subtle">Payments</dt><dd><PaymentHistory email={user?.email} /></dd></div>}
+          <div>
+            <dt className="mb-1 text-caption text-fg-subtle">Plan</dt>
+            <dd>
+              <PlanStatus onUpgrade={onOpenUpgrade} />
+            </dd>
+          </div>
+          {!BETA_ALL_MAX_PLAN && (
+            <div>
+              <dt className="mb-1 text-caption text-fg-subtle">Payments</dt>
+              <dd>
+                <PaymentHistory email={user?.email} />
+              </dd>
+            </div>
+          )}
         </dl>
         <p className="text-caption text-fg-subtle">
-          Your profile and resumes are stored on this computer and synced to your Nomadic account so they follow you to a new install.
+          Your profile and resumes are stored on this computer and synced to your Nomadic account so they follow you to
+          a new install.
         </p>
         <div className="flex flex-wrap gap-2">
-          {onRerunOnboarding && <Button variant="secondary" size="sm" onClick={onRerunOnboarding}>Redo setup</Button>}
-          {onLogout && <Button variant="danger" size="sm" onClick={onLogout}>Sign out</Button>}
+          {onRerunOnboarding && (
+            <Button variant="secondary" size="sm" onClick={onRerunOnboarding}>
+              Redo setup
+            </Button>
+          )}
+          {onLogout && (
+            <Button variant="danger" size="sm" onClick={onLogout}>
+              Sign out
+            </Button>
+          )}
         </div>
       </VStack>
     </CardContent>

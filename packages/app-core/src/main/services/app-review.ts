@@ -43,5 +43,8 @@ export async function submitAppReview(input: AppReviewInput): Promise<SuccessRes
   });
   if (res.ok) return { success: true };
   log(`[Review] Submit failed: ${res.error}`);
-  return { success: false, error: ERRORS[res.error ?? ''] ?? 'Your review could not be sent. Check your connection and try again.' };
+  return {
+    success: false,
+    error: ERRORS[res.error ?? ''] ?? 'Your review could not be sent. Check your connection and try again.',
+  };
 }

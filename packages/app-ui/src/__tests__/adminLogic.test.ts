@@ -1,8 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import {
-  allowedLessonStatuses, buildSourceHealth, describeChange, expiryLabel, formatDuration, formatRelative, fromDateInput,
-  lessonDraftChanged, linkCheckPassed, parseKeyPoints, resourceStatusOptions, toDateInput, validateLessonDraft,
-  validatePlanChange, validateReason,
+  allowedLessonStatuses,
+  buildSourceHealth,
+  describeChange,
+  expiryLabel,
+  formatDuration,
+  formatRelative,
+  fromDateInput,
+  lessonDraftChanged,
+  linkCheckPassed,
+  parseKeyPoints,
+  resourceStatusOptions,
+  toDateInput,
+  validateLessonDraft,
+  validatePlanChange,
+  validateReason,
 } from '../features/admin/adminLogic';
 import type { AdminResourceItem, ScrapeSourceHealth } from '@nomadic/app-core/shared/admin';
 
@@ -57,30 +69,69 @@ describe('formatting', () => {
 
 describe('describeChange', () => {
   it('describes plan, status, lesson and resource changes from before/after', () => {
-    expect(describeChange({ action: 'user.plan_changed', before: { tier: 'trial', expires_at: null }, after: { tier: 'pro', expires_at: null } }))
-      .toBe('Free trial to Pro');
-    expect(describeChange({ action: 'user.plan_changed', before: { tier: 'pro', expires_at: null }, after: { tier: 'pro', expires_at: '2030-01-01T00:00:00Z' } }))
-      .toMatch(/^Pro to Pro, expiry none to /);
-    expect(describeChange({ action: 'user.suspended', before: { status: 'active' }, after: { status: 'suspended', sessions_ended: 2 } }))
-      .toBe('Signed out of 2 devices');
-    expect(describeChange({ action: 'lesson.edited', before: { version: 1, status: 'draft' }, after: { version: 2, status: 'review', changed: ['summary_md', 'status'] } }))
-      .toBe('v1 to v2 (text, status), draft to review');
-    expect(describeChange({ action: 'resource.status_changed', before: { version: 1, status: 'broken' }, after: { version: 2, status: 'retired' } }))
-      .toBe('broken to retired (v1 to v2)');
+    expect(
+      describeChange({
+        action: 'user.plan_changed',
+        before: { tier: 'trial', expires_at: null },
+        after: { tier: 'pro', expires_at: null },
+      })
+    ).toBe('Free trial to Pro');
+    expect(
+      describeChange({
+        action: 'user.plan_changed',
+        before: { tier: 'pro', expires_at: null },
+        after: { tier: 'pro', expires_at: '2030-01-01T00:00:00Z' },
+      })
+    ).toMatch(/^Pro to Pro, expiry none to /);
+    expect(
+      describeChange({
+        action: 'user.suspended',
+        before: { status: 'active' },
+        after: { status: 'suspended', sessions_ended: 2 },
+      })
+    ).toBe('Signed out of 2 devices');
+    expect(
+      describeChange({
+        action: 'lesson.edited',
+        before: { version: 1, status: 'draft' },
+        after: { version: 2, status: 'review', changed: ['summary_md', 'status'] },
+      })
+    ).toBe('v1 to v2 (text, status), draft to review');
+    expect(
+      describeChange({
+        action: 'resource.status_changed',
+        before: { version: 1, status: 'broken' },
+        after: { version: 2, status: 'retired' },
+      })
+    ).toBe('broken to retired (v1 to v2)');
     expect(describeChange({ action: 'something.new', before: null, after: null })).toBe('');
   });
 });
 
 describe('buildSourceHealth', () => {
   const src = (over: Partial<ScrapeSourceHealth>): ScrapeSourceHealth => ({
-    source: 's', runs: 2, failures: 0, lastRunAt: 'x', lastStatus: 'ok', lastOkAt: 'x', lastError: null,
-    fetched: 0, upserted: 0, linkFailed: 0, avgDurationMs: 0, ...over,
+    source: 's',
+    runs: 2,
+    failures: 0,
+    lastRunAt: 'x',
+    lastStatus: 'ok',
+    lastOkAt: 'x',
+    lastError: null,
+    fetched: 0,
+    upserted: 0,
+    linkFailed: 0,
+    avgDurationMs: 0,
+    ...over,
   });
 
   it('puts failing sources first and flags stale sources that still have live jobs', () => {
     const views = buildSourceHealth(
-      [src({ source: 'naukri' }), src({ source: 'internshala', failures: 1, lastStatus: 'error', lastError: 'HTTP 503' }), src({ source: 'ats', failures: 1 })],
-      { naukri: 10, legacy: 4 },
+      [
+        src({ source: 'naukri' }),
+        src({ source: 'internshala', failures: 1, lastStatus: 'error', lastError: 'HTTP 503' }),
+        src({ source: 'ats', failures: 1 }),
+      ],
+      { naukri: 10, legacy: 4 }
     );
     expect(views.map((v) => [v.source, v.label])).toEqual([
       ['internshala', 'Failing'],
@@ -123,8 +174,14 @@ describe('content rules (mirror migration 014)', () => {
   it('detects changes, ignoring surrounding whitespace and blank key point lines', () => {
     const original = { title: 'Arrays', summaryMd: 'Text', keyPoints: ['One'], status: 'draft' as const };
     expect(parseKeyPoints(' One \n\n Two ')).toEqual(['One', 'Two']);
-    expect(lessonDraftChanged({ title: ' Arrays ', summaryMd: 'Text ', keyPoints: 'One\n', status: 'draft' }, original)).toBe(false);
-    expect(lessonDraftChanged({ title: 'Arrays', summaryMd: 'Text', keyPoints: 'One', status: 'review' }, original)).toBe(true);
-    expect(lessonDraftChanged({ title: 'Arrays', summaryMd: 'Text', keyPoints: 'One\nTwo', status: 'draft' }, original)).toBe(true);
+    expect(
+      lessonDraftChanged({ title: ' Arrays ', summaryMd: 'Text ', keyPoints: 'One\n', status: 'draft' }, original)
+    ).toBe(false);
+    expect(
+      lessonDraftChanged({ title: 'Arrays', summaryMd: 'Text', keyPoints: 'One', status: 'review' }, original)
+    ).toBe(true);
+    expect(
+      lessonDraftChanged({ title: 'Arrays', summaryMd: 'Text', keyPoints: 'One\nTwo', status: 'draft' }, original)
+    ).toBe(true);
   });
 });

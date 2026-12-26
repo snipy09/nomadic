@@ -31,19 +31,48 @@ interface EntryDetailProps {
   onSelectTopic: (topic: string) => void;
 }
 
-export function EntryDetail({ entry, onClose, limitReached, onRecord, onOpenUpgrade, onSelectTopic }: EntryDetailProps) {
+export function EntryDetail({
+  entry,
+  onClose,
+  limitReached,
+  onRecord,
+  onOpenUpgrade,
+  onSelectTopic,
+}: EntryDetailProps) {
   return (
-    <Drawer open={!!entry} onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Drawer
+      open={!!entry}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       {entry && (
         <DrawerContent
           size="lg"
           title={entry.title}
-          description={[KIND_LABEL[entry.kind], entry.companies.length ? `Asked at ${entry.companies.length} ${entry.companies.length === 1 ? 'company' : 'companies'}` : ''].filter(Boolean).join(' · ')}
+          description={[
+            KIND_LABEL[entry.kind],
+            entry.companies.length
+              ? `Asked at ${entry.companies.length} ${entry.companies.length === 1 ? 'company' : 'companies'}`
+              : '',
+          ]
+            .filter(Boolean)
+            .join(' · ')}
           headerExtra={
             <div className="flex flex-wrap items-center gap-1.5">
               <DifficultyBadge difficulty={entry.difficulty} />
               {entry.topics.map((t) => (
-                <Button key={t} size="sm" variant="ghost" className="h-6 px-2 text-caption" aria-label={`Show all ${t} practice`} onClick={() => { onSelectTopic(t); onClose(); }}>
+                <Button
+                  key={t}
+                  size="sm"
+                  variant="ghost"
+                  className="h-6 px-2 text-caption"
+                  aria-label={`Show all ${t} practice`}
+                  onClick={() => {
+                    onSelectTopic(t);
+                    onClose();
+                  }}
+                >
                   {t}
                 </Button>
               ))}
@@ -56,7 +85,9 @@ export function EntryDetail({ entry, onClose, limitReached, onRecord, onOpenUpgr
                 <Button className="self-start" leftIcon={<ExternalLink />} onClick={() => openProblemLink(entry.link!)}>
                   Open problem on {providerOf(entry.link)}
                 </Button>
-                <p className="text-caption text-fg-subtle">Solve it there, then come back and mark how it went. There is no code runner in the app yet.</p>
+                <p className="text-caption text-fg-subtle">
+                  Solve it there, then come back and mark how it went. There is no code runner in the app yet.
+                </p>
               </div>
             )}
 
@@ -69,9 +100,17 @@ export function EntryDetail({ entry, onClose, limitReached, onRecord, onOpenUpgr
                 <h3 className="text-label font-strong text-fg">Companies</h3>
                 <ul className="flex flex-wrap gap-1.5">
                   {entry.companies.slice(0, 12).map((c) => (
-                    <li key={c.name}><Badge size="sm" variant="outline">{c.name}</Badge></li>
+                    <li key={c.name}>
+                      <Badge size="sm" variant="outline">
+                        {c.name}
+                      </Badge>
+                    </li>
                   ))}
-                  {entry.companies.length > 12 && <li><Badge size="sm">+{entry.companies.length - 12} more</Badge></li>}
+                  {entry.companies.length > 12 && (
+                    <li>
+                      <Badge size="sm">+{entry.companies.length - 12} more</Badge>
+                    </li>
+                  )}
                 </ul>
               </section>
             )}

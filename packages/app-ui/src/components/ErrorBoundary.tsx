@@ -55,7 +55,9 @@ export class ErrorBoundary extends Component<Props, State> {
             </div>
 
             <div className="space-y-1">
-              <h2 className="text-base font-bold text-slate-950 dark:text-white tracking-tight">Couldn't Load This Workspace</h2>
+              <h2 className="text-base font-bold text-slate-950 dark:text-white tracking-tight">
+                Couldn't Load This Workspace
+              </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Your profile, roadmaps, and applications data are completely safe.
               </p>
@@ -86,7 +88,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <div className="pt-2 text-left">
                 <button
                   type="button"
-                  onClick={() => this.setState(prev => ({ showTechnicalDetails: !prev.showTechnicalDetails }))}
+                  onClick={() => this.setState((prev) => ({ showTechnicalDetails: !prev.showTechnicalDetails }))}
                   className="text-[11px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-mono underline"
                 >
                   {this.state.showTechnicalDetails ? 'Hide technical details' : 'View technical details'}
