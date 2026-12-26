@@ -79,6 +79,8 @@ function FindPane() {
 }
 
 function ApplyPane() {
+  const [reviewed, setReviewed] = useState(false);
+
   return (
     <div>
       <p className="text-sm text-ink-soft">Application form</p>
@@ -101,6 +103,21 @@ function ApplyPane() {
       <p className="anim-fade mt-3 text-sm font-semibold" style={delay(250 + APPLY_FIELDS.length * 520 + 200)}>
         All {APPLY_FIELDS.length} fields filled. You review each one, tick, then submit.
       </p>
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <label htmlFor="review-check" className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-semibold">
+          <input
+            id="review-check"
+            type="checkbox"
+            checked={reviewed}
+            onChange={(event) => setReviewed(event.target.checked)}
+            className="h-5 w-5 accent-[#2338E0]"
+          />
+          I reviewed this
+        </label>
+        <span className="text-sm text-ink-soft" aria-live="polite">
+          {reviewed ? 'Ready. Nothing has been sent yet.' : 'Submit stays locked until you tick it.'}
+        </span>
+      </div>
     </div>
   );
 }
@@ -139,25 +156,17 @@ const PANES = [LearnPane, FindPane, ApplyPane, TrackPane];
 
 /**
  * The one orchestrated motion on the page. It steps through the four jobs
- * Nomadic does. Clicking a tab takes over, and the pause control is always visible.
+ * Nomadic does. Picking a tab jumps to it and restarts the step timer; the
+ * Play/Pause control owns whether the demo keeps advancing.
  */
 export default function HeroDemo() {
   const reduced = usePrefersReducedMotion();
   const [stage, setStage] = useState(0);
   const [playing, setPlaying] = useState(!reduced);
-  const [wide, setWide] = useState(false);
 
   useEffect(() => {
     if (reduced) setPlaying(false);
   }, [reduced]);
-
-  useEffect(() => {
-    const query = window.matchMedia('(min-width: 1280px)');
-    const sync = () => setWide(query.matches);
-    sync();
-    query.addEventListener('change', sync);
-    return () => query.removeEventListener('change', sync);
-  }, []);
 
   useEffect(() => {
     if (!playing) return;
@@ -167,7 +176,6 @@ export default function HeroDemo() {
 
   const pick = (index: number) => {
     setStage(index);
-    setPlaying(false);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -201,13 +209,13 @@ export default function HeroDemo() {
         </div>
       </div>
 
-      <div className="grid xl:grid-cols-[8.5rem_1fr]">
+      <div>
         <div
           role="tablist"
           aria-label="What Nomadic does"
-          aria-orientation={wide ? 'vertical' : 'horizontal'}
+          aria-orientation="horizontal"
           onKeyDown={onKeyDown}
-          className="grid grid-cols-[repeat(4,minmax(0,1fr))] border-b border-rule bg-fog xl:grid-cols-1 xl:border-b-0 xl:border-r xl:border-rule"
+          className="grid grid-cols-[repeat(4,minmax(0,1fr))] border-b border-rule bg-fog"
         >
           {STAGES.map((item, i) => {
             const active = i === stage;
@@ -221,7 +229,7 @@ export default function HeroDemo() {
                 aria-controls="demo-panel"
                 tabIndex={active ? 0 : -1}
                 onClick={() => pick(i)}
-                className={`relative flex min-h-12 min-w-0 flex-col items-start justify-center gap-0.5 px-2 py-2 text-left text-sm font-semibold xl:min-h-0 xl:flex-row xl:items-center xl:justify-start xl:gap-2 xl:px-3 xl:py-4 xl:text-[15px] ${
+                className={`relative flex min-h-12 min-w-0 flex-col items-start justify-center gap-0.5 px-2 py-2 text-left text-sm font-semibold md:min-h-14 md:flex-row md:items-center md:justify-center md:gap-2 md:px-3 md:text-[15px] ${
                   active ? 'bg-marigold' : 'hover:bg-white'
                 }`}
               >

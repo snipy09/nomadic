@@ -15,10 +15,10 @@ const LINKS: { label: string; id: string }[] = [
 
 const IDS = LINKS.map((link) => link.id);
 
-function Brand() {
+function Brand({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
   return (
     <a href="/" aria-label="Nomadic home" className="inline-flex min-h-11 items-center">
-      <Logo className="h-6 min-[400px]:h-7" />
+      <Logo tone={tone} className="h-6 min-[400px]:h-7" />
     </a>
   );
 }
@@ -69,9 +69,9 @@ export default function Nav({ variant = 'home' }: { variant?: 'home' | 'page' })
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-rule bg-paper">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 [@media(max-height:480px)]:h-12">
-        <Brand />
+    <header className="on-dark sticky top-0 z-50 border-b border-white/10 bg-night">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 [@media(max-height:480px)]:h-12">
+        <Brand tone="dark" />
 
         <nav aria-label="Sections" className="hidden items-center gap-7 lg:flex">
           {LINKS.map((link) => (
@@ -81,7 +81,7 @@ export default function Nav({ variant = 'home' }: { variant?: 'home' | 'page' })
               onClick={go(link.id)}
               data-active={active === link.id}
               aria-current={active === link.id ? 'location' : undefined}
-              className="nav-link text-[15px] font-semibold text-ink-soft hover:text-ink data-[active=true]:text-ink"
+              className="nav-link text-[15px] font-semibold text-white/70 hover:text-white data-[active=true]:text-white"
             >
               {link.label}
             </a>
@@ -89,14 +89,14 @@ export default function Nav({ variant = 'home' }: { variant?: 'home' | 'page' })
         </nav>
 
         <div className="flex items-center gap-3">
-          <DownloadCta size="sm" label="Download (Beta)" className="hidden sm:inline-flex" />
+          <DownloadCta tone="dark" pill size="sm" label="Download (Beta)" className="hidden sm:inline-flex" />
           <button
             type="button"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? 'Close menu' : 'Open menu'}
             onClick={() => setOpen((value) => !value)}
-            className="grid h-11 w-11 place-items-center border-2 border-ink lg:hidden"
+            className="grid h-11 w-11 place-items-center border-2 border-white/25 text-white hover:border-white/60 lg:hidden"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -106,9 +106,9 @@ export default function Nav({ variant = 'home' }: { variant?: 'home' | 'page' })
       {open && (
         <div
           id="mobile-menu"
-          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-rule bg-paper lg:hidden [@media(max-height:480px)]:max-h-[calc(100dvh-3rem)]"
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/10 bg-night lg:hidden [@media(max-height:480px)]:max-h-[calc(100dvh-3rem)]"
         >
-          <nav aria-label="Sections" className="mx-auto flex max-w-6xl flex-col px-4 py-4 sm:px-6">
+          <nav aria-label="Sections" className="mx-auto flex max-w-7xl flex-col px-4 py-4 sm:px-6">
             {LINKS.map((link, index) => (
               <a
                 key={link.id}
@@ -116,12 +116,12 @@ export default function Nav({ variant = 'home' }: { variant?: 'home' | 'page' })
                 onClick={go(link.id)}
                 aria-current={active === link.id ? 'location' : undefined}
                 style={{ '--d': `${index * 40}ms` } as React.CSSProperties}
-                className="wide anim-slide border-b border-rule py-4 text-2xl aria-[current=location]:text-ultra [@media(max-height:480px)]:py-2.5 [@media(max-height:480px)]:text-xl"
+                className="wide anim-slide border-b border-white/10 py-4 text-2xl text-white aria-[current=location]:text-marigold [@media(max-height:480px)]:py-2.5 [@media(max-height:480px)]:text-xl"
               >
                 {link.label}
               </a>
             ))}
-            <DownloadCta block className="mt-5" />
+            <DownloadCta tone="dark" block className="mt-5" />
           </nav>
         </div>
       )}

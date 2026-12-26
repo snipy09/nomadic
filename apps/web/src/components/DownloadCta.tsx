@@ -32,7 +32,9 @@ export default function DownloadCta({
 }: DownloadCtaProps) {
   if (!downloadsOpen()) return <ComingSoon tone={tone} size={size} label={label} block={block} className={className} />;
   const palette = pill
-    ? 'rounded-full border-ultra bg-ultra text-white hover:border-ink hover:bg-ink'
+    ? tone === 'dark'
+      ? 'rounded-full border-white bg-white text-ink hover:border-marigold hover:bg-marigold'
+      : 'rounded-full border-ultra bg-ultra text-white hover:border-ink hover:bg-ink'
     : tone === 'dark'
       ? 'border-white bg-white text-ink hover:border-marigold hover:bg-marigold'
       : 'border-ink bg-ink text-white hover:border-ultra hover:bg-ultra';
