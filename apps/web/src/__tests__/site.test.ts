@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { PLANS as CONFIG_PLANS, formatPrice, pricingSentence } from '@nomadic/config';
-import { PLANS } from '../content';
+import { PLANS as CONFIG_PLANS, formatPrice } from '@nomadic/config';
 import { jsonLd } from '../jsonld';
 import { PAGES, headTags, ogImageFor } from '../seo';
 import { PRIVACY } from '@nomadic/config';
@@ -20,30 +19,38 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-describe('pricing is defined once (packages/config)', () => {
-  it('renders the config plans and prices', () => {
-    expect(PLANS.map((p) => [p.id, p.price])).toEqual(CONFIG_PLANS.map((p) => [p.id, formatPrice(p.priceInr)]));
-  });
-
-  it('has no hard-coded rupee amounts in the site source', () => {
-    const offenders = sourceFiles(SRC).filter((f) => /₹\s?\d/.test(readFileSync(f, 'utf8')));
+describe('the website does not mention pricing', () => {
+  it('has no hard-coded rupee amounts or pricing copy in the site source', () => {
+    const offenders = sourceFiles(SRC).filter((f) => /₹\s?\d|pricing|\bper month\b/i.test(readFileSync(f, 'utf8')));
     expect(offenders).toEqual([]);
   });
 
-  it('puts the same prices in the JSON-LD offers', () => {
+  it('puts no offers or prices in the JSON-LD graph', () => {
     const graph = (jsonLd('home') as { '@graph': Array<Record<string, unknown>> })['@graph'];
-    const app = graph.find((n) => n['@type'] === 'SoftwareApplication') as { offers: Array<{ name: string; price: string; priceCurrency: string }> };
-    expect(app.offers.map((o) => [o.name, Number(o.price), o.priceCurrency])).toEqual(CONFIG_PLANS.map((p) => [p.name, p.priceInr, 'INR']));
+    const app = graph.find((n) => n['@type'] === 'SoftwareApplication') as Record<string, unknown>;
+    expect(app.offers).toBeUndefined();
+    expect(JSON.stringify(graph)).not.toContain('priceCurrency');
   });
 
-  it('puts the config pricing sentence on the home share card', () => {
-    expect(PAGES.home.og.sub).toBe(pricingSentence());
+  it('has no price or plan mentions in the share cards', () => {
+    const text = JSON.stringify(Object.values(PAGES).map((p) => p.og));
+    expect(text).not.toMatch(/₹|per month|pricing|Pro and Max|Pro or Max|free plan|paid plan/i);
+  });
+});
+
+describe('download buttons say (Beta)', () => {
+  it('uses Download (Beta) on the download page and in source labels', async () => {
+    const { render } = await import('../entry-server');
+    const html = render('/download');
+    expect(html).toContain('Download (Beta)');
+    expect(html).toContain('Download Nomadic (Beta)');
+    expect(html).not.toContain('Free to download');
   });
 });
 
 describe('share cards and head tags', () => {
   it('points every indexable page at its own generated image', () => {
-    for (const id of ['home', 'download', 'terms', 'privacy', 'refunds', 'shipping', 'contact', 'services', 'about', 'beta'] as const) {
+    for (const id of ['home', 'download', 'terms', 'privacy', 'refunds', 'shipping', 'contact', 'services', 'about'] as const) {
       expect(headTags(id)).toContain(`content="${ogImageFor(id)}"`);
     }
     expect(ogImageFor('notfound')).toBe(ogImageFor('home'));
@@ -119,10 +126,11 @@ describe('payment gateway review pages', () => {
     expect(JSON.stringify(SHIPPING)).toMatch(/within 5 minutes/);
   });
 
-  it('prices on /services come from config and the page has no coming-soon text', async () => {
+  it('shows the services with no prices and no coming-soon text', async () => {
     const { render } = await import('../entry-server');
     const html = render('/services');
-    for (const p of CONFIG_PLANS.filter((x) => x.priceInr > 0)) expect(html).toContain(formatPrice(p.priceInr));
+    for (const p of CONFIG_PLANS.filter((x) => x.priceInr > 0)) expect(html).not.toContain(formatPrice(p.priceInr));
+    expect(html).toContain('What the service includes');
     expect(html.toLowerCase()).not.toContain('coming soon');
   });
 });

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { BETA_ALL_MAX_PLAN } from '@nomadic/config';
 import { Check, ExternalLink, MessageSquare } from 'lucide-react';
 import { Badge, Button, Card, Dialog, DialogContent, Field, Input, useToast } from '@nomadic/ui';
 import { PLANS, formatPrice, getPlan, type PlanId } from '@nomadic/config';
@@ -32,8 +33,13 @@ const POLL_MS = 4_000;
 // A UPI payment waits for a person to check it, so the plan is polled less often.
 const UPI_POLL_MS = 20_000;
 
+/** Hidden during the beta: every account already has Max. */
+export function UpgradeDialog(props: UpgradeDialogProps) {
+  return BETA_ALL_MAX_PLAN ? null : <UpgradeDialogInner {...props} />;
+}
+
 /** Plans from packages/config with Razorpay checkout, else UPI direct (035); the plan switches once the server confirms payment. */
-export function UpgradeDialog({ open, onOpenChange, feature, email }: UpgradeDialogProps) {
+export function UpgradeDialogInner({ open, onOpenChange, feature, email }: UpgradeDialogProps) {
   const { toast } = useToast();
   const [checkout, setCheckout] = useState<Checkout>({ state: 'idle' });
   const [couponOpen, setCouponOpen] = useState(false);

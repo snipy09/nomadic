@@ -1,3 +1,4 @@
+import { BETA_ALL_MAX_PLAN } from '@nomadic/config';
 import { ElectronAPI, Job, Application, AppUser, DependencyStatus, ResumeRecord, type LearnDraft, type LearningEventRecord } from './types';
 import {
   IntakeSchema,
@@ -549,7 +550,7 @@ export function createBrowserApiShim(): ElectronAPI {
             email: email || 'oauth@example.com',
             fullName: credentials.fullName || 'Google User',
             role: credentials.role || 'user',
-            tier: credentials.tier || 'free',
+            tier: BETA_ALL_MAX_PLAN ? 'max' : credentials.tier || 'free',
             licenseKey: 'OAUTH_VERIFIED',
             status: 'active',
             appsCount: 0,
@@ -573,7 +574,7 @@ export function createBrowserApiShim(): ElectronAPI {
         if (!row || !row.ok) {
           return { success: false, error: (row && row.reason) || 'Login failed.' };
         }
-        const tier: AppUser['tier'] = ['trial', 'pro', 'max', 'lifetime'].includes(row.tier) ? row.tier : 'pro';
+        const tier: AppUser['tier'] = BETA_ALL_MAX_PLAN ? 'max' : ['trial', 'pro', 'max', 'lifetime'].includes(row.tier) ? row.tier : 'pro';
         const user: AppUser = {
           id: String(row.id),
           email: String(row.email),
@@ -618,7 +619,7 @@ export function createBrowserApiShim(): ElectronAPI {
         email,
         fullName: cred.fullName || email.split('@')[0],
         role: 'user',
-        tier: 'free',
+        tier: BETA_ALL_MAX_PLAN ? 'max' : 'free',
         licenseKey: 'NOMADIC-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
         status: 'active',
         appsCount: 0,
@@ -634,7 +635,7 @@ export function createBrowserApiShim(): ElectronAPI {
           email: 'sajal@gmail.com',
           fullName: 'Sajal',
           role: 'user',
-          tier: 'free',
+          tier: BETA_ALL_MAX_PLAN ? 'max' : 'free',
           licenseKey: 'NOMADIC-GGL-DEMO',
           status: 'active',
           appsCount: 0,

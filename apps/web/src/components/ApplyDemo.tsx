@@ -5,7 +5,7 @@ const SOURCE_STYLE: Record<FieldSource, string> = {
   Profile: 'text-ink-soft',
   Resume: 'text-ink-soft',
   'Your answer': 'text-ink-soft',
-  'AI draft': 'rounded-sm bg-ultra px-1.5 py-0.5 text-night',
+  'AI draft': 'bg-marigold px-1 text-ink',
 };
 
 function ReviewForm() {
@@ -48,7 +48,7 @@ function ReviewForm() {
             checked={reviewed}
             disabled={submitted}
             onChange={(event) => setReviewed(event.target.checked)}
-            className="h-5 w-5 accent-[#8BFF5A]"
+            className="h-5 w-5 accent-[#2338E0]"
           />
           I reviewed this
         </label>
@@ -56,7 +56,7 @@ function ReviewForm() {
           type="button"
           disabled={!reviewed || submitted}
           onClick={() => setSubmitted(true)}
-          className="min-h-11 rounded border border-ultra bg-ultra px-5 font-bold text-night hover:bg-ultra-light disabled:cursor-not-allowed disabled:border-rule disabled:bg-rule disabled:text-ink-soft"
+          className="min-h-11 border-2 border-ink bg-ink px-5 font-bold text-white hover:bg-ultra disabled:cursor-not-allowed disabled:border-rule disabled:bg-rule disabled:text-ink-soft"
         >
           {submitted ? 'Submitted' : 'Submit application'}
         </button>
@@ -84,7 +84,7 @@ function ReviewForm() {
 export default function ApplyDemo() {
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
-      <div className="rounded border border-line bg-panel p-4 sm:p-6">
+      <div className="border-2 border-ink bg-white p-4 sm:p-6">
         <ReviewForm />
       </div>
 
@@ -94,7 +94,7 @@ export default function ApplyDemo() {
           Education, notice period, relocation: write the common answers once on the Answers page. Anything you type
           while reviewing a form is remembered too, so the next form asks less.
         </p>
-        <dl className="mt-5 border-t border-line text-[15px]">
+        <dl className="mt-5 border-t-2 border-ink text-[15px]">
           {SAVED_ANSWERS.map((row) => (
             <div key={row.q} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-b border-rule py-3">
               <dt className="text-ink-soft">{row.q}</dt>

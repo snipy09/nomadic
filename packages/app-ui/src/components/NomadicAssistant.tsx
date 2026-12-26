@@ -16,7 +16,7 @@ interface NomadicAssistantProps {
   currentUser: AppUser | null;
   onNavigateTab: (tab: TabType) => void;
   onTriggerAutoApply?: (urls?: string[]) => void;
-  onOpenUpgrade: (feature?: string) => void;
+  onOpenUpgrade?: (feature?: string) => void;
   onLog?: (msg: string) => void;
 }
 
@@ -184,7 +184,7 @@ export const NomadicAssistant: React.FC<NomadicAssistantProps> = ({
           type="button"
           onClick={() => {
             if (!isMax) {
-              onOpenUpgrade('Nomadic Autonomous Co-Pilot on Steroids');
+              onOpenUpgrade?.('Nomadic Autonomous Co-Pilot on Steroids');
             } else {
               setIsOpen(!isOpen);
             }

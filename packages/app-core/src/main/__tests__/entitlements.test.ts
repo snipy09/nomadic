@@ -43,21 +43,20 @@ beforeEach(() => {
 });
 
 describe('mapEntitlementsRow', () => {
-  it('maps limits, usage and unlimited (null) values', () => {
+  it('gives every account the Max plan during the beta', () => {
     const e = mapEntitlementsRow(freeRow, new Date('2026-10-03T10:00:00Z'));
     expect(e).toMatchObject({
-      plan: 'free', storedTier: 'trial', accountStatus: 'active', appliesRemaining: 2,
-      limits: { appliesPerDay: 3, feedJobs: 10, learnTracks: 1, autonomousApply: false },
+      plan: 'max', storedTier: 'trial', accountStatus: 'active', appliesRemaining: null,
+      limits: { appliesPerDay: null, feedJobs: null, learnTracks: null, practicePerDay: null, autonomousApply: true, resumes: null },
       usage: { appliesToday: 1, learnTracksActive: 1 },
       resetsAt: '2026-10-03T18:30:00.000Z',
     });
-    const max = mapEntitlementsRow({ ...freeRow, plan: 'max', applies_per_day: null, applies_remaining: null, feed_jobs: null, autonomous_apply: true });
-    expect(max.limits.appliesPerDay).toBeNull();
-    expect(max.appliesRemaining).toBeNull();
-    expect(max.limits.autonomousApply).toBe(true);
+    const suspended = mapEntitlementsRow({ ...freeRow, account_status: 'suspended' });
+    expect(suspended.plan).toBe('max');
+    expect(suspended.accountStatus).toBe('suspended');
   });
-  it('treats an unknown plan as free', () => {
-    expect(mapEntitlementsRow({ ...freeRow, plan: 'lifetime' }).plan).toBe('free');
+  it('treats an unknown plan as Max during the beta', () => {
+    expect(mapEntitlementsRow({ ...freeRow, plan: 'lifetime' }).plan).toBe('max');
   });
 });
 
@@ -66,7 +65,7 @@ describe('getEntitlements', () => {
     rpc.mockResolvedValue({ data: [freeRow], error: null });
     const a = await getEntitlements();
     const b = await getEntitlements();
-    expect(a.success && a.entitlements.plan).toBe('free');
+    expect(a.success && a.entitlements.plan).toBe('max');
     expect(b.success).toBe(true);
     expect(rpc).toHaveBeenCalledTimes(1);
     expect(rpc).toHaveBeenCalledWith('get_entitlements', { p_user_id: 'u-1', p_session_token: 'tok', p_device_fingerprint: 'fp' });

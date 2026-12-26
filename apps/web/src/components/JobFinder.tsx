@@ -9,11 +9,11 @@ export default function JobFinder() {
   const countFor = (name: string) => (name === 'All' ? JOBS.length : JOBS.filter((job) => job.source === name).length);
 
   return (
-    <div className="overflow-hidden rounded border border-line bg-panel">
+    <div className="border-2 border-ink bg-white">
       <div
         role="group"
         aria-label="Filter by source"
-        className="flex flex-wrap gap-x-6 border-b border-rule bg-night px-4 sm:px-5"
+        className="flex flex-wrap gap-x-6 border-b-2 border-ink bg-fog px-4 sm:px-5"
       >
         {JOB_SOURCES.map((name) => {
           const active = name === source;
@@ -68,7 +68,7 @@ export default function JobFinder() {
         ))}
       </ul>
 
-      <p className="border-t border-rule bg-night px-4 py-3 text-sm text-ink-soft sm:px-5">
+      <p className="border-t-2 border-ink bg-fog px-4 py-3 text-sm text-ink-soft sm:px-5">
         Sample listings. Match shows how closely each role fits the skills on your profile.
       </p>
     </div>

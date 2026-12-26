@@ -1,5 +1,5 @@
 import { CONTACT_EMAIL, LEGAL_NAME } from '@nomadic/config';
-import { FAQS, PLANS } from './content';
+import { FAQS } from './content';
 import { OG_IMAGE, PAGES, PageId, SITE } from './seo';
 
 const ORG_ID = `${SITE}/#organization`;
@@ -23,19 +23,6 @@ const website = {
   inLanguage: 'en',
   publisher: { '@id': ORG_ID },
 };
-
-/** Prices come from the same plan list the pricing section renders. */
-function offers() {
-  return PLANS.map((plan) => ({
-    '@type': 'Offer',
-    name: plan.name,
-    price: plan.price.replace(/[^\d.]/g, '') || '0',
-    priceCurrency: 'INR',
-    description: plan.summary,
-    availability: 'https://schema.org/InStock',
-    url: `${SITE}/#pricing`,
-  }));
-}
 
 function breadcrumbs(id: PageId) {
   return {
@@ -78,7 +65,6 @@ export function jsonLd(id: PageId): object | null {
           url: `${SITE}/`,
           image: OG_IMAGE,
           publisher: { '@id': ORG_ID },
-          offers: offers(),
         },
         organization,
         website,

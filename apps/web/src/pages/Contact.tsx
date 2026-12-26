@@ -18,12 +18,12 @@ export default function Contact() {
       <Nav variant="page" />
 
       <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
-        <h1 className="wide max-w-4xl text-[clamp(2rem,5.5vw,4rem)] text-white">Contact us</h1>
+        <h1 className="wide max-w-4xl text-[clamp(2rem,5.5vw,4rem)]">Contact us</h1>
         <p className="mt-5 max-w-xl text-lg text-ink-soft">
-          Questions about the app, your account, a payment or a grievance: write or call us.
+          Questions about the app, your account or a grievance: write or call us.
         </p>
 
-        <dl className="mt-12 max-w-3xl border-t border-line">
+        <dl className="mt-12 max-w-3xl border-t-2 border-ink">
           {rows.map((row) => (
             <div key={row.label} className="grid gap-x-6 gap-y-1 border-b border-rule py-6 sm:grid-cols-[10rem_1fr]">
               <dt className="font-bold">{row.label}</dt>
@@ -34,8 +34,8 @@ export default function Contact() {
 
         <div className="mt-10 max-w-3xl space-y-3 text-ink-soft">
           <p>
-            For a payment question, include your account email and the payment reference. Grievances are acknowledged
-            within 48 hours and we aim to resolve them within 30 days.
+            Write from the email you signed up with so we can find your account. Grievances are acknowledged within
+            48 hours and we aim to resolve them within 30 days.
           </p>
           <p>
             See also the{' '}

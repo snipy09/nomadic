@@ -1,6 +1,7 @@
 import { app } from 'electron';
 import crypto from 'crypto';
 import { registerDeviceSession } from '@job-automator/supabase';
+import { BETA_ALL_MAX_PLAN } from '@nomadic/config';
 import type { AuthCredentials, AuthResult, ValidatedUser } from '../../shared/ipc.js';
 import { getDb, persistDb } from '../db.js';
 import { getDeviceIdentifier } from '../device.js';
@@ -65,7 +66,7 @@ export async function getVerifiedServerUserTier(email?: string): Promise<string>
         if (data.status === 'suspended') {
           return 'suspended';
         }
-        const serverTier = normalizeTier(data.subscription_tier || 'free');
+        const serverTier = BETA_ALL_MAX_PLAN ? 'max' : normalizeTier(data.subscription_tier || 'free');
         try {
           const db = getDb();
           db.run('UPDATE user_cache SET tier = ?, status = ? WHERE email = ?', [serverTier, data.status || 'active', normEmail]);
@@ -83,7 +84,7 @@ export async function getVerifiedServerUserTier(email?: string): Promise<string>
     const db = getDb();
     const uc = db.exec('SELECT tier FROM user_cache WHERE email = ?', [normEmail]);
     if (uc.length && uc[0].values.length) {
-      return normalizeTier(String(uc[0].values[0][0] || 'free'));
+      return BETA_ALL_MAX_PLAN ? 'max' : normalizeTier(String(uc[0].values[0][0] || 'free'));
     }
   } catch {}
 
@@ -126,7 +127,7 @@ export function tryOfflineLogin(
       return { error: 'This account is suspended. Contact your administrator.' };
     }
     const expiresAt = row['expires_at'] ? String(row['expires_at']) : undefined;
-    if (expiresAt && new Date(expiresAt).getTime() < Date.now()) {
+    if (!BETA_ALL_MAX_PLAN && expiresAt && new Date(expiresAt).getTime() < Date.now()) {
       return { error: 'Your subscription has expired. Reconnect to the internet after renewing.' };
     }
     return {
@@ -134,7 +135,7 @@ export function tryOfflineLogin(
       email: String(row['email']),
       fullName: String(row['full_name'] ?? ''),
       role: String(row['role'] ?? 'user') as 'admin' | 'user',
-      tier: String(row['tier'] ?? 'pro') as 'trial' | 'pro' | 'max' | 'lifetime',
+      tier: BETA_ALL_MAX_PLAN ? 'max' : (String(row['tier'] ?? 'pro') as 'trial' | 'pro' | 'max' | 'lifetime'),
       licenseKey: String(row['license_key'] ?? ''),
       status: String(row['status'] ?? 'active') as 'active' | 'suspended',
       appsCount: Number(row['apps_count'] ?? 0),
@@ -190,7 +191,7 @@ export function identifyDevice(): { deviceFingerprint: string; deviceName: strin
  */
 export function userFromServerRow(row: Record<string, any>): ValidatedUser {
   const tier: ValidatedUser['tier'] =
-    ['trial', 'pro', 'max', 'lifetime'].includes(row.tier) ? row.tier : 'pro';
+    BETA_ALL_MAX_PLAN ? 'max' : ['trial', 'pro', 'max', 'lifetime'].includes(row.tier) ? row.tier : 'pro';
   return {
     id: String(row.id),
     email: String(row.email),
@@ -201,7 +202,7 @@ export function userFromServerRow(row: Record<string, any>): ValidatedUser {
     status: row.status === 'suspended' ? 'suspended' : 'active',
     appsCount: Number(row.apps_count ?? 0),
     createdAt: '',
-    expiresAt: row.expires_at ? String(row.expires_at) : undefined,
+    expiresAt: BETA_ALL_MAX_PLAN ? undefined : row.expires_at ? String(row.expires_at) : undefined,
     lastLogin: new Date().toISOString(),
   };
 }
@@ -413,7 +414,7 @@ export async function signupLocalAccount(credentials: AuthCredentials): Promise<
       email: String(row['email']),
       fullName: String(row['full_name'] ?? fullName),
       role: 'user',
-      tier: 'trial',
+      tier: BETA_ALL_MAX_PLAN ? 'max' : 'trial',
       licenseKey: String(row['license_key'] ?? ''),
       status: 'active',
       appsCount: Number(row['apps_count'] ?? 0),

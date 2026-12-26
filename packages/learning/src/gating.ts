@@ -3,7 +3,7 @@
  * (@nomadic/config). The server enforces the same numbers in migration 007
  * (learning_start_track / learning_record_events).
  */
-import { getPlan, normalizeTier, type PlanId } from '@nomadic/config';
+import { effectivePlan, getPlan, type PlanId } from '@nomadic/config';
 
 export type LearnTier = PlanId;
 
@@ -23,5 +23,5 @@ export const LEARN_LIMITS: Record<LearnTier, LearnLimits> = { free: limitsFor('f
 
 /** users_profile.subscription_tier -> Learn tier ('trial' and unknown are free). */
 export function learnTierFor(subscriptionTier: string | null | undefined): LearnTier {
-  return normalizeTier(subscriptionTier);
+  return effectivePlan(subscriptionTier);
 }

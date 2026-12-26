@@ -72,15 +72,14 @@ describe('FeedView', () => {
     expect(api.launchAutonomous).not.toHaveBeenCalled();
   });
 
-  it('limits listings to the server-provided number and offers an upgrade', async () => {
+  it('shows every listing during the beta without an upgrade prompt', async () => {
     mockApi({ getCloudFeedPage: vi.fn().mockResolvedValue({ success: true, jobs: manyJobs, totalCount: 12 }) });
     const onOpenUpgrade = vi.fn();
     renderFeed({ tier: 'pro' }, freeEntitlements({ limits: { ...freeEntitlements().limits, feedJobs: 4 } }), onOpenUpgrade);
-    await screen.findByText('Role 1');
-    expect(screen.getAllByRole('listitem').filter((li) => li.closest('[aria-label="Jobs"]'))).toHaveLength(4);
-    expect(screen.getByText('8 more openings on this page')).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: /^upgrade$/i }));
-    expect(onOpenUpgrade).toHaveBeenCalledWith('Full job board');
+    await screen.findByText('Role 12');
+    expect(screen.getAllByRole('listitem').filter((li) => li.closest('[aria-label="Jobs"]'))).toHaveLength(12);
+    expect(screen.queryByText(/more openings on this page/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /^upgrade$/i })).toBeNull();
   });
 
   it('shows the full page on a plan without a listing limit (local tier is ignored)', async () => {
@@ -90,7 +89,7 @@ describe('FeedView', () => {
     expect(screen.queryByText(/more openings on this page/)).toBeNull();
   });
 
-  it('fails closed to the Free listing limit when the plan cannot be checked, but never hides saved jobs', async () => {
+  it('shows every listing during the beta even when the plan cannot be checked, and never hides saved jobs', async () => {
     const saved = manyJobs.map((j) => ({ ...j }));
     mockApi({
       getCloudFeedPage: vi.fn().mockResolvedValue({ success: true, jobs: manyJobs, totalCount: 12 }),
@@ -98,11 +97,11 @@ describe('FeedView', () => {
       getEntitlements: vi.fn().mockResolvedValue({ success: false, code: 'offline', error: 'Could not reach Nomadic.' }),
     });
     renderFeed({ tier: 'max' }, null);
-    await screen.findByText(/because your plan could not be checked/i);
-    expect(screen.getByText('2 more openings on this page')).toBeTruthy();
+    await screen.findByText('Role 12');
+    expect(screen.queryByText(/because your plan could not be checked/i)).toBeNull();
+    expect(screen.queryByText(/more openings on this page/)).toBeNull();
     await userEvent.click(screen.getByRole('tab', { name: /saved/i }));
     expect(await screen.findByText('Role 12')).toBeTruthy();
-    expect(screen.queryByText(/more openings on this page/)).toBeNull();
   });
 
   it('does not start an apply run when today\'s applies are used up', async () => {

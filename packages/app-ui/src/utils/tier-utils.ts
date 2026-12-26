@@ -1,4 +1,4 @@
-import { formatPrice, getPlan, normalizeTier as normalizeConfigTier } from '@nomadic/config';
+import { BETA_ALL_MAX_PLAN, getPlan, normalizeTier as normalizeConfigTier } from '@nomadic/config';
 
 export type SubscriptionTier = 'free' | 'pro' | 'max';
 
@@ -10,7 +10,7 @@ export type SubscriptionTier = 'free' | 'pro' | 'max';
  * - 'max' | 'seeker_max' | 'lifetime' | 'enterprise' | 'turbo' -> 'max'
  */
 export function normalizeTier(tier?: string | null): SubscriptionTier {
-  return normalizeConfigTier(tier);
+  return BETA_ALL_MAX_PLAN ? 'max' : normalizeConfigTier(tier);
 }
 
 /**
@@ -43,7 +43,7 @@ export function hasFeatureAccess(
 
 export function getTierDisplayName(tier?: string | null): string {
   const plan = getPlan(normalizeTier(tier));
-  return plan.priceInr === 0 ? `${plan.name} Plan` : `${plan.name} Plan (${formatPrice(plan.priceInr)}/mo)`;
+  return `${plan.name} Plan`;
 }
 
 export function getTierBadgeProps(tier?: string | null): {

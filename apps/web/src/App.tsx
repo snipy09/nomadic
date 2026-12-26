@@ -7,7 +7,6 @@ import Contact from './pages/Contact';
 import NotFound from './pages/NotFound';
 import Services from './pages/Services';
 import About from './pages/About';
-import Beta from './pages/Beta';
 import { applyHead, PageId, pageForPath } from './seo';
 import { jsonLd } from './jsonld';
 import { prefersReducedMotion } from './hooks';
@@ -120,7 +119,6 @@ function App({ initialPath }: AppProps) {
     <>
       {page === 'home' && <Home />}
       {page === 'download' && <Download />}
-      {page === 'beta' && <Beta />}
       {page === 'terms' && <Legal type="terms" />}
       {page === 'privacy' && <Legal type="privacy" />}
       {page === 'refunds' && <Legal type="refunds" />}

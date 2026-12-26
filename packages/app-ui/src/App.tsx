@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react';
 import {
   TabType, MasterProfile, AppUser, getApi
 } from './types';
+import { BETA_ALL_MAX_PLAN } from '@nomadic/config';
 import { Onboarding } from './features/onboarding/Onboarding';
 import { MobileOnboarding } from './features/onboarding/MobileOnboarding';
 import { AppShell, Button, EmptyState, PageHeader, useTheme } from '@nomadic/ui';
@@ -325,9 +326,11 @@ export default function App() {
   };
 
   const handleOpenUpgrade = (featureName?: string) => {
+    if (BETA_ALL_MAX_PLAN) return;
     setUpgradeFeature(featureName || '');
     setShowUpgradeModal(true);
   };
+  const openUpgrade = BETA_ALL_MAX_PLAN ? undefined : handleOpenUpgrade;
 
   // 1. If not logged in, ALWAYS show the Login & Sign-up page first
   if (updatePolicy?.required) return <UpdateRequiredScreen policy={updatePolicy} />;
@@ -409,7 +412,7 @@ export default function App() {
                 initialTab={tabIntent}
                 currentUser={currentUser}
                 suggestedRole={profile.desiredTitle}
-                onOpenUpgrade={handleOpenUpgrade}
+                onOpenUpgrade={openUpgrade}
                 onLog={addLog}
               />
             )}
@@ -417,7 +420,7 @@ export default function App() {
             {activeTab === 'learner-resources' && isTabEnabled('learner-resources') && (
               <ResourceVaultView
                 currentUser={currentUser}
-                onOpenUpgrade={handleOpenUpgrade}
+                onOpenUpgrade={openUpgrade}
                 onLog={addLog}
               />
             )}
@@ -425,7 +428,7 @@ export default function App() {
             {activeTab === 'learner-interview-prep' && (
               <PracticeView
                 currentUser={currentUser}
-                onOpenUpgrade={handleOpenUpgrade}
+                onOpenUpgrade={openUpgrade}
                 onLog={addLog}
               />
             )}
@@ -451,7 +454,7 @@ export default function App() {
                   setActiveTab('outreach');
                 }}
                 currentUser={currentUser}
-                onOpenUpgrade={handleOpenUpgrade}
+                onOpenUpgrade={openUpgrade}
                 initialSearch={tabIntent?.startsWith('search:') ? tabIntent.slice(7) : null}
                 onOpenTracker={IS_MOBILE ? () => handleNavigate('applications') : undefined}
               />
@@ -500,7 +503,7 @@ export default function App() {
                 onNavigateTab={handleNavigate}
                 onLogout={handleLogout}
                 onRerunOnboarding={() => setShowOnboarding(true)}
-                onOpenUpgrade={() => handleOpenUpgrade('')}
+                onOpenUpgrade={BETA_ALL_MAX_PLAN ? undefined : () => handleOpenUpgrade('')}
                 initialSection={tabIntent}
               />
             )}
@@ -520,7 +523,7 @@ export default function App() {
               <MoreView
                 user={currentUser}
                 onNavigate={handleNavigate}
-                onOpenUpgrade={normalizeTier(currentUser?.tier || currentUser?.subscription_tier) === 'max' ? undefined : () => handleOpenUpgrade()}
+                onOpenUpgrade={BETA_ALL_MAX_PLAN || normalizeTier(currentUser?.tier || currentUser?.subscription_tier) === 'max' ? undefined : () => handleOpenUpgrade()}
                 onLogout={handleLogout}
               />
             )}
@@ -531,12 +534,14 @@ export default function App() {
     return (
       <MobileShell activeTab={activeTab} onSelectTab={handleNavigate}>
         <div key={activeTab} className="w-full animate-in fade-in duration-150 ease-out">{pages}</div>
-        <UpgradeDialog
-          open={showUpgradeModal}
-          onOpenChange={setShowUpgradeModal}
-          feature={upgradeFeature || undefined}
-          email={currentUser?.email}
-        />
+        {!BETA_ALL_MAX_PLAN && (
+          <UpgradeDialog
+            open={showUpgradeModal}
+            onOpenChange={setShowUpgradeModal}
+            feature={upgradeFeature || undefined}
+            email={currentUser?.email}
+          />
+        )}
       </MobileShell>
     );
   }
@@ -552,7 +557,7 @@ export default function App() {
           onSelectTab={handleNavigate}
           currentUser={currentUser}
           onToggleCollapsed={toggleSidebar}
-          onOpenUpgrade={() => handleOpenUpgrade()}
+          onOpenUpgrade={BETA_ALL_MAX_PLAN ? undefined : () => handleOpenUpgrade()}
           onOpenSearch={() => setShowCommandPalette(true)}
           onLogout={handleLogout}
           theme={theme}
@@ -577,12 +582,14 @@ export default function App() {
             {pages}
           </div>
 
-        <UpgradeDialog
-          open={showUpgradeModal}
-          onOpenChange={setShowUpgradeModal}
-          feature={upgradeFeature || undefined}
-          email={currentUser?.email}
-        />
+        {!BETA_ALL_MAX_PLAN && (
+          <UpgradeDialog
+            open={showUpgradeModal}
+            onOpenChange={setShowUpgradeModal}
+            feature={upgradeFeature || undefined}
+            email={currentUser?.email}
+          />
+        )}
 
         {showCommandPalette && (
           <CommandPalette
@@ -593,7 +600,7 @@ export default function App() {
             theme={theme}
             onThemeChange={setTheme}
             onToggleSidebar={toggleSidebar}
-            onOpenUpgrade={normalizeTier(currentUser?.tier || currentUser?.subscription_tier) === 'max' ? undefined : () => handleOpenUpgrade()}
+            onOpenUpgrade={BETA_ALL_MAX_PLAN || normalizeTier(currentUser?.tier || currentUser?.subscription_tier) === 'max' ? undefined : () => handleOpenUpgrade()}
             onLogout={handleLogout}
             onStartTour={startTour}
           />
@@ -605,7 +612,7 @@ export default function App() {
             currentUser={currentUser}
             onNavigateTab={handleNavigate}
             onTriggerAutoApply={(_urls) => handleNavigate('feed')}
-            onOpenUpgrade={(feat) => handleOpenUpgrade(feat)}
+            onOpenUpgrade={BETA_ALL_MAX_PLAN ? undefined : (feat) => handleOpenUpgrade(feat)}
             onLog={addLog}
           />
         )}

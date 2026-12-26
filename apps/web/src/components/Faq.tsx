@@ -10,15 +10,15 @@ export default function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-title" className="bg-fog">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-20 md:py-28 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
-        <Reveal kind="line" as="h2" id="faq-title" className="wide text-[clamp(1.75rem,4.6vw,3.5rem)] text-white">
+        <Reveal kind="line" as="h2" id="faq-title" className="wide text-[clamp(1.75rem,4.6vw,3.5rem)]">
           Questions people ask first
         </Reveal>
 
-        <Reveal kind="fade" delay={120} className="border-t border-line">
+        <Reveal kind="rule" delay={120} className="border-t-2 border-ink">
           {FAQS.map((item, i) => {
             const isOpen = open === i;
             return (
-              <Reveal key={item.q} kind="fade" delay={200 + i * 70} className="border-b border-line">
+              <Reveal key={item.q} kind="fade" delay={200 + i * 70} className="border-b-2 border-ink">
                 <h3>
                   <button
                     type="button"

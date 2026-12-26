@@ -6,10 +6,8 @@
  * after the user's review, server-side AI with no user keys). Have a lawyer review before launch.
  * Bump LEGAL_VERSION whenever the meaning changes; the app asks users to accept the new version.
  */
-import { CURRENCY, PLANS } from './plans';
-
-export const LEGAL_VERSION = '2026-10-28';
-export const LEGAL_UPDATED = '28 October 2026';
+export const LEGAL_VERSION = '2026-12-26';
+export const LEGAL_UPDATED = '26 December 2026';
 /** Legal owner/operator (sole proprietor) as it appears on invoices, notices and the payment gateway. */
 export const LEGAL_NAME = 'Sajal Kumar Mishra';
 /** Trade name the business operates under. */
@@ -41,10 +39,6 @@ export interface LegalDoc {
   summary: string;
   sections: LegalSection[];
 }
-
-const paidPlans = PLANS.filter((p) => p.priceInr > 0)
-  .map((p) => `${p.name} (₹${p.priceInr} per month)`)
-  .join(' and ');
 
 export const TERMS: LegalDoc = {
   id: 'terms',
@@ -86,15 +80,14 @@ export const TERMS: LegalDoc = {
       title: 'Acceptable use',
       paragraphs: [
         'Do not use the Service to submit false information, impersonate anyone, spam employers, break the rules of the websites you apply on, or break any law.',
-        'Do not copy, resell, reverse-engineer or interfere with the Service, try to get around plan limits or security controls, or access other users\' data.',
+        'Do not copy, resell, reverse-engineer or interfere with the Service, try to get around usage limits or security controls, or access other users\' data.',
         'We may suspend or close an account that breaks these terms, after telling you where that is reasonable.',
       ],
     },
     {
-      title: 'Plans and payments',
+      title: 'Access during the open beta',
       paragraphs: [
-        `The Service has a Free plan and paid plans: ${paidPlans}. Prices are in ${CURRENCY} and include applicable taxes unless stated otherwise. The features and daily limits of each plan are shown in the app and on the website.`,
-        'Paid plans are paid by UPI directly to us (you enter the UPI transaction reference and we confirm the payment, usually within one working day) or online through our payment gateway partner PayU (UPI, cards, net banking and wallets), for one month (30 days) at a time. A plan stays active until the end of the period you paid for; when it ends, your account moves to the Free plan and your data stays in place.',
+        'During the open beta, every account has access to all features of the Service. We will tell you in the app before any paid plan is offered, and the features and terms of any such plan will be shown before you choose it.',
         'Refunds and cancellation are covered by our Refund and Cancellation Policy. Delivery is covered by our Shipping and Delivery Policy.',
       ],
     },
@@ -244,7 +237,7 @@ export const REFUNDS: LegalDoc = {
     {
       title: 'Refund Policy: no refunds',
       paragraphs: [
-        'Paid plans give instant access to digital features, so all payments are final. We do not refund a plan once it is paid for, including for unused days or if you stop using the Service during the 30 days. You can try the Free plan before you pay.',
+        'Paid plans give instant access to digital features, so all payments are final. We do not refund a plan once it is paid for, including for unused days or if you stop using the Service during the 30 days. You can use the open beta before you choose a paid plan.',
       ],
     },
     {
@@ -277,13 +270,13 @@ export const SHIPPING: LegalDoc = {
     {
       title: 'Delivery of the app',
       paragraphs: [
-        'The app is free to download from our website, and your account works on the Free plan straight away. No payment is needed to download it.',
+        'The app can be downloaded from our website, and your account works straight away during the open beta.',
       ],
     },
     {
       title: 'Delivery of a paid plan: duration',
       paragraphs: [
-        'After a successful online payment through PayU, your Pro or Max plan is activated on your account within 5 minutes, usually within 60 seconds. For a UPI payment made directly to us, we confirm the transaction reference and activate the plan within 1 working day.',
+        'After a successful online payment through PayU, your plan is activated on your account within 5 minutes, usually within 60 seconds. For a UPI payment made directly to us, we confirm the transaction reference and activate the plan within 1 working day.',
         'If your plan is not active 24 hours after a successful payment, write to ' + SUPPORT_EMAIL + ' with your account email and the payment reference. We activate it or refund the payment as set out in the Refund and Cancellation Policy.',
       ],
     },

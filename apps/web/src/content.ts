@@ -1,4 +1,4 @@
-import { PLANS as CONFIG_PLANS, formatPrice, pricingSentence, ANDROID_DOWNLOAD, MAC_DOWNLOAD, WINDOWS_DOWNLOAD } from '@nomadic/config';
+import { ANDROID_DOWNLOAD, MAC_DOWNLOAD, WINDOWS_DOWNLOAD } from '@nomadic/config';
 
 /** Platforms with a public release, in order: e.g. ['Windows', 'macOS']. Driven by packages/config downloads.ts. */
 export function releasedPlatforms(): string[] {
@@ -15,7 +15,7 @@ export function platformLine(): string {
   if (p.length === 0) return 'Public downloads are not open yet.';
   const list = p.length === 1 ? p[0] : `${p.slice(0, -1).join(', ')} and ${p[p.length - 1]}`;
   const android = ANDROID_DOWNLOAD.version ? '' : ' Android is coming soon.';
-  return `Free to download for ${list}.${android}`;
+  return `Download (Beta) for ${list}.${android}`;
 }
 // All sample data on the site is invented. Company names, people and domains are fictional.
 
@@ -168,29 +168,6 @@ export const BOARD_START: BoardCard[] = [
   { id: 'halcyon', company: 'Halcyon', role: 'Full-Stack Developer', stage: 3, note: 'Offer letter to review' },
 ];
 
-export interface Plan {
-  id: string;
-  name: string;
-  price: string;
-  per: string;
-  summary: string;
-  features: string[];
-  featured?: boolean;
-}
-
-// Prices and plan features come from the shared config (packages/config), the single source of truth.
-export const PLANS: Plan[] = CONFIG_PLANS.map((p) => ({
-  id: p.id,
-  name: p.name,
-  price: formatPrice(p.priceInr),
-  per: p.priceInr === 0 ? 'no card needed' : 'per month',
-  summary: p.summary,
-  features: [...p.features],
-  featured: p.featured,
-}));
-
-export const PAID_PRICES = CONFIG_PLANS.filter((p) => p.priceInr > 0).map((p) => formatPrice(p.priceInr));
-
 export interface DataHandlingRow {
   title: string;
   items: string[];
@@ -208,7 +185,7 @@ export const DATA_HANDLING: DataHandlingRow[] = [
   {
     title: 'Synced to your account (Supabase, Mumbai)',
     items: [
-      'Account email, name and a salted password hash; plan status',
+      'Account email, name and a salted password hash; account status',
       'Your profile, resumes, saved jobs, applications and learning progress, so they survive a reinstall',
       'Session token, device identifier and IP address, to keep one active device',
     ],
@@ -226,7 +203,7 @@ export const DATA_HANDLING: DataHandlingRow[] = [
     items: [
       'Sell, rent or share your data with advertisers or data brokers',
       'Submit an application you have not reviewed and confirmed',
-      'See your card or bank details (you pay from your own UPI app)',
+      'See your card or bank details',
     ],
   },
 ];
@@ -240,39 +217,6 @@ export const SIGNUP = {
   invalid: 'Enter a full email address, like you@example.com.',
   failed: 'That did not go through. Check your connection and try again.',
   note: 'A few emails a year at most. No spam, and we never share your address.',
-};
-
-export const BETA = {
-  eyebrow: 'Open beta · 300 seats',
-  headline: 'Sit the interview before the interview.',
-  headlineLines: ['Sit the', 'interview before', 'the interview.'],
-  body: 'Nomadic runs timed mock interviews from a question bank tagged by company and role, scores your written answers with AI on Pro and Max, and hands you the fix list. The open beta opens the roadmap and seat requests to the first 300 freshers.',
-  cta: 'Request a beta seat',
-  items: [
-    'Timed mock interviews from a company-tagged question bank',
-    'AI-scored written answers on Pro and Max, with a fix list for each answer',
-    'A roadmap built for fresher software and tech roles',
-  ],
-  form: {
-    label: 'Your email',
-    placeholder: 'you@example.com',
-    button: 'Request a beta seat',
-    sending: 'Requesting your seat…',
-    done: 'Your seat request is in. Watch your inbox for your seat status and install link.',
-    invalid: 'Enter a full email address, like you@example.com.',
-    failed: 'That did not go through. Check your connection and try again.',
-    note: 'One email about your seat. No spam, and we never share your address.',
-  },
-  steps: [
-    { title: 'Request a seat', body: 'Leave your email. Seats open in batches of 50, in the order they are requested.' },
-    { title: 'Get your install link', body: 'When your seat opens you get an email with the Windows and macOS downloads.' },
-    { title: 'Start your roadmap', body: 'Type the role you want, sit a timed mock interview, and work through the fix list.' },
-  ],
-  seats: [
-    { label: 'Cohort', value: '01' },
-    { label: 'Seats', value: '300' },
-    { label: 'Price to start', value: 'Free' },
-  ],
 };
 
 export const FAQS: { q: string; a: string }[] = [
@@ -290,7 +234,7 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'Can I download it yet?',
-    a: `Yes. Open the download page: Windows is a zip you extract and run, macOS has a one-line Terminal installer or a DMG${
+    a: `Yes, as a beta. Open the download page: Windows is a zip you extract and run, macOS has a one-line Terminal installer or a DMG${
       ANDROID_DOWNLOAD.version ? ', Android is an APK you install from the site' : ''
     }, and each comes with a short install guide.`,
   },
@@ -302,7 +246,7 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'Can Nomadic apply to jobs for me?',
-    a: 'It does the typing, not the deciding. Nomadic opens the real form in your own browser, fills every field it can from your profile, resume and saved answers, and shows where each value came from. You edit what needs it and tick "I reviewed this"; only then is the application submitted. Nothing is ever submitted without your review, on any plan.',
+    a: 'It does the typing, not the deciding. Nomadic opens the real form in your own browser, fills every field it can from your profile, resume and saved answers, and shows where each value came from. You edit what needs it and tick "I reviewed this"; only then is the application submitted. Nothing is ever submitted without your review.',
   },
   {
     q: 'Where do the job listings come from?',
@@ -319,9 +263,5 @@ export const FAQS: { q: string; a: string }[] = [
   {
     q: 'Can I use it only for learning, or only for job hunting?',
     a: 'Yes to both. Pick a learning-only or job-search-only workspace during setup, and change it any time in Settings.',
-  },
-  {
-    q: 'What do the plans cost?',
-    a: `${pricingSentence()} Upgrade inside the app and pay from any UPI app; your plan is switched on after the payment is checked.`,
   },
 ];

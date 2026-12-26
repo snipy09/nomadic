@@ -6,7 +6,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { UIProvider } from '@nomadic/ui';
 import { PLANS, formatPrice } from '@nomadic/config';
-import { UpgradeDialog } from '../features/billing/UpgradeDialog';
+import { UpgradeDialog, UpgradeDialogInner } from '../features/billing/UpgradeDialog';
 import { PlanStatus } from '../features/billing/PlanStatus';
 import { useEntitlements } from '../features/billing/useEntitlements';
 import { appliesLeftLabel, applyGate, feedLimit, renewalLine } from '../features/billing/billingLogic';
@@ -36,11 +36,11 @@ const upiPayment = () => ({
 });
 
 describe('billing logic', () => {
-  it('uses the server listing limit and falls back to Free when unknown', () => {
+  it('shows every listing during the beta', () => {
     expect(feedLimit('ready', entitlements())).toBeNull();
-    expect(feedLimit('ready', freeEntitlements())).toBe(10);
-    expect(feedLimit('unknown', null)).toBe(10);
-    expect(feedLimit('loading', null)).toBe(10);
+    expect(feedLimit('ready', freeEntitlements())).toBeNull();
+    expect(feedLimit('unknown', null)).toBeNull();
+    expect(feedLimit('loading', null)).toBeNull();
   });
 
   it('gates apply runs on server state and never allows when unknown', () => {
@@ -102,9 +102,15 @@ describe('useEntitlements', () => {
 });
 
 describe('UpgradeDialog', () => {
+  it('shows nothing during the beta', () => {
+    mockApi();
+    const { container } = wrap(<UpgradeDialog open onOpenChange={() => {}} feature="Full job board" />);
+    expect(container.textContent).toBe('');
+  });
+
   it('renders every plan and price from packages/config and marks the current plan', async () => {
     mockApi();
-    wrap(<UpgradeDialog open onOpenChange={() => {}} feature="Full job board" />);
+    wrap(<UpgradeDialogInner open onOpenChange={() => {}} feature="Full job board" />);
     const dialog = await screen.findByRole('dialog', { name: /upgrade for full job board/i });
     const list = within(dialog).getByRole('list', { name: 'Plans' });
     for (const p of PLANS) {
@@ -119,7 +125,7 @@ describe('UpgradeDialog', () => {
 
   it('opens Razorpay checkout and confirms once the server shows the new plan', async () => {
     const api = mockApi();
-    wrap(<UpgradeDialog open onOpenChange={() => {}} />);
+    wrap(<UpgradeDialogInner open onOpenChange={() => {}} />);
     await screen.findByText('Current plan');
     await userEvent.click(screen.getByRole('button', { name: /upgrade to pro/i }));
     expect(api.startCheckout).toHaveBeenCalledWith('pro');
@@ -132,7 +138,7 @@ describe('UpgradeDialog', () => {
 
   it('does not offer a lower plan to a paid user, and offers renewal of the current one', async () => {
     mockApi({ getEntitlements: vi.fn().mockResolvedValue({ success: true, entitlements: entitlements({ plan: 'max' }) }) });
-    wrap(<UpgradeDialog open onOpenChange={() => {}} />);
+    wrap(<UpgradeDialogInner open onOpenChange={() => {}} />);
     await screen.findByText('Current plan');
     expect(screen.queryByRole('button', { name: /upgrade to pro/i })).toBeNull();
     expect(screen.getByRole('button', { name: /renew for another month/i })).toBeTruthy();
@@ -140,7 +146,7 @@ describe('UpgradeDialog', () => {
 
   it('falls back to the manual route when checkout is not configured', async () => {
     const api = mockApi({ startCheckout: vi.fn().mockResolvedValue({ success: false, notConfigured: true, error: 'x' }) });
-    wrap(<UpgradeDialog open onOpenChange={() => {}} email="asha@x.in" />);
+    wrap(<UpgradeDialogInner open onOpenChange={() => {}} email="asha@x.in" />);
     await screen.findByText('Current plan');
     await userEvent.click(screen.getByRole('button', { name: /upgrade to max/i }));
     await userEvent.click(await screen.findByRole('button', { name: /message on whatsapp/i }));
@@ -157,7 +163,7 @@ describe('UpgradeDialog', () => {
       upiSubmitUtr: vi.fn().mockResolvedValue({ success: true }),
       upiListOrders: vi.fn().mockResolvedValue({ success: true, orders: [] }),
     });
-    wrap(<UpgradeDialog open onOpenChange={() => {}} />);
+    wrap(<UpgradeDialogInner open onOpenChange={() => {}} />);
     await screen.findByText('Current plan');
     await userEvent.click(screen.getByRole('button', { name: /upgrade to pro/i }));
     expect(api.upiCreateOrder).toHaveBeenCalledWith('pro');
@@ -184,7 +190,7 @@ describe('UpgradeDialog', () => {
         .mockResolvedValueOnce({ success: true, payment: { ...base, order: { ...base.order, amountInr: 1, couponApplied: true, listPriceInr: 249 } } }),
       upiListOrders: vi.fn().mockResolvedValue({ success: true, orders: [] }),
     });
-    wrap(<UpgradeDialog open onOpenChange={() => {}} />);
+    wrap(<UpgradeDialogInner open onOpenChange={() => {}} />);
     await screen.findByText('Current plan');
     await userEvent.click(screen.getByRole('button', { name: /have a coupon code/i }));
     await userEvent.type(screen.getByRole('textbox', { name: /coupon code/i }), 'wrong');
@@ -203,7 +209,7 @@ describe('UpgradeDialog', () => {
       startCheckout: vi.fn().mockResolvedValue({ success: false, notConfigured: true, error: 'x' }),
       upiCreateOrder: vi.fn().mockResolvedValue({ success: false, code: 'not_configured', error: 'UPI payments are not set up yet.' }),
     });
-    wrap(<UpgradeDialog open onOpenChange={() => {}} />);
+    wrap(<UpgradeDialogInner open onOpenChange={() => {}} />);
     await screen.findByText('Current plan');
     await userEvent.click(screen.getByRole('button', { name: /upgrade to pro/i }));
     expect(await screen.findByRole('button', { name: /message on whatsapp/i })).toBeTruthy();
@@ -235,14 +241,15 @@ describe('UPI logic', () => {
 });
 
 describe('PlanStatus', () => {
-  it('shows plan, renewal date and usage from the server', async () => {
+  it('shows the plan and usage without any price or upgrade button during the beta', async () => {
     mockApi({ getEntitlements: vi.fn().mockResolvedValue({ success: true, entitlements: entitlements() }) });
     const onUpgrade = vi.fn();
     wrap(<PlanStatus onUpgrade={onUpgrade} />);
     expect(await screen.findByText(/paid until 2 nov 2026/i)).toBeTruthy();
     expect(screen.getByText('8 of 10 applications left today')).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: /renew or change plan/i }));
-    expect(onUpgrade).toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: /renew or change plan/i })).toBeNull();
+    expect(screen.queryByText(/₹/)).toBeNull();
+    expect(onUpgrade).not.toHaveBeenCalled();
   });
 
   it('offers a retry instead of guessing a plan when offline', async () => {

@@ -1,22 +1,17 @@
 import { FormEvent, useId, useRef, useState } from 'react';
-import { Check, Loader2 } from 'lucide-react';
 import { SIGNUP } from '../content';
 import { EMAIL_PATTERN, joinWaitlist } from '../waitlist';
 
 type Status = 'idle' | 'sending' | 'done' | 'invalid' | 'failed';
-type Copy = typeof SIGNUP;
 
 interface EmailSignupProps {
   /** Where on the site the form sits, stored with the address. */
   source: string;
-  /** Override any line of the shared signup copy. */
-  copy?: Partial<Copy>;
   className?: string;
 }
 
-/** Email capture for the open beta seat request and launch updates. */
-export default function EmailSignup({ source, copy, className = '' }: EmailSignupProps) {
-  const text = { ...SIGNUP, ...copy };
+/** Launch email capture. Sits on the dark ultramarine sections. */
+export default function EmailSignup({ source, className = '' }: EmailSignupProps) {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState('');
@@ -49,25 +44,21 @@ export default function EmailSignup({ source, copy, className = '' }: EmailSignu
   }
 
   const message =
-    status === 'invalid' ? text.invalid : status === 'failed' ? text.failed : '';
+    status === 'done' ? SIGNUP.done : status === 'invalid' ? SIGNUP.invalid : status === 'failed' ? SIGNUP.failed : '';
   const hasError = status === 'invalid' || status === 'failed';
 
   return (
     <div className={`max-w-xl ${className}`}>
       {status === 'done' ? (
-        <div className="rounded border border-ultra/40 bg-ultra/10 p-5" role="status">
-          <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-ultra">
-            <Check aria-hidden className="h-4 w-4" strokeWidth={2.5} />
-            Seat requested
-          </p>
-          <p className="mt-2 text-base text-ink">{text.done}</p>
-        </div>
+        <p className="border-l-4 border-marigold py-2 pl-4 text-lg font-bold" role="status">
+          {message}
+        </p>
       ) : (
         <form noValidate onSubmit={onSubmit}>
-          <label htmlFor={`${id}-email`} className="block text-sm font-bold uppercase tracking-[0.12em] text-ink-soft">
-            {text.label}
+          <label htmlFor={`${id}-email`} className="block font-bold">
+            {SIGNUP.label}
           </label>
-          <div className="mt-3 flex flex-col gap-2 min-[480px]:flex-row">
+          <div className="mt-3 flex flex-col gap-2 min-[480px]:flex-row min-[480px]:gap-0">
             <input
               ref={inputRef}
               id={`${id}-email`}
@@ -84,18 +75,17 @@ export default function EmailSignup({ source, copy, className = '' }: EmailSignu
                 setEmail(event.target.value);
                 if (hasError) setStatus('idle');
               }}
-              placeholder={text.placeholder}
+              placeholder={SIGNUP.placeholder}
               aria-invalid={status === 'invalid' || undefined}
               aria-describedby={`${id}-msg ${id}-note`}
-              className="min-h-12 w-full min-w-0 flex-1 rounded border border-line bg-night px-4 text-base text-ink placeholder:text-ink-soft focus:border-ultra"
+              className="min-h-14 w-full min-w-0 flex-1 rounded border-2 border-white bg-white px-4 text-lg text-ink placeholder:text-ink-soft min-[480px]:rounded-r-none"
             />
             <button
               type="submit"
               disabled={status === 'sending'}
-              className="btn-primary min-h-12 shrink-0 disabled:cursor-wait disabled:opacity-80"
+              className="min-h-14 shrink-0 rounded border-2 border-marigold bg-marigold px-6 text-lg font-bold text-ink transition-colors hover:border-white hover:bg-white disabled:cursor-wait disabled:opacity-80 min-[480px]:rounded-l-none"
             >
-              {status === 'sending' && <Loader2 aria-hidden className="h-4 w-4 animate-spin" />}
-              {status === 'sending' ? text.sending : text.button}
+              {status === 'sending' ? SIGNUP.sending : SIGNUP.button}
             </button>
           </div>
 
@@ -107,13 +97,13 @@ export default function EmailSignup({ source, copy, className = '' }: EmailSignu
             </label>
           </div>
 
-          <p id={`${id}-msg`} role="alert" className={`text-sm font-bold text-alert ${message ? 'mt-3' : ''}`}>
+          <p id={`${id}-msg`} role="alert" className={`font-bold text-marigold ${message ? 'mt-3' : ''}`}>
             {message}
           </p>
         </form>
       )}
-      <p id={`${id}-note`} className="mt-3 text-sm text-ink-soft">
-        {text.note}
+      <p id={`${id}-note`} className="mt-3 text-sm text-white/80">
+        {SIGNUP.note}
       </p>
     </div>
   );

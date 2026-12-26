@@ -19,16 +19,16 @@ const SIZES = {
 export default function ComingSoon({
   tone = 'light',
   size = 'md',
-  label = 'Download Nomadic',
+  label = 'Download (Beta)',
   block = false,
   className = '',
 }: ComingSoonProps) {
-  const palette = tone === 'dark' ? 'border-line text-ink' : 'border-ultra/60 text-ultra';
-  const soon = tone === 'dark' ? 'text-ultra' : 'text-ultra-light';
+  const palette = tone === 'dark' ? 'border-white/70 text-white' : 'border-ink text-ink';
+  const soon = tone === 'dark' ? 'text-marigold' : 'text-ultra';
 
   return (
     <div
-      className={`max-w-full cursor-not-allowed select-none items-center rounded border border-dashed ${palette} ${SIZES[size]} ${
+      className={`max-w-full cursor-not-allowed select-none items-center border-2 border-dashed ${palette} ${SIZES[size]} ${
         block ? 'flex w-full justify-between' : 'inline-flex'
       } ${className}`}
     >

@@ -212,10 +212,10 @@ describe('SM-2 and Today queue', () => {
     });
     expect(buildTodayQueue({ bundle, plan, events: day, mastery: {}, tier: 'pro', now }).limitReached).toBe(false);
     expect([learnTierFor('trial'), learnTierFor('pro'), learnTierFor('lifetime'), learnTierFor(null)]).toEqual([
-      'free',
-      'pro',
       'max',
-      'free',
+      'max',
+      'max',
+      'max',
     ]);
   });
 });

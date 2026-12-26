@@ -1,6 +1,6 @@
 import React from 'react';
 import { Badge, Button, Skeleton } from '@nomadic/ui';
-import { formatPrice, getPlan } from '@nomadic/config';
+import { BETA_ALL_MAX_PLAN, formatPrice, getPlan } from '@nomadic/config';
 import { appliesLeftLabel, renewalLine } from './billingLogic';
 import { useEntitlements } from './useEntitlements';
 
@@ -24,7 +24,7 @@ export function PlanStatus({ onUpgrade }: { onUpgrade?: () => void }) {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={ent.plan === 'free' ? 'neutral' : 'accent'}>{plan.name}</Badge>
-        {plan.priceInr > 0 && <span className="text-caption text-fg-subtle">{formatPrice(plan.priceInr)} / month</span>}
+        {!BETA_ALL_MAX_PLAN && plan.priceInr > 0 && <span className="text-caption text-fg-subtle">{formatPrice(plan.priceInr)} / month</span>}
         {ent.accountStatus !== 'active' && <Badge tone={ent.accountStatus === 'suspended' ? 'danger' : 'warning'}>{ent.accountStatus === 'suspended' ? 'Suspended' : 'Expired'}</Badge>}
       </div>
       <p className="text-body text-fg">{renewalLine(ent)}</p>
@@ -32,7 +32,7 @@ export function PlanStatus({ onUpgrade }: { onUpgrade?: () => void }) {
         <li>{appliesLeftLabel(ent)}</li>
         <li>{tracks}</li>
       </ul>
-      {onUpgrade && (
+      {!BETA_ALL_MAX_PLAN && onUpgrade && (
         <div><Button size="sm" variant={ent.plan === 'free' ? 'primary' : 'secondary'} onClick={onUpgrade}>{ent.plan === 'free' ? 'See plans' : 'Renew or change plan'}</Button></div>
       )}
     </div>

@@ -1,5 +1,5 @@
 // Builds one 1200x630 share card per page at build time (called by prerender.mjs).
-// Text comes from PAGES[id].og in src/seo.ts; the home card carries the prices from packages/config.
+// Text comes from PAGES[id].og in src/seo.ts.
 // Fonts: static subsets of Archivo (SIL OFL 1.1, see og-fonts/OFL.txt), so output is identical on any machine.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -46,10 +46,10 @@ function headingLayout(text) {
 const LOGO = `
   <g transform="translate(${PAD} 64) scale(0.62)">
     <g transform="translate(-18 -23)">
-      <path d="M24 29H50V99H24Z" fill="#EDF1F5"/>
-      <path d="M78 29H104V99H78Z" fill="#EDF1F5"/>
-      <path d="M24 29H50L104 99H78Z" fill="#8BFF5A"/>
-      <g transform="translate(128 99)" fill="none" stroke="#EDF1F5" stroke-width="14">
+      <path d="M24 29H50V99H24Z" fill="#fff"/>
+      <path d="M78 29H104V99H78Z" fill="#fff"/>
+      <path d="M24 29H50L104 99H78Z" fill="#FFC21A"/>
+      <g transform="translate(128 99)" fill="none" stroke="#fff" stroke-width="14">
         <path d="M7 0V-44M37 0V-22A15 15 0 0 0 7 -22"/>
         <circle cx="72" cy="-22" r="15"/>
         <path d="M107 0V-44M137 0V-22A15 15 0 0 0 107 -22M167 0V-22A15 15 0 0 0 137 -22"/>
@@ -59,7 +59,7 @@ const LOGO = `
         <path d="M267 0V-70"/>
         <path d="M288 0V-44"/>
         <path d="M335.15 -32.04A15 15 0 1 0 335.15 -11.96"/>
-        <circle cx="288" cy="-59" r="8" fill="#8BFF5A" stroke="none"/>
+        <circle cx="288" cy="-59" r="8" fill="#FFC21A" stroke="none"/>
       </g>
     </g>
   </g>`;
@@ -74,12 +74,12 @@ export function cardSvg({ heading, sub, site }) {
   const tspans = lines.map((l, i) => `<tspan x="${PAD}" y="${headingTop + i * lineHeight}">${esc(l)}</tspan>`).join('');
   const subSpans = subLines.map((l, i) => `<tspan x="${PAD}" y="${subTop + i * 42}">${esc(l)}</tspan>`).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-  <rect width="${W}" height="${H}" fill="#0A0C10"/>
-  <rect x="0" y="${H - 6}" width="${W}" height="6" fill="#8BFF5A"/>
+  <rect width="${W}" height="${H}" fill="#0A0F2C"/>
+  <rect x="0" y="${H - 10}" width="${W}" height="10" fill="#FFC21A"/>
   ${LOGO}
   <text font-family="Archivo" font-weight="800" font-stretch="expanded" font-size="${size}" fill="#FFFFFF">${tspans}</text>
-  <text font-family="Archivo" font-weight="600" font-size="32" fill="#8BFF5A">${subSpans}</text>
-  <text x="${W - PAD}" y="76" text-anchor="end" font-family="Archivo" font-weight="600" font-size="24" fill="#9AA5B4">${esc(site)}</text>
+  <text font-family="Archivo" font-weight="600" font-size="32" fill="#FFC21A">${subSpans}</text>
+  <text x="${W - PAD}" y="76" text-anchor="end" font-family="Archivo" font-weight="600" font-size="24" fill="#A9B0D0">${esc(site)}</text>
 </svg>`;
 }
 

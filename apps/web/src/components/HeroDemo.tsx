@@ -54,11 +54,11 @@ function LearnPane() {
 function FindPane() {
   return (
     <div>
-      <div className="flex h-11 items-center rounded border border-line bg-night px-3 text-[15px]">
+      <div className="flex h-11 items-center border-2 border-ink bg-white px-3 text-[15px]">
         <span className="anim-type inline-block" style={delay(100)}>
           react intern, bengaluru
         </span>
-        <span aria-hidden className="anim-caret ml-0.5 h-5 w-0.5 bg-ultra" />
+        <span aria-hidden className="anim-caret ml-0.5 h-5 w-0.5 bg-ink" />
       </div>
       <ul className="mt-3 divide-y divide-rule border-y border-rule">
         {JOBS.slice(0, 4).map((job, i) => (
@@ -182,8 +182,8 @@ export default function HeroDemo() {
   const Pane = PANES[stage];
 
   return (
-    <div className="anim-window rounded border border-line bg-panel text-ink shadow-[0_28px_70px_-28px_rgba(0,0,0,0.9)]" style={delay(900)}>
-      <div className="flex min-h-11 items-center justify-between gap-3 border-b border-rule bg-night px-3">
+    <div className="anim-window border-2 border-ink bg-white text-ink shadow-[8px_8px_0_0_#0A0F2C]" style={delay(900)}>
+      <div className="flex min-h-11 items-center justify-between gap-3 border-b-2 border-ink bg-fog px-3">
         <Logo className="h-4 shrink-0" />
         <div className="flex items-center gap-3 text-xs sm:gap-4">
           <span className="hidden text-ink-soft min-[380px]:inline">Sample data</span>
@@ -203,7 +203,7 @@ export default function HeroDemo() {
           aria-label="What Nomadic does"
           aria-orientation="vertical"
           onKeyDown={onKeyDown}
-          className="grid grid-cols-[repeat(4,minmax(0,1fr))] border-b border-rule bg-night sm:grid-cols-1 sm:border-b-0 sm:border-r sm:border-rule"
+          className="grid grid-cols-[repeat(4,minmax(0,1fr))] border-b-2 border-ink bg-fog sm:grid-cols-1 sm:border-b-0 sm:border-r-2"
         >
           {STAGES.map((item, i) => {
             const active = i === stage;
@@ -218,16 +218,16 @@ export default function HeroDemo() {
                 tabIndex={active ? 0 : -1}
                 onClick={() => pick(i)}
                 className={`relative flex min-h-12 min-w-0 flex-col items-start justify-center gap-0.5 px-2 py-2 text-left text-sm font-semibold sm:min-h-0 sm:flex-row sm:items-center sm:justify-start sm:gap-2 sm:px-3 sm:py-4 sm:text-[15px] ${
-                  active ? 'bg-ultra text-night' : 'hover:bg-panel-soft'
+                  active ? 'bg-marigold' : 'hover:bg-white'
                 }`}
               >
-                <span className={`nums text-xs font-bold ${active ? 'text-night/70' : 'text-ink-soft'}`}>{i + 1}</span>
+                <span className="nums text-xs font-bold text-ink-soft">{i + 1}</span>
                 <span className={active ? 'font-bold' : ''}>{item.label}</span>
                 {active && playing && (
                   <span
                     key={`${stage}-${playing}`}
                     aria-hidden
-                    className="anim-bar absolute bottom-0 left-0 h-[3px] w-full bg-night"
+                    className="anim-bar absolute bottom-0 left-0 h-[3px] w-full bg-ink"
                     style={{ animationDuration: `${DWELL}ms`, animationTimingFunction: 'linear' }}
                   />
                 )}

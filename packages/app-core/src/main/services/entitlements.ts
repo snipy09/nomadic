@@ -1,3 +1,4 @@
+import { BETA_ALL_MAX_PLAN, getPlan, limitOrNull } from '@nomadic/config';
 import type { BillingPlanId, Entitlements, EntitlementsResult } from '../../shared/ipc.js';
 import { log } from './app-context.js';
 import { getActiveSyncSession } from './session.js';
@@ -32,24 +33,35 @@ const iso = (v: unknown): string | null => {
 export function mapEntitlementsRow(row: Record<string, unknown>, now: Date = new Date()): Entitlements {
   const plan = PLAN_IDS.includes(row['plan'] as BillingPlanId) ? (row['plan'] as BillingPlanId) : 'free';
   const status = row['account_status'];
+  const betaMax = BETA_ALL_MAX_PLAN;
+  const max = getPlan('max').limits;
   return {
-    plan,
+    plan: betaMax ? 'max' : plan,
     storedTier: row['stored_tier'] == null ? null : String(row['stored_tier']),
-    accountStatus: status === 'suspended' || status === 'expired' ? status : 'active',
-    expiresAt: iso(row['expires_at']),
-    limits: {
-      appliesPerDay: num(row['applies_per_day']),
-      feedJobs: num(row['feed_jobs']),
-      learnTracks: num(row['learn_tracks']),
-      practicePerDay: num(row['practice_per_day']),
-      autonomousApply: row['autonomous_apply'] === true,
-      resumes: num(row['resumes']),
-    },
+    accountStatus: status === 'suspended' ? 'suspended' : betaMax ? 'active' : status === 'expired' ? 'expired' : 'active',
+    expiresAt: betaMax ? null : iso(row['expires_at']),
+    limits: betaMax
+      ? {
+          appliesPerDay: limitOrNull(max.appliesPerDay),
+          feedJobs: limitOrNull(max.feedJobs),
+          learnTracks: limitOrNull(max.learnTracks),
+          practicePerDay: limitOrNull(max.practicePerDay),
+          autonomousApply: max.autonomousApply,
+          resumes: limitOrNull(max.resumes),
+        }
+      : {
+          appliesPerDay: num(row['applies_per_day']),
+          feedJobs: num(row['feed_jobs']),
+          learnTracks: num(row['learn_tracks']),
+          practicePerDay: num(row['practice_per_day']),
+          autonomousApply: row['autonomous_apply'] === true,
+          resumes: num(row['resumes']),
+        },
     usage: {
       appliesToday: num(row['applies_used']) ?? 0,
       learnTracksActive: num(row['learn_tracks_active']) ?? 0,
     },
-    appliesRemaining: num(row['applies_remaining']),
+    appliesRemaining: betaMax ? null : num(row['applies_remaining']),
     resetsAt: iso(row['resets_at']),
     fetchedAt: now.toISOString(),
   };

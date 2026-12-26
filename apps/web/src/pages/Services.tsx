@@ -1,7 +1,6 @@
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF, LEGAL_NAME, REGISTERED_ADDRESS, TRADE_NAME } from '@nomadic/config';
 import Nav from '../components/Nav';
 import Footer from '../components/Footer';
-import { PLANS } from '../content';
 
 const LINK = 'font-bold text-ink underline decoration-2 underline-offset-4 hover:text-ultra';
 
@@ -16,7 +15,7 @@ const SERVICES: { title: string; text: string }[] = [
   },
   {
     title: 'Practice',
-    text: 'About 1,800 company-tagged coding problems, role-based interview questions, timed mock mode, weak-topic tracking and AI feedback on written answers (Pro and Max).',
+    text: 'About 1,800 company-tagged coding problems, role-based interview questions, timed mock mode, weak-topic tracking and AI feedback on written answers.',
   },
   {
     title: 'Job board with match score',
@@ -33,32 +32,28 @@ const SERVICES: { title: string; text: string }[] = [
 ];
 
 const STEPS = [
-  'Download the Nomadic app for Windows, macOS or Android from the Download page and create a free account.',
-  'Use the Free plan as long as you like. When you want higher limits, choose Pro or Max inside the app.',
-  'Pay the monthly price in Indian rupees online through our payment gateway partner PayU (UPI, cards, net banking, wallets). You can also pay by UPI directly.',
-  'Your plan is activated on your account within minutes of a successful payment. It lasts 30 days and does not renew automatically.',
+  'Download the Nomadic beta for Windows, macOS or Android from the Download page.',
+  'Open the app and create your account.',
+  'Every feature is unlocked for every account while the open beta runs.',
+  'When the beta ends, we will tell you in the app before anything changes.',
 ];
 
-/** Services and pricing: what is sold, for how much (from packages/config), and how payment works. */
+/** Services: what Nomadic includes and how the open beta works. */
 export default function Services() {
   return (
     <div className="min-h-screen">
       <Nav variant="page" />
 
       <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
-        <p className="eyebrow">
-          <span aria-hidden className="signal-dot" />
-          Open beta · 300 seats
-        </p>
-        <h1 className="wide mt-5 max-w-4xl text-[clamp(2rem,5.5vw,4rem)] text-white">Services and pricing</h1>
+        <h1 className="wide max-w-4xl text-[clamp(2rem,5.5vw,4rem)]">Services</h1>
         <p className="mt-5 max-w-2xl text-lg text-ink-soft">
-          Nomadic is an AI career copilot for Indian engineering and CS freshers. It is software you download, with a free plan and
-          two paid monthly plans. Prices are in Indian rupees (INR).
+          Nomadic is an AI career copilot for Indian engineering and CS freshers. It is software you download and use on Windows,
+          macOS and Android.
         </p>
 
         <section aria-labelledby="what" className="mt-14">
           <h2 id="what" className="text-2xl font-bold">What the service includes</h2>
-          <dl className="mt-6 border-t border-line">
+          <dl className="mt-6 border-t-2 border-ink">
             {SERVICES.map((s) => (
               <div key={s.title} className="grid gap-x-6 gap-y-1 border-b border-rule py-5 sm:grid-cols-[14rem_1fr]">
                 <dt className="font-bold">{s.title}</dt>
@@ -68,37 +63,13 @@ export default function Services() {
           </dl>
         </section>
 
-        <section aria-labelledby="plans" className="mt-16">
-          <h2 id="plans" className="text-2xl font-bold">Plans and prices</h2>
+        <section aria-labelledby="beta" className="mt-16">
+          <h2 id="beta" className="text-2xl font-bold">The open beta</h2>
           <p className="mt-2 max-w-2xl text-ink-soft">
-            Each paid plan is one payment for 30 days of access. Prices are in INR and include applicable taxes.
+            The first cohort has 300 seats. Every feature is unlocked for every account while the beta runs, with no card
+            details needed to get started.
           </p>
-          <div className="mt-6 grid overflow-hidden rounded border border-line md:grid-cols-3">
-            {PLANS.map((plan) => (
-              <div key={plan.id} className="border-line p-5 sm:p-8 md:border-l md:first:border-l-0 [&:not(:first-child)]:border-t md:[&:not(:first-child)]:border-t-0">
-                <h3 className="wide text-2xl">{plan.name}</h3>
-                <p className="mt-4 flex flex-wrap items-baseline gap-x-2">
-                  <span className="wide nums text-4xl">{plan.price}</span>
-                  <span className="text-ink-soft">{plan.per}</span>
-                </p>
-                <p className="mt-3 text-ink-soft">{plan.summary}</p>
-                <ul className="mt-5 border-t border-rule">
-                  {plan.features.map((f) => (
-                    <li key={f} className="border-b border-rule py-2.5 text-ink-soft">{f}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section aria-labelledby="payments" className="mt-16 max-w-3xl">
-          <h2 id="payments" className="text-2xl font-bold">How payment works</h2>
-          <p className="mt-2 text-ink-soft">
-            The payment gateway is used for one purpose only: to collect the monthly fee for a Pro or Max plan from
-            a user who chooses to upgrade. Nothing else is sold on this website, and the Free plan needs no payment.
-          </p>
-          <ol className="mt-5 border-t border-line">
+          <ol className="mt-5 max-w-3xl border-t-2 border-ink">
             {STEPS.map((step, i) => (
               <li key={step} className="grid grid-cols-[2.5rem_1fr] gap-x-2 border-b border-rule py-4">
                 <span className="nums font-bold text-ultra">{i + 1}.</span>
@@ -106,10 +77,6 @@ export default function Services() {
               </li>
             ))}
           </ol>
-          <p className="mt-4 text-ink-soft">
-            We never see or store your card, UPI PIN or bank login details; the gateway handles them. Nomadic is
-            digital: nothing is shipped (see the <a href="/shipping" className={LINK}>Shipping and Delivery Policy</a>).
-          </p>
         </section>
 
         <section aria-labelledby="policies" className="mt-16 max-w-3xl">
@@ -117,13 +84,13 @@ export default function Services() {
           <ul className="mt-4 list-disc space-y-1 pl-5 text-ink-soft">
             <li><a href="/terms" className={LINK}>Terms and Conditions</a></li>
             <li><a href="/privacy" className={LINK}>Privacy Policy</a></li>
-            <li><a href="/refunds" className={LINK}>Refund and Cancellation Policy</a>: no auto-renewal; payment errors refunded in 5 to 7 working days</li>
-            <li><a href="/shipping" className={LINK}>Shipping and Delivery Policy</a>: digital delivery, plan active within minutes</li>
+            <li><a href="/refunds" className={LINK}>Refund and Cancellation Policy</a></li>
+            <li><a href="/shipping" className={LINK}>Shipping and Delivery Policy</a>: digital delivery</li>
           </ul>
         </section>
 
         <section aria-labelledby="who" className="mt-16 max-w-3xl">
-          <h2 id="who" className="text-2xl font-bold">Who sells this</h2>
+          <h2 id="who" className="text-2xl font-bold">Who runs this</h2>
           <p className="mt-2 text-ink-soft">
             This website is operated by <strong className="text-ink">{LEGAL_NAME}</strong>, trading as {TRADE_NAME}.
             {REGISTERED_ADDRESS ? ` Registered address: ${REGISTERED_ADDRESS}.` : ''} Email{' '}

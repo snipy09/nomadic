@@ -1,4 +1,4 @@
-import { LEGAL_ENTITY, SUPPORT_EMAIL, formatPrice, getPlan, limitOrNull, normalizeTier, tierRank, type PlanId } from '@nomadic/config';
+import { BETA_ALL_MAX_PLAN, LEGAL_ENTITY, SUPPORT_EMAIL, formatPrice, getPlan, limitOrNull, normalizeTier, tierRank, type PlanId } from '@nomadic/config';
 import type { Entitlements, PaymentRecord } from '@nomadic/app-core/shared/ipc';
 
 /** What the renderer knows about the plan: 'unknown' means the server could not be asked. */
@@ -9,6 +9,7 @@ export type EntitlementsStatus = 'loading' | 'ready' | 'unknown';
  * Free: paid features fail closed. Saved jobs are never limited by this.
  */
 export function feedLimit(status: EntitlementsStatus, ent: Entitlements | null): number | null {
+  if (BETA_ALL_MAX_PLAN) return null;
   if (status === 'ready' && ent) return ent.limits.feedJobs;
   return limitOrNull(getPlan('free').limits.feedJobs);
 }

@@ -1,5 +1,21 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterAll, beforeAll, describe, it, expect, vi, beforeEach } from 'vitest';
 import { AutoApplyEngine, type MasterProfile } from '../index.js';
+
+const tempAppData = fs.mkdtempSync(path.join(os.tmpdir(), 'nomadic-auto-apply-'));
+const originalAppData = process.env.APPDATA;
+
+beforeAll(() => {
+  process.env.APPDATA = tempAppData;
+});
+
+afterAll(() => {
+  if (originalAppData === undefined) delete process.env.APPDATA;
+  else process.env.APPDATA = originalAppData;
+  fs.rmSync(tempAppData, { recursive: true, force: true });
+});
 
 const { mockChromium, mockContext, mockPage, closeHandlers } = vi.hoisted(() => {
   const closeHandlers: Array<() => void> = [];

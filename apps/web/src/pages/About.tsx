@@ -11,11 +11,7 @@ export default function About() {
       <Nav variant="page" />
 
       <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
-        <p className="eyebrow">
-          <span aria-hidden className="signal-dot" />
-          Open beta · 300 seats
-        </p>
-        <h1 className="wide mt-5 max-w-4xl text-[clamp(2rem,5.5vw,4rem)] text-white">About Nomadic</h1>
+        <h1 className="wide max-w-4xl text-[clamp(2rem,5.5vw,4rem)]">About Nomadic</h1>
         <p className="mt-5 max-w-2xl text-lg text-ink-soft">
           Nomadic is an AI career copilot for Indian engineering and CS freshers, built to take you from “where do I stand?” to
           your first tech interviews in one place.
@@ -41,8 +37,8 @@ export default function About() {
               <li>Tracks every application and result on one board.</li>
             </ul>
             <p className="mt-3 text-ink-soft">
-              The app is free to download for Windows, macOS and Android, with a free plan and paid monthly plans.
-              See <a href="/services" className={LINK}>Services and pricing</a>.
+              The app is available as a beta for Windows, macOS and Android, and every feature is unlocked during the open beta.
+              See <a href="/services" className={LINK}>Services</a>.
             </p>
           </section>
 

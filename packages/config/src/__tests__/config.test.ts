@@ -62,7 +62,8 @@ describe('tiers', () => {
       'max',
     ]);
     expect(hasPlanAccess('pro', 'pro')).toBe(true);
-    expect(hasPlanAccess('pro', 'max')).toBe(false);
+    expect(hasPlanAccess('pro', 'max')).toBe(true);
+    expect(hasPlanAccess('free', 'max')).toBe(true);
   });
 });
 

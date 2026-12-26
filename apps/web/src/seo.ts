@@ -1,4 +1,4 @@
-import { ANDROID_DOWNLOAD, pricingSentence } from '@nomadic/config';
+import { ANDROID_DOWNLOAD } from '@nomadic/config';
 
 export const SITE = 'https://nomadicai.vercel.app';
 
@@ -6,18 +6,7 @@ export const SITE = 'https://nomadicai.vercel.app';
 export const ogImageFor = (id: PageId) => `${SITE}/og/${id === 'notfound' ? 'home' : id}.png`;
 export const OG_IMAGE = ogImageFor('home');
 
-export type PageId =
-  | 'home'
-  | 'download'
-  | 'terms'
-  | 'privacy'
-  | 'refunds'
-  | 'shipping'
-  | 'contact'
-  | 'services'
-  | 'about'
-  | 'beta'
-  | 'notfound';
+export type PageId = 'home' | 'download' | 'terms' | 'privacy' | 'refunds' | 'shipping' | 'contact' | 'services' | 'about' | 'notfound';
 
 export interface PageMeta {
   path: string;
@@ -35,26 +24,26 @@ export interface PageMeta {
 export const PAGES: Record<PageId, PageMeta> = {
   home: {
     path: '/',
-    title: 'Nomadic: sit the interview before the interview',
+    title: 'Nomadic: fast lane to your first tech job',
     description:
-      'Nomadic is an open beta for Indian engineering and CS freshers: timed mock interviews, a roadmap for software roles, reviewed applications and one board to track every result. 300 seats.',
+      'Nomadic is an AI career copilot for Indian engineering and CS freshers: a learning roadmap for software roles, projects and practice, reviewed applications and one board to track every result.',
     index: true,
     updated: '2026-12-25',
     priority: '1.0',
-    og: { heading: 'Sit the interview before the interview.', sub: pricingSentence() },
+    og: { heading: 'Fast lane to your first tech job.', sub: 'Every feature unlocked during the open beta.' },
   },
   download: {
     path: '/download',
-    title: ANDROID_DOWNLOAD.version ? 'Download Nomadic for Windows, Mac and Android' : 'Download Nomadic for Windows and Mac',
+    title: ANDROID_DOWNLOAD.version ? 'Download Nomadic (Beta) for Windows, Mac and Android' : 'Download Nomadic (Beta) for Windows and Mac',
     description: ANDROID_DOWNLOAD.version
-      ? `Download Nomadic free for Windows 10/11, macOS (Apple Silicon and Intel) and Android ${ANDROID_DOWNLOAD.minimumAndroid}+, with step-by-step install guides.`
-      : 'Download Nomadic free for Windows 10/11 and macOS (Apple Silicon and Intel), with step-by-step install guides. Android is coming soon.',
+      ? `Download the Nomadic beta for Windows 10/11, macOS (Apple Silicon and Intel) and Android ${ANDROID_DOWNLOAD.minimumAndroid}+, with step-by-step install guides.`
+      : 'Download the Nomadic beta for Windows 10/11 and macOS (Apple Silicon and Intel), with step-by-step install guides. Android is coming soon.',
     index: true,
-    updated: '2026-10-18',
+    updated: '2026-12-26',
     priority: '0.8',
     og: {
-      heading: 'Download Nomadic',
-      sub: ANDROID_DOWNLOAD.version ? 'Free for Windows, macOS and Android. Install guides included.' : 'Free for Windows and macOS. Install guides included.',
+      heading: 'Download Nomadic (Beta)',
+      sub: ANDROID_DOWNLOAD.version ? 'For Windows, macOS and Android. Install guides included.' : 'For Windows and macOS. Install guides included.',
     },
   },
   terms: {
@@ -65,7 +54,7 @@ export const PAGES: Record<PageId, PageMeta> = {
     index: true,
     updated: '2026-10-03',
     priority: '0.4',
-    og: { heading: 'Terms of Service', sub: 'Using Nomadic, plans and payments.' },
+    og: { heading: 'Terms of Service', sub: 'Using Nomadic during the open beta.' },
   },
   privacy: {
     path: '/privacy',
@@ -80,7 +69,7 @@ export const PAGES: Record<PageId, PageMeta> = {
   refunds: {
     path: '/refunds',
     title: 'Refund and Cancellation Policy | Nomadic',
-    description: 'Refund and cancellation policy for Nomadic Pro and Max plans: 30-day plans, no auto-renewal, payment errors refunded in 5 to 7 working days.',
+    description: 'Refund and cancellation policy for Nomadic: 30-day plans, no auto-renewal, payment errors refunded in 5 to 7 working days.',
     index: true,
     updated: '2026-10-28',
     priority: '0.3',
@@ -89,29 +78,29 @@ export const PAGES: Record<PageId, PageMeta> = {
   shipping: {
     path: '/shipping',
     title: 'Shipping and Delivery Policy | Nomadic',
-    description: 'Nomadic is digital software: nothing is shipped, and a paid plan is activated within minutes of payment.',
+    description: 'Nomadic is digital software: nothing is shipped, and access is delivered instantly.',
     index: true,
     updated: '2026-10-28',
     priority: '0.3',
-    og: { heading: 'Shipping and Delivery', sub: 'Digital software. Plans activate within minutes.' },
+    og: { heading: 'Shipping and Delivery', sub: 'Digital software. Access starts within minutes.' },
   },
   contact: {
     path: '/contact',
     title: 'Contact Us | Nomadic',
-    description: 'Contact Nomadic: operator, address, email and phone for support, payments and grievances.',
+    description: 'Contact Nomadic: operator, address, email and phone for support and grievances.',
     index: true,
     updated: '2026-10-28',
     priority: '0.4',
-    og: { heading: 'Contact us', sub: 'Support, payments and grievances.' },
+    og: { heading: 'Contact us', sub: 'Support and grievances.' },
   },
   services: {
     path: '/services',
-    title: 'Services and Pricing | Nomadic',
-    description: 'What Nomadic includes for Indian engineering freshers, the Free, Pro and Max plans with prices in INR, and how online payment works.',
+    title: 'Services | Nomadic',
+    description: 'What Nomadic includes for Indian engineering freshers and how the open beta works.',
     index: true,
-    updated: '2026-12-25',
+    updated: '2026-12-26',
     priority: '0.8',
-    og: { heading: 'Services and pricing', sub: 'Free, Pro and Max plans in INR.' },
+    og: { heading: 'Services', sub: 'What Nomadic includes during the open beta.' },
   },
   about: {
     path: '/about',
@@ -121,16 +110,6 @@ export const PAGES: Record<PageId, PageMeta> = {
     updated: '2026-12-25',
     priority: '0.5',
     og: { heading: 'About Nomadic', sub: 'An AI career copilot for Indian engineering freshers.' },
-  },
-  beta: {
-    path: '/beta',
-    title: 'Open beta: request a seat | Nomadic',
-    description:
-      'Request one of 300 open beta seats for Nomadic: timed mock interviews, AI-scored written answers on Pro and Max, and a roadmap built for Indian engineering freshers.',
-    index: true,
-    updated: '2026-12-25',
-    priority: '0.9',
-    og: { heading: 'Request a beta seat.', sub: 'Open beta · 300 seats for Indian engineering freshers.' },
   },
   notfound: {
     path: '/404',
