@@ -93,9 +93,9 @@ function Hero() {
 
         <div
           aria-hidden="true"
-          className="pointer-events-none relative z-20 mt-12 hidden select-none justify-between gap-6 md:mt-16 md:flex"
+          className="pointer-events-none relative z-20 mt-10 hidden select-none justify-between gap-6 md:mt-14 md:flex"
         >
-          <aside className="anim-fade -mb-8 w-full max-w-[19rem]" style={delay(860)}>
+          <aside className="anim-fade -mb-24 w-full max-w-[19rem]" style={delay(860)}>
             <div className="h-full rounded-card border border-rule bg-white p-3.5 shadow-card">
               <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft">Matched openings</p>
               <ul className="mt-2.5 divide-y divide-rule/70">
@@ -112,7 +112,7 @@ function Hero() {
             </div>
           </aside>
 
-          <aside className="anim-fade -mb-8 w-full max-w-[19rem]" style={delay(940)}>
+          <aside className="anim-fade -mb-24 w-full max-w-[19rem]" style={delay(940)}>
             <div className="h-full rounded-card border border-rule bg-white p-3.5 shadow-card">
               <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft">Ready for your review</p>
               <p className="mt-1.5 text-xs font-bold leading-snug">{APPLY_FORM_TITLE}</p>
@@ -126,7 +126,7 @@ function Hero() {
           </aside>
         </div>
 
-        <div className="relative z-10 mt-10 w-full min-w-0 md:mt-0">
+        <div className="relative z-10 w-full min-w-0">
           <HeroDemo />
         </div>
       </div>

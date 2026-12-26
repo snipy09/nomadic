@@ -187,7 +187,7 @@ export default function HeroDemo() {
       className="anim-window overflow-hidden rounded-card border border-rule bg-white text-ink shadow-window"
       style={delay(700)}
     >
-      <div className="flex min-h-11 items-center justify-between gap-3 border-b border-rule bg-fog px-3 md:min-h-[5.5rem] md:items-end md:pb-2 md:pt-10">
+      <div className="flex min-h-11 items-center justify-between gap-3 border-b border-rule bg-fog px-3 md:items-end md:pb-3 md:pt-24">
         <Logo className="h-4 shrink-0" />
         <div className="flex items-center gap-3 text-xs sm:gap-4">
           <span className="hidden text-ink-soft min-[380px]:inline">Sample data</span>
